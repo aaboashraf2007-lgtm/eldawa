@@ -86,6 +86,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
 .med .pr{text-align:end;flex:0 0 auto}
 .med .pr b{display:block;font-size:17px}
 .med .pr small{display:block;font-size:12px;color:var(--muted)}
+.med .pline{display:none;margin-top:7px;font-size:16px;font-weight:800;color:var(--primary-d);letter-spacing:.2px}
 .chip{
   display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:3px 10px;border-radius:999px;
   background:var(--ok-soft);color:var(--ok);border:1px solid #cbe6d9;font-weight:700;
@@ -93,6 +94,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
 .chip.bad{background:var(--bad-soft);color:var(--bad);border-color:#f2d3cf}
 .chip.warn{background:var(--amber-soft);color:var(--amber);border-color:#f0dfc2}
 .chip.neutral{background:#eef3f6;color:var(--muted);border-color:var(--line)}
+.chip.rx{background:#f4eaf8;color:#7a3d8f;border-color:#e2cfea}
 .chip.price{background:#eaf2f8;color:#0b3c5d;border-color:#cfe2eb;font-weight:800}
 .chip.price.off{background:#f1f4f6;color:#8b98a3;border-color:var(--line);font-weight:600}
 .chip.best{background:#e3f4ea;color:#12703f;border-color:#bfe3cd;font-weight:800}
@@ -205,6 +207,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
   .tab{font-size:14px;padding:10px 6px;gap:5px}
   .facts{grid-template-columns:1fr}
   .med .pr{display:none}
+  .med .pline{display:inline-block}
+  .med{align-items:flex-start}
+  .med .ic{margin-top:2px}
 }
 @media print{.tabs,.toast{display:none!important}}
 </style>
@@ -217,42 +222,442 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
 var KEY='eldawa_v1';
 var AREAS=['دمنهور', 'كفر الدوار', 'أبو حمص', 'أبو المطامير', 'إيتاي البارود', 'رشيد', 'المحمودية', 'الدلنجات', 'شبراخيت', 'حوش عيسى', 'إدكو', 'بدر', 'الرحمانية', 'كوم حمادة', 'وادي النطرون', 'النوبارية'];
 var CLS={
-  pain:'مسكنات وخوافض حرارة', abx:'مضادات حيوية', bp:'أدوية الضغط والقلب',
-  gi:'أدوية المعدة', lipid:'أدوية الكوليسترول', dm:'أدوية السكر',
-  allergy:'مضادات الهيستامين', resp:'أدوية الصدر والتنفس', blood:'سيولة الدم'
+  pain:'مسكنات وخوافض حرارة', cold:'البرد والأنفلونزا', cough:'الكحة والبلغم', throat:'التهاب الحلق',
+  nasal:'انسداد الأنف', allergy:'مضادات الهيستامين', gi:'المعدة والقولون', abx:'مضادات حيوية',
+  dm:'أدوية السكر', bp:'الضغط والقلب', lipid:'الكوليسترول', resp:'الصدر والتنفس', blood:'سيولة الدم',
+  vit:'فيتامينات وحديد', topical:'كريمات ومراهم', paed:'شراب ونقط للأطفال'
 };
 /* الأسعار استرشادية من دليل أسعار الدواء (ديسمبر 2026) وقد تختلف من صيدلية لأخرى */
 var MEDS=[
-{id:'cough-dm', b:'شراب كحة جافة (ديكستروميثورفان)', en:'Dry cough syrup (dextromethorphan)', sub:'dextromethorphan', sa:'ديكستروميثورفان', cls:'cough', form:'شراب', str:'15 مجم/5 مل', pack:'120 مل', price:45},
-{id:'cough-ambro', b:'شراب بلغم (أمبروكسول)', en:'Chesty cough syrup (ambroxol)', sub:'ambroxol', sa:'أمبروكسول', cls:'cough', form:'شراب', str:'30 مجم/5 مل', pack:'120 مل', price:38},
-{id:'nasal-xylo', b:'بخاخ أنف (زيلوميتازولين)', en:'Nose spray (xylometazoline)', sub:'xylometazoline', sa:'زيلوميتازولين', cls:'nasal', form:'بخاخ', str:'0.1%', pack:'10 مل', price:28},
-{id:'throat-benz', b:'أقراص حلق (بنزوكايين)', en:'Throat lozenges (benzocaine)', sub:'benzocaine', sa:'بنزوكايين', cls:'throat', form:'أقراص للمص', str:'—', pack:'24 قرص', price:30},
-{id:'simeth', b:'سيميثيكون (انتفاخ)', en:'Simethicone (bloating)', sub:'simethicone', sa:'سيميثيكون', cls:'gas', form:'أقراص', str:'40 مجم', pack:'30 قرص', price:22},
-{id:'ors', b:'محلول معالجة الجفاف ORS', en:'ORS rehydration sachets', sub:'oral-rehydration-salts', sa:'أملاح معالجة الجفاف', cls:'ors', form:'أكياس', str:'—', pack:'10 أكياس', price:15},
-  {id:'panadol-adv', b:'بانادول أدفانس', en:'Panadol Advance', sub:'paracetamol', sa:'باراسيتامول', cls:'pain', form:'أقراص', str:'500 مجم', pack:'24 قرص', price:46},
-  {id:'panadol-extra', b:'بانادول إكسترا', en:'Panadol Extra', sub:'paracetamol-caffeine', sa:'باراسيتامول + كافيين', cls:'pain', form:'أقراص', str:'500 مجم', pack:'24 قرص', price:58},
-  {id:'cataflam', b:'كتافلام', en:'Cataflam', sub:'diclofenac', sa:'ديكلوفيناك (بوتاسيوم)', cls:'pain', form:'أقراص', str:'50 مجم', pack:'20 قرص', price:86, st:'short'},
-  {id:'voltaren', b:'فولتارين', en:'Voltaren', sub:'diclofenac', sa:'ديكلوفيناك (صوديوم)', cls:'pain', form:'أقراص', str:'50 مجم', pack:'20 قرص', price:48},
-  {id:'brufen', b:'بروفين', en:'Brufen', sub:'ibuprofen', sa:'إيبوبروفين', cls:'pain', form:'أقراص', str:'400 مجم', pack:'30 قرص', price:78},
-  {id:'augmentin', b:'أوجمنتين', en:'Augmentin', sub:'amox-clav', sa:'أموكسيسيلين + كلافولانيك', cls:'abx', form:'أقراص', str:'1 جم', pack:'14 قرص', price:210},
-  {id:'zithropro', b:'زيثروبرو', en:'Zithropro', sub:'azithromycin', sa:'أزيثرومايسين', cls:'abx', form:'كبسولات', str:'500 مجم', pack:'3 كبسولات', price:52},
-  {id:'concor', b:'كونكور', en:'Concor', sub:'bisoprolol', sa:'بيسوبرولول', cls:'bp', form:'أقراص', str:'5 مجم', pack:'30 قرص', price:72, st:'short'},
-  {id:'norvasc', b:'نورفاسك', en:'Norvasc', sub:'amlodipine', sa:'أملوديبين', cls:'bp', form:'أقراص', str:'5 مجم', pack:'30 قرص', price:162},
-  {id:'renitec', b:'رينيتك', en:'Renitec', sub:'enalapril', sa:'إنالابريل', cls:'bp', form:'أقراص', str:'20 مجم', pack:'28 قرص', price:60},
-  {id:'co-renitec', b:'كو-رينيتك', en:'Co-Renitec', sub:'enalapril-hctz', sa:'إنالابريل + هيدروكلوروثيازيد', cls:'bp', form:'أقراص', str:'20/12.5 مجم', pack:'28 قرص', price:60},
-  {id:'losec', b:'لوزيك', en:'Losec', sub:'omeprazole', sa:'أوميبرازول', cls:'gi', form:'كبسولات', str:'20 مجم', pack:'7 كبسولات', price:32.4, st:'short'},
-  {id:'gasec', b:'جازيك', en:'Gasec', sub:'omeprazole', sa:'أوميبرازول', cls:'gi', form:'كبسولات', str:'20 مجم', pack:'14 كبسولة', price:37.7},
-  {id:'esome-eva', b:'إيزوميبرازول إيفا', en:'Esomeprazole EVA', sub:'esomeprazole', sa:'إيزوميبرازول', cls:'gi', form:'أقراص', str:'40 مجم', pack:'20 قرص', price:116},
-  {id:'controloc', b:'كونترولوك', en:'Controloc', sub:'pantoprazole', sa:'بانتوبرازول', cls:'gi', form:'أقراص', str:'40 مجم', pack:'14 قرص', price:188},
-  {id:'zocor', b:'زوكور', en:'Zocor', sub:'simvastatin', sa:'سيمفاستاتين', cls:'lipid', form:'أقراص', str:'20 مجم', pack:'7 أقراص', price:40},
-  {id:'glucophage', b:'جلوكوفاج إكس آر', en:'Glucophage XR', sub:'metformin', sa:'ميتفورمين', cls:'dm', form:'أقراص', str:'500 مجم', pack:'30 قرص', price:92, st:'short'},
-  {id:'diamicron', b:'دياميكرون', en:'Diamicron MR', sub:'gliclazide', sa:'جليكلازيد', cls:'dm', form:'أقراص', str:'60 مجم', pack:'30 قرص', price:156},
-  {id:'januvia', b:'جانوفيا', en:'Januvia', sub:'sitagliptin', sa:'سيتاجليبتين', cls:'dm', form:'أقراص', str:'100 مجم', pack:'28 قرص', price:510},
-  {id:'telfast', b:'تلفاست', en:'Telfast', sub:'fexofenadine', sa:'فيكسوفينادين', cls:'allergy', form:'أقراص', str:'180 مجم', pack:'20 قرص', price:160},
-  {id:'zyrtec', b:'زيرتك نقط', en:'Zyrtec Drops', sub:'cetirizine', sa:'سيتريزين', cls:'allergy', form:'نقط فموية', str:'10 مجم/مل', pack:'10 مل', price:43},
-  {id:'seretide', b:'سيريتايد ديسكس', en:'Seretide Diskus', sub:'flut-salm', sa:'فلوتيكازون + سالميتيرول', cls:'resp', form:'بخاخ', str:'250/50 ميكروجرام', pack:'60 جرعة', price:335},
-  {id:'ventolin', b:'فينتولين ديسكس', en:'Ventolin Diskus', sub:'salbutamol', sa:'سالبوتامول', cls:'resp', form:'بخاخ', str:'200 ميكروجرام', pack:'جرعة واحدة/بخة', price:86},
-  {id:'plavix', b:'بلافيكس', en:'Plavix', sub:'clopidogrel', sa:'كلوبيدوجريل', cls:'blood', form:'أقراص', str:'75 مجم', pack:'28 قرص', price:311}
+{id:'panadol-advance-500-mg-24-tab',b:'بانادول أدفانس',en:'Panadol Advance',sub:'paracetamol',sa:'باراسيتامول',cls:'pain',form:'أقراص',str:'500 مجم',pack:'24 قرص',price:46},
+{id:'panadol-advance-500-mg-48-tab',b:'بانادول أدفانس',en:'Panadol Advance',sub:'paracetamol',sa:'باراسيتامول',cls:'pain',form:'أقراص',str:'500 مجم',pack:'48 قرص',price:92},
+{id:'panadol-extra-24-tab',b:'بانادول إكسترا',en:'Panadol Extra',sub:'caffeine + paracetamol',sa:'كافيين + باراسيتامول',cls:'pain',form:'أقراص',pack:'24 قرص',price:54},
+{id:'panadol-extra-48-tab',b:'بانادول إكسترا',en:'Panadol Extra',sub:'caffeine + paracetamol',sa:'كافيين + باراسيتامول',cls:'pain',form:'أقراص',pack:'48 قرص',price:108},
+{id:'panadol-cold-flu-day-24-tab',b:'بانادول كولد آند فلو',en:'Panadol Cold & Flu Day',sub:'caffeine + paracetamol + phenylephrine',sa:'كافيين + باراسيتامول + فينيل إيفرين',cls:'cold',form:'أقراص',pack:'24 قرص',price:76},
+{id:'panadol-cold-flu-vapour-release-10-sac',b:'بانادول كولد آند فلو',en:'Panadol Cold & Flu Vapour Release',sub:'paracetamol + phenylepherine',sa:'باراسيتامول + فينيل إيفرين',cls:'cold',form:'فوار',pack:'10 كيس',price:130},
+{id:'congestal-20-tab',b:'كونجستال',en:'Congestal',sub:'chlorpheniramine + paracetamol + pseudoephedrine',sa:'كلورفينيرامين + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:50},
+{id:'congestal-120-ml',b:'كونجستال',en:'Congestal',sub:'chlorpheniramine + dextromethorphan + paracetamol + pseudoephedrine',sa:'كلورفينيرامين + ديكستروميثورفان + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'شراب',pack:'120 مل',price:44},
+{id:'1-2-3-20-tab',b:'١٢٣',en:'1 2 3',sub:'chlorpheniramine + paracetamol + pseudoephedrine',sa:'كلورفينيرامين + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:10},
+{id:'1-2-3-extra-20-tab',b:'١٢٣',en:'1 2 3 Extra',sub:'chlorpheniramine + paracetamol + pseudoephedrine',sa:'كلورفينيرامين + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:64},
+{id:'cataflam-2',b:'كتافلام',en:'Cataflam',sub:'diclofenac',sa:'ديكلوفيناك',cls:'paed',form:'نقط',str:'15 مجم/مل',pack:'15 مل',price:10},
+{id:'cataflam',b:'كتافلام',en:'Cataflam',sub:'diclofenac',sa:'ديكلوفيناك',cls:'pain',form:'أقراص',str:'25 مجم',pack:'20 قرص',price:34,st:'short'},
+{id:'voltaren-1-100-g',b:'فولتارين',en:'Voltaren',sub:'diclofenac diethylamine',sa:'Diclofenac Diethylamine',cls:'topical',form:'جل',str:'1%',pack:'100 جم',price:101},
+{id:'voltaren-1-25-g',b:'فولتارين',en:'Voltaren',sub:'diclofenac diethylamine',sa:'Diclofenac Diethylamine',cls:'topical',form:'جل',str:'1%',pack:'25 جم',price:39},
+{id:'voltaren-100-mg-10-supp',b:'فولتارين',en:'Voltaren',sub:'diclofenac',sa:'ديكلوفيناك',cls:'paed',form:'لبوس',str:'100 مجم',pack:'10 لبوسة',price:54},
+{id:'voltaren-30-enteric-coated-25-mg',b:'فولتارين',en:'Voltaren 30 Enteric Coated',sub:'diclofenac',sa:'ديكلوفيناك',cls:'pain',form:'أقراص',str:'25 مجم',price:13.56},
+{id:'brufen-100-mg-5-ml-150-ml',b:'بروفين',en:'Brufen',sub:'ibuprofen',sa:'إيبوبروفين',cls:'paed',form:'شراب',str:'100 مجم/5 مل',pack:'150 مل',price:44},
+{id:'brufen-200-mg-30-tab',b:'بروفين',en:'Brufen',sub:'ibuprofen',sa:'إيبوبروفين',cls:'pain',form:'أقراص',str:'200 مجم',pack:'30 قرص',price:48},
+{id:'augmentin',b:'أوجمنتين',en:'Augmentin',sub:'amoxicillin + clavulanic acid',sa:'أموكسيسيلين + كلافولانيك',cls:'abx',form:'أقراص',str:'1 جم',pack:'14 قرص',price:210,rx:1},
+{id:'augmentin-3',b:'أوجمنتين',en:'Augmentin',sub:'amoxicillin + clavulanic acid',sa:'أموكسيسيلين + كلافولانيك',cls:'paed',form:'شراب',str:'156 مجم/5 مل',pack:'80 مل',price:99,rx:1},
+{id:'zithromax-30ml-1200-mg',b:'زيثروماكس',en:'Zithromax /30ml',sub:'azithromycin',sa:'أزيثرومايسين',cls:'paed',form:'شراب',str:'1200 مجم',price:126,rx:1},
+{id:'zithromax-250-mg-6-cap',b:'زيثروماكس',en:'Zithromax',sub:'azithromycin',sa:'أزيثرومايسين',cls:'abx',form:'كبسولات',str:'250 مجم',pack:'6 كبسولة',price:79,rx:1},
+{id:'hibiotic-1-g-16-tab',b:'هايبيوتك',en:'Hibiotic',sub:'amoxicillin + clavulanic acid',sa:'أموكسيسيلين + كلافولانيك',cls:'abx',form:'أقراص',str:'1 جم',pack:'16 قرص',price:173,rx:1},
+{id:'hibiotic-60ml-312-mg-5-ml',b:'هايبيوتك',en:'Hibiotic 60ML',sub:'amoxicillin + clavulanic acid',sa:'أموكسيسيلين + كلافولانيك',cls:'paed',form:'شراب',str:'312 مجم/5 مل',price:53,rx:1},
+{id:'concor',b:'كونكور',en:'Concor',sub:'bisoprolol',sa:'بيسوبرولول',cls:'bp',form:'أقراص',str:'10 مجم',pack:'30 قرص',price:99,rx:1,st:'short'},
+{id:'concor-2',b:'كونكور',en:'Concor',sub:'bisoprolol',sa:'بيسوبرولول',cls:'bp',form:'أقراص',str:'5 مجم',pack:'30 قرص',price:72,rx:1},
+{id:'norvasc-10-mg-10-tab',b:'نورفاسك',en:'Norvasc',sub:'amlodipine',sa:'أملوديبين',cls:'bp',form:'أقراص',str:'10 مجم',pack:'10 قرص',price:64,rx:1},
+{id:'norvasc-10-mg-15-tab',b:'نورفاسك',en:'Norvasc',sub:'amlodipine',sa:'أملوديبين',cls:'bp',form:'أقراص',str:'10 مجم',pack:'15 قرص',price:96,rx:1},
+{id:'renitec-20-mg-28-tab',b:'رينيتك',en:'Renitec',sub:'enalapril',sa:'إنالابريل',cls:'bp',form:'أقراص',str:'20 مجم',pack:'28 قرص',price:60,rx:1},
+{id:'renitec-5-mg-28-tab',b:'رينيتك',en:'Renitec',sub:'enalapril',sa:'إنالابريل',cls:'bp',form:'أقراص',str:'5 مجم',pack:'28 قرص',price:30.6,rx:1},
+{id:'antodine-20-mg-30-tab',b:'أنتودين',en:'Antodine',sub:'famotidine',sa:'فاموتيدين',cls:'gi',form:'أقراص',str:'20 مجم',pack:'30 قرص',price:60},
+{id:'antodine-40-mg-30-tab',b:'أنتودين',en:'Antodine',sub:'famotidine',sa:'فاموتيدين',cls:'gi',form:'أقراص',str:'40 مجم',pack:'30 قرص',price:93},
+{id:'buscopan-10-mg-20-tab',b:'بوسكوبان',en:'Buscopan',sub:'hyoscin-n-butylbromid',sa:'هيوسين بيوتيل بروميد',cls:'gi',form:'أقراص',str:'10 مجم',pack:'20 قرص',price:56},
+{id:'glucophage',b:'جلوكوفاج',en:'Glucophage',sub:'metformin',sa:'ميتفورمين',cls:'dm',form:'أقراص',str:'1000 مجم',pack:'30 قرص',price:54,rx:1,st:'short'},
+{id:'glucophage-2',b:'جلوكوفاج',en:'Glucophage',sub:'metformin',sa:'ميتفورمين',cls:'dm',form:'أقراص',str:'500 مجم',pack:'50 قرص',price:60,rx:1},
+{id:'diamicron-mr-30-mg-30-tab',b:'دياميكرون مر',en:'Diamicron MR',sub:'gliclazide',sa:'جليكلازيد',cls:'dm',form:'أقراص',str:'30 مجم',pack:'30 قرص',price:80,rx:1},
+{id:'diamicron-mr-60-mg',b:'دياميكرون مر سكوريد',en:'Diamicron MR',sub:'gliclazide',sa:'جليكلازيد',cls:'dm',form:'أقراص',str:'60 مجم',price:156,rx:1},
+{id:'januvia-100-mg-28-tab',b:'جانوفيا',en:'Januvia',sub:'sitagliptin',sa:'سيتاجليبتين',cls:'dm',form:'أقراص',str:'100 مجم',pack:'28 قرص',price:510,rx:1},
+{id:'januvia-50-mg-28-tab',b:'جانوفيا',en:'Januvia',sub:'sitagliptin',sa:'سيتاجليبتين',cls:'dm',form:'أقراص',str:'50 مجم',pack:'28 قرص',price:290,rx:1},
+{id:'lipitor-10-mg-28-tab',b:'ليبيتور',en:'Lipitor',sub:'atorvastatin',sa:'أتورفاستاتين',cls:'lipid',form:'أقراص',str:'10 مجم',pack:'28 قرص',price:268,rx:1},
+{id:'lipitor-10-mg-7-tab',b:'ليبيتور',en:'Lipitor',sub:'atorvastatin',sa:'أتورفاستاتين',cls:'lipid',form:'أقراص',str:'10 مجم',pack:'7 قرص',price:67,rx:1},
+{id:'crestor-10-mg-14-tab',b:'كريستور',en:'Crestor',sub:'rosuvastatin',sa:'روزوفاستاتين',cls:'lipid',form:'أقراص',str:'10 مجم',pack:'14 قرص',price:184,rx:1},
+{id:'crestor-10-mg-28-tab',b:'كريستور',en:'Crestor',sub:'rosuvastatin',sa:'روزوفاستاتين',cls:'lipid',form:'أقراص',str:'10 مجم',pack:'28 قرص',price:368,rx:1},
+{id:'ventolin-0-5-20-ml',b:'فينتولين',en:'Ventolin',sub:'salbutamol',sa:'سالبوتامول',cls:'resp',form:'بخاخ',str:'0.5%',pack:'20 مل',price:33,rx:1},
+{id:'ventolin-2-mg-20-tab',b:'فينتولين',en:'Ventolin',sub:'salbutamol',sa:'سالبوتامول',cls:'resp',form:'أقراص',str:'2 مجم',pack:'20 قرص',price:8,rx:1},
+{id:'seretide-100-50-mcg-60-dose',b:'سيريتايد',en:'Seretide',sub:'fluticasone + salmeterol',sa:'فلوتيكازون + سالمتيرول',cls:'resp',form:'بخاخ',str:'100/50 ميكروجرام',pack:'60 جرعة',price:244,rx:1},
+{id:'seretide-250-50-mcg-28-dose',b:'سيريتايد',en:'Seretide',sub:'fluticasone + salmeterol',sa:'فلوتيكازون + سالمتيرول',cls:'resp',form:'بخاخ',str:'250/50 ميكروجرام',pack:'28 جرعة',price:257,rx:1},
+{id:'symbicort-160-4-5-mcg-puff-120-dose',b:'سيمبيكورت',en:'Symbicort',sub:'budesonide + formoterol',sa:'بوديسونيد + فورموتيرول',cls:'resp',form:'بخاخ',str:'160/4.5 ميكروجرام/بخة',pack:'120 جرعة',price:432,rx:1},
+{id:'symbicort-160-4-5-mcg-puff-60-dose',b:'سيمبيكورت',en:'Symbicort',sub:'budesonide + formoterol',sa:'بوديسونيد + فورموتيرول',cls:'resp',form:'بخاخ',str:'160/4.5 ميكروجرام/بخة',pack:'60 جرعة',price:262,rx:1},
+{id:'telfast',b:'تلفاست',en:'Telfast',sub:'fexofenadine',sa:'فيكسوفينادين',cls:'allergy',form:'أقراص',str:'120 مجم',pack:'20 قرص',price:116},
+{id:'telfast-2',b:'تلفاست',en:'Telfast',sub:'fexofenadine',sa:'فيكسوفينادين',cls:'allergy',form:'أقراص',str:'180 مجم',pack:'20 قرص',price:160},
+{id:'zyrtec-0-1-100-ml',b:'زيرتك',en:'Zyrtec',sub:'cetirizine',sa:'سيتريزين',cls:'paed',form:'شراب',str:'0.1%',pack:'100 مل',price:51},
+{id:'zyrtec-10-mg-20-tab',b:'زيرتك',en:'Zyrtec',sub:'cetirizine',sa:'سيتريزين',cls:'allergy',form:'أقراص',str:'10 مجم',pack:'20 قرص',price:100},
+{id:'claritine-10-mg-20-tab',b:'كلاريتين',en:'Claritine',sub:'loratadine',sa:'لوراتادين',cls:'allergy',form:'أقراص',str:'10 مجم',pack:'20 قرص',price:110},
+{id:'claritine-1-mg-ml-100-ml',b:'كلاريتين',en:'Claritine',sub:'loratadine',sa:'لوراتادين',cls:'paed',form:'شراب',str:'1 مجم/مل',pack:'100 مل',price:62},
+{id:'aerius-5-mg-20-tab',b:'أيريوس',en:'Aerius',sub:'desloratadine',sa:'ديسلوراتادين',cls:'allergy',form:'أقراص',str:'5 مجم',pack:'20 قرص',price:118},
+{id:'betadine-10',b:'بيتادين',en:'Betadine',sub:'povidone- iodine',sa:'Povidone- Iodine',cls:'topical',form:'مرهم',str:'10%',price:7.5},
+{id:'fucidin-2-15-g',b:'فوسيدين',en:'Fucidin',sub:'fusidic acid',sa:'حمض الفوسيديك',cls:'topical',form:'كريم',str:'2%',pack:'15 جم',price:56},
+{id:'fucidin-2-20-g',b:'فوسيدين',en:'Fucidin',sub:'fusidic acid',sa:'حمض الفوسيديك',cls:'topical',form:'كريم',str:'2%',pack:'20 جم',price:69},
+{id:'canesten-1-20-g',b:'كانستين',en:'Canesten',sub:'clotrimazole',sa:'كلوتريمازول',cls:'topical',form:'كريم',str:'1%',pack:'20 جم',price:29},
+{id:'lamisil-1-15-g',b:'لاميزيل',en:'Lamisil',sub:'terbinafine',sa:'تيربينافين',cls:'topical',form:'جل',str:'1%',pack:'15 جم',price:15.6},
+{id:'lamisil-topical-1-15-g',b:'لاميسيل',en:'Lamisil Topical',sub:'terbinafine',sa:'تيربينافين',cls:'topical',form:'كريم',str:'1%',pack:'15 جم',price:15.6},
+{id:'mebo-herbal-and-natural-0-25-15-g',b:'ميبو هيربال أند ناتورال',en:'Mebo Herbal And Natural',sub:'beta-sitosterol',sa:'Beta-Sitosterol',cls:'topical',form:'مرهم',str:'0.25%',pack:'15 جم',price:109},
+{id:'mebo-herbal-and-natural-0-25-30-g',b:'ميبو هيربال أند ناتورال',en:'Mebo Herbal And Natural',sub:'beta-sitosterol',sa:'Beta-Sitosterol',cls:'topical',form:'مرهم',str:'0.25%',pack:'30 جم',price:190},
+{id:'bepanthen-30-g',b:'بانثينول',en:'Bepanthen',sub:'dexapanthenol',sa:'Dexapanthenol',cls:'topical',form:'كريم',pack:'30 جم',price:215},
+{id:'neurobion-20-tab',b:'نيوروبيون',en:'Neurobion',sub:'vitamin b1 + vitamin b12 + vitamin b6',sa:'Vitamin B1 + Vitamin B12 + Vitamin B6',cls:'vit',form:'أقراص',pack:'20 قرص',price:21},
+{id:'centrum-silver-with-lutein-100-tab',b:'سينتروم سيلفير ويث لوتاين',en:'Centrum Silver With Lutein',sub:'minerals + multivitamins',sa:'Minerals + فيتامينات متعددة',cls:'vit',form:'أقراص',pack:'100 قرص',price:830},
+{id:'centrum-silver-with-lutein-30-tab',b:'سينتروم سيلفير ويث لوتاين',en:'Centrum Silver With Lutein',sub:'minerals + multivitamins',sa:'Minerals + فيتامينات متعددة',cls:'vit',form:'أقراص',pack:'30 قرص',price:300},
+{id:'feroglobin-30-cap',b:'فيروجلوبين',en:'Feroglobin',sub:'copper + folic acid + iron + vitamin b12 + vitamin b6 + zinc',sa:'Copper + حمض الفوليك + Iron + Vitamin B12 + Vitamin B6 + زنك',cls:'vit',form:'كبسولات',pack:'30 كبسولة',price:210},
+{id:'feroglobin-liquid-150-ml',b:'فيروجلوبين ليكويد',en:'Feroglobin Liquid',sub:'iron + minerals + vitamin b complex + zinc',sa:'Iron + Minerals + Vitamin B Complex + زنك',cls:'vit',form:'شراب',pack:'150 مل',price:120},
+{id:'vidrop-2800-i-u-ml-15-ml',b:'فيدروب',en:'Vidrop',sub:'cholecalciferol',sa:'كوليكالسيفيرول',cls:'vit',form:'نقط',str:'2800 I.U./ML',pack:'15 مل',price:26},
+{id:'strepsils-cool-16-tab',b:'ستريبسيلس كول',en:'Strepsils Cool',sub:'amylmetacresol + dichlorophenylcarbinol',sa:'أميل ميتاكريسول + ديكلوروفينيل كاربينول',cls:'throat',form:'أقراص للمص',pack:'16 قرص',price:200},
+{id:'strepsils-honey-lemon-24-tab',b:'ستريبسيلس هوني ليمون',en:'Strepsils Honey & Lemon',sub:'amylmetacresol + dichlorophenylcarbinol',sa:'أميل ميتاكريسول + ديكلوروفينيل كاربينول',cls:'throat',form:'أقراص للمص',pack:'24 قرص',price:200},
+{id:'otrivin-0-05-15-ml',b:'أوتريفين',en:'Otrivin',sub:'xylometazoline',sa:'زيلوميتازولين',cls:'nasal',form:'نقط أنف',str:'0.05%',pack:'15 مل',price:24},
+{id:'otrivin-0-1-15-ml',b:'أوتريفين',en:'Otrivin',sub:'xylometazoline',sa:'زيلوميتازولين',cls:'nasal',form:'نقط أنف',str:'0.1%',pack:'15 مل',price:24},
+{id:'bisolvon-4-mg-5-ml-115-ml',b:'بيسولفون',en:'Bisolvon',sub:'bromhexine',sa:'برومهيكسين',cls:'cough',form:'شراب',str:'4 مجم/5 مل',pack:'115 مل',price:35},
+{id:'bisolvon-8-mg-20-tab',b:'بيسولفون',en:'Bisolvon',sub:'bromhexine',sa:'برومهيكسين',cls:'cough',form:'أقراص',str:'8 مجم',pack:'20 قرص',price:25},
+{id:'mucosol-375-mg-20-cap',b:'موكوسول',en:'Mucosol',sub:'carbocysteine',sa:'Carbocysteine',cls:'cough',form:'كبسولات',str:'375 مجم',pack:'20 كبسولة',price:26},
+{id:'mucosol-250-mg-5-ml-120-ml',b:'موكوسول',en:'Mucosol',sub:'carbocysteine',sa:'Carbocysteine',cls:'cough',form:'شراب',str:'250 مجم/5 مل',pack:'120 مل',price:30},
+{id:'plavix-300-mg-30-tab',b:'بلافيكس',en:'Plavix',sub:'clopidogrel',sa:'كلوبيدوجريل',cls:'blood',form:'أقراص',str:'300 مجم',pack:'30 قرص',price:704,rx:1},
+{id:'plavix-75-mg-28-tab',b:'بلافيكس',en:'Plavix',sub:'clopidogrel',sa:'كلوبيدوجريل',cls:'blood',form:'أقراص',str:'75 مجم',pack:'28 قرص',price:311,rx:1},
+{id:'imodium-instant-2-mg',b:'إموديوم إنستانت أوروديسبيرسيبلي',en:'Imodium Instant',sub:'loperamide',sa:'لوبيراميد',cls:'gi',form:'أقراص',str:'2 مجم',price:80},
+{id:'duphalac-l-667-g-200-ml',b:'دوفالاك',en:'Duphalac /L',sub:'lactulose',sa:'لاكتولوز',cls:'gi',form:'شراب',str:'667 جم',pack:'200 مل',price:143},
+{id:'ors-10-sac',b:'أورس',en:'ORS',sub:'glucose',sa:'Glucose',cls:'gi',form:'أكياس',pack:'10 كيس',price:40},
+{id:'ors-20-sac',b:'أورس',en:'ORS',sub:'glucose',sa:'Glucose',cls:'gi',form:'أكياس',pack:'20 كيس',price:40},
+{id:'declophen-25-mg-20-tab',b:'ديكلوفين',en:'Declophen',sub:'diclofenac',sa:'ديكلوفيناك',cls:'pain',form:'أقراص',str:'25 مجم',pack:'20 قرص',price:12},
+{id:'etoricox-hexal-30-mg-10-tab',b:'إتوريكوكس هيكسال',en:'Etoricox-hexal',sub:'etoricoxib',sa:'إيتوريكوكسيب',cls:'pain',form:'أقراص',str:'30 مجم',pack:'10 قرص',price:32.5},
+{id:'cetal-500-mg-20-tab',b:'سيتال',en:'Cetal',sub:'paracetamol',sa:'باراسيتامول',cls:'pain',form:'أقراص',str:'500 مجم',pack:'20 قرص',price:24},
+{id:'ketofan-50-mg-20-cap',b:'كيتوفان',en:'Ketofan',sub:'ketoprofen',sa:'كيتوبروفين',cls:'pain',form:'كبسولات',str:'50 مجم',pack:'20 كبسولة',price:30},
+{id:'dispercam-10-dispersible-20-mg',b:'ديسبيركام',en:'Dispercam 10 Dispersible',sub:'piroxicam',sa:'بيروكسيكام',cls:'pain',form:'أقراص',str:'20 مجم',price:18},
+{id:'anti-cox-ii-15-mg-20-tab',b:'أنتي كوكس',en:'Anti-cox Ii',sub:'meloxicam',sa:'ميلوكسيكام',cls:'pain',form:'أقراص',str:'15 مجم',pack:'20 قرص',price:36},
+{id:'aspocid-75-mg-20-tab',b:'أسبوسيد',en:'Aspocid',sub:'acetylsalicylic acid',sa:'حمض أسيتيل ساليسيليك',cls:'pain',form:'أقراص',str:'75 مجم',pack:'20 قرص',price:22},
+{id:'celebrex-100-mg-10-cap',b:'سيليبريكس',en:'Celebrex',sub:'celecoxib',sa:'سيليكوكسيب',cls:'pain',form:'كبسولات',str:'100 مجم',pack:'10 كبسولة',price:92},
+{id:'naprofen-250-mg-10-tab',b:'نابروفين',en:'Naprofen',sub:'naproxen',sa:'نابروكسين',cls:'pain',form:'أقراص',str:'250 مجم',pack:'10 قرص',price:3.65},
+{id:'farostan-forte-500-mg-10-tab',b:'فاروستان فورتي',en:'Farostan FORTE',sub:'mefenamic acid',sa:'حمض الميفيناميك',cls:'pain',form:'أقراص',str:'500 مجم',pack:'10 قرص',price:5},
+{id:'contramal-s-r-150-mg-10-tab',b:'كونترامال',en:'Contramal S.R',sub:'tramadol',sa:'ترامادول',cls:'pain',form:'أقراص',str:'150 مجم',pack:'10 قرص',price:31},
+{id:'epifenac-20-e-c-25-mg',b:'إبيفيناك',en:'Epifenac 20 E.c',sub:'diclofenac',sa:'ديكلوفيناك',cls:'pain',form:'أقراص',str:'25 مجم',price:12},
+{id:'winzoxib-120-mg-7-tab',b:'وينزوكسيب',en:'Winzoxib',sub:'etoricoxib',sa:'إيتوريكوكسيب',cls:'pain',form:'أقراص',str:'120 مجم',pack:'7 قرص',price:57},
+{id:'marcofen-400-mg-10-cap',b:'ماركوفين',en:'Marcofen',sub:'ibuprofen',sa:'إيبوبروفين',cls:'pain',form:'كبسولات',str:'400 مجم',pack:'10 كبسولة',price:5.85},
+{id:'augicetamide-250-mg-20-sac',b:'أوجيسيتاميدي',en:'Augicetamide',sub:'paracetamol',sa:'باراسيتامول',cls:'pain',form:'فوار',str:'250 مجم',pack:'20 كيس',price:30},
+{id:'ketolgin-20-e-c-25-mg',b:'كيتولجين',en:'Ketolgin 20 E.c',sub:'ketoprofen',sa:'كيتوبروفين',cls:'pain',form:'أقراص',str:'25 مجم',price:7.5},
+{id:'feldene-10-mg-20-cap',b:'فيلديني',en:'Feldene',sub:'piroxicam',sa:'بيروكسيكام',cls:'pain',form:'كبسولات',str:'10 مجم',pack:'20 كبسولة',price:26.25},
+{id:'medexaflam-7-5-mg-20-tab',b:'ميديكسافلام',en:'Medexaflam',sub:'meloxicam',sa:'ميلوكسيكام',cls:'pain',form:'أقراص',str:'7.5 مجم',pack:'20 قرص',price:21},
+{id:'ezacard-30-e-c-100-mg',b:'إزاكارد',en:'Ezacard 30 E.c',sub:'acetylsalicylic acid',sa:'حمض أسيتيل ساليسيليك',cls:'pain',form:'أقراص',str:'100 مجم',price:51},
+{id:'panadol-extra-optizorb-24-tab',b:'بانادول إكسترا أوبتيزورب',en:'Panadol Extra Optizorb',sub:'caffeine + paracetamol',sa:'كافيين + باراسيتامول',cls:'pain',form:'أقراص',pack:'24 قرص',price:58},
+{id:'rheumamax-100-mg-10-cap',b:'رهيوماماكس',en:'Rheumamax',sub:'celecoxib',sa:'سيليكوكسيب',cls:'pain',form:'كبسولات',str:'100 مجم',pack:'10 كبسولة',price:19.2},
+{id:'naprosyn-500-mg-10-tab',b:'نابروسين',en:'Naprosyn',sub:'naproxen',sa:'نابروكسين',cls:'pain',form:'أقراص',str:'500 مجم',pack:'10 قرص',price:8.05},
+{id:'mafepain-500-mg-10-tab',b:'مافيباين',en:'Mafepain',sub:'mefenamic acid',sa:'حمض الميفيناميك',cls:'pain',form:'أقراص',str:'500 مجم',pack:'10 قرص',price:6},
+{id:'tramal-50-mg-20-cap',b:'ترامال',en:'Tramal',sub:'tramadol',sa:'ترامادول',cls:'pain',form:'كبسولات',str:'50 مجم',pack:'20 كبسولة',price:18},
+{id:'anselacox-30-mg-10-tab',b:'أنسيلاكوكس',en:'Anselacox',sub:'etoricoxib',sa:'إيتوريكوكسيب',cls:'pain',form:'أقراص',str:'30 مجم',pack:'10 قرص',price:39},
+{id:'ibufen-10-soft-gelatin-200-mg',b:'إبوفين سوفت جيلاتين',en:'Ibufen 10 Soft Gelatin',sub:'ibuprofen',sa:'إيبوبروفين',cls:'pain',form:'كبسولات',str:'200 مجم',price:5.5},
+{id:'paragesic-500-mg-20-tab',b:'باراجيسيك',en:'Paragesic',sub:'paracetamol',sa:'باراسيتامول',cls:'pain',form:'أقراص',str:'500 مجم',pack:'20 قرص',price:24},
+{id:'alcofan-50-mg-12-cap',b:'ألكوفان',en:'Alcofan',sub:'ketoprofen',sa:'كيتوبروفين',cls:'pain',form:'كبسولات',str:'50 مجم',pack:'12 كبسولة',price:18},
+{id:'inflacam-20-mg-10-cap',b:'إنفلاكام',en:'Inflacam',sub:'piroxicam',sa:'بيروكسيكام',cls:'pain',form:'كبسولات',str:'20 مجم',pack:'10 كبسولة',price:15},
+{id:'melocam-7-5-mg-20-tab',b:'ميلوكام',en:'Melocam',sub:'meloxicam',sa:'ميلوكسيكام',cls:'pain',form:'أقراص',str:'7.5 مجم',pack:'20 قرص',price:17},
+{id:'aggrex-75-mg-60-tab',b:'أججريكس',en:'Aggrex',sub:'acetylsalicylic acid',sa:'حمض أسيتيل ساليسيليك',cls:'pain',form:'أقراص',str:'75 مجم',pack:'60 قرص',price:33},
+{id:'abimol-extra-20-tab',b:'أبيمول إكسترا',en:'Abimol Extra',sub:'caffeine + paracetamol',sa:'كافيين + باراسيتامول',cls:'pain',form:'أقراص',pack:'20 قرص',price:28},
+{id:'celeborg-100-mg-10-cap',b:'سيليبورج',en:'Celeborg',sub:'celecoxib',sa:'سيليكوكسيب',cls:'pain',form:'كبسولات',str:'100 مجم',pack:'10 كبسولة',price:29},
+{id:'myoprox-250-mg-20-tab',b:'ميوبروكس',en:'Myoprox',sub:'naproxen',sa:'نابروكسين',cls:'pain',form:'أقراص',str:'250 مجم',pack:'20 قرص',price:11},
+{id:'dolo-d-20-tab',b:'دولو',en:'Dolo-d',sub:'ibuprofen + pseudoephedrine',sa:'إيبوبروفين + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:38},
+{id:'adol-sinus-24-cap',b:'أدول سينوس كابليتس',en:'Adol Sinus',sub:'paracetamol + pseudoephedrine',sa:'باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'24 كبسولة',price:40},
+{id:'advipro-cough-cold-120-ml',b:'أدفيبرو كوغ كولد',en:'Advipro Cough & Cold',sub:'chlorpheniramine + dextromethorphan + paracetamol + pseudoephedrine',sa:'كلورفينيرامين + ديكستروميثورفان + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'شراب',pack:'120 مل',price:7},
+{id:'cold-control-20-tab',b:'كولد كونترول',en:'Cold Control',sub:'diphenhydramine + paracetamol',sa:'ديفينهيدرامين + باراسيتامول',cls:'cold',form:'أقراص',pack:'20 قرص',price:32},
+{id:'expectoflu-20-cap',b:'إكسبيكتوفلو',en:'Expectoflu',sub:'guaifenesin + paracetamol + phenylepherine',sa:'جوايفينيسين + باراسيتامول + فينيل إيفرين',cls:'cold',form:'كبسولات',pack:'20 كبسولة',price:46},
+{id:'coldact-16-cap',b:'كولداكت',en:'Coldact',sub:'caffeine + chlorpheniramine + paracetamol + pseudoephedrine',sa:'كافيين + كلورفينيرامين + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'كبسولات',pack:'16 كبسولة',price:6},
+{id:'ascozental-ranules-for-6-g',b:'أسكوزينتال ساتشيتس',en:'Ascozental Ranules For',sub:'paracetamol + vitamin c',sa:'باراسيتامول + فيتامين سي',cls:'cold',form:'فوار',str:'6 جم',price:24},
+{id:'cetacongest-10-pwd-for',b:'سيتاكونجيست',en:'Cetacongest 10 PWD. For',sub:'paracetamol + phenylepherine',sa:'باراسيتامول + فينيل إيفرين',cls:'cold',form:'فوار',price:34},
+{id:'atshi-10-tab',b:'أتشي',en:'Atshi',sub:'loratadine + paracetamol + pseudoephedrine',sa:'لوراتادين + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'10 قرص',price:26},
+{id:'calmalgine-10-tab',b:'كالمالجيني',en:'Calmalgine',sub:'chlorpheniramine + paracetamol + phenylephrine',sa:'كلورفينيرامين + باراسيتامول + فينيل إيفرين',cls:'cold',form:'أقراص',pack:'10 قرص',price:3.65},
+{id:'ephricetamol-10-cap',b:'إفريسيتامول',en:'Ephricetamol',sub:'caffeine + paracetamol + phenylephrine',sa:'كافيين + باراسيتامول + فينيل إيفرين',cls:'cold',form:'كبسولات',pack:'10 كبسولة',price:8.5},
+{id:'fever-n-flu-20-tab',b:'فيفير فلو',en:'Fever N Flu',sub:'chlorpheniramine + paracetamol + pseudoephedrine',sa:'كلورفينيرامين + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:9.5},
+{id:'brufen-flu-10-tab',b:'بروفين فلو',en:'Brufen Flu',sub:'ibuprofen + pseudoephedrine',sa:'إيبوبروفين + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'10 قرص',price:19},
+{id:'cetal-sinus-20-cap',b:'سيتال سينوس كابليتس',en:'Cetal Sinus',sub:'paracetamol + pseudoephedrine',sa:'باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 كبسولة',price:36},
+{id:'cold-stop-120-ml',b:'كولد ستوب',en:'Cold Stop',sub:'chlorpheniramine + dextromethorphan + paracetamol + pseudoephedrine',sa:'كلورفينيرامين + ديكستروميثورفان + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'شراب',pack:'120 مل',price:7},
+{id:'awadist-plus-20-tab',b:'أواديست بلوس',en:'Awadist PLUS',sub:'diphenhydramine + paracetamol',sa:'ديفينهيدرامين + باراسيتامول',cls:'cold',form:'أقراص',pack:'20 قرص',price:56},
+{id:'guamusin-12-sac',b:'جواموسين',en:'Guamusin',sub:'guaifenesin + paracetamol + phenylepherine',sa:'جوايفينيسين + باراسيتامول + فينيل إيفرين',cls:'cold',form:'فوار',pack:'12 كيس',price:90},
+{id:'flu-cut-n-20-tab',b:'فلو كوت',en:'Flu Cut N',sub:'caffeine + chlorpheniramine + paracetamol + pseudoephedrine',sa:'كافيين + كلورفينيرامين + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:13.5},
+{id:'cevamol',b:'سيفامول إفف ساتشيتس',en:'Cevamol',sub:'paracetamol + vitamin c',sa:'باراسيتامول + فيتامين سي',cls:'cold',form:'فوار',price:27},
+{id:'linkocetamol-10-pwd-for',b:'لينكوسيتامول',en:'Linkocetamol 10 PWD. For',sub:'paracetamol + phenylepherine',sa:'باراسيتامول + فينيل إيفرين',cls:'cold',form:'فوار',price:25},
+{id:'awadist-cold-flu-day-20-tab',b:'أواديست كولد فلو داي',en:'Awadist Cold & Flu Day',sub:'loratadine + paracetamol + pseudoephedrine',sa:'لوراتادين + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:38},
+{id:'flurest-n-20-tab',b:'فلوريست',en:'Flurest N',sub:'chlorpheniramine + paracetamol + phenylephrine',sa:'كلورفينيرامين + باراسيتامول + فينيل إيفرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:32},
+{id:'noflu-20-tab',b:'نوفلو',en:'Noflu',sub:'chlorpheniramine + paracetamol + pseudoephedrine',sa:'كلورفينيرامين + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:36},
+{id:'brufen-cold-20-tab',b:'بروفين كولد',en:'Brufen Cold',sub:'ibuprofen + pseudoephedrine',sa:'إيبوبروفين + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:54},
+{id:'paramol-plus-20-tab',b:'بارامول بلوس',en:'Paramol PLUS',sub:'paracetamol + pseudoephedrine',sa:'باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:44},
+{id:'expaintech-pm-20-tab',b:'إكسباينتيتش بم',en:'Expaintech-pm',sub:'diphenhydramine + paracetamol',sa:'ديفينهيدرامين + باراسيتامول',cls:'cold',form:'أقراص',pack:'20 قرص',price:46},
+{id:'stopadol-cold-flu-20-cap',b:'ستوبادول كولد فلو',en:'Stopadol Cold & Flu',sub:'guaifenesin + paracetamol + phenylepherine',sa:'جوايفينيسين + باراسيتامول + فينيل إيفرين',cls:'cold',form:'كبسولات',pack:'20 كبسولة',price:50},
+{id:'nova-c-n-20-tab',b:'نوفا',en:'Nova-c-n',sub:'caffeine + chlorpheniramine + paracetamol + pseudoephedrine',sa:'كافيين + كلورفينيرامين + باراسيتامول + سودوإيفيدرين',cls:'cold',form:'أقراص',pack:'20 قرص',price:43},
+{id:'rotahelex-30-ml',b:'روتاهيليكس',en:'Rotahelex',sub:'ivy leaves',sa:'خلاصة اللبلاب',cls:'cough',form:'نقط',pack:'30 مل',price:70},
+{id:'cortopect-60-ml',b:'كورتوبيكت',en:'Cortopect',sub:'acetylcysteine',sa:'أسيتيل سيستين',cls:'cough',form:'شراب',pack:'60 مل',price:49.9},
+{id:'mucosin-7-5-mg-ml-15-ml',b:'موكوسين',en:'Mucosin',sub:'ambroxol',sa:'أمبروكسول',cls:'cough',form:'نقط',str:'7.5 مجم/مل',pack:'15 مل',price:10},
+{id:'oxeladine-0-2-120-ml',b:'أوكسيلاديني',en:'Oxeladine',sub:'oxeladin',sa:'أوكسيلادين',cls:'cough',form:'شراب',str:'0.2%',pack:'120 مل',price:5.5},
+{id:'antitussin-120-ml',b:'أنتيتوسسين',en:'Antitussin',sub:'dextromethorphan + guaifenesin',sa:'ديكستروميثورفان + جوايفينيسين',cls:'cough',form:'شراب',pack:'120 مل',price:29},
+{id:'exe-top-120-ml',b:'إكسي توب',en:'Exe Top',sub:'guaifenesin + oxomemazine + paracetamol',sa:'جوايفينيسين + أوكسوميمازين + باراسيتامول',cls:'cough',form:'شراب',pack:'120 مل',price:9},
+{id:'notussil-20-mg-5-ml-120-ml',b:'نوتوسسيل',en:'Notussil',sub:'cloperastine',sa:'كلوبيراستين',cls:'cough',form:'شراب',str:'20 مجم/5 مل',pack:'120 مل',price:71},
+{id:'tussistop-30-mg-5-ml-100-ml',b:'توسسيستوب',en:'Tussistop',sub:'levodropropizine',sa:'ليفودروبروبيزين',cls:'cough',form:'شراب',str:'30 مجم/5 مل',pack:'100 مل',price:49},
+{id:'codiphan-10-mg-5-ml-120-ml',b:'كوديفان',en:'Codiphan',sub:'dextromethorphan',sa:'ديكستروميثورفان',cls:'cough',form:'شراب',str:'10 مجم/5 مل',pack:'120 مل',price:10},
+{id:'expectasolvin-20-ext-rel-600-mg',b:'إكسبيكتاسولفين إكست',en:'Expectasolvin 20 Ext. Rel',sub:'guaifenesin',sa:'جوايفينيسين',cls:'cough',form:'أقراص',str:'600 مجم',price:62},
+{id:'cough-cut-7-5-mg-5-ml-100-ml',b:'كوغ كوت',en:'Cough Cut',sub:'butamirate',sa:'بوتاميرات',cls:'cough',form:'شراب',str:'7.5 مجم/5 مل',pack:'100 مل',price:17.5},
+{id:'oplex-mono-125-ml',b:'أوبليكس مونو',en:'Oplex Mono',sub:'oxomemazine',sa:'أوكسوميمازين',cls:'cough',form:'شراب',pack:'125 مل',price:30},
+{id:'advohelix-120-ml',b:'أدفوهيليكس',en:'Advohelix',sub:'ivy leaves',sa:'خلاصة اللبلاب',cls:'cough',form:'شراب',pack:'120 مل',price:70},
+{id:'acenewrax-600-mg-10-sac',b:'أسينيوراكس',en:'Acenewrax',sub:'acetylcysteine',sa:'أسيتيل سيستين',cls:'cough',form:'فوار',str:'600 مجم',pack:'10 كيس',price:44},
+{id:'mucosolvan-15-mg-5-ml-100-ml',b:'موكوسولفان',en:'Mucosolvan',sub:'ambroxol',sa:'أمبروكسول',cls:'cough',form:'شراب',str:'15 مجم/5 مل',pack:'100 مل',price:8},
+{id:'bromhexine-8-mg-20-tab',b:'برومهيكسيني',en:'Bromhexine',sub:'bromhexine',sa:'برومهيكسين',cls:'cough',form:'أقراص',str:'8 مجم',pack:'20 قرص',price:9},
+{id:'paxeladine-0-2-125-ml',b:'باكسيلاديني',en:'Paxeladine',sub:'oxeladin',sa:'أوكسيلادين',cls:'cough',form:'شراب',str:'0.2%',pack:'125 مل',price:7},
+{id:'bronchotec-120-ml',b:'برونتشوتيك',en:'Bronchotec',sub:'dextromethorphan + guaifenesin',sa:'ديكستروميثورفان + جوايفينيسين',cls:'cough',form:'شراب',pack:'120 مل',price:13},
+{id:'hilexil-125-ml',b:'هيليكسيل',en:'Hilexil',sub:'guaifenesin + oxomemazine + paracetamol',sa:'جوايفينيسين + أوكسوميمازين + باراسيتامول',cls:'cough',form:'شراب',pack:'125 مل',price:7},
+{id:'qulaperafen-20-mg-5-ml-100-ml',b:'كولابيرافين',en:'Qulaperafen',sub:'cloperastine',sa:'كلوبيراستين',cls:'cough',form:'شراب',str:'20 مجم/5 مل',pack:'100 مل',price:79},
+{id:'globaprop-30-mg-5-ml-120-ml',b:'جلوبابروب',en:'Globaprop',sub:'levodropropizine',sa:'ليفودروبروبيزين',cls:'cough',form:'شراب',str:'30 مجم/5 مل',pack:'120 مل',price:46},
+{id:'tussilar-10-mg-20-tab',b:'توسسيلار',en:'Tussilar',sub:'dextromethorphan',sa:'ديكستروميثورفان',cls:'cough',form:'أقراص',str:'10 مجم',pack:'20 قرص',price:2.85},
+{id:'expectinex-20-ext-rel-600-mg',b:'إكسبيكتينيكس إكست',en:'Expectinex 20 Ext. Rel',sub:'guaifenesin',sa:'جوايفينيسين',cls:'cough',form:'أقراص',str:'600 مجم',price:26},
+{id:'sinecod-0-15-100-ml',b:'سينيكود',en:'Sinecod',sub:'butamirate',sa:'بوتاميرات',cls:'cough',form:'شراب',str:'0.15%',pack:'100 مل',price:13.5},
+{id:'biorelixit-120-ml',b:'بيوريليكسيت',en:'Biorelixit',sub:'ivy leaves',sa:'خلاصة اللبلاب',cls:'cough',form:'شراب',pack:'120 مل',price:15},
+{id:'acetylcistein-200-mg-10-sac',b:'أسيتيلسيستاين',en:'Acetylcistein',sub:'acetylcysteine',sa:'أسيتيل سيستين',cls:'cough',form:'فوار',str:'200 مجم',pack:'10 كيس',price:55},
+{id:'bronchopro-7-5-mg-ml-30-ml',b:'برونتشوبرو',en:'Bronchopro',sub:'ambroxol',sa:'أمبروكسول',cls:'cough',form:'نقط',str:'7.5 مجم/مل',pack:'30 مل',price:29},
+{id:'solvin-8-mg-20-tab',b:'سولفين',en:'Solvin',sub:'bromhexine',sa:'برومهيكسين',cls:'cough',form:'أقراص',str:'8 مجم',pack:'20 قرص',price:7},
+{id:'oxelacure-0-2-125-ml',b:'أوكسيلاكوري',en:'Oxelacure',sub:'oxeladin',sa:'أوكسيلادين',cls:'cough',form:'شراب',str:'0.2%',pack:'125 مل',price:6},
+{id:'guaiadesca-120-ml',b:'جواياديسكا',en:'Guaiadesca',sub:'dextromethorphan + guaifenesin',sa:'ديكستروميثورفان + جوايفينيسين',cls:'cough',form:'شراب',pack:'120 مل',price:33},
+{id:'oplex-n-plus-10-supp',b:'أوبليكس بلوس',en:'Oplex-n PLUS',sub:'guaifenesin + oxomemazine + paracetamol',sa:'جوايفينيسين + أوكسوميمازين + باراسيتامول',cls:'cough',form:'لبوس',pack:'10 لبوسة',price:32},
+{id:'rastiglo-10-mg-30-tab',b:'راستيجلو',en:'Rastiglo',sub:'cloperastine',sa:'كلوبيراستين',cls:'cough',form:'أقراص',str:'10 مجم',pack:'30 قرص',price:69},
+{id:'omegacough-30-mg-5-ml-120-ml',b:'أوميجاكوغ',en:'Omegacough',sub:'levodropropizine',sa:'ليفودروبروبيزين',cls:'cough',form:'شراب',str:'30 مجم/5 مل',pack:'120 مل',price:59},
+{id:'tussilar-m-10-mg-ml-15-ml',b:'توسسيلار',en:'Tussilar-m',sub:'dextromethorphan',sa:'ديكستروميثورفان',cls:'cough',form:'نقط',str:'10 مجم/مل',pack:'15 مل',price:11},
+{id:'strepsils-lemon-sugar-free-16-tab',b:'ستريبسيلس ليمون سوجار فري',en:'Strepsils Lemon Sugar Free',sub:'amylmetacresol + dichlorophenylcarbinol',sa:'أميل ميتاكريسول + ديكلوروفينيل كاربينول',cls:'throat',form:'أقراص للمص',pack:'16 قرص',price:200},
+{id:'strepsils-orange-with-vitamin-c-24-tab',b:'ستريبسيلس أورانجي ويث فيتامين',en:'Strepsils Orange With Vitamin C',sub:'amylmetacresol + dichlorophenylcarbinol',sa:'أميل ميتاكريسول + ديكلوروفينيل كاربينول',cls:'throat',form:'أقراص للمص',pack:'24 قرص',price:200},
+{id:'bradozen-0-5-mg-20-tab',b:'برادوزين',en:'Bradozen',sub:'domiphen',sa:'دوميفين',cls:'throat',form:'أقراص للمص',str:'0.5 مجم',pack:'20 قرص',price:34},
+{id:'larypro-20-tab',b:'لاريبرو',en:'Larypro',sub:'dequalinium + lysozyme',sa:'Dequalinium + Lysozyme',cls:'throat',form:'أقراص للمص',pack:'20 قرص',price:44},
+{id:'candy-vitmin-d3-30-pieces',b:'كاندي فيتمين بيسيس',en:'Candy - Vitmin D3 30 Pieces',sub:'cholecalciferol',sa:'كوليكالسيفيرول',cls:'throat',form:'أقراص',price:59},
+{id:'iliadin-0-05-10-ml',b:'إليادين',en:'Iliadin',sub:'oxymetazoline',sa:'أوكسيميتازولين',cls:'nasal',form:'نقط أنف',str:'0.05%',pack:'10 مل',price:3.35},
+{id:'balkis-0-05-10-ml',b:'بالكيس',en:'Balkis',sub:'xylometazoline',sa:'زيلوميتازولين',cls:'nasal',form:'نقط أنف',str:'0.05%',pack:'10 مل',price:3.5},
+{id:'oxymet-0-025-15-ml',b:'أوكسيميت بايد',en:'Oxymet',sub:'oxymetazoline',sa:'أوكسيميتازولين',cls:'nasal',form:'نقط أنف',str:'0.025%',pack:'15 مل',price:15},
+{id:'nasostop-0-05-15-ml',b:'ناسوستوب',en:'Nasostop',sub:'xylometazoline',sa:'زيلوميتازولين',cls:'nasal',form:'نقط أنف',str:'0.05%',pack:'15 مل',price:18},
+{id:'adofrinaz-0-05-20-ml',b:'أدوفريناز',en:'Adofrinaz',sub:'oxymetazoline',sa:'أوكسيميتازولين',cls:'nasal',form:'نقط أنف',str:'0.05%',pack:'20 مل',price:24},
+{id:'alertam-60-mg-20-tab',b:'أليرتام',en:'Alertam',sub:'fexofenadine',sa:'فيكسوفينادين',cls:'allergy',form:'أقراص',str:'60 مجم',pack:'20 قرص',price:12},
+{id:'delarex-5-mg-20-tab',b:'ديلاريكس',en:'Delarex',sub:'desloratadine',sa:'ديسلوراتادين',cls:'allergy',form:'أقراص',str:'5 مجم',pack:'20 قرص',price:48},
+{id:'levcet-20-orodissolvable-5-mg',b:'ليفسيت أوروديسسولفابلي',en:'Levcet 20 Orodissolvable',sub:'levocetirizine',sa:'ليفوسيتريزين',cls:'allergy',form:'أقراص',str:'5 مجم',price:85},
+{id:'alerid-10-mg-30-tab',b:'أليريد',en:'Alerid',sub:'cetirizine',sa:'سيتريزين',cls:'allergy',form:'أقراص',str:'10 مجم',pack:'30 قرص',price:93},
+{id:'lorano-10-mg-20-tab',b:'لورانو',en:'Lorano',sub:'loratadine',sa:'لوراتادين',cls:'allergy',form:'أقراص',str:'10 مجم',pack:'20 قرص',price:23},
+{id:'zedotefen-1-mg-20-tab',b:'زيدوتيفين',en:'Zedotefen',sub:'ketotifen',sa:'كيتوتيفين',cls:'allergy',form:'أقراص',str:'1 مجم',pack:'20 قرص',price:9},
+{id:'alergoliber-10-mg-20-tab',b:'أليرجوليبير',en:'Alergoliber',sub:'rupatadine',sa:'روباتادين',cls:'allergy',form:'أقراص',str:'10 مجم',pack:'20 قرص',price:60},
+{id:'allergyl-4-mg-20-tab',b:'ألليرجيل',en:'Allergyl',sub:'chlorpheniramine',sa:'كلورفينيرامين',cls:'allergy',form:'أقراص',str:'4 مجم',pack:'20 قرص',price:13},
+{id:'bilastigec-20-mg-20-tab',b:'بيلاستيجيك',en:'Bilastigec',sub:'bilastine',sa:'بيلاستين',cls:'allergy',form:'أقراص',str:'20 مجم',pack:'20 قرص',price:70},
+{id:'nerhacomine-12-5-mg',b:'نيرهاكوميني أوروديسبيرسيبلي',en:'Nerhacomine',sub:'diphenhydramine',sa:'ديفينهيدرامين',cls:'allergy',form:'أقراص',str:'12.5 مجم',price:35},
+{id:'allerfen-60-mg-30-tab',b:'ألليرفين',en:'Allerfen',sub:'fexofenadine',sa:'فيكسوفينادين',cls:'allergy',form:'أقراص',str:'60 مجم',pack:'30 قرص',price:42},
+{id:'alergaway-20-disinteg-5-mg',b:'أليرجاواي ديسينتيج',en:'Alergaway 20 Disinteg',sub:'desloratadine',sa:'ديسلوراتادين',cls:'allergy',form:'أقراص',str:'5 مجم',price:36},
+{id:'levohistam-5-mg-30-tab',b:'ليفوهيستام',en:'Levohistam',sub:'levocetirizine',sa:'ليفوسيتريزين',cls:'allergy',form:'أقراص',str:'5 مجم',pack:'30 قرص',price:117},
+{id:'allergiraz-30-disintegrating-10-mg',b:'ألليرجيراز ديسينتيجراتينج',en:'Allergiraz 30 Disintegrating',sub:'loratadine',sa:'لوراتادين',cls:'allergy',form:'أقراص',str:'10 مجم',price:31.5},
+{id:'ketoti-pharco-1-mg-20-tab',b:'كيتوتي فاركو',en:'Ketoti Pharco',sub:'ketotifen',sa:'كيتوتيفين',cls:'allergy',form:'أقراص',str:'1 مجم',pack:'20 قرص',price:16},
+{id:'hisatrup-10-mg-30-tab',b:'هيساتروب',en:'Hisatrup',sub:'rupatadine',sa:'روباتادين',cls:'allergy',form:'أقراص',str:'10 مجم',pack:'30 قرص',price:99},
+{id:'anallerge-4-mg-60-tab',b:'أنالليرجي',en:'Anallerge',sub:'chlorpheniramine',sa:'كلورفينيرامين',cls:'allergy',form:'أقراص',str:'4 مجم',pack:'60 قرص',price:30},
+{id:'bilastomed-20-mg-30-tab',b:'بيلاستوميد',en:'Bilastomed',sub:'bilastine',sa:'بيلاستين',cls:'allergy',form:'أقراص',str:'20 مجم',pack:'30 قرص',price:101},
+{id:'sultan-50-mg-20-cap',b:'سولتان',en:'Sultan',sub:'diphenhydramine',sa:'ديفينهيدرامين',cls:'allergy',form:'كبسولات',str:'50 مجم',pack:'20 كبسولة',price:5},
+{id:'esmorap-20-mg-14-cap',b:'إسموراب',en:'Esmorap',sub:'esomeprazole',sa:'إيزوميبرازول',cls:'gi',form:'كبسولات',str:'20 مجم',pack:'14 كبسولة',price:76},
+{id:'risek-10-mg-7-cap',b:'ريسيك',en:'Risek',sub:'omeprazole',sa:'أوميبرازول',cls:'gi',form:'كبسولات',str:'10 مجم',pack:'7 كبسولة',price:13.2},
+{id:'pantonap-20-mg-20-tab',b:'بانتوناب',en:'Pantonap',sub:'pantoprazole',sa:'بانتوبرازول',cls:'gi',form:'أقراص',str:'20 مجم',pack:'20 قرص',price:85},
+{id:'dia-furyl-100-mg-20-cap',b:'ديا فوريل',en:'Dia-furyl',sub:'nifuroxazide',sa:'نيفوروكسازيد',cls:'gi',form:'كبسولات',str:'100 مجم',pack:'20 كبسولة',price:9},
+{id:'dompidone-10-mg-30-tab',b:'دومبيدوني',en:'Dompidone',sub:'domperidone',sa:'دومبيريدون',cls:'gi',form:'أقراص',str:'10 مجم',pack:'30 قرص',price:17.25},
+{id:'bepra-20-mg-14-tab',b:'بيبرا',en:'Bepra',sub:'rabeprazole',sa:'رابيبرازول',cls:'gi',form:'أقراص',str:'20 مجم',pack:'14 قرص',price:103},
+{id:'zallanz-20-delayed-rel-30-mg',b:'زاللانز ديلاييد',en:'Zallanz 20 Delayed Rel',sub:'lansoprazole',sa:'لانسوبرازول',cls:'gi',form:'كبسولات',str:'30 مجم',price:60},
+{id:'coloverin-200-mg-30-cap',b:'كولوفيرين',en:'Coloverin',sub:'mebeverine',sa:'ميبيفيرين',cls:'gi',form:'كبسولات',str:'200 مجم',pack:'30 كبسولة',price:63},
+{id:'lactoline-50-200-ml',b:'لاكتوليني',en:'Lactoline',sub:'lactulose',sa:'لاكتولوز',cls:'gi',form:'شراب',str:'50%',pack:'200 مل',price:9.25},
+{id:'simethicone-30-u-s-p-xxii-80-mg',b:'سيميثيكوني كسكسي',en:'Simethicone 30 .u.s.p.xxii',sub:'simethicone',sa:'سيميثيكون',cls:'gi',form:'أقراص',str:'80 مجم',price:5.75},
+{id:'abilaxine-5-mg-20-tab',b:'أبيلاكسيني كواتيد',en:'Abilaxine',sub:'bisacodyl',sa:'بيساكوديل',cls:'gi',form:'أقراص',str:'5 مجم',pack:'20 قرص',price:4.5},
+{id:'farcorelaxin-1-mg-ml-120-ml',b:'فاركوريلاكسين',en:'Farcorelaxin',sub:'hyoscin-n-butylbromid',sa:'هيوسين بيوتيل بروميد',cls:'gi',form:'شراب',str:'1 مجم/مل',pack:'120 مل',price:4.5},
+{id:'visceralgine-50-mg-20-tab',b:'فيسسيرالجيني',en:'Visceralgine',sub:'tiemonium methylsulphate',sa:'تيمونيوم ميثيل سلفات',cls:'gi',form:'أقراص',str:'50 مجم',pack:'20 قرص',price:42},
+{id:'glycerin',b:'جليسيرين أدولت',en:'Glycerin',sub:'glycerin',sa:'جليسرين',cls:'gi',form:'لبوس',price:11},
+{id:'smecta-20-60-ml',b:'سميكتا',en:'Smecta',sub:'dioctahedral smectite',sa:'سمكتيت',cls:'gi',form:'شراب',str:'20%',pack:'60 مل',price:7},
+{id:'acetorphan-10-mg',b:'أسيتورفان إنفانت ساتشيتس',en:'Acetorphan',sub:'racecadotril',sa:'راسيكادوتريل',cls:'gi',form:'فوار',str:'10 مجم',price:5},
+{id:'egycusate-12-5-mg-5-ml-100-ml',b:'إجيكوساتي',en:'Egycusate',sub:'docusate',sa:'دوكوسات',cls:'gi',form:'شراب',str:'12.5 مجم/5 مل',pack:'100 مل',price:16},
+{id:'acicone-720-mg',b:'أسيكوني تشيو',en:'Acicone',sub:'magaldrate',sa:'ماجالدرات',cls:'gi',form:'أقراص',str:'720 مجم',price:28.5},
+{id:'stoprrhea-2-mg',b:'ستوبررهيا أوروديسبيرسيبلي',en:'Stoprrhea',sub:'loperamide',sa:'لوبيراميد',cls:'gi',form:'أقراص',str:'2 مجم',price:10},
+{id:'acicone-s-720-25-mg',b:'أسيكوني',en:'Acicone-s',sub:'magaldrate + simethicone',sa:'ماجالدرات + سيميثيكون',cls:'gi',form:'أقراص',str:'720/25 مجم',price:25},
+{id:'marcotravin-60-mg-30-cap',b:'ماركوترافين',en:'Marcotravin',sub:'alverine',sa:'ألڤيرين',cls:'gi',form:'كبسولات',str:'60 مجم',pack:'30 كبسولة',price:40.5},
+{id:'maalox-plus-180-ml',b:'مالوكس بلوس',en:'Maalox PLUS',sub:'aluminium hydroxide + magnesium hydroxide + simethicone',sa:'هيدروكسيد الألومنيوم + هيدروكسيد الماغنسيوم + سيميثيكون',cls:'gi',form:'شراب',pack:'180 مل',price:76},
+{id:'movicol-20-sac',b:'موفيكول',en:'Movicol',sub:'macrogol 3350',sa:'ماكروجول 3350',cls:'gi',form:'فوار',pack:'20 كيس',price:273},
+{id:'do-spa-40-mg-20-tab',b:'دو سبا',en:'Do-spa',sub:'drotaverine',sa:'دروتافيرين',cls:'gi',form:'أقراص',str:'40 مجم',pack:'20 قرص',price:6},
+{id:'dramenex-50-mg-20-tab',b:'درامينيكس',en:'Dramenex',sub:'dimenhydrinate',sa:'دايمنهيدرينات',cls:'gi',form:'أقراص',str:'50 مجم',pack:'20 قرص',price:28},
+{id:'nexicure-20-mg-14-tab',b:'نيكسيكوري',en:'Nexicure',sub:'esomeprazole',sa:'إيزوميبرازول',cls:'gi',form:'أقراص',str:'20 مجم',pack:'14 قرص',price:64},
+{id:'downoprazol-pd-for-20-1680-mg-7-sac',b:'دوونوبرازول',en:'Downoprazol PD. For',sub:'omeprazole',sa:'أوميبرازول',cls:'gi',form:'أكياس',str:'20/1680 مجم',pack:'7 كيس',price:35},
+{id:'zurcal-20-mg',b:'زوركال جاسترو ريسيستانت',en:'Zurcal',sub:'pantoprazole',sa:'بانتوبرازول',cls:'gi',form:'أقراص',str:'20 مجم',price:81},
+{id:'furfuril-200-mg-12-cap',b:'فورفوريل',en:'Furfuril',sub:'nifuroxazide',sa:'نيفوروكسازيد',cls:'gi',form:'كبسولات',str:'200 مجم',pack:'12 كبسولة',price:5.25},
+{id:'gastromotil-10-mg-20-tab',b:'جاستروموتيل',en:'Gastromotil',sub:'domperidone',sa:'دومبيريدون',cls:'gi',form:'أقراص',str:'10 مجم',pack:'20 قرص',price:26},
+{id:'pariet-10-mg-14-tab',b:'باريت',en:'Pariet',sub:'rabeprazole',sa:'رابيبرازول',cls:'gi',form:'أقراص',str:'10 مجم',pack:'14 قرص',price:75},
+{id:'gastrocure-30-mg-10-cap',b:'جاستروكوري',en:'Gastrocure',sub:'lansoprazole',sa:'لانسوبرازول',cls:'gi',form:'كبسولات',str:'30 مجم',pack:'10 كبسولة',price:33.6},
+{id:'mepacolon-135-mg-20-tab',b:'ميباكولون',en:'Mepacolon',sub:'mebeverine',sa:'ميبيفيرين',cls:'gi',form:'أقراص',str:'135 مجم',pack:'20 قرص',price:54},
+{id:'laxolac-5ml-3-35-g-300-ml',b:'لاكسولاك',en:'Laxolac /5ML',sub:'lactulose',sa:'لاكتولوز',cls:'gi',form:'شراب',str:'3.35 جم',pack:'300 مل',price:40},
+{id:'simethicone-mup-emulsion-2-30-ml',b:'سيميثيكوني موب',en:'Simethicone-mup Emulsion',sub:'simethicone',sa:'سيميثيكون',cls:'gi',form:'نقط',str:'2%',pack:'30 مل',price:27},
+{id:'famotak-20-mg-20-tab',b:'فاموتاك',en:'Famotak',sub:'famotidine',sa:'فاموتيدين',cls:'gi',form:'أقراص',str:'20 مجم',pack:'20 قرص',price:28},
+{id:'bisadyl-30-e-c-5-mg',b:'بيساديل',en:'Bisadyl 30 E.c',sub:'bisacodyl',sa:'بيساكوديل',cls:'gi',form:'أقراص',str:'5 مجم',price:28.5},
+{id:'spasmocin-10-mg-20-tab',b:'سباسموسين',en:'Spasmocin',sub:'hyoscin-n-butylbromid',sa:'هيوسين بيوتيل بروميد',cls:'gi',form:'أقراص',str:'10 مجم',pack:'20 قرص',price:34},
+{id:'spasmofree-50-mg-20-tab',b:'سباسموفري',en:'Spasmofree',sub:'tiemonium methylsulphate',sa:'تيمونيوم ميثيل سلفات',cls:'gi',form:'أقراص',str:'50 مجم',pack:'20 قرص',price:42},
+{id:'kly-lubricating-jelly-42-g',b:'كلي لوبريكاتينج جيللي',en:'Kly Lubricating Jelly',sub:'glycerin',sa:'جليسرين',cls:'gi',form:'كريم',pack:'42 جم',price:295},
+{id:'diasmect-3-g-10-sac',b:'دياسميكت',en:'Diasmect',sub:'dioctahedral smectite',sa:'سمكتيت',cls:'gi',form:'فوار',str:'3 جم',pack:'10 كيس',price:21},
+{id:'acetorphan-children-30-mg',b:'أسيتورفان تشيلدرين',en:'Acetorphan Children',sub:'racecadotril',sa:'راسيكادوتريل',cls:'gi',form:'أكياس',str:'30 مجم',price:10},
+{id:'docusate-sodium-10-s-g-100-mg',b:'دوكوساتي سوديوم',en:'Docusate Sodium 10 S.G',sub:'docusate',sa:'دوكوسات',cls:'gi',form:'كبسولات',str:'100 مجم',price:9},
+{id:'augmentin-2',b:'أوجمنتين',en:'Augmentin',sub:'amoxicillin + clavulanic acid',sa:'أموكسيسيلين + كلافولانيك',cls:'abx',form:'أقراص',str:'375 مجم',pack:'10 قرص',price:36.8,rx:1},
+{id:'zithrodose-500-mg-5-cap',b:'زيثرودوسي',en:'Zithrodose',sub:'azithromycin',sa:'أزيثرومايسين',cls:'abx',form:'كبسولات',str:'500 مجم',pack:'5 كبسولة',price:79,rx:1},
+{id:'kevork-500-mg-5-tab',b:'كيفورك',en:'Kevork',sub:'levofloxacin',sa:'ليفوفلوكساسين',cls:'abx',form:'أقراص',str:'500 مجم',pack:'5 قرص',price:35,rx:1},
+{id:'ciprobay-250-mg-10-tab',b:'سيبروباي',en:'Ciprobay',sub:'ciprofloxacin',sa:'سيبروفلوكساسين',cls:'abx',form:'أقراص',str:'250 مجم',pack:'10 قرص',price:47,rx:1},
+{id:'hiconcil-250-mg-12-cap',b:'هيكونسيل',en:'Hiconcil',sub:'amoxicillin',sa:'أموكسيسيلين',cls:'abx',form:'كبسولات',str:'250 مجم',pack:'12 كبسولة',price:6.5,rx:1},
+{id:'dinar-300-mg-10-cap',b:'دينار',en:'Dinar',sub:'cefdinir',sa:'سيفدينير',cls:'abx',form:'كبسولات',str:'300 مجم',pack:'10 كبسولة',price:69,rx:1},
+{id:'infectocure-125-mg-5-ml-60-ml',b:'إنفيكتوكوري',en:'Infectocure',sub:'clarithromycin',sa:'كلاريثرومايسين',cls:'abx',form:'شراب',str:'125 مجم/5 مل',pack:'60 مل',price:86,rx:1},
+{id:'amrizole-250-mg-20-tab',b:'أمريزولي',en:'Amrizole',sub:'metronidazole',sa:'ميترونيدازول',cls:'abx',form:'أقراص',str:'250 مجم',pack:'20 قرص',price:20,rx:1},
+{id:'suprax-200-mg-8-cap',b:'سوبراكس',en:'Suprax',sub:'cefixime',sa:'سيفيكسيم',cls:'abx',form:'كبسولات',str:'200 مجم',pack:'8 كبسولة',price:138,rx:1},
+{id:'adcoclindace-150-mg-16-cap',b:'أدكوكلينداسي',en:'Adcoclindace',sub:'clindamycin',sa:'كليندامايسين',cls:'abx',form:'كبسولات',str:'150 مجم',pack:'16 كبسولة',price:14.5,rx:1},
+{id:'tariflox-200-mg-10-tab',b:'تاريفلوكس',en:'Tariflox',sub:'ofloxacin',sa:'أوفلوكساسين',cls:'abx',form:'أقراص',str:'200 مجم',pack:'10 قرص',price:26,rx:1},
+{id:'bacticlor-500-mg-12-cap',b:'باكتيكلور',en:'Bacticlor',sub:'cefaclor',sa:'سيفاكلور',cls:'abx',form:'كبسولات',str:'500 مجم',pack:'12 كبسولة',price:33,rx:1},
+{id:'hebiuroxime-125-mg-10-tab',b:'هيبيوروكسيمي',en:'Hebiuroxime',sub:'cefuroxime',sa:'سيفوروكسيم',cls:'abx',form:'أقراص',str:'125 مجم',pack:'10 قرص',price:21,rx:1},
+{id:'doxycost-200-mg-10-tab',b:'دوكسيكوست',en:'Doxycost',sub:'doxycycline',sa:'دوكسيسيكلين',cls:'abx',form:'أقراص',str:'200 مجم',pack:'10 قرص',price:43,rx:1},
+{id:'macrofuran-50-mg-30-cap',b:'ماكروفوران',en:'Macrofuran',sub:'nitrofurantoin',sa:'نيتروفورانتوين',cls:'abx',form:'كبسولات',str:'50 مجم',pack:'30 كبسولة',price:51,rx:1},
+{id:'augram-228-5-mg',b:'أوجرام تشيوابلي',en:'Augram',sub:'amoxicillin + clavulanic acid',sa:'أموكسيسيلين + كلافولانيك',cls:'abx',form:'أقراص',str:'228.5 مجم',price:17.5,rx:1},
+{id:'lee-flox-250-mg-5-tab',b:'لي فلوكس',en:'Lee-flox',sub:'levofloxacin',sa:'ليفوفلوكساسين',cls:'abx',form:'أقراص',str:'250 مجم',pack:'5 قرص',price:86,rx:1},
+{id:'ciprocin-250-mg-10-tab',b:'سيبروسين',en:'Ciprocin',sub:'ciprofloxacin',sa:'سيبروفلوكساسين',cls:'abx',form:'أقراص',str:'250 مجم',pack:'10 قرص',price:37,rx:1},
+{id:'amoxycillin-12-b-p-2013-250-mg',b:'أموكسيسيللين',en:'Amoxycillin 12 B.p.2013',sub:'amoxicillin',sa:'أموكسيسيلين',cls:'abx',form:'أقراص',str:'250 مجم',price:4.7,rx:1},
+{id:'maxdinir-300-mg-10-cap',b:'ماكسدينير',en:'Maxdinir',sub:'cefdinir',sa:'سيفدينير',cls:'abx',form:'كبسولات',str:'300 مجم',pack:'10 كبسولة',price:115,rx:1},
+{id:'klacid-250-mg-14-tab',b:'كلاسيد',en:'Klacid',sub:'clarithromycin',sa:'كلاريثرومايسين',cls:'abx',form:'أقراص',str:'250 مجم',pack:'14 قرص',price:146,rx:1},
+{id:'dumozol-500-mg-20-tab',b:'دوموزول',en:'Dumozol',sub:'metronidazole',sa:'ميترونيدازول',cls:'abx',form:'أقراص',str:'500 مجم',pack:'20 قرص',price:7,rx:1},
+{id:'ximacef-8-capsule-200-mg',b:'كسيماسيف',en:'Ximacef 8 Capsule',sub:'cefixime',sa:'سيفيكسيم',cls:'abx',form:'كبسولات',str:'200 مجم',price:42,rx:1},
+{id:'alfaclindamycin-150-mg-10-cap',b:'ألفاكلينداميسين',en:'Alfaclindamycin',sub:'clindamycin',sa:'كليندامايسين',cls:'abx',form:'كبسولات',str:'150 مجم',pack:'10 كبسولة',price:14.5,rx:1},
+{id:'cemi-flox-400-mg-10-tab',b:'سيمي فلوكس',en:'Cemi-flox',sub:'ofloxacin',sa:'أوفلوكساسين',cls:'abx',form:'أقراص',str:'400 مجم',pack:'10 قرص',price:29,rx:1},
+{id:'ceclor-125-mg-5-ml-75-ml',b:'سيكلور',en:'Ceclor',sub:'cefaclor',sa:'سيفاكلور',cls:'paed',form:'شراب',str:'125 مجم/5 مل',pack:'75 مل',price:83,rx:1},
+{id:'zimocefox-500-mg-10-tab',b:'زيموسيفوكس',en:'Zimocefox',sub:'cefuroxime',sa:'سيفوروكسيم',cls:'abx',form:'أقراص',str:'500 مجم',pack:'10 قرص',price:45,rx:1},
+{id:'doxy-100-mg-10-cap',b:'دوكسي',en:'Doxy',sub:'doxycycline',sa:'دوكسيسيكلين',cls:'abx',form:'كبسولات',str:'100 مجم',pack:'10 كبسولة',price:12,rx:1},
+{id:'mepafuran-50-mg-20-cap',b:'ميبافوران',en:'Mepafuran',sub:'nitrofurantoin',sa:'نيتروفورانتوين',cls:'abx',form:'كبسولات',str:'50 مجم',pack:'20 كبسولة',price:34,rx:1},
+{id:'e-moxclav-1-g-10-tab',b:'موكسكلاف',en:'E-moxclav',sub:'amoxicillin + clavulanic acid',sa:'أموكسيسيلين + كلافولانيك',cls:'abx',form:'أقراص',str:'1 جم',pack:'10 قرص',price:14,rx:1},
+{id:'dolcyl-1-mg-30-tab',b:'دولسيل',en:'Dolcyl',sub:'glimepiride',sa:'جليميبيريد',cls:'dm',form:'أقراص',str:'1 مجم',pack:'30 قرص',price:36,rx:1},
+{id:'cidophage-500-mg-10-tab',b:'سيدوفاجي',en:'Cidophage',sub:'metformin',sa:'ميتفورمين',cls:'dm',form:'أقراص',str:'500 مجم',pack:'10 قرص',price:11,rx:1},
+{id:'glimpacare-25-mg-21-tab',b:'جليمباكاري',en:'Glimpacare',sub:'empagliflozin',sa:'إمباجليفلوزين',cls:'dm',form:'أقراص',str:'25 مجم',pack:'21 قرص',price:156,rx:1},
+{id:'dapilart-10-mg-14-tab',b:'دابيلارت',en:'Dapilart',sub:'dapagliflozin',sa:'داباجليفلوزين',cls:'dm',form:'أقراص',str:'10 مجم',pack:'14 قرص',price:108,rx:1},
+{id:'diabetin-30-mg-10-tab',b:'ديابيتين',en:'Diabetin',sub:'pioglitazone',sa:'بيوجليتازون',cls:'dm',form:'أقراص',str:'30 مجم',pack:'10 قرص',price:35,rx:1},
+{id:'diabetron-40-mg-20-tab',b:'ديابيترون',en:'Diabetron',sub:'gliclazide',sa:'جليكلازيد',cls:'dm',form:'أقراص',str:'40 مجم',pack:'20 قرص',price:5.75,rx:1},
+{id:'janumet-50-500-mg-56-tab',b:'جانوميت',en:'Janumet',sub:'metformin + sitagliptin',sa:'ميتفورمين + سيتاجليبتين',cls:'dm',form:'أقراص',str:'50/500 مجم',pack:'56 قرص',price:618,rx:1},
+{id:'dibavally-50-mg-28-tab',b:'ديبافاللي',en:'Dibavally',sub:'vildagliptin',sa:'فيلداجليبتين',cls:'dm',form:'أقراص',str:'50 مجم',pack:'28 قرص',price:152,rx:1},
+{id:'janaglip-50-mg-28-tab',b:'جاناجليب',en:'Janaglip',sub:'sitagliptin',sa:'سيتاجليبتين',cls:'dm',form:'أقراص',str:'50 مجم',pack:'28 قرص',price:162,rx:1},
+{id:'diaben-5-mg-20-tab',b:'ديابين',en:'Diaben',sub:'glibenclamide',sa:'جليبنكلاميد',cls:'dm',form:'أقراص',str:'5 مجم',pack:'20 قرص',price:4,rx:1},
+{id:'semglee-100-units-ml-5-pre-filled-3-ml',b:'سيمجلي أونيتس',en:'Semglee 100 Units/ ML 5 Pre-filled',sub:'insulin glargine',sa:'أنسولين جلارجين',cls:'dm',form:'أقراص',str:'3 مل',price:972,rx:1},
+{id:'novorapid-100-i-u-ml-5',b:'نوفورابيد',en:'Novorapid',sub:'insulin aspart',sa:'أنسولين أسبارت',cls:'dm',form:'أقراص',str:'100 I.U./ML',pack:'5 قلم',price:1260,rx:1},
+{id:'glaryl-1-mg-30-tab',b:'جلاريل',en:'Glaryl',sub:'glimepiride',sa:'جليميبيريد',cls:'dm',form:'أقراص',str:'1 مجم',pack:'30 قرص',price:33,rx:1},
+{id:'atcogliflozin-10-mg-30-tab',b:'أتكوجليفلوزين',en:'Atcogliflozin',sub:'empagliflozin',sa:'إمباجليفلوزين',cls:'dm',form:'أقراص',str:'10 مجم',pack:'30 قرص',price:180,rx:1},
+{id:'dapablix-5-mg-30-tab',b:'دابابليكس',en:'Dapablix',sub:'dapagliflozin',sa:'داباجليفلوزين',cls:'dm',form:'أقراص',str:'5 مجم',pack:'30 قرص',price:117,rx:1},
+{id:'glustazon-15-mg-21-tab',b:'جلوستازون',en:'Glustazon',sub:'pioglitazone',sa:'بيوجليتازون',cls:'dm',form:'أقراص',str:'15 مجم',pack:'21 قرص',price:23.25,rx:1},
+{id:'co-tareg-160-12-5-mg-14-tab',b:'كو تاريج',en:'Co-tareg',sub:'hydrochlorothiazide + valsartan',sa:'هيدروكلوروثيازيد + فالسارتان',cls:'bp',form:'أقراص',str:'160/12.5 مجم',pack:'14 قرص',price:27,rx:1},
+{id:'kemiforge-5-160-mg-20-tab',b:'كيميفورجي',en:'Kemiforge',sub:'amlodipine + valsartan',sa:'أملوديبين + فالسارتان',cls:'bp',form:'أقراص',str:'5/160 مجم',pack:'20 قرص',price:62,rx:1},
+{id:'norvasc-5-mg-10-tab',b:'نورفاسك',en:'Norvasc',sub:'amlodipine',sa:'أملوديبين',cls:'bp',form:'أقراص',str:'5 مجم',pack:'10 قرص',price:54,rx:1},
+{id:'ramipril-1-25-mg-7-cap',b:'راميبريل',en:'Ramipril',sub:'ramipril',sa:'راميبريل',cls:'bp',form:'كبسولات',str:'1.25 مجم',pack:'7 كبسولة',price:6.75,rx:1},
+{id:'normocard-2-5-mg-30-tab',b:'نورموكارد',en:'Normocard',sub:'bisoprolol',sa:'بيسوبرولول',cls:'bp',form:'أقراص',str:'2.5 مجم',pack:'30 قرص',price:51,rx:1},
+{id:'tareg-320-mg-10-tab',b:'تاريج',en:'Tareg',sub:'valsartan',sa:'فالسارتان',cls:'bp',form:'أقراص',str:'320 مجم',pack:'10 قرص',price:140,rx:1},
+{id:'carvid-6-25-mg-20-tab',b:'كارفيد',en:'Carvid',sub:'carvedilol',sa:'كارفيديلول',cls:'bp',form:'أقراص',str:'6.25 مجم',pack:'20 قرص',price:30,rx:1},
+{id:'amosar-25-mg-20-tab',b:'أموسار',en:'Amosar',sub:'losartan',sa:'لوسارتان',cls:'bp',form:'أقراص',str:'25 مجم',pack:'20 قرص',price:28.8,rx:1},
+{id:'hyzaar-50-12-5-mg-14-tab',b:'هيزار',en:'Hyzaar',sub:'hydrochlorothiazide + losartan',sa:'هيدروكلوروثيازيد + لوسارتان',cls:'bp',form:'أقراص',str:'50/12.5 مجم',pack:'14 قرص',price:83,rx:1},
+{id:'tenormin-25-mg-28-tab',b:'تينورمين',en:'Tenormin',sub:'atenolol',sa:'أتينولول',cls:'bp',form:'أقراص',str:'25 مجم',pack:'28 قرص',price:19,rx:1},
+{id:'angiosartan-10-mg-28-tab',b:'أنجيوسارتان',en:'Angiosartan',sub:'olmesartan',sa:'أولميسارتان',cls:'bp',form:'أقراص',str:'10 مجم',pack:'28 قرص',price:64,rx:1},
+{id:'mavilor-2-5-mg-30-tab',b:'مافيلور',en:'Mavilor',sub:'nebivolol',sa:'نيبيفولول',cls:'bp',form:'أقراص',str:'2.5 مجم',pack:'30 قرص',price:72,rx:1},
+{id:'angiopress-25-mg-10-tab',b:'أنجيوبريسس',en:'Angiopress',sub:'captopril',sa:'كابتوبريل',cls:'bp',form:'أقراص',str:'25 مجم',pack:'10 قرص',price:5,rx:1},
+{id:'furoretic-20-mg-30-tab',b:'فوروريتيك',en:'Furoretic',sub:'furosemide',sa:'فيوروسيميد',cls:'bp',form:'أقراص',str:'20 مجم',pack:'30 قرص',price:12.75,rx:1},
+{id:'spironolactone-25-mg-10-tab',b:'سبيرونولاكتوني',en:'Spironolactone',sub:'spironolactone',sa:'سبيرونولاكتون',cls:'bp',form:'أقراص',str:'25 مجم',pack:'10 قرص',price:3,rx:1},
+{id:'acapril-5-mg-10-tab',b:'أكابريل',en:'Acapril',sub:'enalapril',sa:'إنالابريل',cls:'bp',form:'أقراص',str:'5 مجم',pack:'10 قرص',price:6.75,rx:1},
+{id:'coversyl-5-mg-15-tab',b:'كوفيرسيل',en:'Coversyl',sub:'perindopril',sa:'بيريندوبريل',cls:'bp',form:'أقراص',str:'5 مجم',pack:'15 قرص',price:40,rx:1},
+{id:'chartoreg-40-mg-28-tab',b:'تشارتوريج',en:'Chartoreg',sub:'telmisartan',sa:'تيلميسارتان',cls:'bp',form:'أقراص',str:'40 مجم',pack:'28 قرص',price:134,rx:1},
+{id:'ezapril-co-20-12-5-mg-20-tab',b:'إزابريل كو',en:'Ezapril-co',sub:'enalapril + hydrochlorothiazide',sa:'إنالابريل + هيدروكلوروثيازيد',cls:'bp',form:'أقراص',str:'20/12.5 مجم',pack:'20 قرص',price:48,rx:1},
+{id:'selokenzoc-28-r-25-mg',b:'سيلوكينزوك برولونجيد',en:'Selokenzoc 28 R',sub:'metoprolol',sa:'ميتوبرولول',cls:'bp',form:'أقراص',str:'25 مجم',price:94,rx:1},
+{id:'indamide-10-s-r-1-5-mg',b:'إنداميدي',en:'Indamide 10 S.R',sub:'indapamide',sa:'إنداباميد',cls:'bp',form:'أقراص',str:'1.5 مجم',price:3,rx:1},
+{id:'co-valsartan-80-12-5-mg-14-tab',b:'كو فالسارتان',en:'Co-valsartan',sub:'hydrochlorothiazide + valsartan',sa:'هيدروكلوروثيازيد + فالسارتان',cls:'bp',form:'أقراص',str:'80/12.5 مجم',pack:'14 قرص',price:30,rx:1},
+{id:'zetakardoval-5-160-mg-30-tab',b:'زيتاكاردوفال',en:'Zetakardoval',sub:'amlodipine + valsartan',sa:'أملوديبين + فالسارتان',cls:'bp',form:'أقراص',str:'5/160 مجم',pack:'30 قرص',price:159,rx:1},
+{id:'vasopine-10-mg-10-tab',b:'فاسوبيني',en:'Vasopine',sub:'amlodipine',sa:'أملوديبين',cls:'bp',form:'أقراص',str:'10 مجم',pack:'10 قرص',price:11,rx:1},
+{id:'rampecardin-5-mg-7-tab',b:'رامبيكاردين',en:'Rampecardin',sub:'ramipril',sa:'راميبريل',cls:'bp',form:'أقراص',str:'5 مجم',pack:'7 قرص',price:10,rx:1},
+{id:'bisocard-2-5-mg-30-tab',b:'بيسوكارد',en:'Bisocard',sub:'bisoprolol',sa:'بيسوبرولول',cls:'bp',form:'أقراص',str:'2.5 مجم',pack:'30 قرص',price:51,rx:1},
+{id:'lasaromep-40-mg-10-tab',b:'لاساروميب',en:'Lasaromep',sub:'valsartan',sa:'فالسارتان',cls:'bp',form:'أقراص',str:'40 مجم',pack:'10 قرص',price:17.5,rx:1},
+{id:'carlol-v-12-5-mg-10-tab',b:'كارلول',en:'Carlol-v',sub:'carvedilol',sa:'كارفيديلول',cls:'bp',form:'أقراص',str:'12.5 مجم',pack:'10 قرص',price:8,rx:1},
+{id:'kanzar-25-mg-7-tab',b:'كانزار',en:'Kanzar',sub:'losartan',sa:'لوسارتان',cls:'bp',form:'أقراص',str:'25 مجم',pack:'7 قرص',price:11,rx:1},
+{id:'kanzar-h-50-12-5-mg-8-tab',b:'كانزار',en:'Kanzar-h',sub:'hydrochlorothiazide + losartan',sa:'هيدروكلوروثيازيد + لوسارتان',cls:'bp',form:'أقراص',str:'50/12.5 مجم',pack:'8 قرص',price:14.4,rx:1},
+{id:'amotenolol-50-mg-10-tab',b:'أموتينولول',en:'Amotenolol',sub:'atenolol',sa:'أتينولول',cls:'bp',form:'أقراص',str:'50 مجم',pack:'10 قرص',price:3,rx:1},
+{id:'olmeborg-10-mg-10-tab',b:'أولميبورج',en:'Olmeborg',sub:'olmesartan',sa:'أولميسارتان',cls:'bp',form:'أقراص',str:'10 مجم',pack:'10 قرص',price:17,rx:1},
+{id:'nebimoun-2-5-mg-10-tab',b:'نيبيمون',en:'Nebimoun',sub:'nebivolol',sa:'نيبيفولول',cls:'bp',form:'أقراص',str:'2.5 مجم',pack:'10 قرص',price:11,rx:1},
+{id:'capoten-50-mg-10-tab',b:'كابوتين',en:'Capoten',sub:'captopril',sa:'كابتوبريل',cls:'bp',form:'أقراص',str:'50 مجم',pack:'10 قرص',price:24,rx:1},
+{id:'gypravastin-5-mg-7-tab',b:'جيبرافاستين',en:'Gypravastin',sub:'rosuvastatin',sa:'روزوفاستاتين',cls:'lipid',form:'أقراص',str:'5 مجم',pack:'7 قرص',price:17.5,rx:1},
+{id:'simva-map-10-bilayer-10-10-mg',b:'سيمفا ماب',en:'Simva-map 10 Bilayer',sub:'ezetimibe + simvastatin',sa:'إيزيتيميب + سيمفاستاتين',cls:'lipid',form:'أقراص',str:'10/10 مجم',price:42.5,rx:1},
+{id:'alkor-10-mg-14-tab',b:'ألكور',en:'Alkor',sub:'simvastatin',sa:'سيمفاستاتين',cls:'lipid',form:'أقراص',str:'10 مجم',pack:'14 قرص',price:42,rx:1},
+{id:'lipolex-10capsule-67-mg',b:'ليبوليكس',en:'Lipolex 10capsule',sub:'fenofibrate',sa:'فينوفيبرات',cls:'lipid',form:'كبسولات',str:'67 مجم',price:3.25,rx:1},
+{id:'choletimb-10-mg-14-tab',b:'تشوليتيمب',en:'Choletimb',sub:'ezetimibe',sa:'إيزيتيميب',cls:'lipid',form:'أقراص',str:'10 مجم',pack:'14 قرص',price:65,rx:1},
+{id:'lipiclear-5-10-mg-14-tab',b:'ليبيكليار',en:'Lipiclear',sub:'amlodipine + atorvastatin',sa:'أملوديبين + أتورفاستاتين',cls:'lipid',form:'أقراص',str:'5/10 مجم',pack:'14 قرص',price:28.8,rx:1},
+{id:'lipostat-40-mg-7-tab',b:'ليبوستات',en:'Lipostat',sub:'pravastatin',sa:'برافاستاتين',cls:'lipid',form:'أقراص',str:'40 مجم',pack:'7 قرص',price:51.75,rx:1},
+{id:'cholenorm-600-mg-10-tab',b:'تشولينورم',en:'Cholenorm',sub:'gemfibrozil',sa:'جيمفيبروزيل',cls:'lipid',form:'أقراص',str:'600 مجم',pack:'10 قرص',price:13.2,rx:1},
+{id:'cemicresto-10-mg-14-tab',b:'سيميكريستو',en:'Cemicresto',sub:'rosuvastatin',sa:'روزوفاستاتين',cls:'lipid',form:'أقراص',str:'10 مجم',pack:'14 قرص',price:50,rx:1},
+{id:'ator-10-mg-7-tab',b:'أتور',en:'Ator',sub:'atorvastatin',sa:'أتورفاستاتين',cls:'lipid',form:'أقراص',str:'10 مجم',pack:'7 قرص',price:45,rx:1},
+{id:'cazet-10-10-mg-7-tab',b:'كازيت',en:'Cazet',sub:'ezetimibe + simvastatin',sa:'إيزيتيميب + سيمفاستاتين',cls:'lipid',form:'أقراص',str:'10/10 مجم',pack:'7 قرص',price:50,rx:1},
+{id:'amristatin-40-mg-10-tab',b:'أمريستاتين',en:'Amristatin',sub:'simvastatin',sa:'سيمفاستاتين',cls:'lipid',form:'أقراص',str:'40 مجم',pack:'10 قرص',price:33,rx:1},
+{id:'fenolip-100-mg-10-cap',b:'فينوليب',en:'Fenolip',sub:'fenofibrate',sa:'فينوفيبرات',cls:'lipid',form:'كبسولات',str:'100 مجم',pack:'10 كبسولة',price:5.5,rx:1},
+{id:'cholstop-10-mg-30-tab',b:'تشولستوب',en:'Cholstop',sub:'ezetimibe',sa:'إيزيتيميب',cls:'lipid',form:'أقراص',str:'10 مجم',pack:'30 قرص',price:41,rx:1},
+{id:'montelair-5-mg',b:'مونتيلاير تشيوابلي',en:'Montelair',sub:'montelukast',sa:'مونتيلوكاست',cls:'resp',form:'أقراص',str:'5 مجم',price:51,rx:1},
+{id:'vental-2-mg-20-tab',b:'فينتال',en:'Vental',sub:'salbutamol',sa:'سالبوتامول',cls:'resp',form:'أقراص',str:'2 مجم',pack:'20 قرص',price:4.6,rx:1},
+{id:'disprelone-od-30-orodispersable-5-mg',b:'ديسبريلوني أود أوروديسبيرسابلي',en:'Disprelone-od 30 Orodispersable',sub:'prednisolone',sa:'بريدنيزولون',cls:'resp',form:'أقراص',str:'5 مجم',price:84,rx:1},
+{id:'flixotide-2ml-10-inh-nebules-0-5-mg',b:'فليكسوتايد',en:'Flixotide /2ML 10 Inh. Nebules',sub:'fluticasone',sa:'فلوتيكازون',cls:'resp',form:'بخاخ',str:'0.5 مجم',price:63,rx:1},
+{id:'lungocort-2ml-20-for-inh-0-25-mg',b:'لونجوكورت',en:'Lungocort /2ML 20 . . For Inh',sub:'budesonide',sa:'بوديسونيد',cls:'resp',form:'شراب',str:'0.25 مجم',price:180,rx:1},
+{id:'symbicort-80-4-5-mcg-puff-60-dose',b:'سيمبيكورت',en:'Symbicort',sub:'budesonide + formoterol',sa:'بوديسونيد + فورموتيرول',cls:'resp',form:'بخاخ',str:'80/4.5 ميكروجرام/بخة',pack:'60 جرعة',price:172,rx:1},
+{id:'beclo-50-mcg-puff-200-dose',b:'بيكلو',en:'Beclo',sub:'beclomethasone',sa:'بيكلوميثازون',cls:'resp',form:'بخاخ أنف',str:'50 ميكروجرام/بخة',pack:'200 جرعة',price:71,rx:1},
+{id:'cipla-tropium-dp-30-inhalation-with-18-mcg',b:'سيبلا تروبيوم دب إنهالاتيون ويث',en:'Cipla-tropium DP 30 Inhalation . With',sub:'tiotropium',sa:'تيوتروبيوم',cls:'resp',form:'بخاخ',str:'18 ميكروجرام',price:201.75,rx:1},
+{id:'quibron-t-300-mg-20-tab',b:'كويبرون',en:'Quibron T',sub:'theophylline',sa:'ثيوفيلين',cls:'resp',form:'أقراص',str:'300 مجم',pack:'20 قرص',price:26,rx:1},
+{id:'ipravent-s-aerosol-for-inhalation-200-dose',b:'إبرافينت أيروسول إنهالاتيون دوسيس',en:'Ipravent-s Aerosol For Inhalation',sub:'ipratropium + salbutamol',sa:'إبراتروبيوم + سالبوتامول',cls:'resp',form:'بخاخ',pack:'200 جرعة',price:94,rx:1},
+{id:'clear-air-4-mg',b:'كليار أير تشيوابلي',en:'Clear Air',sub:'montelukast',sa:'مونتيلوكاست',cls:'resp',form:'أقراص',str:'4 مجم',price:58,rx:1},
+{id:'epicopred-5-mg',b:'إبيكوبريد أوروديسبيرسيبلي',en:'Epicopred',sub:'prednisolone',sa:'بريدنيزولون',cls:'resp',form:'أقراص',str:'5 مجم',price:69,rx:1},
+{id:'flixotide-evohaler-actuation-250-mcg-60-dose',b:'فليكسوتيدي إفوهالير',en:'Flixotide Evohaler /actuation',sub:'fluticasone',sa:'فلوتيكازون',cls:'resp',form:'أقراص',str:'250 ميكروجرام',pack:'60 جرعة',price:78,rx:1},
+{id:'budecort-400-dp-30',b:'بوديكورت دب',en:'Budecort 400 DP 30 +',sub:'budesonide',sa:'بوديسونيد',cls:'resp',form:'بخاخ',price:34,rx:1},
+{id:'metricason-120-metered-actuations-50-25-mcg',b:'ميتريكاسون',en:'Metricason 120 Metered Actuations',sub:'fluticasone + salmeterol',sa:'فلوتيكازون + سالمتيرول',cls:'resp',form:'أقراص',str:'50/25 ميكروجرام',price:107,rx:1},
+{id:'mdicorval-6mcg-120-metered-actuations-100-mc',b:'مديكورفال',en:'Mdicorval /6mcg 120 Metered Actuations',sub:'budesonide + formoterol',sa:'بوديسونيد + فورموتيرول',cls:'resp',form:'أقراص',str:'100 ميكروجرام',price:182,rx:1},
+{id:'xarelto-10-mg-10-tab',b:'كساريلتو',en:'Xarelto',sub:'rivaroxaban',sa:'ريفاروكسابان',cls:'blood',form:'أقراص',str:'10 مجم',pack:'10 قرص',price:421,rx:1},
+{id:'haemofarin-1-mg-100-tab',b:'هايموفارين',en:'Haemofarin',sub:'warfarin',sa:'وارفارين',cls:'blood',form:'أقراص',str:'1 مجم',pack:'100 قرص',price:6,rx:1},
+{id:'andorivaban-2-5-mg-20-tab',b:'أندوريفابان',en:'Andorivaban',sub:'rivaroxaban',sa:'ريفاروكسابان',cls:'blood',form:'أقراص',str:'2.5 مجم',pack:'20 قرص',price:64,rx:1},
+{id:'angosmooth-75-mg-30-tab',b:'أنجوسموث',en:'Angosmooth',sub:'clopidogrel',sa:'كلوبيدوجريل',cls:'blood',form:'أقراص',str:'75 مجم',pack:'30 قرص',price:108,rx:1},
+{id:'vitamin-d3-30-h-g-5000',b:'فيتامين',en:'Vitamin D3 30 H.G',sub:'cholecalciferol',sa:'كوليكالسيفيرول',cls:'vit',form:'أقراص',str:'5000 وحدة دولية',price:150},
+{id:'zinc-sedico-pd-for-sol-10-mg-5-ml',b:'زينك سيديكو',en:'Zinc-sedico PD. For Sol',sub:'zinc',sa:'زنك',cls:'vit',form:'أقراص',str:'10 مجم/5 مل',price:7},
+{id:'limitless-magnesium-150-mg-30-tab',b:'ليميتليسس ماجنيسيوم',en:'Limitless Magnesium',sub:'magnesium',sa:'ماغنسيوم',cls:'vit',form:'أقراص',str:'150 مجم',pack:'30 قرص',price:230},
+{id:'folic-acid-5-mg-30-tab',b:'فوليك أسيد',en:'Folic Acid',sub:'folic acid',sa:'حمض الفوليك',cls:'vit',form:'أقراص',str:'5 مجم',pack:'30 قرص',price:15.75},
+{id:'b12-1000-mcg-20-cap',b:'B12',en:'B12',sub:'cyanocobalamin',sa:'سيانوكوبالامين',cls:'vit',form:'كبسولات',str:'1000 ميكروجرام',pack:'20 كبسولة',price:30},
+{id:'shire-ummies-25-g',b:'شيري جومميس',en:'Shire Ummies',sub:'omega-3',sa:'أوميجا 3',cls:'vit',form:'أقراص',str:'25 جم',price:110},
+{id:'choletrix-d3-1000',b:'تشوليتريكس تشيو',en:'Choletrix-d3',sub:'cholecalciferol',sa:'كوليكالسيفيرول',cls:'vit',form:'أقراص',str:'1000 وحدة دولية',price:70},
+{id:'agnatix-60-ml',b:'أجناتيكس',en:'Agnatix',sub:'zinc',sa:'زنك',cls:'vit',form:'شراب',pack:'60 مل',price:59},
+{id:'mag-whites-30-tab',b:'ماج وهيتيس',en:'Mag Whites',sub:'magnesium',sa:'ماغنسيوم',cls:'vit',form:'أقراص',pack:'30 قرص',price:125},
+{id:'folicap-0-5-mg-24-cap',b:'فوليكاب',en:'Folicap',sub:'folic acid',sa:'حمض الفوليك',cls:'vit',form:'كبسولات',str:'0.5 مجم',pack:'24 كبسولة',price:20},
+{id:'cobapack-500-mcg-puff-3-ml',b:'كوباباك',en:'Cobapack',sub:'cyanocobalamin',sa:'سيانوكوبالامين',cls:'vit',form:'بخاخ أنف',str:'500 ميكروجرام/بخة',pack:'3 مل',price:85.5},
+{id:'fish-oil-100-softgels',b:'فيش أويل سوفتجيلس',en:'Fish Oil 100 Softgels',sub:'omega-3',sa:'أوميجا 3',cls:'vit',form:'أقراص',price:800},
+{id:'immuno-mash-d-1000-30-tab',b:'إممونو ماش',en:'Immuno-mash D',sub:'cholecalciferol',sa:'كوليكالسيفيرول',cls:'vit',form:'أقراص',str:'1000 وحدة دولية',pack:'30 قرص',price:60},
+{id:'all-one-zinc-50-mg-30-tab',b:'ألل أوني زينك',en:'All One Zinc',sub:'zinc',sa:'زنك',cls:'vit',form:'أقراص',str:'50 مجم',pack:'30 قرص',price:80},
+{id:'magnesium-break-through-30-cap',b:'ماجنيسيوم برياك ثروغ',en:'Magnesium Break Through',sub:'magnesium',sa:'ماغنسيوم',cls:'vit',form:'كبسولات',pack:'30 كبسولة',price:249},
+{id:'foliraq-400-mcg',b:'فوليراك',en:'Foliraq',sub:'folic acid',sa:'حمض الفوليك',cls:'vit',form:'أقراص',str:'400 ميكروجرام',price:42},
+{id:'cyanotab12-30-sublingual-1000-mcg',b:'سيانوتاب سوبلينجوال',en:'Cyanotab12 30 Sublingual',sub:'cyanocobalamin',sa:'سيانوكوبالامين',cls:'vit',form:'أقراص',str:'1000 ميكروجرام',price:120},
+{id:'omega-3-enriched-40-softgels',b:'أوميجا إنريتشيد سوفتجيلس',en:'Omega-3 Enriched 40 Softgels',sub:'omega-3',sa:'أوميجا 3',cls:'vit',form:'أقراص',price:650},
+{id:'allmed-d3-infants-spary-21-ml',b:'أللميد إنفانتس سباري',en:'Allmed D3 Infants Spary',sub:'cholecalciferol',sa:'كوليكالسيفيرول',cls:'vit',form:'أقراص',pack:'21 مل',price:250},
+{id:'arabzinc-50-mg-30-tab',b:'أرابزينك',en:'Arabzinc',sub:'zinc',sa:'زنك',cls:'vit',form:'أقراص',str:'50 مجم',pack:'30 قرص',price:45},
+{id:'augmentin-4',b:'أوجمنتين',en:'Augmentin',sub:'amoxicillin + clavulanic acid',sa:'أموكسيسيلين + كلافولانيك',cls:'paed',form:'نقط',str:'62.5 مجم/مل',pack:'20 مل',price:86},
+{id:'zithrodose-100-mg-5-ml-15-ml',b:'زيثرودوسي',en:'Zithrodose',sub:'azithromycin',sa:'أزيثرومايسين',cls:'paed',form:'شراب',str:'100 مجم/5 مل',pack:'15 مل',price:12},
+{id:'hiconcil-125-mg-5-ml-60-ml',b:'هيكونسيل',en:'Hiconcil',sub:'amoxicillin',sa:'أموكسيسيلين',cls:'paed',form:'شراب',str:'125 مجم/5 مل',pack:'60 مل',price:7},
+{id:'brufemol-n-60-ml',b:'بروفيمول',en:'Brufemol-n',sub:'ibuprofen',sa:'إيبوبروفين',cls:'paed',form:'شراب',pack:'60 مل',price:4.5},
+{id:'alergaway-100ml-50-mg',b:'أليرجاواي',en:'Alergaway /100ml',sub:'desloratadine',sa:'ديسلوراتادين',cls:'paed',form:'شراب',str:'50 مجم',price:28},
+{id:'cetal-100-mg-ml-15-ml',b:'سيتال',en:'Cetal',sub:'paracetamol',sa:'باراسيتامول',cls:'paed',form:'نقط',str:'100 مجم/مل',pack:'15 مل',price:23},
+{id:'alerid-10-mg-ml-10-ml',b:'أليريد',en:'Alerid',sub:'cetirizine',sa:'سيتريزين',cls:'paed',form:'نقط',str:'10 مجم/مل',pack:'10 مل',price:29},
+{id:'lorano-5-mg-5-ml-60-ml',b:'لورانو',en:'Lorano',sub:'loratadine',sa:'لوراتادين',cls:'paed',form:'شراب',str:'5 مجم/5 مل',pack:'60 مل',price:5},
+{id:'bacticlor-125-mg-5-ml-60-ml',b:'باكتيكلور',en:'Bacticlor',sub:'cefaclor',sa:'سيفاكلور',cls:'paed',form:'شراب',str:'125 مجم/5 مل',pack:'60 مل',price:73},
+{id:'zimocefox-125-mg-5-ml-60-ml',b:'زيموسيفوكس',en:'Zimocefox',sub:'cefuroxime',sa:'سيفوروكسيم',cls:'paed',form:'شراب',str:'125 مجم/5 مل',pack:'60 مل',price:12},
+{id:'allergyl-2-mg-5-ml-120-ml',b:'ألليرجيل',en:'Allergyl',sub:'chlorpheniramine',sa:'كلورفينيرامين',cls:'paed',form:'شراب',str:'2 مجم/5 مل',pack:'120 مل',price:26},
+{id:'curam-pd-for-156-25-5-ml-75-ml',b:'كورام',en:'Curam PD. For',sub:'amoxicillin + clavulanic acid',sa:'أموكسيسيلين + كلافولانيك',cls:'paed',form:'شراب',str:'156.25/5 مل',pack:'75 مل',price:25.25},
+{id:'zithromax-15ml-600-mg',b:'زيثروماكس',en:'Zithromax /15ml',sub:'azithromycin',sa:'أزيثرومايسين',cls:'paed',form:'شراب',str:'600 مجم',price:89},
+{id:'amoxicid-125-mg-5-ml-60-ml',b:'أموكسيسيد',en:'Amoxicid',sub:'amoxicillin',sa:'أموكسيسيلين',cls:'paed',form:'شراب',str:'125 مجم/5 مل',pack:'60 مل',price:6},
+{id:'ibufen-2-60-ml',b:'إبوفين',en:'Ibufen',sub:'ibuprofen',sa:'إيبوبروفين',cls:'paed',form:'شراب',str:'2%',pack:'60 مل',price:4.5},
+{id:'brevy-2-5-mg-5-ml-100-ml',b:'بريفي',en:'Brevy',sub:'desloratadine',sa:'ديسلوراتادين',cls:'paed',form:'شراب',str:'2.5 مجم/5 مل',pack:'100 مل',price:23},
+{id:'paragesic-100-mg-ml-15-ml',b:'باراجيسيك',en:'Paragesic',sub:'paracetamol',sa:'باراسيتامول',cls:'paed',form:'نقط',str:'100 مجم/مل',pack:'15 مل',price:15},
+{id:'zyrtec-10-mg-ml-10-ml',b:'زيرتك',en:'Zyrtec',sub:'cetirizine',sa:'سيتريزين',cls:'paed',form:'نقط',str:'10 مجم/مل',pack:'10 مل',price:43},
+{id:'scopallerge-5-mg-5-ml-120-ml',b:'سكوبالليرجي',en:'Scopallerge',sub:'loratadine',sa:'لوراتادين',cls:'paed',form:'شراب',str:'5 مجم/5 مل',pack:'120 مل',price:13.5},
+{id:'ambroxol-7-5-mg-ml-15-ml',b:'أمبروكسول',en:'Ambroxol',sub:'ambroxol',sa:'أمبروكسول',cls:'paed',form:'نقط',str:'7.5 مجم/مل',pack:'15 مل',price:16},
+{id:'ceroxim-250-mg-5-ml-50-ml',b:'سيروكسيم',en:'Ceroxim',sub:'cefuroxime',sa:'سيفوروكسيم',cls:'paed',form:'شراب',str:'250 مجم/5 مل',pack:'50 مل',price:25},
+{id:'bromhexine-4-mg-5-ml-120-ml',b:'برومهيكسيني',en:'Bromhexine',sub:'bromhexine',sa:'برومهيكسين',cls:'paed',form:'شراب',str:'4 مجم/5 مل',pack:'120 مل',price:10.5},
+{id:'hyalo-4-control-25-g',b:'هيالو كونترول',en:'Hyalo 4 Control',sub:'silver sulfadiazine',sa:'سلفاديازين الفضة',cls:'topical',form:'كريم',pack:'25 جم',price:330},
+{id:'diprosone-0-05-10-g',b:'ديبروسون',en:'Diprosone',sub:'betamethasone',sa:'بيتاميثازون',cls:'topical',form:'كريم',str:'0.05%',pack:'10 جم',price:26},
+{id:'metaz-0-1-10-g',b:'ميتاز',en:'Metaz',sub:'mometasone',sa:'موميتازون',cls:'topical',form:'كريم',str:'0.1%',pack:'10 جم',price:10},
+{id:'clovacort-0-05-20-g',b:'كلوفاكورت',en:'Clovacort',sub:'clobetasol',sa:'كلوبيتاسول',cls:'topical',form:'كريم',str:'0.05%',pack:'20 جم',price:9},
+{id:'dolphin-topical-5-30-g',b:'دولفين',en:'Dolphin Topical',sub:'diclofenac',sa:'ديكلوفيناك',cls:'topical',form:'جل',str:'5%',pack:'30 جم',price:15},
+{id:'fastum-topical-2-5-15-g',b:'فاستوم',en:'Fastum Topical',sub:'ketoprofen',sa:'كيتوبروفين',cls:'topical',form:'جل',str:'2.5%',pack:'15 جم',price:20},
+{id:'daktarin-2-15-g',b:'داكتارين',en:'Daktarin',sub:'miconazole',sa:'ميكونازول',cls:'topical',form:'كريم',str:'2%',pack:'15 جم',price:28},
+{id:'benafin-1-15-g',b:'بينافين',en:'Benafin',sub:'terbinafine',sa:'تيربينافين',cls:'topical',form:'كريم',str:'1%',pack:'15 جم',price:9.25},
+{id:'acne-jed-topical-0-1-15-g',b:'أكني جيد',en:'Acne-jed Topical',sub:'adapalene',sa:'أدابالين',cls:'topical',form:'جل',str:'0.1%',pack:'15 جم',price:16},
+{id:'konazole-2-15-g',b:'كونازولي',en:'Konazole',sub:'ketoconazole',sa:'كيتوكونازول',cls:'topical',form:'كريم',str:'2%',pack:'15 جم',price:6},
+{id:'novacortin-1-15-g',b:'نوفاكورتين',en:'Novacortin',sub:'hydrocortisone',sa:'هيدروكورتيزون',cls:'topical',form:'كريم',str:'1%',pack:'15 جم',price:4.75},
+{id:'acretin-0-025-30-g',b:'أكريتين',en:'Acretin',sub:'tretinoin',sa:'تريتينوين',cls:'topical',form:'كريم',str:'0.025%',pack:'30 جم',price:38},
+{id:'balmix-10-30-g',b:'بالميكس',en:'Balmix',sub:'zinc oxide',sa:'أكسيد الزنك',cls:'topical',form:'كريم',str:'10%',pack:'30 جم',price:14.4},
+{id:'candistan-topical-1-15-g',b:'كانديستان',en:'Candistan Topical',sub:'clotrimazole',sa:'كلوتريمازول',cls:'topical',form:'كريم',str:'1%',pack:'15 جم',price:7.25},
+{id:'dispercam-0-5-15-g',b:'ديسبيركام',en:'Dispercam',sub:'piroxicam',sa:'بيروكسيكام',cls:'topical',form:'جل',str:'0.5%',pack:'15 جم',price:9.5},
+{id:'centrum-with-lutein-100-tab',b:'سينتروم ويث لوتاين',en:'Centrum With Lutein',sub:'multivitamins',sa:'فيتامينات متعددة',cls:'vit',form:'أقراص',pack:'100 قرص',price:710},
+{id:'centrum-with-lutein-30-tab',b:'سينتروم ويث لوتاين',en:'Centrum With Lutein',sub:'multivitamins',sa:'فيتامينات متعددة',cls:'vit',form:'أقراص',pack:'30 قرص',price:265},
+{id:'vitamin-d-kids-15-ml-200',b:'فيتامين كيدس',en:'Vitamin D Kids 15 ML',sub:'multivitamins',sa:'فيتامينات متعددة',cls:'vit',form:'نقط',str:'200 وحدة دولية',price:35},
+{id:'vitamin-d3-15-ml-240-000',b:'فيتامين',en:'Vitamin D3 15 ML',sub:'multivitamins',sa:'فيتامينات متعددة',cls:'vit',form:'نقط',str:'240.000 وحدة دولية',price:70},
+{id:'vitamin-d3',b:'فيتامين',en:'Vitamin D3',sub:'multivitamins',sa:'فيتامينات متعددة',cls:'vit',form:'نقط',price:30}
 ];
 var PHARMACIES=[
   {id:'ph1', name:'صيدلية النور', street:'شارع الجمهورية', area:'دمنهور', lat:31.03725, lng:30.4682, d:0.35, delivery:true, phone:'01000001001'},
@@ -448,12 +853,12 @@ var PHARMACIES=[
 /* بلاغات مبدئية عشان اللوحة تبان حقيقية من أول ثانية */
 var SEED_REPORTS=[
   ['concor','دمنهور',27],['concor','أبو المطامير',11],['concor','كفر الدوار',9],['concor','إيتاي البارود',4],
-  ['losec','دمنهور',21],['losec','أبو المطامير',8],['losec','كفر الدوار',6],
+  ['risek-10-mg-7-cap','دمنهور',21],['risek-10-mg-7-cap','أبو المطامير',8],['risek-10-mg-7-cap','كفر الدوار',6],
   ['glucophage','دمنهور',18],['glucophage','كفر الدوار',7],
   ['cataflam','دمنهور',14],['cataflam','أبو المطامير',5],['cataflam','كفر الدوار',3],
   ['augmentin','دمنهور',9],['augmentin','إيتاي البارود',3],
   ['telfast','دمنهور',6],
-  ['losec','المحمودية',4],['concor','رشيد',3]
+  ['risek-10-mg-7-cap','المحمودية',4],['concor','رشيد',3]
 ];
 /* ---------- أيقونات ---------- */
 var PATHS={
@@ -468,7 +873,8 @@ var PATHS={
   flag:'<path d="M5 21V4"/><path d="M5 5h11l-1.5 4L16 13H5"/>',
   back:'<path d="M9 6l6 6-6 6"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
-  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>'
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+  rx:'<path d="M4 20V6.5A2.5 2.5 0 0 1 6.5 4H11a4 4 0 0 1 0 8H4"/><path d="M12.5 12l7 8"/><path d="M19.5 12l-7 8"/>'
 };
 function icon(n,cls){ return '<svg class="i '+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PATHS[n]||PATHS.info)+'</svg>'; }
 
@@ -480,30 +886,44 @@ function seed(){
     for(var k=0;k<r[2];k++) reports.push({id:'s'+i+'-'+k, medId:r[0], area:r[1], ts:Date.now()-((i*7+k)*3600*1000)});
   });
   var stock={};
-  ['concor','losec','glucophage','cataflam'].forEach(function(mid,mi){
+  ['concor','risek-10-mg-7-cap','glucophage','cataflam'].forEach(function(mid,mi){
     var o={};
     PHARMACIES.forEach(function(ph,i){ o[ph.id] = ((i+mi)%3===0) ? 'in' : 'out'; });
     stock[mid]=o;
   });
-  return {v:3, lang:'ar', reports:reports, stock:stock, area:'دمنهور', reports24:{}, mine:[]};
+  return {v:4, lang:'ar', reports:reports, stock:stock, area:'دمنهور', reports24:{}, mine:[]};
 }
 function store(){
   try{
     if(mem) return mem;
     var raw=localStorage.getItem(KEY);
     mem = raw ? JSON.parse(raw) : seed();
-    if(!mem || mem.v!==3) mem = seed();
+    if(!mem || mem.v!==4) mem = seed();
+    if(typeof mem.gov!=='boolean') mem.gov=false;
+    /* نشيل أي بلاغ مربوط بدوا مش موجود (تخزين قديم من نسخة سابقة) */
+    if(!Array.isArray(mem.reports)) mem.reports=[];
+    mem.reports = mem.reports.filter(function(r){ return r && medById(r.medId); });
     return mem;
   }catch(e){ if(!mem) mem=seed(); return mem; }
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} }
 function uid(){ return 'r'+Math.random().toString(36).slice(2,9); }
 /* ---------- helpers ---------- */
+/* تطبيع عربي: نشيل التشكيل والتطويل ونوحّد الألف والتاء المربوطة والياء */
 function norm(s){
-  return String(s==null?'':s).toLowerCase()
-    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+  return String(s==null?'':s)
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g,'')
+    .replace(/\u0640/g,'')
     .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
-    .replace(/\s+/g,' ').trim();
+    .replace(/ؤ/g,'و').replace(/ئ/g,'ي')
+    .replace(/[^0-9a-zA-Z\u0621-\u064A]+/g,' ')
+    .toLowerCase().replace(/\s+/g,' ').trim();
+}
+/* كلمات وصل بتتجاهل في البحث */
+var STOP={and:1,'آند':1,'اند':1,of:1,the:1,with:1};
+function qtokens(q){
+  var t=norm(q).split(' ').filter(function(w){ return w && !STOP[w]; });
+  return t;
 }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -512,8 +932,13 @@ var LANG='ar';
 function isEn(){ return LANG==='en'; }
 function t(ar,en){ return LANG==='en' ? en : ar; }
 var AREAS_EN={'دمنهور':'Damanhour','كفر الدوار':'Kafr El-Dawwar','أبو حمص':'Abu Homs','أبو المطامير':'Abu El-Matamir','إيتاي البارود':'Itay El-Baroud','رشيد':'Rashid','المحمودية':'El-Mahmoudia','الدلنجات':'El-Delengat','شبراخيت':'Shubrakhit','حوش عيسى':'Housh Eissa','إدكو':'Edku','بدر':'Badr','الرحمانية':'El-Rahmania','كوم حمادة':'Kom Hamada','وادي النطرون':'Wadi El-Natrun','النوبارية':'El-Nubaria'};
-var CLS_EN={pain:'Pain & fever', abx:'Antibiotics', bp:'BP & heart', gi:'Stomach', lipid:'Cholesterol', dm:'Diabetes', allergy:'Antihistamines', resp:'Chest & airways', blood:'Blood thinners'};
-var FORM_EN={'أقراص':'Tablets','قرص':'Tablet','كبسولات':'Capsules','كبسولة':'Capsule','شراب':'Syrup','بخاخ':'Inhaler','نقط':'Drops','لبوس':'Suppositories','أمبولات':'Ampoules','مرهم':'Ointment','كريم':'Cream','فوار':'Effervescent','فيال':'Vial'};
+var CLS_EN={pain:'Pain & fever', cold:'Cold & flu', cough:'Cough & mucus', throat:'Sore throat', nasal:'Nasal congestion', allergy:'Antihistamines', gi:'Stomach & gut', abx:'Antibiotics', dm:'Diabetes', bp:'BP & heart', lipid:'Cholesterol', resp:'Chest & airways', blood:'Blood thinners', vit:'Vitamins & iron', topical:'Creams & ointments', paed:'Paediatric syrups'};
+var FORM_EN={'أقراص':'Tablets','قرص':'Tablet','كبسولات':'Capsules','كبسولة':'Capsule','شراب':'Syrup','بخاخ':'Inhaler','بخاخ أنف':'Nasal spray','نقط':'Drops','نقط أنف':'Nasal drops','لبوس':'Suppositories','أمبولات':'Ampoules','مرهم':'Ointment','كريم':'Cream','جل':'Gel','لوشن':'Lotion','فوار':'Effervescent','أكياس':'Sachets','أقراص للمص':'Lozenges','فيال':'Vial'};
+/* فهرس البحث: بنطبّع الأسماء مرة واحدة عند التحميل، مش مع كل حرف */
+MEDS.forEach(function(m){
+  m._na=norm(m.b); m._ne=norm(m.en); m._sa=norm(m.sa); m._se=norm(m.sub);
+  m._cl=norm((CLS[m.cls]||'')+' '+(CLS_EN[m.cls]||''));
+});
 function areaName(a){ return LANG==='en' ? (AREAS_EN[a]||a) : a; }
 function clsName(k){ return LANG==='en' ? (CLS_EN[k]||k||'') : (CLS[k]||''); }
 function formName(f){ return LANG==='en' ? (FORM_EN[f]||f) : f; }
@@ -521,9 +946,12 @@ function strTxt(v){ return LANG==='en' ? String(v).replace(/مجم/g,'mg').repla
 function packTxt(v){ return LANG==='en' ? String(v).replace(/أقراص|قرص/g,'tabs').replace(/كبسولات|كبسولة/g,'caps') : v; }
 function medName(m){ return LANG==='en' ? (m.en||m.b) : m.b; }
 function medSub(m){ return LANG==='en' ? (m.sub||m.sa) : m.sa; }
-function medSmall(m){ return LANG==='en'
-  ? esc(m.b)+' • '+esc(formName(m.form))+' '+esc(strTxt(m.str))+' • '+esc(packTxt(m.pack))
-  : esc(m.sa)+' • '+esc(m.form)+' '+esc(m.str)+' • '+esc(m.pack); }
+function medSmall(m){
+  var bits=[LANG==='en'?esc(m.sub):esc(m.sa), esc(formName(m.form))];
+  if(m.str) bits.push(esc(strTxt(m.str)));
+  if(m.pack) bits.push(esc(packTxt(m.pack)));
+  return bits.join('\u00A0• ');
+}
 function cur(){ return t('ج','EGP'); }
 function applyDir(){
   var h=document.documentElement;
@@ -569,11 +997,68 @@ function cheapestOf(rows, med, db){
   return best;
 }
 function medById(id){ for(var i=0;i<MEDS.length;i++) if(MEDS[i].id===id) return MEDS[i]; return null; }
+/* مسافة تعديل صغيرة: تستحمل غلطة حرف واحد في الاسم (بنادول ← بانادول) */
+function near(a,b){
+  var la=a.length, lb=b.length, lim=la>=7?2:1;
+  if(Math.abs(la-lb)>lim) return false;
+  var prev=[],cur=[],i,j;
+  for(j=0;j<=lb;j++) prev[j]=j;
+  for(i=1;i<=la;i++){
+    cur[0]=i;
+    var best=i;
+    for(j=1;j<=lb;j++){
+      cur[j]=Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));
+      if(cur[j]<best) best=cur[j];
+    }
+    if(best>lim) return false;
+    prev=cur.slice();
+  }
+  return prev[lb]<=lim;
+}
+/* تقييم الحقل: 4 اسم مطابق، 3 بداية الاسم، 2 كل الكلمات، 1..0.4 جزء من الكلمات */
+function tier(f,nq,qt,fz){
+  if(!f) return 0;
+  if(f===nq) return 4;
+  if(f.indexOf(nq)===0) return 3;
+  var words=f.split(' '), hit=0, soft=0, i, j, w, ok;
+  for(i=0;i<qt.length;i++){
+    w=qt[i]; ok=false;
+    for(j=0;j<words.length;j++){ if(words[j].indexOf(w)===0){ ok=true; break; } }
+    if(!ok && fz && w.length>=4){
+      for(j=0;j<words.length;j++){ if(near(words[j],w)){ ok=true; soft=1; break; } }
+    }
+    if(ok) hit++;
+  }
+  if(hit===qt.length) return soft?1.6:2;
+  if(hit>0) return 0.4+0.6*(hit/qt.length);
+  if(f.indexOf(nq)>-1) return 0.3;
+  return 0;
+}
+/* الترتيب: اسم مطابق > بداية الاسم > كلمات من الاسم > المادة العلمية > العائلة */
+function scoreMed(m,nq,qt,fz){
+  var a=tier(m._na,nq,qt,fz), b=tier(m._ne,nq,qt,fz),
+      c=tier(m._sa,nq,qt,fz), d=tier(m._se,nq,qt,fz), e=tier(m._cl,nq,qt,fz);
+  var s=Math.max(a*1000+(a===4?50:0), b*990, c*90, d*85, e*10);
+  return s;
+}
 function searchMeds(q){
-  var n=norm(q); if(!n) return [];
-  return MEDS.filter(function(m){
-    return norm(m.b+' '+m.en+' '+m.sa+' '+m.sub+' '+(CLS[m.cls]||'')+' '+(CLS_EN[m.cls]||'')).indexOf(n)>-1;
+  var nq=norm(q); if(!nq) return [];
+  var qt=qtokens(q); if(!qt.length) qt=[nq];
+  var out=[],i,s;
+  for(i=0;i<MEDS.length;i++){ s=scoreMed(MEDS[i],nq,qt,false); if(s>0) out.push({m:MEDS[i],s:s}); }
+  if(out.length<3){
+    for(i=0;i<MEDS.length;i++){ s=scoreMed(MEDS[i],nq,qt,true); if(s>0) out.push({m:MEDS[i],s:s}); }
+    var best={};
+    out.forEach(function(x){ var k=x.m.id; if(!best[k]||best[k].s<x.s) best[k]=x; });
+    out=Object.keys(best).map(function(k){ return best[k]; });
+  }
+  out.sort(function(x,y){
+    if(y.s!==x.s) return y.s-x.s;
+    var lx=(x.m.b||'').length, ly=(y.m.b||'').length;
+    if(lx!==ly) return lx-ly;
+    return x.m.price-y.m.price;
   });
+  return out.map(function(x){ return x.m; });
 }
 function medStatus(db,m){
   if(db.available && db.available[m.id]) return 'in';
@@ -586,7 +1071,7 @@ function stockOf(db,medId,phId){
 }
 function outCount(db,med){
   if(medStatus(db,med)==='in') return 0;
-  return PHARMACIES.filter(function(p){ return p.area===db.area && stockOf(db,med.id,p.id)==='out'; }).length;
+  return PHARMACIES.filter(function(p){ return (db.gov||p.area===db.area) && stockOf(db,med.id,p.id)==='out'; }).length;
 }
 function alternatives(db,med){
   var same=MEDS.filter(function(m){ return m.id!==med.id && m.sub===med.sub; });
@@ -638,13 +1123,15 @@ function head(db){
   <div class="topbar">
     <label class="areapick">${icon('pin')}
       <select id="areaSel" aria-label="${t('اختر المركز','Choose district')}">
-        ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${a===db.area?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
+        <option value="__all" ${db.gov?'selected':''}>${t('كل البحيرة','All Beheira')}</option>
+        ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${(!db.gov&&a===db.area)?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
       </select>
       <span style="font-size:11px;opacity:.75">▾</span>
     </label>
     ${langSwitch()}
   </div>
-  <div style="margin:8px 0 0;padding:7px 10px;border-radius:10px;background:#fff7e6;border:1px solid #f0d9a8;color:#7a5b12;font-size:11.5px;line-height:1.5">${t('بيانات تجريبية للعرض — الأسعار والتوفر والبلاغات محاكاة، مش بيانات صيدليات حقيقية.','Demo data — prices, stock and reports are simulated, not real pharmacy data.')}</div>`;
+  <div style="margin:8px 0 0;padding:7px 10px;border-radius:10px;background:#fff7e6;border:1px solid #f0d9a8;color:#7a5b12;font-size:11.5px;line-height:1.5">${t('بيانات تجريبية للعرض — التوفر والبلاغات وأسعار الصيدليات محاكاة، مش بيانات صيدليات حقيقية.','Demo data — stock, reports and per-pharmacy prices are simulated, not real pharmacy data.')}</div>
+  <div style="margin:6px 0 0;padding:7px 10px;border-radius:10px;background:#f1f8f4;border:1px solid #cfe6d8;color:#2c6b4a;font-size:11.5px;line-height:1.5">${t('الأسعار من قائمة أسعار الأدوية المصرية المنشورة — آخر تحديث للقائمة: يونيو 2026.','Prices from the published Egyptian drug price list — list last updated June 2026.')}</div>`;
 }
 function tabs(){
   var tabs=[['search','search',t('بحث','Search')],['symptoms','pill',t('الأعراض','Symptoms')],['nearby','pin',t('صيدليات','Pharmacies')],['board','chart',t('اللوحة','Map')],['pharmacy','store',t('الصيدلي','Pharmacist')]];
@@ -652,6 +1139,7 @@ function tabs(){
     return `<button class="tab ${view===x[0]?'on':''}" data-go="${x[0]}">${icon(x[1])} <span>${x[2]}</span></button>`;
   }).join('')+'</div>';
 }
+function rxChip(m){ return m.rx ? '<span class="chip rx">'+icon('rx')+' '+t('روشتة','Rx only')+'</span>' : ''; }
 function statusChip(db,m){
   var st=medStatus(db,m);
   if(st==='short'){
@@ -670,13 +1158,15 @@ function medRow(db,m){
     <span class="tx">
       <b>${esc(medName(m))}</b>
       <small>${medSmall(m)}</small>
-      <span class="chips">${statusChip(db,m)}${altChip}${rep?`<span class="chip neutral">${rep} ${t('بلاغ','reports')}</span>`:''}</span>
+      <span class="chips">${rxChip(m)}${statusChip(db,m)}${altChip}${rep?`<span class="chip neutral">${rep} ${t('بلاغ','reports')}</span>`:''}</span>
+      <span class="pline">${egp(m.price)} ${cur()}</span>
     </span>
     <span class="pr"><b>${egp(m.price)} ${cur()}</b><small>${t('سعر استرشادي','indicative')}</small></span>
   </button>`;
 }
 
 /* ---------- search ---------- */
+var RES_CAP=40;
 function resultsHTML(db,query){
   if(!norm(query)){
     var top=boardRows(db,'all').slice(0,4);
@@ -687,15 +1177,17 @@ function resultsHTML(db,query){
   if(!res.length){
     return `<div class="card" style="text-align:center">
       <div style="color:var(--muted)">${icon('search')}</div>
-      <p class="sub" style="margin:10px 0 4px">${t('مفيش دوا بالاسم ده في قاعدة البيانات (24 دوا).','No medicine with that name in the database (24 medicines).')}</p>
-      <p class="muted">${t('جرّب تكتب جزء من الاسم، أو اسم المادة العلمية زي «باراسيتامول».','Try part of the name, or the active substance, e.g. "paracetamol".')}</p>
+      <p class="sub" style="margin:10px 0 4px">${t('مفيش دوا بالاسم ده في قاعدة البيانات ('+MEDS.length+' دوا).','No medicine with that name in the database ('+MEDS.length+' medicines).')}</p>
+      <p class="muted">${t('جرّب جزء من الاسم (بانادول)، أو اسم المادة العلمية (باراسيتامول / paracetamol).','Try part of the name (panadol), or the active substance (paracetamol).')}</p>
     </div>`;
   }
-  return `<div class="muted" style="margin-bottom:8px">${res.length} ${t('نتيجة','results')}</div>
-    <div class="list">${res.map(function(m){ return medRow(db,m); }).join('')}</div>`;
+  var shown=res.slice(0,RES_CAP);
+  return `<div class="muted" style="margin-bottom:8px">${res.length} ${t('نتيجة','results')}${res.length>RES_CAP?t(' — بنعرض أول '+RES_CAP,' — showing the first '+RES_CAP):''}</div>
+    <div class="list">${shown.map(function(m){ return medRow(db,m); }).join('')}</div>
+    ${res.length>RES_CAP?`<div class="note">${t('لو النتيجة كبيرة، اكتب حرفين كمان من الاسم.','If the list is long, type a couple more letters.')}</div>`:''}`;
 }
 function viewSearch(db){
-  var suggs = isEn() ? ['Concor','Losec','Augmentin','Panadol','Glucophage'] : ['كونكور','لوزيك','أوجمنتين','بانادول','جلوكوفاج'];
+  var suggs = isEn() ? ['Panadol Cold & Flu','Concor','Augmentin','Omeprazole','Voltaren'] : ['بانادول كولد آند فلو','كونكور','أوجمنتين','أوميبرازول','فولتارين'];
   return `<div class="wrap">
     ${head(db)}${tabs()}
     <div class="searchbox">
@@ -706,7 +1198,7 @@ function viewSearch(db){
       ${suggs.map(function(s){ return `<button data-sugg="${esc(s)}">${esc(s)}</button>`; }).join('')}
     </div>
     <div id="results">${resultsHTML(db,q)}</div>
-    <div class="note">${t('الأسعار استرشادية من دليل أسعار الدواء (ديسمبر 2026) وبتختلف من صيدلية لصيدلية.','Indicative prices from the drug price guide (December 2026); they vary between pharmacies.')}</div>
+    <div class="note">${t('الأسعار من قائمة أسعار الأدوية المصرية المنشورة (نسخة يونيو 2026)، ومكتوب «سعر استرشادي» على كل صنف لأن السعر النهائي بيتحدد في الصيدلية.','Prices come from the published Egyptian drug price list (June 2026 snapshot); each row is marked "indicative" because the final price is set at the pharmacy.')}</div>
     <div class="card" style="margin-top:14px;background:#f8fbfd;border-color:#cfe2eb">
       <h2>${icon('info')} ${t('بنكمّل، مش بنكرّر','We add to it, we do not duplicate it')}</h2>
       <p class="sub" style="margin:0">${t('خدمة «توافر» بتاعة هيئة الدواء المصرية على <b>15301</b> بتقولك الصنف متسجّل ولا لأ. إحنا بنكمّلها: <b>بديل بنفس المادة العلمية وسعره</b>، و<b>خريطة نقص</b> مبنية من بلاغات الناس في المراكز والقرى، مش من القاهرة والتوصيل بس.','The Egyptian Drug Authority\'s "Tawafur" service on <b>15301</b> tells you whether a product is registered. We add what it does not do: <b>an alternative with the same active substance and its price</b>, and <b>a shortage map</b> built from reports by people in districts and villages, not just Cairo delivery.')}</p>
@@ -716,6 +1208,21 @@ function viewSearch(db){
   </div>`;
 }
 /* ---------- medicine detail (alternatives are the hero) ---------- */
+/* «الأوفر» بيتحسب بين البدائل اللي بنفس المادة العلمية بس — مش بين العائلة كلها */
+function altRow(a,m,cheapestSame){
+  var d=Math.round((a.m.price-m.price)*10)/10;
+  var diffTxt = d<0 ? `<span class="diff-down">${t('أوفر ','Save ')}${egp(-d)} ${cur()}</span>`
+               : (d>0 ? `<span class="diff-up">${egp(d)} ${cur()} ${t('أغلى','more')}</span>` : `<span class="muted">${t('نفس السعر','Same price')}</span>`);
+  var best = a.kind==='same' && cheapestSame && a.m.id===cheapestSame.m.id && d<0;
+  return `<div class="alt">
+    <div class="tx">
+      <b>${esc(medName(a.m))}${best?' <span class="chip warn">'+t('الأوفر','Best value')+'</span>':''}</b>
+      <small>${medSmall(a.m)}</small>
+      <span class="chips"><span class="chip ${a.kind==='same'?'':'neutral'}">${a.kind==='same'?t('نفس المادة العلمية','Same substance'):t('نفس العائلة: ','Same class: ')+esc(clsName(a.m.cls))}</span></span>
+    </div>
+    <div class="pr"><b>${egp(a.m.price)} ${cur()}</b><small>${diffTxt}</small></div>
+  </div>`;
+}
 function viewDetail(db){
   var m=medById(medId);
   if(!m){ return viewSearch(db); }
@@ -724,17 +1231,21 @@ function viewDetail(db){
     if(a.kind!==b.kind) return a.kind==='same' ? -1 : 1;
     return a.m.price-b.m.price;
   });
-  var sameAlts=alts.filter(function(a){ return a.kind==='same'; });
+  var sameAlts=alts.filter(function(a){ return a.kind==='same'; }).sort(function(a,b){ return a.m.price-b.m.price; });
+  var clsAlts=alts.filter(function(a){ return a.kind!=='same'; });
+  var cheapestSame=sameAlts.length?sameAlts[0]:null;
   var cheapest=alts.slice().sort(function(a,b){ return a.m.price-b.m.price; })[0];
-  var heroAlt=sameAlts.length?sameAlts[0]:cheapest;
+  var heroAlt=cheapestSame||cheapest;
   var saveAmt=heroAlt?Math.round((m.price-heroAlt.m.price)*10)/10:0;
-  var totalPh=phList(db,{area:db.area}).length;
+  var totalPh=phList(db,{area:db.gov?'all':db.area}).length;
   var heroTxt = heroAlt ? (saveAmt>0
       ? `${sameAlts.length?t('أوفر بديل بنفس المادة العلمية','Cheaper alternative with the same active substance'):t('أرخص بديل متاح','Cheapest alternative available')}: <b>${esc(medName(heroAlt.m))}</b> ${t('بـ','at')} ${egp(heroAlt.m.price)} ${cur()} — ${t('يعني','that is')} <b>${egp(saveAmt)} ${cur()}</b> ${t('أوفر من العلبة الأصلية.','less than the original pack.')}`
       : `${t('أقرب بديل متاح هو','The closest alternative is')} <b>${esc(medName(heroAlt.m))}</b> ${t('بـ','at')} ${egp(heroAlt.m.price)} ${cur()}.`) : '';
-  var heroTail = heroAlt ? (alts.some(function(a){return a.kind==='same';})
-      ? t(' البدائل اللي تحتها نفس المادة العلمية ('+medSub(m)+')، واللي مكتوب عليها «نفس العائلة» بدائل بنفس المفعول تقريبًا.',' The alternatives below share the same active substance ('+medSub(m)+'); the ones marked "same class" work in a similar way.')
-      : t(' مفيش بديل مسجّل بنفس مادة '+medSub(m)+' في قاعدة البيانات، فدي أقرب بدائل من نفس العائلة الدوائية.',' No registered alternative with the same substance ('+medSub(m)+') is in the database, so these are the closest options from the same drug class.')) : '';
+  var heroTail = heroAlt ? (sameAlts.length && clsAlts.length
+      ? t(' البدائل اللي تحتها نفس المادة العلمية ('+medSub(m)+') بديل مباشر، واللي مكتوب عليها «نفس العائلة» بدائل بنفس المفعول تقريبًا مش بديل مباشر.',' The rows below share the same active substance ('+medSub(m)+') and are a direct substitute; the ones marked "same class" work in a similar way but are not a direct substitute.')
+      : (sameAlts.length
+        ? t(' كل البدائل اللي تحت بنفس المادة العلمية ('+medSub(m)+').',' Every alternative below shares the same active substance ('+medSub(m)+').')
+        : t(' مفيش بديل مسجّل بنفس مادة '+medSub(m)+' في قاعدة البيانات، فدي أقرب بدائل من نفس العائلة الدوائية.',' No registered alternative with the same substance ('+medSub(m)+') is in the database, so these are the closest options from the same drug class.'))) : '';
   return `<div class="wrap">
     ${head(db)}${tabs()}
     <button class="btn ghost" data-go="search" style="width:auto;margin-bottom:10px">${icon('back')} ${t('رجوع للبحث','Back to search')}</button>
@@ -745,7 +1256,7 @@ function viewDetail(db){
         <div style="flex:1 1 auto;min-width:0">
           <h2>${esc(medName(m))}</h2>
           <div class="sci">${t(esc(m.sa)+' • '+esc(m.en), esc(m.b)+' • '+esc(m.sub))}</div>
-          <div class="chips">${statusChip(db,m)}</div>
+          <div class="chips">${rxChip(m)}${statusChip(db,m)}</div>
         </div>
         <div style="text-align:end;flex:0 0 auto">
           <div class="big-price">${egp(m.price)} ${cur()}</div>
@@ -754,8 +1265,8 @@ function viewDetail(db){
       </div>
       <div class="facts">
         <div class="fact"><span>${t('الشكل','Form')}</span><b>${esc(formName(m.form))}</b></div>
-        <div class="fact"><span>${t('التركيز','Strength')}</span><b>${esc(strTxt(m.str))}</b></div>
-        <div class="fact"><span>${t('العلبة','Pack')}</span><b>${esc(packTxt(m.pack))}</b></div>
+        <div class="fact"><span>${t('التركيز','Strength')}</span><b>${esc(strTxt(m.str)||'—')}</b></div>
+        <div class="fact"><span>${t('العلبة','Pack')}</span><b>${esc(packTxt(m.pack)||'—')}</b></div>
         <div class="fact"><span>${t('المادة العلمية','Active substance')}</span><b>${esc(medSub(m))}</b></div>
       </div>
     </div>
@@ -772,19 +1283,10 @@ function viewDetail(db){
           </div>
           <div class="pr"><b>${egp(m.price)} ${cur()}</b><small class="muted">${st==='short'?t('ناقص','Short'):t('متوفر','In stock')}</small></div>
         </div>
-        ${alts.map(function(a,i){
-          var d=Math.round((a.m.price-m.price)*10)/10;
-          var diffTxt = d<0 ? `<span class="diff-down">${t('أوفر ','Save ')}${egp(-d)} ${cur()}</span>`
-                       : (d>0 ? `<span class="diff-up">${egp(d)} ${cur()} ${t('أغلى','more')}</span>` : `<span class="muted">${t('نفس السعر','Same price')}</span>`);
-          return `<div class="alt">
-            <div class="tx">
-              <b>${esc(medName(a.m))}${cheapest&&a.m.id===cheapest.m.id&&d<0?' <span class="chip warn">'+t('الأوفر','Best value')+'</span>':''}</b>
-              <small>${medSmall(a.m)}</small>
-              <span class="chips"><span class="chip ${a.kind==='same'?'':'neutral'}">${a.kind==='same'?t('نفس المادة العلمية','Same substance'):t('نفس العائلة: ','Same class: ')+esc(clsName(a.m.cls))}</span></span>
-            </div>
-            <div class="pr"><b>${egp(a.m.price)} ${cur()}</b><small>${diffTxt}</small></div>
-          </div>`;
-        }).join('')}
+        ${sameAlts.length?`<div class="muted" style="font-weight:700;margin:14px 0 2px">${t('بنفس المادة العلمية — بديل مباشر','Same active substance — a direct substitute')}</div>`:''}
+        ${sameAlts.map(function(a){ return altRow(a,m,cheapestSame); }).join('')}
+        ${clsAlts.length?`<div class="muted" style="font-weight:700;margin:14px 0 2px">${t('من نفس العائلة — مش بديل مباشر، اسأل الصيدلي','Same class — not a direct substitute, ask the pharmacist')}</div>`:''}
+        ${clsAlts.map(function(a){ return altRow(a,m,cheapestSame); }).join('')}
       </div>
       <div class="warnline">${icon('alert')} <span>${t('اسأل الدكتور أو الصيدلي قبل تغيير الدوا. البديل بنفس المادة مش بالضرورة بنفس الجرعة ولا مناسب لنفس الحالة.','Ask the doctor or pharmacist before switching. A same-substance alternative is not necessarily the same dose, and may not suit the same condition.')}</span></div>
     </div>
@@ -814,16 +1316,23 @@ function viewDetail(db){
 
     <div class="card">
       <h2>${icon('pin')} ${t('صيدليات قريبة منك','Pharmacies near you')}</h2>
-      <p class="sub">${t(esc(db.area)+' — الحالة محدَّثة على حسب بلاغات المستخدمين والصيدليات', esc(areaName(db.area))+' — status updated from user and pharmacy reports')}</p>
+      <p class="sub">${db.gov?t('كل البحيرة — الأقرب الأول، والمركز مكتوب جنب كل صيدلية','All Beheira — nearest first, with the district on every row'):t(esc(db.area)+' — الحالة محدَّثة على حسب بلاغات المستخدمين والصيدليات', esc(areaName(db.area))+' — status updated from user and pharmacy reports')}</p>
       <div class="btns" style="margin:0 0 4px">
         <button class="btn soft" data-geo="1">${icon('pin')} ${t('استخدم موقعي','Use my location')}</button>
         <button class="btn ghost" data-go="nearby" data-nearmed="1">${icon('store')} ${t('كل الصيدليات','All pharmacies')}</button>
       </div>
       ${geoLine(db)}
       <div class="list" style="margin-top:10px">
-        ${(function(){ var rows=phList(db,{area:db.area,limit:8}); var all=phList(db,{area:db.area}); var ch=cheapestOf(all,m,db); return bestLine(db,all,m,ch)+rows.map(function(ph){ return phRow(db,ph,m,ch); }).join(''); })()}
+        ${(function(){
+          var sc=db.gov?'all':db.area;
+          var all=phList(db,{area:sc}), rows;
+          if(db.gov){ var seen={}, pick=[]; all.forEach(function(p){ var c=seen[p.area]||0; if(c<2){ pick.push(p); seen[p.area]=c+1; } }); rows=pick.slice(0,8); }
+          else rows=all.slice(0,8);
+          var ch=cheapestOf(all,m,db);
+          return bestLine(db,all,m,ch)+rows.map(function(ph){ return phRow(db,ph,m,ch); }).join('');
+        })()}
       </div>
-      ${totalPh>8?`<div class="note">${t('فيه '+phWord(totalPh-8)+' كمان في '+esc(db.area)+' — ',' '+phWord(totalPh-8)+' more in '+esc(areaName(db.area))+' — ')}<a href="#" data-go="nearby" data-nearmed="1" style="color:var(--primary)">${t('شوفهم كلهم','see them all')}</a></div>`:''}
+      ${totalPh>8?`<div class="note">${t('فيه '+phWord(totalPh-8)+' كمان '+(db.gov?'في المحافظة':'في '+esc(db.area))+' — ',' '+phWord(totalPh-8)+' more '+(db.gov?'across the governorate':'in '+esc(areaName(db.area)))+' — ')}<a href="#" data-go="nearby" data-nearmed="1" style="color:var(--primary)">${t('شوفهم كلهم','see them all')}</a></div>`:''}
       <div class="note">${t('الأسعار اللي جنب كل صيدلية لـ '+esc(m.b)+' استرشادية وبتختلف من صيدلية لصيدلية.','The price next to each pharmacy is for '+esc(medName(m))+'; it is indicative and varies between pharmacies.')}</div>
       <div class="note">${t('أسماء الصيدليات والشوارع والأرقام والإحداثيات بيانات تجريبية للعرض.','Pharmacy names, streets, numbers and coordinates are demo data.')}</div>
     </div>
@@ -843,6 +1352,7 @@ var CENTERS={'دمنهور':[31.0341,30.4682],'كفر الدوار':[31.1339,30.
 var ORIGIN=null;
 function originPoint(db){
   if(geo.state==='ok' && geo.lat!=null) return [geo.lat,geo.lng];
+  if(db&&db.gov) return CENTERS['دمنهور'];  /* عاصمة المحافظة */
   var c=CENTERS[db&&db.area]; return c||null;
 }
 function haversine(a,b,c,d){
@@ -879,6 +1389,7 @@ function geoLine(db){
   if(geo.state==='ok') return `<div class="geo ok">${icon('pin')} ${t('المسافات محسوبة من موقعك الحالي. إحداثيات الصيدليات نفسها تجريبية.','Distances are measured from your current location. The pharmacy coordinates themselves are demo data.')}</div>`;
   if(geo.state==='asking') return `<div class="geo">${icon('clock')} ${t('بنسأل المتصفح عن موقعك…','Asking the browser for your location…')}</div>`;
   if(geo.state==='fail') return `<div class="geo warn">${icon('alert')} ${esc(geo.msg)}</div>`;
+  if(db.gov) return `<div class="geo">${icon('info')} ${t('المسافات من مركز دمنهور (عاصمة المحافظة) تقريبية. دوس «استخدم موقعي» تحسب المسافة الحقيقية.','Distances are from Damanhour, the governorate capital, and are approximate. Tap "Use my location" for real distances.')}</div>`;
   return `<div class="geo">${icon('info')} ${t('المسافات من مركز '+esc(db.area)+' تقريبية. دوس «استخدم موقعي» تحسب المسافة الحقيقية.','Distances are from the centre of '+esc(areaName(db.area))+', approximate. Tap "Use my location" for real distances.')}</div>`;
 }
 function phList(db,o){
@@ -946,7 +1457,8 @@ function viewNearby(db){
       <p class="sub">${t('اختار مركزك من القايمة، أو خلّينا نستخدم موقعك، ودوّر باسم الصيدلية أو الشارع.','Pick your district, or let us use your location, then search by pharmacy name or street.')}</p>
       <div style="margin-bottom:10px">
         <select id="neararea" aria-label="${t('المركز','District')}">
-          ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${a===db.area?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
+          <option value="__all" ${db.gov?'selected':''}>${t('كل البحيرة','All Beheira')}</option>
+          ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${(!db.gov&&a===db.area)?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
         </select>
       </div>
       <div class="btns" style="margin-top:0">
@@ -981,28 +1493,46 @@ function viewNearby(db){
 var SYMPTOMS=[
  {id:'cold', ar:'برد وزكام', en:'Cold', arSub:'رشح وانسداد أنف', enSub:'Runny or blocked nose',
   noteAr:'برد بسيط: مسكن/خافض حرارة، بخاخ أنف للانسداد، ومضاد هيستامين لو فيه رشح.', noteEn:'A simple cold: a pain/fever tablet, a nose spray for blockage, and an antihistamine for a runny nose.',
-  meds:['panadol-adv','nasal-xylo','zyrtec']},
- {id:'cough', ar:'كحة', en:'Cough', arSub:'جافة أو بالبلغم', enSub:'Dry or chesty',
-  noteAr:'الكحة الجافة ليها دوا غير الكحة اللي بالبلغم — متخلطهمش.', noteEn:'A dry cough takes a different medicine from a chesty one — do not mix them.',
-  meds:['cough-dm','cough-ambro']},
+  meds:['panadol-advance-500-mg-24-tab', 'otrivin-0-05-15-ml', 'zyrtec-10-mg-20-tab']},
+ {id:'coughdry', ar:'كحة جافة', en:'Dry cough', arSub:'مش بالبلغم', enSub:'Not chesty',
+  noteAr:'الكحة الجافة ليها دوا مهدّئ غير الكحة اللي بالبلغم — متخلطهمش. الكحة اللي عدّت أسبوعين دكتور.', noteEn:'A dry cough takes a suppressant, not a mucus thinner — do not mix them. A cough lasting over two weeks needs a doctor.',
+  meds:['codiphan-10-mg-5-ml-120-ml', 'oxeladine-0-2-120-ml']},
+ {id:'coughchesty', ar:'كحة بالبلغم', en:'Chesty cough', arSub:'كحة صدرية', enSub:'With phlegm',
+  noteAr:'طارد للبلغم بيميّع الإفرازات. لو معاها ضيق نفس أو دم، دكتور على طول.', noteEn:'A mucus thinner that loosens the phlegm. With breathlessness or blood, see a doctor straight away.',
+  meds:['mucosolvan-15-mg-5-ml-100-ml', 'mucosol-375-mg-20-cap']},
  {id:'fever', ar:'سخونية', en:'Fever', arSub:'حرارة عالية', enSub:'High temperature',
   noteAr:'خافض حرارة. لو السخونية عدّت ٣ أيام أو معاها تشنجات، روح لدكتور فورًا.', noteEn:'A fever reducer. If it lasts more than 3 days or comes with convulsions, see a doctor immediately.',
-  meds:['panadol-adv','brufen']},
+  meds:['panadol-advance-500-mg-24-tab', 'brufen-200-mg-30-tab']},
  {id:'headache', ar:'صداع', en:'Headache', arSub:'صداع عادي', enSub:'Everyday headache',
   noteAr:'مسكن عادي. الصداع المتكرر أو الشديد محتاج دكتور مش مسكن.', noteEn:'An ordinary painkiller. Repeated or severe headaches need a doctor, not a painkiller.',
-  meds:['panadol-extra','brufen']},
- {id:'allergy', ar:'حساسية ورشح', en:'Allergy', arSub:'رشح وحكة', enSub:'Sneezing and itching',
+  meds:['panadol-extra-24-tab', 'brufen-200-mg-30-tab']},
+ {id:'allergy', ar:'حساسية ورشح', en:'Allergy', arSub:'عطس وحكة', enSub:'Sneezing and itching',
   noteAr:'مضاد هيستامين. لو فيه ضيق نفس، ده طوارئ مش دوا.', noteEn:'An antihistamine. Shortness of breath is an emergency, not a pharmacy purchase.',
-  meds:['telfast','zyrtec']},
+  meds:['telfast', 'zyrtec-10-mg-20-tab']},
  {id:'throat', ar:'التهاب حلق', en:'Sore throat', arSub:'ألم عند البلع', enSub:'Pain when swallowing',
   noteAr:'أقراص للمص ومسكن. لو معاه سخونية عالية أو صديد، محتاج دكتور.', noteEn:'Lozenges and a painkiller. With a high fever or pus, see a doctor.',
-  meds:['throat-benz','panadol-adv']},
+  meds:['strepsils-cool-16-tab', 'panadol-advance-500-mg-24-tab']},
  {id:'stomach', ar:'مغص وانتفاخ', en:'Stomach ache', arSub:'غازات وانتفاخ', enSub:'Gas and bloating',
-  noteAr:'طارد للغازات. ألم شديد أو مستمر في البطن مش للحبوب — دكتور.', noteEn:'A gas reliever. Severe or lasting abdominal pain is not a tablet problem — see a doctor.',
-  meds:['simeth']},
- {id:'diarrhea', ar:'إسهال', en:'Diarrhoea', arSub:'جفاف', enSub:'Dehydration',
+  noteAr:'طارد للغازات أو مضاد حموضة. ألم شديد أو مستمر في البطن مش للحبوب — دكتور.', noteEn:'A gas reliever or an antacid. Severe or lasting abdominal pain is not a tablet problem — see a doctor.',
+  meds:['simethicone-30-u-s-p-xxii-80-mg', 'acicone-720-mg']},
+ {id:'heartburn', ar:'حرقان المعدة', en:'Heartburn', arSub:'حموضة', enSub:'Acidity',
+  noteAr:'مضاد حموضة بسرعة، ومثبّط مضخة لو الحرقان متكرر. الحرقان المستمر محتاج تقييم دكتور.', noteEn:'A fast antacid, and a proton-pump inhibitor if it keeps coming back. Persistent heartburn needs a doctor.',
+  meds:['risek-10-mg-7-cap', 'acicone-720-mg']},
+ {id:'diarr', ar:'إسهال', en:'Diarrhoea', arSub:'جفاف', enSub:'Dehydration',
   noteAr:'الأهم تعويض السوائل والأملاح. لو معاه دم أو سخونية، دكتور.', noteEn:'Replacing fluids and salts matters most. With blood or fever, see a doctor.',
-  meds:['ors']}
+  meds:['ors-10-sac', 'imodium-instant-2-mg']},
+ {id:'constip', ar:'إمساك', en:'Constipation', arSub:'صعوبة التبرز', enSub:'Hard stools',
+  noteAr:'مليّن بيشدّ المية للقولون أو محفّز. الإمساك المزمن أو اللي معاه دم محتاج دكتور.', noteEn:'A stool softener that holds water in the bowel, or a stimulant. Long-standing constipation, or one with blood, needs a doctor.',
+  meds:['duphalac-l-667-g-200-ml', 'abilaxine-5-mg-20-tab']},
+ {id:'ache', ar:'وجع عضلي', en:'Muscle ache', arSub:'شد وألم', enSub:'Strain and pain',
+  noteAr:'مسكن أو جل موضعي على المكان. الألم اللي بيمنع الحركة أو بعد إصابة محتاج دكتور.', noteEn:'A painkiller, or a gel rubbed on the spot. Pain that stops you moving, or follows an injury, needs a doctor.',
+  meds:['dolphin-topical-5-30-g', 'brufen-200-mg-30-tab']},
+ {id:'period', ar:'مغص الدورة', en:'Period pain', arSub:'مغص شهري', enSub:'Monthly cramps',
+  noteAr:'مسكن مضاد للالتهاب بيشتغل أحسن لو اتاخد بدري. المغص الشديد اللي بيتأثر على اليوم محتاج دكتور.', noteEn:'An anti-inflammatory painkiller works better taken early. Severe pain that disrupts your day needs a doctor.',
+  meds:['farostan-forte-500-mg-10-tab', 'brufen-200-mg-30-tab']},
+ {id:'kids', ar:'سخونية الأطفال', en:'Child fever', arSub:'للصغار', enSub:'For children',
+  noteAr:'الجرعة حسب الوزن مش العمر. الطفل أقل من ٣ شهور بسخونية → طوارئ على طول.', noteEn:'The dose follows weight, not age. A baby under 3 months with a fever is an emergency.',
+  meds:['cetal-100-mg-ml-15-ml', 'brufen-100-mg-5-ml-150-ml', 'ors-10-sac']}
 ];
 function viewSymptoms(db){
   var cur=null;
@@ -1017,7 +1547,7 @@ function viewSymptoms(db){
       }).join('')}</div>
     </div>`;
   } else {
-    var meds=cur.meds.map(medById).filter(Boolean);
+    var meds=cur.meds.map(medById).filter(function(m){ return m && !m.rx; });
     body=`<button class="btn ghost" data-sym="" style="width:auto;margin-bottom:10px">${icon('back')} ${t('رجوع للأعراض','Back to symptoms')}</button>
       <div class="card"><h2>${icon('pill')} ${esc(t(cur.ar,cur.en))}</h2>
       <p class="sub" style="margin:0">${esc(t(cur.noteAr,cur.noteEn))}</p></div>
@@ -1124,6 +1654,7 @@ function render(){
   LANG = db.lang==='en' ? 'en' : 'ar';
   applyDir();
   ORIGIN=originPoint(db);
+  nearScope = db.gov ? 'gov' : 'area';
   if(view==='search') html=viewSearch(db);
   else if(view==='symptoms') html=viewSymptoms(db);
   else if(view==='detail') html=viewDetail(db);
@@ -1142,7 +1673,7 @@ document.addEventListener('click', function(ev){
   if(d.lang){ db.lang = (d.lang==='en'?'en':'ar'); save(); render(); return; }
   if(d.zone){ boardArea = (d.zone==='all'?'all':d.zone); view='board'; render(); return; }
   if(d.geo){ useMyLocation(); return; }
-  if(d.scope){ nearScope=d.scope; render(); return; }
+  if(d.scope){ db.gov=(d.scope==='gov'); save(); nearScope=d.scope; render(); return; }
   if(d.del){ nearDeliver=!nearDeliver; render(); return; }
   if(d.sym!==undefined){ symId = d.sym||null; view='symptoms'; render(); return; }
   if(d.med){ medId=d.med; view='detail'; reportOpen=false; render(); return; }
@@ -1191,8 +1722,11 @@ document.addEventListener('input', function(ev){
 });
 document.addEventListener('change', function(ev){
   var db=store();
-  if(ev.target.id==='areaSel'){ db.area=ev.target.value; save(); render(); return; }
-  if(ev.target.id==='neararea'){ db.area=ev.target.value; save(); render(); return; }
+  if(ev.target.id==='areaSel'||ev.target.id==='neararea'){
+    if(ev.target.value==='__all'){ db.gov=true; }
+    else { db.gov=false; db.area=ev.target.value; }
+    save(); render(); return;
+  }
   if(ev.target.id==='boardarea'){ boardArea=ev.target.value; render(); }
   if(ev.target.id==='pharea'){ db.area=ev.target.value; save(); render(); }
 });
