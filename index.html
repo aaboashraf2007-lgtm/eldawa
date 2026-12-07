@@ -3576,7 +3576,19 @@ function medSub(m){ return LANG==='en' ? (m.sub||m.sa) : m.sa; }
 function medCardMeta(m){
   var bits=[LANG==='en'?esc(m.sub):esc(m.sa), formIcon(m.form)+' '+esc(formName(m.form))];
   if(m.str) bits.push(esc(strTxt(m.str)));
+  if(m.pack) bits.push(esc(packTxt(m.pack)));
   return bits.join('\u00A0• ');
+}
+/* كارت واحد لكل صنف: لو الاسم والمادة والتركيز والعلبة زي بعض، بنعرض الأرخص بس */
+function cardKey(m){ return [m.b, m.sub, m.str||'', m.pack||''].join('|'); }
+function cardList(list){
+  var seen={}, out=[];
+  list.forEach(function(m){
+    var k=cardKey(m);
+    if(seen[k]===undefined){ seen[k]=out.length; out.push(m); }
+    else if(m.price<out[seen[k]].price){ out[seen[k]]=m; }
+  });
+  return out;
 }
 function medSmall(m){
   var bits=[LANG==='en'?esc(m.sub):esc(m.sa), formIcon(m.form)+' '+esc(formName(m.form))];
@@ -3833,9 +3845,9 @@ function closestNames(query){
 }
 function resultsHTML(db,query){
   if(!norm(query)){
-    var top=boardRows(db,'all').slice(0,4);
+    var top=boardRows(db,'all').slice(0,8);
     return `<div class="muted" style="margin-bottom:8px">${t('اقتراحات سريعة — دوس على أي اسم يجيب نتيجة','Quick searches — tap a name to look it up')}</div>
-      <div class="list">${top.map(function(r){ var m=medById(r.id); return m?medRow(db,m):''; }).join('')}</div>`;
+      <div class="list">${cardList(top.map(function(r){ return medById(r.id); }).filter(Boolean)).slice(0,4).map(function(m){ return medRow(db,m); }).join('')}</div>`;
   }
   var res=searchMeds(query);
   if(!res.length){
@@ -3846,6 +3858,7 @@ function resultsHTML(db,query){
       <p class="muted" style="margin:10px 0 0;font-size:12.5px">${t('أو اكتب جزء من الاسم (بانادول)، أو المادة العلمية (باراسيتامول / paracetamol).','Or type part of the name (panadol), or the active substance (paracetamol).')}</p>
     </div>`;
   }
+  res=cardList(res);
   var shown=res.slice(0,RES_CAP);
   return `<div class="muted" style="margin-bottom:8px">${res.length} ${t('نتيجة','results')}${res.length>RES_CAP?t(' — بنعرض أول '+RES_CAP,' — showing the first '+RES_CAP):''}</div>
     <div class="list">${shown.map(function(m){ return medRow(db,m); }).join('')}</div>
@@ -4213,8 +4226,9 @@ function viewSymptoms(db){
     </div>`;
   } else {
     var meds=cur.meds.map(medById).filter(function(m){ return m && !m.rx; });
-    var head4=meds.slice(0,4), rest=meds.slice(4);
-    var shownMeds = symMore ? meds : head4;
+    meds = cardList(meds);
+    var rest=meds.slice(4);
+    var shownMeds = symMore ? meds : meds.slice(0,4);
     var moreBtn = rest.length ? `<button class="btn ghost" data-more="1" style="width:auto;margin-top:10px">${symMore ? t('اعرض أقل','Show fewer') : t('كل الخيارات ('+meds.length+')','All options ('+meds.length+')')}</button>` : '';
     body=`<button class="btn ghost" data-sym="" style="width:auto;margin-bottom:10px">${icon('back')} ${t('رجوع للأعراض','Back to symptoms')}</button>
       <div class="card"><h2>${icon('pill')} ${esc(t(cur.ar,cur.en))}</h2>
