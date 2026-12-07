@@ -98,6 +98,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
 .med .pline .price{margin-inline-start:auto;font-size:15.5px;font-weight:800;color:var(--primary-d);white-space:nowrap}
 .med .altline{display:block;margin-top:2px;font-size:12px;font-weight:600;color:#8a6a1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .med .pline .chip{font-size:11.5px;padding:2px 8px;font-weight:700}
+.med .rrow{display:flex;justify-content:flex-start;margin-top:3px}
+.med .rlink{display:inline-flex;align-items:center;gap:4px;background:none;border:0;padding:2px 0;font-family:inherit;font-size:11.5px;font-weight:600;color:#7b8794;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.med .rlink .i{width:12px;height:12px;opacity:.9}
+.med .rlink:active{color:var(--primary-d)}
 .med .pline .chip .i{width:12px;height:12px}
 
 .med .pr{display:none}
@@ -419,7 +423,7 @@ var MEDS=[
 {id:'qulaperafen-20-mg-5-ml-100-ml',b:'كولابيرافين',en:'Qulaperafen',sub:'cloperastine',sa:'كلوبيراستين',cls:'cough',form:'شراب',str:'20 مجم/5 مل',pack:'100 مل',price:79},
 {id:'globaprop-30-mg-5-ml-120-ml',b:'جلوبابروب',en:'Globaprop',sub:'levodropropizine',sa:'ليفودروبروبيزين',cls:'cough',form:'شراب',str:'30 مجم/5 مل',pack:'120 مل',price:46},
 {id:'tussilar-10-mg-20-tab',b:'توسسيلار',en:'Tussilar',sub:'dextromethorphan',sa:'ديكستروميثورفان',cls:'cough',form:'أقراص',str:'10 مجم',pack:'20 قرص',price:2.85},
-{id:'expectinex-20-ext-rel-600-mg',b:'إكسبيكتينيكس إكست',en:'Expectinex 20 Ext. Rel',sub:'guaifenesin',sa:'جوايفينيسين',cls:'cough',form:'أقراص',str:'600 مجم',price:26},
+{id:'expectinex-20-ext-rel-600-mg',b:'إكسبيكتينيكس',en:'Expectinex 20 Ext. Rel',sub:'guaifenesin',sa:'جوايفينيسين',cls:'cough',form:'أقراص',str:'600 مجم',price:26},
 {id:'sinecod-0-15-100-ml',b:'سينيكود',en:'Sinecod',sub:'butamirate',sa:'بوتاميرات',cls:'cough',form:'شراب',str:'0.15%',pack:'100 مل',price:13.5},
 {id:'biorelixit-120-ml',b:'بيوريليكسيت',en:'Biorelixit',sub:'ivy leaves',sa:'خلاصة اللبلاب',cls:'cough',form:'شراب',pack:'120 مل',price:15},
 {id:'acetylcistein-200-mg-10-sac',b:'أسيتيلسيستاين',en:'Acetylcistein',sub:'acetylcysteine',sa:'أسيتيل سيستين',cls:'cough',form:'فوار',str:'200 مجم',pack:'10 كيس',price:55},
@@ -435,7 +439,7 @@ var MEDS=[
 {id:'strepsils-orange-with-vitamin-c-24-tab',b:'ستريبسيلس أورانجي ويث فيتامين',en:'Strepsils Orange With Vitamin C',sub:'amylmetacresol + dichlorophenylcarbinol',sa:'أميل ميتاكريسول + ديكلوروفينيل كاربينول',cls:'throat',form:'أقراص للمص',pack:'24 قرص',price:200},
 {id:'bradozen-0-5-mg-20-tab',b:'برادوزين',en:'Bradozen',sub:'domiphen',sa:'دوميفين',cls:'throat',form:'أقراص للمص',str:'0.5 مجم',pack:'20 قرص',price:34},
 {id:'larypro-20-tab',b:'لاريبرو',en:'Larypro',sub:'dequalinium + lysozyme',sa:'Dequalinium + Lysozyme',cls:'throat',form:'أقراص للمص',pack:'20 قرص',price:44},
-{id:'candy-vitmin-d3-30-pieces',b:'كاندي فيتمين بيسيس',en:'Candy - Vitmin D3 30 Pieces',sub:'cholecalciferol',sa:'كوليكالسيفيرول',cls:'throat',form:'أقراص',price:59},
+{id:'candy-vitmin-d3-30-pieces',b:'كاندي - فيتمين د3 30 بيسيس',en:'Candy - Vitmin D3 30 Pieces',sub:'cholecalciferol',sa:'كوليكالسيفيرول',cls:'throat',form:'أقراص',price:59},
 {id:'iliadin-0-05-10-ml',b:'إليادين',en:'Iliadin',sub:'oxymetazoline',sa:'أوكسيميتازولين',cls:'nasal',form:'نقط أنف',str:'0.05%',pack:'10 مل',price:3.35},
 {id:'balkis-0-05-10-ml',b:'بالكيس',en:'Balkis',sub:'xylometazoline',sa:'زيلوميتازولين',cls:'nasal',form:'نقط أنف',str:'0.05%',pack:'10 مل',price:3.5},
 {id:'oxymet-0-025-15-ml',b:'أوكسيميت بايد',en:'Oxymet',sub:'oxymetazoline',sa:'أوكسيميتازولين',cls:'nasal',form:'نقط أنف',str:'0.025%',pack:'15 مل',price:15},
@@ -443,7 +447,7 @@ var MEDS=[
 {id:'adofrinaz-0-05-20-ml',b:'أدوفريناز',en:'Adofrinaz',sub:'oxymetazoline',sa:'أوكسيميتازولين',cls:'nasal',form:'نقط أنف',str:'0.05%',pack:'20 مل',price:24},
 {id:'alertam-60-mg-20-tab',b:'أليرتام',en:'Alertam',sub:'fexofenadine',sa:'فيكسوفينادين',cls:'allergy',form:'أقراص',str:'60 مجم',pack:'20 قرص',price:12},
 {id:'delarex-5-mg-20-tab',b:'ديلاريكس',en:'Delarex',sub:'desloratadine',sa:'ديسلوراتادين',cls:'allergy',form:'أقراص',str:'5 مجم',pack:'20 قرص',price:48},
-{id:'levcet-20-orodissolvable-5-mg',b:'ليفسيت أوروديسسولفابلي',en:'Levcet 20 Orodissolvable',sub:'levocetirizine',sa:'ليفوسيتريزين',cls:'allergy',form:'أقراص',str:'5 مجم',price:85},
+{id:'levcet-20-orodissolvable-5-mg',b:'ليفسيت',en:'Levcet 20 Orodissolvable',sub:'levocetirizine',sa:'ليفوسيتريزين',cls:'allergy',form:'أقراص',str:'5 مجم',price:85},
 {id:'alerid-10-mg-30-tab',b:'أليريد',en:'Alerid',sub:'cetirizine',sa:'سيتريزين',cls:'allergy',form:'أقراص',str:'10 مجم',pack:'30 قرص',price:93},
 {id:'lorano-10-mg-20-tab',b:'لورانو',en:'Lorano',sub:'loratadine',sa:'لوراتادين',cls:'allergy',form:'أقراص',str:'10 مجم',pack:'20 قرص',price:23},
 {id:'zedotefen-1-mg-20-tab',b:'زيدوتيفين',en:'Zedotefen',sub:'ketotifen',sa:'كيتوتيفين',cls:'allergy',form:'أقراص',str:'1 مجم',pack:'20 قرص',price:9},
@@ -469,7 +473,7 @@ var MEDS=[
 {id:'zallanz-20-delayed-rel-30-mg',b:'زاللانز ديلاييد',en:'Zallanz 20 Delayed Rel',sub:'lansoprazole',sa:'لانسوبرازول',cls:'gi',form:'كبسولات',str:'30 مجم',price:60},
 {id:'coloverin-200-mg-30-cap',b:'كولوفيرين',en:'Coloverin',sub:'mebeverine',sa:'ميبيفيرين',cls:'gi',form:'كبسولات',str:'200 مجم',pack:'30 كبسولة',price:63},
 {id:'lactoline-50-200-ml',b:'لاكتوليني',en:'Lactoline',sub:'lactulose',sa:'لاكتولوز',cls:'gi',form:'شراب',str:'50%',pack:'200 مل',price:9.25},
-{id:'simethicone-30-u-s-p-xxii-80-mg',b:'سيميثيكوني كسكسي',en:'Simethicone 30 .u.s.p.xxii',sub:'simethicone',sa:'سيميثيكون',cls:'gi',form:'أقراص',str:'80 مجم',price:5.75},
+{id:'simethicone-30-u-s-p-xxii-80-mg',b:'سيميثيكون',en:'Simethicone 30 .u.s.p.xxii',sub:'simethicone',sa:'سيميثيكون',cls:'gi',form:'أقراص',str:'80 مجم',price:5.75},
 {id:'abilaxine-5-mg-20-tab',b:'أبيلاكسيني كواتيد',en:'Abilaxine',sub:'bisacodyl',sa:'بيساكوديل',cls:'gi',form:'أقراص',str:'5 مجم',pack:'20 قرص',price:4.5},
 {id:'farcorelaxin-1-mg-ml-120-ml',b:'فاركوريلاكسين',en:'Farcorelaxin',sub:'hyoscin-n-butylbromid',sa:'هيوسين بيوتيل بروميد',cls:'gi',form:'شراب',str:'1 مجم/مل',pack:'120 مل',price:4.5},
 {id:'visceralgine-50-mg-20-tab',b:'فيسسيرالجيني',en:'Visceralgine',sub:'tiemonium methylsulphate',sa:'تيمونيوم ميثيل سلفات',cls:'gi',form:'أقراص',str:'50 مجم',pack:'20 قرص',price:42},
@@ -628,7 +632,7 @@ var MEDS=[
 {id:'mag-whites-30-tab',b:'ماج وهيتيس',en:'Mag Whites',sub:'magnesium',sa:'ماغنسيوم',cls:'vit',form:'أقراص',pack:'30 قرص',price:125},
 {id:'folicap-0-5-mg-24-cap',b:'فوليكاب',en:'Folicap',sub:'folic acid',sa:'حمض الفوليك',cls:'vit',form:'كبسولات',str:'0.5 مجم',pack:'24 كبسولة',price:20},
 {id:'cobapack-500-mcg-puff-3-ml',b:'كوباباك',en:'Cobapack',sub:'cyanocobalamin',sa:'سيانوكوبالامين',cls:'vit',form:'بخاخ أنف',str:'500 ميكروجرام/بخة',pack:'3 مل',price:85.5},
-{id:'fish-oil-100-softgels',b:'فيش أويل سوفتجيلس',en:'Fish Oil 100 Softgels',sub:'omega-3',sa:'أوميجا 3',cls:'vit',form:'أقراص',price:800},
+{id:'fish-oil-100-softgels',b:'فيش أويل 100 سوفتجيلس',en:'Fish Oil 100 Softgels',sub:'omega-3',sa:'أوميجا 3',cls:'vit',form:'أقراص',price:800},
 {id:'immuno-mash-d-1000-30-tab',b:'إممونو ماش',en:'Immuno-mash D',sub:'cholecalciferol',sa:'كوليكالسيفيرول',cls:'vit',form:'أقراص',str:'1000 وحدة دولية',pack:'30 قرص',price:60},
 {id:'all-one-zinc-50-mg-30-tab',b:'ألل أوني زينك',en:'All One Zinc',sub:'zinc',sa:'زنك',cls:'vit',form:'أقراص',str:'50 مجم',pack:'30 قرص',price:80},
 {id:'magnesium-break-through-30-cap',b:'ماجنيسيوم برياك ثروغ',en:'Magnesium Break Through',sub:'magnesium',sa:'ماغنسيوم',cls:'vit',form:'كبسولات',pack:'30 كبسولة',price:249},
@@ -3795,15 +3799,16 @@ function medRow(db,m){
   var altTxt = ch ? (diff>0 ? t('أوفر (نفس المادة): ','Cheaper, same substance: ')+esc(medName(ch.m))+' '+egp(ch.m.price)+' '+cur()
                           : t('بديل (نفس المادة): ','Alt, same substance: ')+esc(medName(ch.m))+' '+egp(ch.m.price)+' '+cur()) : '';
   var pic=PHOTOS[m.id];
-  return `<button class="med" data-med="${m.id}">
-    <span class="ic${pic?' hasph':''}">${pic?'<img src="'+pic+'" alt="" loading="lazy">':icon('pill')}</span>
+  return `<div class="med" data-med="${m.id}" role="button" tabindex="0">
+    ${pic?'<span class="ic hasph"><img src="'+pic+'" alt="" loading="lazy"></span>':''}
     <span class="tx">
       <b>${esc(medName(m))}</b>
       <small>${medCardMeta(m)}</small>
       <span class="pline">${rxChip(m)}${statusChip(db,m)}<b class="price">${egp(m.price)} ${cur()}</b></span>
       ${altTxt?'<span class="altline">'+altTxt+'</span>':''}
+      <span class="rrow"><button class="rlink" data-quick="${m.id}">${icon('flag')} ${t('مش لاقيه في مركزك؟','Can\'t find it in your district?')}</button></span>
     </span>
-  </button>`;
+  </div>`;
 }
 
 /* ---------- search ---------- */
@@ -4334,7 +4339,7 @@ function render(){
   window.scrollTo(0,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
@@ -4349,6 +4354,15 @@ document.addEventListener('click', function(ev){
   if(d.sugg){ q=d.sugg; render(); var inp=document.getElementById('q'); if(inp){ inp.focus(); inp.setSelectionRange(q.length,q.length); } return; }
   if(d.nearmed!==undefined && !d.go){ nearMed = d.nearmed==='1'?medId:null; render(); return; }
   if(d.go){ if(d.go==='nearby') nearMed = d.nearmed==='1'?medId:null; view=d.go; reportOpen=false; render(); return; }
+  if(d.quick){
+    var qid=d.quick, qa=db.area;
+    var dup=db.reports.some(function(r){ return r.mine && r.medId===qid && r.area===qa; });
+    if(dup){ toast(t('انت بلغت عن الدوا ده قبل كدا في المركز ده','You already reported this medicine in this district')); return; }
+    db.reports.push({id:uid(), medId:qid, area:qa, ts:Date.now(), mine:true});
+    save(); render();
+    toast(t('تم. البلاغ اتسجل في '+areaName(qa)+'.','Done. Report saved in '+areaName(qa)+'.'));
+    return;
+  }
   if(d.report){ reportOpen=true; render(); return; }
   if(d.cancel){ reportOpen=false; render(); return; }
   if(d.confirm){
