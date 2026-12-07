@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14567a">
+<title>الدوا — دور على دواك واعرف بديله</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f3f6f8;--card:#fff;--ink:#122c39;--muted:#6b8391;
+  --primary:#14567a;--primary-d:#0f4260;--primary-soft:#e3eef4;
+  --amber:#b8791c;--amber-soft:#fbf1de;--ok:#2c7a56;--ok-soft:#e5f3ec;
+  --bad:#a8443a;--bad-soft:#fbe9e7;--line:#e0e9ee;
+  --shadow:0 2px 12px rgba(18,44,57,.07);--r:16px;
+}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);font-size:17px;line-height:1.6;
+  padding-bottom:96px;-webkit-text-size-adjust:100%;
+}
+.wrap{max-width:900px;margin:0 auto;padding:14px}
+.i{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:0 0 auto}
+.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.logo{
+  width:50px;height:50px;border-radius:15px;background:var(--primary);color:#fff;
+  display:grid;place-items:center;font-size:26px;font-weight:800;flex:0 0 auto;box-shadow:var(--shadow);
+}
+.brand{flex:1 1 auto;min-width:0}
+.brand b{display:block;font-size:23px;letter-spacing:.2px}
+.brand span{display:block;font-size:13.5px;color:var(--muted);margin-top:-2px}
+.area-pill{
+  font-size:13px;color:var(--primary-d);background:var(--primary-soft);border:1px solid #cfe2eb;
+  padding:6px 12px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;
+}
+.area-pill .i{width:15px;height:15px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 12px}
+.langsw{display:inline-flex;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:2px;flex:0 0 auto}
+.langsw button{font:inherit;font-size:13px;font-weight:800;border:0;background:transparent;color:var(--muted);padding:4px 11px;border-radius:999px;cursor:pointer;line-height:1.5}
+.langsw button.on{background:var(--primary);color:#fff}
+.tabs{display:flex;gap:8px;margin-bottom:14px;overflow:auto;padding-bottom:2px}
+.tab{
+  flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--card);border:1.5px solid var(--line);border-radius:12px;
+  padding:11px 10px;font:inherit;font-size:15.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap;
+}
+.tab.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.tab .i{width:18px;height:18px}
+.tab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:8px}
+.card h2 .i{color:var(--primary);width:21px;height:21px}
+.sub{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.muted{color:var(--muted);font-size:14px}
+.hr{height:1px;background:var(--line);margin:14px 0;border:0}
+.hide{display:none!important}
+
+/* search */
+.searchbox{position:relative;margin-bottom:12px}
+.searchbox .i{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--muted);width:22px;height:22px}
+input[type=search],input[type=text],select,textarea{
+  width:100%;font:inherit;font-size:18px;color:var(--ink);background:#fbfdfe;
+  border:1.5px solid var(--line);border-radius:14px;padding-block:15px;padding-inline:46px 14px;outline:none;
+}
+select,textarea{padding:12px 14px;font-size:17px}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#fff}
+.sugg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.sugg button{
+  font:inherit;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;color:var(--primary-d);cursor:pointer;
+}
+.sugg button:active{background:var(--primary-soft)}
+
+/* medicine rows */
+.list{display:grid;gap:10px}
+.med{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;
+  background:#fbfdfe;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;
+}
+.med:hover{border-color:#b9d3e0}
+.med .ic{width:46px;height:46px;border-radius:13px;background:var(--primary-soft);display:grid;place-items:center;color:var(--primary-d);flex:0 0 auto}
+.med .tx{flex:1 1 auto;min-width:0}
+.med .tx b{display:block;font-size:17.5px}
+.med .tx small{display:block;color:var(--muted);font-size:13.5px}
+.med .pr{text-align:end;flex:0 0 auto}
+.med .pr b{display:block;font-size:17px}
+.med .pr small{display:block;font-size:12px;color:var(--muted)}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:3px 10px;border-radius:999px;
+  background:var(--ok-soft);color:var(--ok);border:1px solid #cbe6d9;font-weight:700;
+}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:#f2d3cf}
+.chip.warn{background:var(--amber-soft);color:var(--amber);border-color:#f0dfc2}
+.chip.neutral{background:#eef3f6;color:var(--muted);border-color:var(--line)}
+.chip.price{background:#eaf2f8;color:#0b3c5d;border-color:#cfe2eb;font-weight:800}
+.chip.price.off{background:#f1f4f6;color:#8b98a3;border-color:var(--line);font-weight:600}
+.chip.best{background:#e3f4ea;color:#12703f;border-color:#bfe3cd;font-weight:800}
+.chip.diff{background:#fbf3e6;color:#a2671a;border-color:#f0dfc2;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+
+/* detail */
+.hero{display:flex;gap:14px;align-items:flex-start}
+.hero .ic{width:60px;height:60px;border-radius:16px;background:var(--primary-soft);display:grid;place-items:center;color:var(--primary-d);flex:0 0 auto}
+.hero h2{margin:0;font-size:24px;line-height:1.25}
+.hero .sci{font-size:15px;color:var(--muted);margin-top:2px}
+.big-price{font-size:26px;font-weight:800;color:var(--primary-d);line-height:1.1}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.fact{background:#fbfdfe;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.fact span{display:block;font-size:12.5px;color:var(--muted)}
+.fact b{font-size:16px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;
+  padding:12px 16px;font:inherit;font-size:17px;font-weight:700;border-radius:13px;
+  border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none;
+}
+.btn:active{transform:scale(.99)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.soft{background:var(--primary-soft);border-color:transparent;color:var(--primary-d)}
+.btn.ghost{background:transparent;color:var(--muted);min-height:44px;font-size:15px;font-weight:600}
+.btn.sm{min-height:40px;font-size:14px;width:auto;padding:6px 12px;border-radius:10px}
+.btns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btns .btn{flex:1 1 180px}
+
+/* alternatives */
+.alt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fbfdfe}
+.alt .tx{flex:1 1 auto;min-width:0}
+.alt .tx b{display:block;font-size:17px}
+.alt .tx small{display:block;color:var(--muted);font-size:13.5px}
+.alt .pr{text-align:end}
+.alt .pr b{font-size:17px;display:block;white-space:nowrap}
+.alt .pr small{white-space:nowrap}
+.alt .pr small{font-size:12.5px;font-weight:700}
+.diff-down{color:var(--ok)}
+.diff-up{color:var(--amber)}
+.warnline{
+  display:flex;gap:10px;align-items:flex-start;background:var(--amber-soft);border:1px solid #f0dfc2;
+  color:#7a5210;border-radius:12px;padding:11px 13px;font-size:14.5px;font-weight:600;margin:12px 0;
+}
+.warnline .i{color:var(--amber);flex:0 0 auto;margin-top:2px}
+
+/* pharmacies */
+.ph{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1.5px solid var(--line);border-radius:14px;background:#fbfdfe}
+.ph .tx{flex:1 1 auto;min-width:0}
+.ph .tx b{display:block;font-size:16.5px}
+.ph .tx small{display:block;color:var(--muted);font-size:13px}
+.ph .st{flex:0 0 auto;text-align:center}
+
+/* board */
+.stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:6px}
+.stat{background:#fbfdfe;border:1.5px solid var(--line);border-radius:13px;padding:11px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--primary-d);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat span{font-size:12.5px;color:var(--muted)}
+.bar-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.bar-row:last-child{border-bottom:0}
+.bar-row .nm{flex:0 0 42%;font-size:15px;font-weight:700;min-width:0}
+.bar-row .nm small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.bar-row .bw{flex:1 1 auto;height:12px;background:#eef3f6;border-radius:999px;overflow:hidden}
+.bar-row .bw>i{display:block;height:100%;background:var(--amber);border-radius:999px}
+.bar-row .ct{flex:0 0 auto;font-weight:800;font-size:15px;color:var(--primary-d);min-width:26px;text-align:center}
+
+/* toast */
+.toast{
+  position:fixed;inset-inline:0;bottom:104px;margin:0 auto;width:max-content;max-width:88%;
+  background:var(--ink);color:#fff;font-size:15px;padding:11px 18px;border-radius:999px;
+  opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:60;text-align:center;
+}
+.toast.show{opacity:1;transform:none}
+.areapick{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);border:1px solid #cfe2eb;border-radius:999px;padding:4px 10px;color:var(--primary-d);font-size:13px;flex:0 0 auto}
+.areapick .i{width:15px;height:15px}
+.areapick select{appearance:none;-webkit-appearance:none;background:transparent;border:0;font:inherit;font-size:13px;color:inherit;padding:2px;max-width:140px;outline:none}
+.geo{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--muted);background:#f4f8fa;border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-top:10px}
+.geo.ok{background:var(--ok-soft);border-color:#cbe6d9;color:var(--ok)}
+.geo.warn{background:var(--amber-soft);border-color:#f0dfc2;color:#7a5210}
+.geo .i{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
+.chipbtn{font:inherit;font-size:13.5px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;color:var(--muted);cursor:pointer;font-weight:700}
+.chipbtn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.phbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.phbtns .btn{flex:0 0 auto}
+.mapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.zone{
+  font:inherit;text-align:center;cursor:pointer;border-radius:14px;padding:12px 8px;
+  border:1.5px solid var(--line);background:#fbfdfe;color:var(--ink);
+}
+.zone .zn{display:block;font-size:14px;font-weight:700}
+.zone .zc{display:block;font-size:24px;font-weight:800;line-height:1.2;color:var(--primary-d)}
+.zone .zt{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zone.hi{background:var(--bad-soft);border-color:#f2d3cf}
+.zone.hi .zc{color:var(--bad)}
+.zone.mid{background:var(--amber-soft);border-color:#f0dfc2}
+.zone.mid .zc{color:var(--amber)}
+.zone.sel{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft) inset}
+@media(max-width:520px){.mapgrid{grid-template-columns:repeat(2,1fr)}}
+.foot{text-align:center;font-size:12.5px;color:var(--muted);padding:6px 0 18px}
+.note{font-size:12.5px;color:var(--muted);margin-top:8px}
+@media(max-width:430px){[dir=ltr] .tab .i{display:none}[dir=ltr] .tab{font-size:13px;padding:10px 4px}}
+.phbtns .btn{white-space:nowrap}
+@media(max-width:520px){
+  .ph{flex-wrap:wrap}
+  .ph .tx{flex:1 1 100%}
+  .ph .st{flex:0 0 auto}
+  .phbtns{width:100%;margin-top:8px;justify-content:stretch}
+  .phbtns .btn{flex:1 1 0}
+  .tab{font-size:14px;padding:10px 6px;gap:5px}
+  .facts{grid-template-columns:1fr}
+  .med .pr{display:none}
+}
+@media print{.tabs,.toast{display:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== الدوا — دور على دواك واعرف بديله (نموذج أولي) ===== */
+var KEY='eldawa_v1';
+var AREAS=['دمنهور', 'كفر الدوار', 'أبو حمص', 'أبو المطامير', 'إيتاي البارود', 'رشيد', 'المحمودية', 'الدلنجات', 'شبراخيت', 'حوش عيسى', 'إدكو', 'بدر', 'الرحمانية', 'كوم حمادة', 'وادي النطرون', 'النوبارية'];
+var CLS={
+  pain:'مسكنات وخوافض حرارة', abx:'مضادات حيوية', bp:'أدوية الضغط والقلب',
+  gi:'أدوية المعدة', lipid:'أدوية الكوليسترول', dm:'أدوية السكر',
+  allergy:'مضادات الهيستامين', resp:'أدوية الصدر والتنفس', blood:'سيولة الدم'
+};
+/* الأسعار استرشادية من دليل أسعار الدواء (ديسمبر 2026) وقد تختلف من صيدلية لأخرى */
+var MEDS=[
+  {id:'panadol-adv', b:'بانادول أدفانس', en:'Panadol Advance', sub:'paracetamol', sa:'باراسيتامول', cls:'pain', form:'أقراص', str:'500 مجم', pack:'24 قرص', price:46},
+  {id:'panadol-extra', b:'بانادول إكسترا', en:'Panadol Extra', sub:'paracetamol-caffeine', sa:'باراسيتامول + كافيين', cls:'pain', form:'أقراص', str:'500 مجم', pack:'24 قرص', price:58},
+  {id:'cataflam', b:'كتافلام', en:'Cataflam', sub:'diclofenac', sa:'ديكلوفيناك (بوتاسيوم)', cls:'pain', form:'أقراص', str:'50 مجم', pack:'20 قرص', price:86, st:'short'},
+  {id:'voltaren', b:'فولتارين', en:'Voltaren', sub:'diclofenac', sa:'ديكلوفيناك (صوديوم)', cls:'pain', form:'أقراص', str:'50 مجم', pack:'20 قرص', price:48},
+  {id:'brufen', b:'بروفين', en:'Brufen', sub:'ibuprofen', sa:'إيبوبروفين', cls:'pain', form:'أقراص', str:'400 مجم', pack:'30 قرص', price:78},
+  {id:'augmentin', b:'أوجمنتين', en:'Augmentin', sub:'amox-clav', sa:'أموكسيسيلين + كلافولانيك', cls:'abx', form:'أقراص', str:'1 جم', pack:'14 قرص', price:210},
+  {id:'zithropro', b:'زيثروبرو', en:'Zithropro', sub:'azithromycin', sa:'أزيثرومايسين', cls:'abx', form:'كبسولات', str:'500 مجم', pack:'3 كبسولات', price:52},
+  {id:'concor', b:'كونكور', en:'Concor', sub:'bisoprolol', sa:'بيسوبرولول', cls:'bp', form:'أقراص', str:'5 مجم', pack:'30 قرص', price:72, st:'short'},
+  {id:'norvasc', b:'نورفاسك', en:'Norvasc', sub:'amlodipine', sa:'أملوديبين', cls:'bp', form:'أقراص', str:'5 مجم', pack:'30 قرص', price:162},
+  {id:'renitec', b:'رينيتك', en:'Renitec', sub:'enalapril', sa:'إنالابريل', cls:'bp', form:'أقراص', str:'20 مجم', pack:'28 قرص', price:60},
+  {id:'co-renitec', b:'كو-رينيتك', en:'Co-Renitec', sub:'enalapril-hctz', sa:'إنالابريل + هيدروكلوروثيازيد', cls:'bp', form:'أقراص', str:'20/12.5 مجم', pack:'28 قرص', price:60},
+  {id:'losec', b:'لوزيك', en:'Losec', sub:'omeprazole', sa:'أوميبرازول', cls:'gi', form:'كبسولات', str:'20 مجم', pack:'7 كبسولات', price:32.4, st:'short'},
+  {id:'gasec', b:'جازيك', en:'Gasec', sub:'omeprazole', sa:'أوميبرازول', cls:'gi', form:'كبسولات', str:'20 مجم', pack:'14 كبسولة', price:37.7},
+  {id:'esome-eva', b:'إيزوميبرازول إيفا', en:'Esomeprazole EVA', sub:'esomeprazole', sa:'إيزوميبرازول', cls:'gi', form:'أقراص', str:'40 مجم', pack:'20 قرص', price:116},
+  {id:'controloc', b:'كونترولوك', en:'Controloc', sub:'pantoprazole', sa:'بانتوبرازول', cls:'gi', form:'أقراص', str:'40 مجم', pack:'14 قرص', price:188},
+  {id:'zocor', b:'زوكور', en:'Zocor', sub:'simvastatin', sa:'سيمفاستاتين', cls:'lipid', form:'أقراص', str:'20 مجم', pack:'7 أقراص', price:40},
+  {id:'glucophage', b:'جلوكوفاج إكس آر', en:'Glucophage XR', sub:'metformin', sa:'ميتفورمين', cls:'dm', form:'أقراص', str:'500 مجم', pack:'30 قرص', price:92, st:'short'},
+  {id:'diamicron', b:'دياميكرون', en:'Diamicron MR', sub:'gliclazide', sa:'جليكلازيد', cls:'dm', form:'أقراص', str:'60 مجم', pack:'30 قرص', price:156},
+  {id:'januvia', b:'جانوفيا', en:'Januvia', sub:'sitagliptin', sa:'سيتاجليبتين', cls:'dm', form:'أقراص', str:'100 مجم', pack:'28 قرص', price:510},
+  {id:'telfast', b:'تلفاست', en:'Telfast', sub:'fexofenadine', sa:'فيكسوفينادين', cls:'allergy', form:'أقراص', str:'180 مجم', pack:'20 قرص', price:160},
+  {id:'zyrtec', b:'زيرتك نقط', en:'Zyrtec Drops', sub:'cetirizine', sa:'سيتريزين', cls:'allergy', form:'نقط فموية', str:'10 مجم/مل', pack:'10 مل', price:43},
+  {id:'seretide', b:'سيريتايد ديسكس', en:'Seretide Diskus', sub:'flut-salm', sa:'فلوتيكازون + سالميتيرول', cls:'resp', form:'بخاخ', str:'250/50 ميكروجرام', pack:'60 جرعة', price:335},
+  {id:'ventolin', b:'فينتولين ديسكس', en:'Ventolin Diskus', sub:'salbutamol', sa:'سالبوتامول', cls:'resp', form:'بخاخ', str:'200 ميكروجرام', pack:'جرعة واحدة/بخة', price:86},
+  {id:'plavix', b:'بلافيكس', en:'Plavix', sub:'clopidogrel', sa:'كلوبيدوجريل', cls:'blood', form:'أقراص', str:'75 مجم', pack:'28 قرص', price:311}
+];
+var PHARMACIES=[
+  {id:'ph1', name:'صيدلية النور', street:'شارع الجمهورية', area:'دمنهور', lat:31.03725, lng:30.4682, d:0.35, delivery:true, phone:'01000001001'},
+  {id:'ph2', name:'صيدلية الحياة', street:'شارع التحرير', area:'دمنهور', lat:31.02693, lng:30.47587, d:1.08, delivery:false, phone:'01000001002'},
+  {id:'ph3', name:'صيدلية السلام', street:'شارع الجلاء', area:'دمنهور', lat:31.03553, lng:30.44924, d:1.81, delivery:false, phone:'01000001003'},
+  {id:'ph4', name:'صيدلية الشرق', street:'ميدان الساعة', area:'دمنهور', lat:31.04506, lng:30.48489, d:2.0, delivery:true, phone:'01000001004'},
+  {id:'ph5', name:'صيدلية الصفا', street:'شارع المستشفى', area:'دمنهور', lat:31.00988, lng:30.4632, d:2.73, delivery:true, phone:'01000001005'},
+  {id:'ph6', name:'صيدلية التوفيق', street:'شارع الميدان', area:'دمنهور', lat:31.0604, lng:30.44868, d:3.46, delivery:false, phone:'01000001006'},
+  {id:'ph7', name:'صيدلية البسمة', street:'شارع الجيش', area:'دمنهور', lat:31.02556, lng:30.50526, d:3.65, delivery:false, phone:'01000001007'},
+  {id:'ph8', name:'صيدلية الواحة', street:'شارع النصر', area:'دمنهور', lat:31.02733, lng:30.45299, d:1.63, delivery:true, phone:'01000001008'},
+  {id:'ph9', name:'صيدلية الأندلس', street:'طريق دمنهور', area:'دمنهور', lat:31.05407, lng:30.47671, d:2.36, delivery:true, phone:'01000001009'},
+  {id:'ph10', name:'صيدلية الزهور', street:'شارع المحطة', area:'دمنهور', lat:31.01286, lng:30.47843, d:2.55, delivery:true, phone:'01000001010'},
+  {id:'ph11', name:'صيدلية الصحة', street:'طريق المحمودية', area:'دمنهور', lat:31.04663, lng:30.43697, d:3.28, delivery:false, phone:'01000001011'},
+  {id:'ph12', name:'صيدلية الأمانة', street:'شارع المدارس', area:'دمنهور', lat:31.04491, lng:30.50843, d:4.01, delivery:false, phone:'01000001012'},
+  {id:'ph13', name:'صيدلية البركة', street:'طريق إسكندرية', area:'دمنهور', lat:31.00136, lng:30.44606, d:4.2, delivery:true, phone:'01000001013'},
+  {id:'ph14', name:'صيدلية الربيع', street:'شارع عبد السلام الشاذلي', area:'دمنهور', lat:31.07748, lng:30.45707, d:4.93, delivery:true, phone:'01000001014'},
+  {id:'ph15', name:'صيدلية السلامة', street:'شارع الكورنيش', area:'دمنهور', lat:31.01902, lng:30.49323, d:2.91, delivery:false, phone:'01000001015'},
+  {id:'ph16', name:'صيدلية الصفوة', street:'شارع بورسعيد', area:'دمنهور', lat:31.03051, lng:30.43588, d:3.1, delivery:false, phone:'01000001016'},
+  {id:'ph17', name:'صيدلية المدينة', street:'شارع أحمد عرابي', area:'دمنهور', lat:31.06048, lng:30.49415, d:3.83, delivery:true, phone:'01000001017'},
+  {id:'ph18', name:'صيدلية الرحمة', street:'شارع النيل', area:'دمنهور', lat:30.99305, lng:30.47018, d:4.56, delivery:true, phone:'01000001018'},
+  {id:'ph19', name:'صيدلية الأمل', street:'سوق المدينة', area:'دمنهور', lat:31.06444, lng:30.43297, d:4.75, delivery:true, phone:'01000001019'},
+  {id:'ph20', name:'صيدلية الهدى', street:'شارع سعد زغلول', area:'دمنهور', lat:31.03193, lng:30.52281, d:5.2, delivery:false, phone:'01000001020'},
+  {id:'ph21', name:'صيدلية الإيمان', street:'شارع الجمهورية', area:'دمنهور', lat:31.00409, lng:30.42622, d:5.2, delivery:false, phone:'01000001021'},
+  {id:'ph22', name:'صيدلية المروة', street:'شارع التحرير', area:'دمنهور', lat:31.06669, lng:30.47332, d:3.65, delivery:true, phone:'01000001022'},
+  {id:'ph23', name:'صيدلية العافية', street:'شارع الجلاء', area:'دمنهور', lat:31.00171, lng:30.4945, d:4.38, delivery:true, phone:'01000001023'},
+  {id:'ph24', name:'صيدلية الغد', street:'ميدان الساعة', area:'دمنهور', lat:31.04421, lng:30.41578, d:5.11, delivery:false, phone:'01000001024'},
+  {id:'ph25', name:'صيدلية الفراعنة', street:'شارع المستشفى', area:'دمنهور', lat:31.05739, lng:30.51564, d:5.2, delivery:false, phone:'01000001025'},
+  {id:'ph26', name:'صيدلية الياسمين', street:'شارع الميدان', area:'دمنهور', lat:30.98947, lng:30.45158, d:5.2, delivery:true, phone:'01000001026'},
+  {id:'ph27', name:'صيدلية الهدى', street:'شارع المحطة', area:'كفر الدوار', lat:31.13808, lng:30.1322, d:0.53, delivery:true, phone:'01000001027'},
+  {id:'ph28', name:'صيدلية الإيمان', street:'طريق المحمودية', area:'كفر الدوار', lat:31.12286, lng:30.13259, d:1.26, delivery:false, phone:'01000001028'},
+  {id:'ph29', name:'صيدلية المروة', street:'شارع المدارس', area:'كفر الدوار', lat:31.14121, lng:30.11685, d:1.45, delivery:false, phone:'01000001029'},
+  {id:'ph30', name:'صيدلية العافية', street:'طريق إسكندرية', area:'كفر الدوار', lat:31.13679, lng:30.15219, d:2.18, delivery:true, phone:'01000001030'},
+  {id:'ph31', name:'صيدلية الغد', street:'شارع عبد السلام الشاذلي', area:'كفر الدوار', lat:31.11354, lng:30.11021, d:2.91, delivery:true, phone:'01000001031'},
+  {id:'ph32', name:'صيدلية الفراعنة', street:'شارع الكورنيش', area:'كفر الدوار', lat:31.16178, lng:30.12753, d:3.1, delivery:true, phone:'01000001032'},
+  {id:'ph33', name:'صيدلية الياسمين', street:'شارع بورسعيد', area:'كفر الدوار', lat:31.10991, lng:30.15847, d:3.83, delivery:false, phone:'01000001033'},
+  {id:'ph34', name:'صيدلية الفردوس', street:'شارع أحمد عرابي', area:'كفر الدوار', lat:31.13434, lng:30.11046, d:1.81, delivery:false, phone:'01000001034'},
+  {id:'ph35', name:'صيدلية الدواء', street:'شارع النيل', area:'كفر الدوار', lat:31.14571, lng:30.1454, d:2.0, delivery:true, phone:'01000001035'},
+  {id:'ph36', name:'صيدلية الوفاء', street:'سوق المدينة', area:'كفر الدوار', lat:31.10947, lng:30.12621, d:2.73, delivery:true, phone:'01000001036'},
+  {id:'ph37', name:'صيدلية الكرامة', street:'شارع سعد زغلول', area:'كفر الدوار', lat:31.15914, lng:30.10814, d:3.46, delivery:false, phone:'01000001037'},
+  {id:'ph38', name:'صيدلية النهضة', street:'شارع الجمهورية', area:'كفر الدوار', lat:31.12729, lng:30.16713, d:3.65, delivery:false, phone:'01000001038'},
+  {id:'ph39', name:'صيدلية الأطباء', street:'شارع التحرير', area:'كفر الدوار', lat:31.11363, lng:30.08995, d:4.38, delivery:true, phone:'01000001039'},
+  {id:'ph40', name:'صيدلية الرحمة', street:'شارع الجلاء', area:'كفر الدوار', lat:31.17802, lng:30.14487, d:5.11, delivery:true, phone:'01000001040'},
+  {id:'ph41', name:'صيدلية الزيتون', street:'ميدان الساعة', area:'كفر الدوار', lat:31.11323, lng:30.14122, d:2.55, delivery:true, phone:'01000001041'},
+  {id:'ph42', name:'صيدلية الشفاء', street:'شارع المستشفى', area:'كفر الدوار', lat:31.14479, lng:30.09741, d:3.28, delivery:false, phone:'01000001042'},
+  {id:'ph43', name:'صيدلية العروبة', street:'شارع الميدان', area:'كفر الدوار', lat:31.14677, lng:30.16894, d:4.01, delivery:false, phone:'01000001043'},
+  {id:'ph44', name:'صيدلية الفتح', street:'شارع الجيش', area:'كفر الدوار', lat:31.10008, lng:30.10968, d:4.2, delivery:true, phone:'01000001044'},
+  {id:'ph45', name:'صيدلية ابن سينا', street:'شارع النصر', area:'كفر الدوار', lat:31.17662, lng:30.11532, d:4.93, delivery:true, phone:'01000001045'},
+  {id:'ph46', name:'صيدلية النصر', street:'طريق دمنهور', area:'كفر الدوار', lat:31.10932, lng:30.17609, d:5.2, delivery:false, phone:'01000001046'},
+  {id:'ph47', name:'صيدلية الندى', street:'شارع المحطة', area:'كفر الدوار', lat:31.12509, lng:30.07575, d:5.2, delivery:false, phone:'01000001047'},
+  {id:'ph48', name:'صيدلية السنابل', street:'طريق المحمودية', area:'كفر الدوار', lat:31.16158, lng:30.15357, d:3.83, delivery:true, phone:'01000001048'},
+  {id:'ph49', name:'صيدلية المعادي', street:'شارع المدارس', area:'كفر الدوار', lat:31.09303, lng:30.13437, d:4.56, delivery:true, phone:'01000001049'},
+  {id:'ph50', name:'صيدلية النخيل', street:'طريق إسكندرية', area:'كفر الدوار', lat:31.16236, lng:30.09216, d:4.75, delivery:true, phone:'01000001050'},
+  {id:'ph51', name:'صيدلية النصر', street:'سوق المدينة', area:'أبو حمص', lat:31.10769, lng:30.32074, d:0.71, delivery:true, phone:'01000001051'},
+  {id:'ph52', name:'صيدلية الندى', street:'شارع سعد زغلول', area:'أبو حمص', lat:31.09649, lng:30.31187, d:0.9, delivery:true, phone:'01000001052'},
+  {id:'ph53', name:'صيدلية السنابل', street:'شارع الجمهورية', area:'أبو حمص', lat:31.11739, lng:30.30662, d:1.63, delivery:false, phone:'01000001053'},
+  {id:'ph54', name:'صيدلية المعادي', street:'شارع التحرير', area:'أبو حمص', lat:31.09685, lng:30.33766, d:2.36, delivery:false, phone:'01000001054'},
+  {id:'ph55', name:'صيدلية النخيل', street:'شارع الجلاء', area:'أبو حمص', lat:31.09571, lng:30.28952, d:2.55, delivery:true, phone:'01000001055'},
+  {id:'ph56', name:'صيدلية الرضا', street:'ميدان الساعة', area:'أبو حمص', lat:31.13096, lng:30.32928, d:3.28, delivery:true, phone:'01000001056'},
+  {id:'ph57', name:'صيدلية الحكمة', street:'شارع المستشفى', area:'أبو حمص', lat:31.06974, lng:30.3267, d:4.01, delivery:false, phone:'01000001057'},
+  {id:'ph58', name:'صيدلية الإخلاص', street:'شارع الميدان', area:'أبو حمص', lat:31.11094, lng:30.30126, d:1.45, delivery:false, phone:'01000001058'},
+  {id:'ph59', name:'صيدلية الشجرة', street:'شارع الجيش', area:'أبو حمص', lat:31.10836, lng:30.33684, d:2.18, delivery:true, phone:'01000001059'},
+  {id:'ph60', name:'صيدلية المستقبل', street:'شارع النصر', area:'أبو حمص', lat:31.08298, lng:30.29659, d:2.91, delivery:true, phone:'01000001060'},
+  {id:'ph61', name:'صيدلية الشفيع', street:'طريق دمنهور', area:'أبو حمص', lat:31.13202, lng:30.31047, d:3.1, delivery:true, phone:'01000001061'},
+  {id:'ph62', name:'صيدلية الأنصار', street:'شارع المحطة', area:'أبو حمص', lat:31.08185, lng:30.345, d:3.83, delivery:false, phone:'01000001062'},
+  {id:'ph63', name:'صيدلية النور', street:'طريق المحمودية', area:'أبو حمص', lat:31.10294, lng:30.26645, d:4.56, delivery:false, phone:'01000001063'},
+  {id:'ph64', name:'صيدلية الحياة', street:'شارع المدارس', area:'أبو حمص', lat:31.13424, lng:30.35011, d:4.75, delivery:true, phone:'01000001064'},
+  {id:'ph65', name:'صيدلية السلام', street:'طريق إسكندرية', area:'أبو حمص', lat:31.07974, lng:30.31284, d:2.73, delivery:true, phone:'01000001065'},
+  {id:'ph66', name:'صيدلية الشرق', street:'شارع عبد السلام الشاذلي', area:'أبو حمص', lat:31.12839, lng:30.2913, d:3.46, delivery:false, phone:'01000001066'},
+  {id:'ph67', name:'صيدلية الصفا', street:'شارع الكورنيش', area:'أبو حمص', lat:31.09965, lng:30.35242, d:3.65, delivery:false, phone:'01000001067'},
+  {id:'ph68', name:'صيدلية التوفيق', street:'شارع بورسعيد', area:'أبو حمص', lat:31.08203, lng:30.27636, d:4.38, delivery:true, phone:'01000001068'},
+  {id:'ph69', name:'صيدلية الواحة', street:'شارع النصر', area:'أبو المطامير', lat:30.90877, lng:30.17837, d:0.35, delivery:true, phone:'01000001069'},
+  {id:'ph70', name:'صيدلية الأندلس', street:'طريق دمنهور', area:'أبو المطامير', lat:30.90166, lng:30.16675, d:1.08, delivery:true, phone:'01000001070'},
+  {id:'ph71', name:'صيدلية الزهور', street:'شارع المحطة', area:'أبو المطامير', lat:30.9249, lng:30.17537, d:1.81, delivery:false, phone:'01000001071'},
+  {id:'ph72', name:'صيدلية الصحة', street:'طريق المحمودية', area:'أبو المطامير', lat:30.89489, lng:30.18833, d:2.0, delivery:false, phone:'01000001072'},
+  {id:'ph73', name:'صيدلية الأمانة', street:'شارع المدارس', area:'أبو المطامير', lat:30.91161, lng:30.14625, d:2.73, delivery:true, phone:'01000001073'},
+  {id:'ph74', name:'صيدلية البركة', street:'طريق إسكندرية', area:'أبو المطامير', lat:30.92668, lng:30.20429, d:3.46, delivery:true, phone:'01000001074'},
+  {id:'ph75', name:'صيدلية الربيع', street:'شارع عبد السلام الشاذلي', area:'أبو المطامير', lat:30.87644, lng:30.1667, d:3.65, delivery:true, phone:'01000001075'},
+  {id:'ph76', name:'صيدلية السلامة', street:'شارع الكورنيش', area:'أبو المطامير', lat:30.92126, lng:30.16603, d:1.63, delivery:false, phone:'01000001076'},
+  {id:'ph77', name:'صيدلية الصفوة', street:'شارع بورسعيد', area:'أبو المطامير', lat:30.90236, lng:30.19839, d:2.36, delivery:false, phone:'01000001077'},
+  {id:'ph78', name:'صيدلية المدينة', street:'شارع أحمد عرابي', area:'أبو المطامير', lat:30.89874, lng:30.15052, d:2.55, delivery:true, phone:'01000001078'},
+  {id:'ph79', name:'صيدلية الرحمة', street:'شارع النيل', area:'أبو المطامير', lat:30.93598, lng:30.18765, d:3.28, delivery:true, phone:'01000001079'},
+  {id:'ph80', name:'صيدلية الأمل', street:'سوق المدينة', area:'أبو المطامير', lat:30.87474, lng:30.18939, d:4.01, delivery:false, phone:'01000001080'},
+  {id:'ph81', name:'صيدلية الفردوس', street:'شارع أحمد عرابي', area:'إيتاي البارود', lat:30.88571, lng:30.4119, d:0.53, delivery:true, phone:'01000001081'},
+  {id:'ph82', name:'صيدلية الدواء', street:'شارع النيل', area:'إيتاي البارود', lat:30.88458, lng:30.39422, d:1.26, delivery:true, phone:'01000001082'},
+  {id:'ph83', name:'صيدلية الوفاء', street:'سوق المدينة', area:'إيتاي البارود', lat:30.899, lng:30.41474, d:1.45, delivery:true, phone:'01000001083'},
+  {id:'ph84', name:'صيدلية الكرامة', street:'شارع سعد زغلول', area:'إيتاي البارود', lat:30.86855, lng:30.41145, d:2.18, delivery:false, phone:'01000001084'},
+  {id:'ph85', name:'صيدلية النهضة', street:'شارع الجمهورية', area:'إيتاي البارود', lat:30.90322, lng:30.3822, d:2.91, delivery:false, phone:'01000001085'},
+  {id:'ph86', name:'صيدلية الأطباء', street:'شارع التحرير', area:'إيتاي البارود', lat:30.89094, lng:30.43924, d:3.1, delivery:true, phone:'01000001086'},
+  {id:'ph87', name:'صيدلية الرحمة', street:'شارع الجلاء', area:'إيتاي البارود', lat:30.86178, lng:30.3805, d:3.83, delivery:true, phone:'01000001087'},
+  {id:'ph88', name:'صيدلية الزيتون', street:'ميدان الساعة', area:'إيتاي البارود', lat:30.9041, lng:30.40642, d:1.81, delivery:false, phone:'01000001088'},
+  {id:'ph89', name:'صيدلية الشفاء', street:'شارع المستشفى', area:'إيتاي البارود', lat:30.87482, lng:30.42147, d:2.0, delivery:false, phone:'01000001089'},
+  {id:'ph90', name:'صيدلية العروبة', street:'شارع الميدان', area:'إيتاي البارود', lat:30.88933, lng:30.3783, d:2.73, delivery:true, phone:'01000001090'},
+  {id:'ph91', name:'صيدلية الفتح', street:'شارع الجيش', area:'إيتاي البارود', lat:30.90738, lng:30.43516, d:3.46, delivery:true, phone:'01000001091'},
+  {id:'ph92', name:'صيدلية ابن سينا', street:'شارع النصر', area:'إيتاي البارود', lat:30.85529, lng:30.40118, d:3.65, delivery:true, phone:'01000001092'},
+  {id:'ph93', name:'صيدلية الإخلاص', street:'شارع الميدان', area:'رشيد', lat:31.39916, lng:30.4237, d:0.71, delivery:false, phone:'01000001093'},
+  {id:'ph94', name:'صيدلية الشجرة', street:'شارع الجيش', area:'رشيد', lat:31.40616, lng:30.41013, d:0.9, delivery:true, phone:'01000001094'},
+  {id:'ph95', name:'صيدلية المستقبل', street:'شارع النصر', area:'رشيد', lat:31.41174, lng:30.4343, d:1.63, delivery:true, phone:'01000001095'},
+  {id:'ph96', name:'صيدلية الشفيع', street:'طريق دمنهور', area:'رشيد', lat:31.38413, lng:30.4119, d:2.36, delivery:false, phone:'01000001096'},
+  {id:'ph97', name:'صيدلية الأنصار', street:'شارع المحطة', area:'رشيد', lat:31.42523, lng:30.40804, d:2.55, delivery:false, phone:'01000001097'},
+  {id:'ph98', name:'صيدلية النور', street:'طريق المحمودية', area:'رشيد', lat:31.39307, lng:30.45138, d:3.28, delivery:true, phone:'01000001098'},
+  {id:'ph99', name:'صيدلية الحياة', street:'شارع المدارس', area:'رشيد', lat:31.39207, lng:30.37961, d:4.01, delivery:true, phone:'01000001099'},
+  {id:'ph100', name:'صيدلية السلام', street:'طريق إسكندرية', area:'رشيد', lat:31.41598, lng:30.42648, d:1.45, delivery:true, phone:'01000001100'},
+  {id:'ph101', name:'صيدلية الشرق', street:'شارع عبد السلام الشاذلي', area:'رشيد', lat:31.38542, lng:30.42533, d:2.18, delivery:false, phone:'01000001101'},
+  {id:'ph102', name:'صيدلية السلامة', street:'شارع الكورنيش', area:'المحمودية', lat:31.18056, lng:30.53069, d:0.35, delivery:false, phone:'01000001102'},
+  {id:'ph103', name:'صيدلية الصفوة', street:'شارع بورسعيد', area:'المحمودية', lat:31.19015, lng:30.52178, d:1.08, delivery:true, phone:'01000001103'},
+  {id:'ph104', name:'صيدلية المدينة', street:'شارع أحمد عرابي', area:'المحمودية', lat:31.18398, lng:30.54936, d:1.81, delivery:true, phone:'01000001104'},
+  {id:'ph105', name:'صيدلية الرحمة', street:'شارع النيل', area:'المحمودية', lat:31.1713, lng:30.51502, d:2.0, delivery:true, phone:'01000001105'},
+  {id:'ph106', name:'صيدلية الأمل', street:'سوق المدينة', area:'المحمودية', lat:31.20823, lng:30.53232, d:2.73, delivery:false, phone:'01000001106'},
+  {id:'ph107', name:'صيدلية الهدى', street:'شارع سعد زغلول', area:'المحمودية', lat:31.15929, lng:30.55296, d:3.46, delivery:false, phone:'01000001107'},
+  {id:'ph108', name:'صيدلية الإيمان', street:'شارع الجمهورية', area:'المحمودية', lat:31.18887, lng:30.49234, d:3.65, delivery:true, phone:'01000001108'},
+  {id:'ph109', name:'صيدلية المروة', street:'شارع التحرير', area:'المحمودية', lat:31.19179, lng:30.54462, d:1.63, delivery:true, phone:'01000001109'},
+  {id:'ph110', name:'صيدلية العافية', street:'شارع الجلاء', area:'المحمودية', lat:31.16308, lng:30.52426, d:2.36, delivery:false, phone:'01000001110'},
+  {id:'ph111', name:'صيدلية الغد', street:'ميدان الساعة', area:'المحمودية', lat:31.2039, lng:30.51752, d:2.55, delivery:false, phone:'01000001111'},
+  {id:'ph112', name:'صيدلية الزيتون', street:'ميدان الساعة', area:'الدلنجات', lat:30.8132, lng:30.53953, d:0.53, delivery:false, phone:'01000001112'},
+  {id:'ph113', name:'صيدلية الشفاء', street:'شارع المستشفى', area:'الدلنجات', lat:30.8283, lng:30.53729, d:1.26, delivery:false, phone:'01000001113'},
+  {id:'ph114', name:'صيدلية العروبة', street:'شارع الميدان', area:'الدلنجات', lat:30.81146, lng:30.55513, d:1.45, delivery:true, phone:'01000001114'},
+  {id:'ph115', name:'صيدلية الفتح', street:'شارع الجيش', area:'الدلنجات', lat:30.81269, lng:30.51956, d:2.18, delivery:true, phone:'01000001115'},
+  {id:'ph116', name:'صيدلية ابن سينا', street:'شارع النصر', area:'الدلنجات', lat:30.83958, lng:30.55834, d:2.91, delivery:false, phone:'01000001116'},
+  {id:'ph117', name:'صيدلية النصر', street:'طريق دمنهور', area:'الدلنجات', lat:30.79005, lng:30.54704, d:3.1, delivery:false, phone:'01000001117'},
+  {id:'ph118', name:'صيدلية الندى', street:'شارع المحطة', area:'الدلنجات', lat:30.83887, lng:30.51006, d:3.83, delivery:true, phone:'01000001118'},
+  {id:'ph119', name:'صيدلية السنابل', street:'طريق المحمودية', area:'الدلنجات', lat:30.81886, lng:30.56063, d:1.81, delivery:true, phone:'01000001119'},
+  {id:'ph120', name:'صيدلية المعادي', street:'شارع المدارس', area:'الدلنجات', lat:30.80444, lng:30.52737, d:2.0, delivery:true, phone:'01000001120'},
+  {id:'ph121', name:'صيدلية النخيل', street:'طريق إسكندرية', area:'الدلنجات', lat:30.84219, lng:30.54199, d:2.73, delivery:false, phone:'01000001121'},
+  {id:'ph122', name:'صيدلية الرضا', street:'شارع عبد السلام الشاذلي', area:'الدلنجات', lat:30.79441, lng:30.56595, d:3.46, delivery:false, phone:'01000001122'},
+  {id:'ph123', name:'صيدلية السلام', street:'طريق إسكندرية', area:'شبراخيت', lat:31.02936, lng:30.71082, d:0.71, delivery:false, phone:'01000001123'},
+  {id:'ph124', name:'صيدلية الشرق', street:'شارع عبد السلام الشاذلي', area:'شبراخيت', lat:31.0413, lng:30.71826, d:0.9, delivery:false, phone:'01000001124'},
+  {id:'ph125', name:'صيدلية الصفا', street:'شارع الكورنيش', area:'شبراخيت', lat:31.02098, lng:30.72603, d:1.63, delivery:true, phone:'01000001125'},
+  {id:'ph126', name:'صيدلية التوفيق', street:'شارع بورسعيد', area:'شبراخيت', lat:31.03863, lng:30.69268, d:2.36, delivery:true, phone:'01000001126'},
+  {id:'ph127', name:'صيدلية البسمة', street:'شارع أحمد عرابي', area:'شبراخيت', lat:31.04407, lng:30.74038, d:2.55, delivery:true, phone:'01000001127'},
+  {id:'ph128', name:'صيدلية الواحة', street:'شارع النيل', area:'شبراخيت', lat:31.00545, lng:30.70517, d:3.28, delivery:false, phone:'01000001128'},
+  {id:'ph129', name:'صيدلية الأندلس', street:'سوق المدينة', area:'شبراخيت', lat:31.06657, lng:30.70026, d:4.01, delivery:false, phone:'01000001129'},
+  {id:'ph130', name:'صيدلية الزهور', street:'شارع سعد زغلول', area:'شبراخيت', lat:31.02787, lng:30.73057, d:1.45, delivery:true, phone:'01000001130'},
+  {id:'ph131', name:'صيدلية الصحة', street:'شارع الجمهورية', area:'شبراخيت', lat:31.02725, lng:30.69489, d:2.18, delivery:true, phone:'01000001131'},
+  {id:'ph132', name:'صيدلية المروة', street:'شارع التحرير', area:'حوش عيسى', lat:30.93281, lng:30.31307, d:0.35, delivery:true, phone:'01000001132'},
+  {id:'ph133', name:'صيدلية العافية', street:'شارع الجلاء', area:'حوش عيسى', lat:30.94091, lng:30.32376, d:1.08, delivery:false, phone:'01000001133'},
+  {id:'ph134', name:'صيدلية الغد', street:'ميدان الساعة', area:'حوش عيسى', lat:30.91703, lng:30.31802, d:1.81, delivery:false, phone:'01000001134'},
+  {id:'ph135', name:'صيدلية الفراعنة', street:'شارع المستشفى', area:'حوش عيسى', lat:30.94571, lng:30.30147, d:2.0, delivery:true, phone:'01000001135'},
+  {id:'ph136', name:'صيدلية الياسمين', street:'شارع الميدان', area:'حوش عيسى', lat:30.93286, lng:30.34537, d:2.73, delivery:true, phone:'01000001136'},
+  {id:'ph137', name:'صيدلية الفردوس', street:'شارع الجيش', area:'حوش عيسى', lat:30.91266, lng:30.28947, d:3.46, delivery:false, phone:'01000001137'},
+  {id:'ph138', name:'صيدلية الدواء', street:'شارع النصر', area:'حوش عيسى', lat:30.966, lng:30.32074, d:3.65, delivery:false, phone:'01000001138'},
+  {id:'ph139', name:'صيدلية الوفاء', street:'طريق دمنهور', area:'حوش عيسى', lat:30.92149, lng:30.32687, d:1.63, delivery:true, phone:'01000001139'},
+  {id:'ph140', name:'صيدلية الكرامة', street:'شارع المحطة', area:'حوش عيسى', lat:30.93738, lng:30.29237, d:2.36, delivery:true, phone:'01000001140'},
+  {id:'ph141', name:'صيدلية السنابل', street:'طريق المحمودية', area:'إدكو', lat:31.30693, lng:30.29195, d:0.53, delivery:true, phone:'01000001141'},
+  {id:'ph142', name:'صيدلية المعادي', street:'شارع المدارس', area:'إدكو', lat:31.30964, lng:30.30947, d:1.26, delivery:false, phone:'01000001142'},
+  {id:'ph143', name:'صيدلية النخيل', street:'طريق إسكندرية', area:'إدكو', lat:31.29346, lng:30.29073, d:1.45, delivery:false, phone:'01000001143'},
+  {id:'ph144', name:'صيدلية الرضا', street:'شارع عبد السلام الشاذلي', area:'إدكو', lat:31.32403, lng:30.2903, d:2.18, delivery:true, phone:'01000001144'},
+  {id:'ph145', name:'صيدلية الحكمة', street:'شارع الكورنيش', area:'إدكو', lat:31.29218, lng:30.32376, d:2.91, delivery:true, phone:'01000001145'},
+  {id:'ph146', name:'صيدلية الإخلاص', street:'شارع بورسعيد', area:'إدكو', lat:31.29927, lng:30.26528, d:3.1, delivery:true, phone:'01000001146'},
+  {id:'ph147', name:'صيدلية الشجرة', street:'شارع أحمد عرابي', area:'إدكو', lat:31.33355, lng:30.32039, d:3.83, delivery:false, phone:'01000001147'},
+  {id:'ph148', name:'صيدلية المستقبل', street:'شارع النيل', area:'إدكو', lat:31.28913, lng:30.29967, d:1.81, delivery:false, phone:'01000001148'},
+  {id:'ph149', name:'صيدلية الشفيع', street:'سوق المدينة', area:'إدكو', lat:31.3169, lng:30.28106, d:2.0, delivery:true, phone:'01000001149'},
+  {id:'ph150', name:'صيدلية الزهور', street:'شارع سعد زغلول', area:'بدر', lat:30.57153, lng:30.11183, d:0.71, delivery:true, phone:'01000001150'},
+  {id:'ph151', name:'صيدلية الصحة', street:'شارع الجمهورية', area:'بدر', lat:30.56578, lng:30.12606, d:0.9, delivery:true, phone:'01000001151'},
+  {id:'ph152', name:'صيدلية الأمانة', street:'شارع التحرير', area:'بدر', lat:30.55807, lng:30.1029, d:1.63, delivery:false, phone:'01000001152'},
+  {id:'ph153', name:'صيدلية البركة', street:'شارع الجلاء', area:'بدر', lat:30.58753, lng:30.12163, d:2.36, delivery:false, phone:'01000001153'},
+  {id:'ph154', name:'صيدلية الربيع', street:'ميدان الساعة', area:'بدر', lat:30.547, lng:30.13043, d:2.55, delivery:true, phone:'01000001154'},
+  {id:'ph155', name:'صيدلية السلامة', street:'شارع المستشفى', area:'بدر', lat:30.57511, lng:30.0838, d:3.28, delivery:true, phone:'01000001155'},
+  {id:'ph156', name:'صيدلية الصفوة', street:'شارع الميدان', area:'بدر', lat:30.58251, lng:30.15443, d:4.01, delivery:false, phone:'01000001156'},
+  {id:'ph157', name:'صيدلية الوفاء', street:'طريق دمنهور', area:'الرحمانية', lat:31.10308, lng:30.63253, d:0.35, delivery:true, phone:'01000001157'},
+  {id:'ph158', name:'صيدلية الكرامة', street:'شارع المحطة', area:'الرحمانية', lat:31.09435, lng:30.64255, d:1.08, delivery:true, phone:'01000001158'},
+  {id:'ph159', name:'صيدلية النهضة', street:'طريق المحمودية', area:'الرحمانية', lat:31.09802, lng:30.6144, d:1.81, delivery:false, phone:'01000001159'},
+  {id:'ph160', name:'صيدلية الأطباء', street:'شارع المدارس', area:'الرحمانية', lat:31.1137, lng:30.64697, d:2.0, delivery:false, phone:'01000001160'},
+  {id:'ph161', name:'صيدلية الرحمة', street:'طريق إسكندرية', area:'الرحمانية', lat:31.07542, lng:30.63429, d:2.73, delivery:true, phone:'01000001161'},
+  {id:'ph162', name:'صيدلية الزيتون', street:'شارع عبد السلام الشاذلي', area:'الرحمانية', lat:31.12225, lng:30.6078, d:3.46, delivery:true, phone:'01000001162'},
+  {id:'ph163', name:'صيدلية الشفاء', street:'شارع الكورنيش', area:'الرحمانية', lat:31.09825, lng:30.67165, d:3.65, delivery:true, phone:'01000001163'},
+  {id:'ph164', name:'صيدلية العروبة', street:'شارع بورسعيد', area:'الرحمانية', lat:31.09067, lng:30.62006, d:1.63, delivery:false, phone:'01000001164'},
+  {id:'ph165', name:'صيدلية المستقبل', street:'شارع النيل', area:'كوم حمادة', lat:30.77127, lng:30.68492, d:0.53, delivery:true, phone:'01000001165'},
+  {id:'ph166', name:'صيدلية الشفيع', street:'سوق المدينة', area:'كوم حمادة', lat:30.75645, lng:30.68899, d:1.26, delivery:true, phone:'01000001166'},
+  {id:'ph167', name:'صيدلية الأنصار', street:'شارع سعد زغلول', area:'كوم حمادة', lat:30.7716, lng:30.66921, d:1.45, delivery:true, phone:'01000001167'},
+  {id:'ph168', name:'صيدلية النور', street:'شارع الجمهورية', area:'كوم حمادة', lat:30.77357, lng:30.70471, d:2.18, delivery:false, phone:'01000001168'},
+  {id:'ph169', name:'صيدلية الحياة', street:'شارع التحرير', area:'كوم حمادة', lat:30.74335, lng:30.66943, d:2.91, delivery:false, phone:'01000001169'},
+  {id:'ph170', name:'صيدلية السلام', street:'شارع الجلاء', area:'كوم حمادة', lat:30.79362, lng:30.67464, d:3.1, delivery:true, phone:'01000001170'},
+  {id:'ph171', name:'صيدلية الشرق', street:'ميدان الساعة', area:'كوم حمادة', lat:30.74839, lng:30.71734, d:3.83, delivery:true, phone:'01000001171'},
+  {id:'ph172', name:'صيدلية الصفا', street:'شارع المستشفى', area:'كوم حمادة', lat:30.76374, lng:30.66464, d:1.81, delivery:false, phone:'01000001172'},
+  {id:'ph173', name:'صيدلية التوفيق', street:'شارع الميدان', area:'كوم حمادة', lat:30.78108, lng:30.69594, d:2.0, delivery:false, phone:'01000001173'},
+  {id:'ph174', name:'صيدلية البسمة', street:'شارع الجيش', area:'كوم حمادة', lat:30.74222, lng:30.68601, d:2.73, delivery:true, phone:'01000001174'},
+  {id:'ph175', name:'صيدلية الواحة', street:'شارع النصر', area:'كوم حمادة', lat:30.78759, lng:30.65637, d:3.46, delivery:true, phone:'01000001175'},
+  {id:'ph176', name:'صيدلية المدينة', street:'شارع الجيش', area:'وادي النطرون', lat:30.38774, lng:30.35533, d:0.71, delivery:false, phone:'01000001176'},
+  {id:'ph177', name:'صيدلية الرحمة', street:'شارع النصر', area:'وادي النطرون', lat:30.37521, lng:30.34942, d:0.9, delivery:true, phone:'01000001177'},
+  {id:'ph178', name:'صيدلية الأمل', street:'طريق دمنهور', area:'وادي النطرون', lat:30.39471, lng:30.33929, d:1.63, delivery:true, phone:'01000001178'},
+  {id:'ph179', name:'صيدلية الهدى', street:'شارع المحطة', area:'وادي النطرون', lat:30.38015, lng:30.37437, d:2.36, delivery:false, phone:'01000001179'},
+  {id:'ph180', name:'صيدلية الإيمان', street:'طريق المحمودية', area:'وادي النطرون', lat:30.37046, lng:30.32791, d:2.55, delivery:false, phone:'01000001180'},
+  {id:'ph181', name:'صيدلية المروة', street:'شارع المدارس', area:'وادي النطرون', lat:30.41203, lng:30.35802, d:3.28, delivery:true, phone:'01000001181'},
+  {id:'ph182', name:'صيدلية العافية', street:'طريق إسكندرية', area:'وادي النطرون', lat:30.35169, lng:30.37027, d:4.01, delivery:true, phone:'01000001182'},
+  {id:'ph183', name:'صيدلية العروبة', street:'شارع بورسعيد', area:'النوبارية', lat:30.65412, lng:30.02024, d:0.35, delivery:false, phone:'01000001183'},
+  {id:'ph184', name:'صيدلية الفتح', street:'شارع أحمد عرابي', area:'النوبارية', lat:30.64509, lng:30.01062, d:1.08, delivery:true, phone:'01000001184'},
+  {id:'ph185', name:'صيدلية ابن سينا', street:'شارع النيل', area:'النوبارية', lat:30.66936, lng:30.01341, d:1.81, delivery:true, phone:'01000001185'},
+  {id:'ph186', name:'صيدلية النصر', street:'سوق المدينة', area:'النوبارية', lat:30.64233, lng:30.03331, d:2.0, delivery:true, phone:'01000001186'},
+  {id:'ph187', name:'صيدلية الندى', street:'شارع سعد زغلول', area:'النوبارية', lat:30.65117, lng:29.98822, d:2.73, delivery:false, phone:'01000001187'},
+  {id:'ph188', name:'صيدلية السنابل', street:'شارع الجمهورية', area:'النوبارية', lat:30.67627, lng:30.0412, d:3.46, delivery:false, phone:'01000001188'},
+  {id:'ph189', name:'صيدلية المعادي', street:'شارع التحرير', area:'النوبارية', lat:30.62042, lng:30.01667, d:3.65, delivery:true, phone:'01000001189'}
+];
+/* بلاغات مبدئية عشان اللوحة تبان حقيقية من أول ثانية */
+var SEED_REPORTS=[
+  ['concor','دمنهور',27],['concor','أبو المطامير',11],['concor','كفر الدوار',9],['concor','إيتاي البارود',4],
+  ['losec','دمنهور',21],['losec','أبو المطامير',8],['losec','كفر الدوار',6],
+  ['glucophage','دمنهور',18],['glucophage','كفر الدوار',7],
+  ['cataflam','دمنهور',14],['cataflam','أبو المطامير',5],['cataflam','كفر الدوار',3],
+  ['augmentin','دمنهور',9],['augmentin','إيتاي البارود',3],
+  ['telfast','دمنهور',6],
+  ['losec','المحمودية',4],['concor','رشيد',3]
+];
+/* ---------- أيقونات ---------- */
+var PATHS={
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
+  pill:'<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>',
+  pin:'<path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.6"/>',
+  phone:'<path d="M6.5 3h3l1.5 4-2 1.5a12 12 0 0 0 6 6L16.5 12l4 1.5v3a2.5 2.5 0 0 1-2.7 2.5C10.3 18.4 5.6 13.7 4 6.2A2.5 2.5 0 0 1 6.5 3z"/>',
+  alert:'<path d="M12 4.2l9 16H3z"/><path d="M12 10v4"/><path d="M12 17.2h.01"/>',
+  chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
+  store:'<path d="M4 9h16v11H4z"/><path d="M3 9l2-5h14l2 5"/><path d="M9 20v-6h6v6"/>',
+  check:'<path d="M4 12.5l5 5L20 6.5"/>',
+  flag:'<path d="M5 21V4"/><path d="M5 5h11l-1.5 4L16 13H5"/>',
+  back:'<path d="M9 6l6 6-6 6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>'
+};
+function icon(n,cls){ return '<svg class="i '+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PATHS[n]||PATHS.info)+'</svg>'; }
+
+/* ---------- تخزين ---------- */
+var mem=null;
+function seed(){
+  var reports=[];
+  SEED_REPORTS.forEach(function(r,i){
+    for(var k=0;k<r[2];k++) reports.push({id:'s'+i+'-'+k, medId:r[0], area:r[1], ts:Date.now()-((i*7+k)*3600*1000)});
+  });
+  var stock={};
+  ['concor','losec','glucophage','cataflam'].forEach(function(mid,mi){
+    var o={};
+    PHARMACIES.forEach(function(ph,i){ o[ph.id] = ((i+mi)%3===0) ? 'in' : 'out'; });
+    stock[mid]=o;
+  });
+  return {v:3, lang:'ar', reports:reports, stock:stock, area:'دمنهور', reports24:{}, mine:[]};
+}
+function store(){
+  try{
+    if(mem) return mem;
+    var raw=localStorage.getItem(KEY);
+    mem = raw ? JSON.parse(raw) : seed();
+    if(!mem || mem.v!==3) mem = seed();
+    return mem;
+  }catch(e){ if(!mem) mem=seed(); return mem; }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} }
+function uid(){ return 'r'+Math.random().toString(36).slice(2,9); }
+/* ---------- helpers ---------- */
+function norm(s){
+  return String(s==null?'':s).toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/\s+/g,' ').trim();
+}
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+/* ---------- اللغة ---------- */
+var LANG='ar';
+function isEn(){ return LANG==='en'; }
+function t(ar,en){ return LANG==='en' ? en : ar; }
+var AREAS_EN={'دمنهور':'Damanhour','كفر الدوار':'Kafr El-Dawwar','أبو حمص':'Abu Homs','أبو المطامير':'Abu El-Matamir','إيتاي البارود':'Itay El-Baroud','رشيد':'Rashid','المحمودية':'El-Mahmoudia','الدلنجات':'El-Delengat','شبراخيت':'Shubrakhit','حوش عيسى':'Housh Eissa','إدكو':'Edku','بدر':'Badr','الرحمانية':'El-Rahmania','كوم حمادة':'Kom Hamada','وادي النطرون':'Wadi El-Natrun','النوبارية':'El-Nubaria'};
+var CLS_EN={pain:'Pain & fever', abx:'Antibiotics', bp:'BP & heart', gi:'Stomach', lipid:'Cholesterol', dm:'Diabetes', allergy:'Antihistamines', resp:'Chest & airways', blood:'Blood thinners'};
+var FORM_EN={'أقراص':'Tablets','قرص':'Tablet','كبسولات':'Capsules','كبسولة':'Capsule','شراب':'Syrup','بخاخ':'Inhaler','نقط':'Drops','لبوس':'Suppositories','أمبولات':'Ampoules','مرهم':'Ointment','كريم':'Cream','فوار':'Effervescent','فيال':'Vial'};
+function areaName(a){ return LANG==='en' ? (AREAS_EN[a]||a) : a; }
+function clsName(k){ return LANG==='en' ? (CLS_EN[k]||k||'') : (CLS[k]||''); }
+function formName(f){ return LANG==='en' ? (FORM_EN[f]||f) : f; }
+function strTxt(v){ return LANG==='en' ? String(v).replace(/مجم/g,'mg').replace(/مل/g,'ml').replace(/جم/g,'g') : v; }
+function packTxt(v){ return LANG==='en' ? String(v).replace(/أقراص|قرص/g,'tabs').replace(/كبسولات|كبسولة/g,'caps') : v; }
+function medName(m){ return LANG==='en' ? (m.en||m.b) : m.b; }
+function medSub(m){ return LANG==='en' ? (m.sub||m.sa) : m.sa; }
+function medSmall(m){ return LANG==='en'
+  ? esc(m.b)+' • '+esc(formName(m.form))+' '+esc(strTxt(m.str))+' • '+esc(packTxt(m.pack))
+  : esc(m.sa)+' • '+esc(m.form)+' '+esc(m.str)+' • '+esc(m.pack); }
+function cur(){ return t('ج','EGP'); }
+function applyDir(){
+  var h=document.documentElement;
+  h.setAttribute('dir', isEn()?'ltr':'rtl');
+  h.setAttribute('lang', isEn()?'en':'ar');
+  document.title = t('الدوا — دور على دواك واعرف بديله','El-Dawa — find your medicine and its alternative');
+}
+function langSwitch(){
+  return `<div class="langsw" role="group" aria-label="${t('اللغة','Language')}">
+    <button class="${!isEn()?'on':''}" data-lang="ar" aria-pressed="${!isEn()}">ع</button>
+    <button class="${isEn()?'on':''}" data-lang="en" aria-pressed="${isEn()}">EN</button>
+  </div>`;
+}
+function foot(){
+  return `<div class="foot">${t('الدوا — نموذج أولي · بيانات الصيدليات والأسعار تجريبية','El-Dawa — prototype · pharmacy and price data are illustrative')}</div>`;
+}
+
+function phWord(n){ return isEn() ? (n===1?'1 pharmacy':n+' pharmacies') : (n===1?'صيدلية واحدة':(n===2?'صيدليتين':n+' صيدليات')); }
+function egp(n){ return (Math.round(n*100)/100).toLocaleString('en-US'); }
+function hash32(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h>>>0; }
+/* per-pharmacy price for a medicine: fixed for each (pharmacy, medicine), -8%..+12% of the indicative price */
+function priceAt(med, ph){
+  if(!med||!ph) return null;
+  var r=(hash32(med.id+'|'+ph.id)%1000)/1000;
+  return Math.round(med.price*(0.92+r*0.20)*4)/4;
+}
+function bestLine(db, rows, med, ch){
+  if(!med||ch==null) return '';
+  var p=null;
+  for(var i=0;i<(rows||[]).length;i++){
+    if(stockOf(db,med.id,rows[i].id)==='in' && Math.abs(priceAt(med,rows[i])-ch)<0.001){ p=rows[i]; break; }
+  }
+  if(!p) return '';
+  var km=distOf(p);
+  return `<div class="note" style="color:#12703f;font-weight:700">${icon('check')} ${t('الأرخص المتوفر: ','Cheapest in stock: ')}${esc(p.name)} ${t('بـ','at')} ${egp(ch)} ${cur()} — ${geo.state==='ok'?t('على بعد ','away '):'≈ '}${fmtDist(km)}</div>`;
+}
+function cheapestOf(rows, med, db){
+  if(!med) return null;
+  var best=null;
+  (rows||[]).forEach(function(p){
+    if(stockOf(db,med.id,p.id)==='in'){ var v=priceAt(med,p); if(best===null||v<best) best=v; }
+  });
+  return best;
+}
+function medById(id){ for(var i=0;i<MEDS.length;i++) if(MEDS[i].id===id) return MEDS[i]; return null; }
+function searchMeds(q){
+  var n=norm(q); if(!n) return [];
+  return MEDS.filter(function(m){
+    return norm(m.b+' '+m.en+' '+m.sa+' '+m.sub+' '+(CLS[m.cls]||'')+' '+(CLS_EN[m.cls]||'')).indexOf(n)>-1;
+  });
+}
+function medStatus(db,m){
+  if(db.available && db.available[m.id]) return 'in';
+  return m.st==='short' ? 'short' : 'in';
+}
+function stockOf(db,medId,phId){
+  var s=db.stock && db.stock[medId];
+  if(db.available && db.available[medId]) return 'in';
+  return s ? (s[phId]||'in') : 'in';
+}
+function outCount(db,med){
+  if(medStatus(db,med)==='in') return 0;
+  return PHARMACIES.filter(function(p){ return p.area===db.area && stockOf(db,med.id,p.id)==='out'; }).length;
+}
+function alternatives(db,med){
+  var same=MEDS.filter(function(m){ return m.id!==med.id && m.sub===med.sub; });
+  var cls=MEDS.filter(function(m){ return m.id!==med.id && m.cls===med.cls && m.sub!==med.sub; });
+  return same.map(function(m){ return {m:m,kind:'same'}; })
+             .concat(cls.map(function(m){ return {m:m,kind:'class'}; })).slice(0,3);
+}
+function countReports(db,medId,area){
+  return db.reports.filter(function(r){ return r.medId===medId && (!area||area==='all'||r.area===area); }).length;
+}
+function boardRows(db,area){
+  var map={};
+  db.reports.forEach(function(r){
+    if(area && area!=='all' && r.area!==area) return;
+    map[r.medId]=(map[r.medId]||0)+1;
+  });
+  return Object.keys(map).map(function(id){ return {id:id, n:map[id]}; })
+    .sort(function(a,b){ return b.n-a.n; });
+}
+function areaTotal(db,area){ return db.reports.filter(function(r){ return r.area===area; }).length; }
+function topMedIn(db,area){
+  var map={};
+  db.reports.forEach(function(r){ if(r.area===area) map[r.medId]=(map[r.medId]||0)+1; });
+  var best=null; Object.keys(map).forEach(function(k){ if(!best||map[k]>map[best]) best=k; });
+  return best?medById(best):null;
+}
+function topArea(db,medId){
+  var map={};
+  db.reports.forEach(function(r){ if(r.medId===medId) map[r.area]=(map[r.area]||0)+1; });
+  var best=null;
+  Object.keys(map).forEach(function(a){ if(!best||map[a]>map[best]) best=a; });
+  return best;
+}
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },2600);
+}
+
+/* ---------- state ---------- */
+var view='search', q='', medId=null, reportOpen=false, boardArea='all';
+
+/* ---------- header & tabs ---------- */
+function head(db){
+  return `<div class="top">
+    <div class="logo">${t('د','D')}</div>
+    <div class="brand"><b>${t('الدوا','El-Dawa')}</b><span>${t('بديل دواك بأرخص سعر، وخريطة نقص لكل مركز في البحيرة','Cheaper alternatives for your medicine, and a shortage map for every district in Beheira')}</span></div>
+  </div>
+  <div class="topbar">
+    <label class="areapick">${icon('pin')}
+      <select id="areaSel" aria-label="${t('اختر المركز','Choose district')}">
+        ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${a===db.area?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
+      </select>
+      <span style="font-size:11px;opacity:.75">▾</span>
+    </label>
+    ${langSwitch()}
+  </div>`;
+}
+function tabs(){
+  var tabs=[['search','search',t('بحث','Search')],['nearby','pin',t('صيدليات','Pharmacies')],['board','chart',t('اللوحة','Map')],['pharmacy','store',t('الصيدلي','Pharmacist')]];
+  return '<div class="tabs">'+tabs.map(function(x){
+    return `<button class="tab ${view===x[0]?'on':''}" data-go="${x[0]}">${icon(x[1])} <span>${x[2]}</span></button>`;
+  }).join('')+'</div>';
+}
+function statusChip(db,m){
+  var st=medStatus(db,m);
+  if(st==='short'){
+    var n=outCount(db,m);
+    return `<span class="chip bad">${icon('alert')} ${t('ناقص','Short')}${n?' '+t('في ','at ')+phWord(n):''}</span>`;
+  }
+  return `<span class="chip">${icon('check')} ${t('متوفر','In stock')}</span>`;
+}
+function medRow(db,m){
+  var rep=countReports(db,m.id);
+  var alts=alternatives(db,m).slice().sort(function(a,b){ return a.m.price-b.m.price; });
+  var ch=alts[0], diff=ch?Math.round((m.price-ch.m.price)*10)/10:0;
+  var altChip = ch ? `<span class="chip ${diff>0?'warn':'neutral'}">${diff>0?t('بديل أوفر: ','Cheaper: ')+esc(medName(ch.m))+' '+egp(ch.m.price)+' '+cur():t('بديل: ','Alt: ')+esc(medName(ch.m))}</span>` : '';
+  return `<button class="med" data-med="${m.id}">
+    <span class="ic">${icon('pill')}</span>
+    <span class="tx">
+      <b>${esc(medName(m))}</b>
+      <small>${medSmall(m)}</small>
+      <span class="chips">${statusChip(db,m)}${altChip}${rep?`<span class="chip neutral">${rep} ${t('بلاغ','reports')}</span>`:''}</span>
+    </span>
+    <span class="pr"><b>${egp(m.price)} ${cur()}</b><small>${t('سعر استرشادي','indicative')}</small></span>
+  </button>`;
+}
+
+/* ---------- search ---------- */
+function resultsHTML(db,query){
+  if(!norm(query)){
+    var top=boardRows(db,'all').slice(0,4);
+    return `<div class="muted" style="margin-bottom:8px">${t('الأكثر بلاغًا على مستوى المحافظة','Most reported across the governorate')}</div>
+      <div class="list">${top.map(function(r){ var m=medById(r.id); return m?medRow(db,m):''; }).join('')}</div>`;
+  }
+  var res=searchMeds(query);
+  if(!res.length){
+    return `<div class="card" style="text-align:center">
+      <div style="color:var(--muted)">${icon('search')}</div>
+      <p class="sub" style="margin:10px 0 4px">${t('مفيش دوا بالاسم ده في قاعدة البيانات (24 دوا).','No medicine with that name in the database (24 medicines).')}</p>
+      <p class="muted">${t('جرّب تكتب جزء من الاسم، أو اسم المادة العلمية زي «باراسيتامول».','Try part of the name, or the active substance, e.g. "paracetamol".')}</p>
+    </div>`;
+  }
+  return `<div class="muted" style="margin-bottom:8px">${res.length} ${t('نتيجة','results')}</div>
+    <div class="list">${res.map(function(m){ return medRow(db,m); }).join('')}</div>`;
+}
+function viewSearch(db){
+  var suggs = isEn() ? ['Concor','Losec','Augmentin','Panadol','Glucophage'] : ['كونكور','لوزيك','أوجمنتين','بانادول','جلوكوفاج'];
+  return `<div class="wrap">
+    ${head(db)}${tabs()}
+    <div class="searchbox">
+      ${icon('search')}
+      <input id="q" type="search" value="${esc(q)}" placeholder="${t('اكتب اسم الدوا — عربي أو إنجليزي','Medicine name or substance')}" autocomplete="off">
+    </div>
+    <div class="sugg">
+      ${suggs.map(function(s){ return `<button data-sugg="${esc(s)}">${esc(s)}</button>`; }).join('')}
+    </div>
+    <div id="results">${resultsHTML(db,q)}</div>
+    <div class="note">${t('الأسعار استرشادية من دليل أسعار الدواء (ديسمبر 2026) وبتختلف من صيدلية لصيدلية.','Indicative prices from the drug price guide (December 2026); they vary between pharmacies.')}</div>
+    <div class="card" style="margin-top:14px;background:#f8fbfd;border-color:#cfe2eb">
+      <h2>${icon('info')} ${t('بنكمّل، مش بنكرّر','We add to it, we do not duplicate it')}</h2>
+      <p class="sub" style="margin:0">${t('خدمة «توافر» بتاعة هيئة الدواء المصرية على <b>15301</b> بتقولك الصنف متسجّل ولا لأ. إحنا بنكمّلها: <b>بديل بنفس المادة العلمية وسعره</b>، و<b>خريطة نقص</b> مبنية من بلاغات الناس في المراكز والقرى، مش من القاهرة والتوصيل بس.','The Egyptian Drug Authority\'s "Tawafur" service on <b>15301</b> tells you whether a product is registered. We add what it does not do: <b>an alternative with the same active substance and its price</b>, and <b>a shortage map</b> built from reports by people in districts and villages, not just Cairo delivery.')}</p>
+      <a class="btn sm soft" href="tel:15301" style="margin-top:10px">${icon('phone')} ${t('خدمة توافر — 15301','Tawafur service — 15301')}</a>
+    </div>
+    ${foot()}
+  </div>`;
+}
+/* ---------- medicine detail (alternatives are the hero) ---------- */
+function viewDetail(db){
+  var m=medById(medId);
+  if(!m){ return viewSearch(db); }
+  var st=medStatus(db,m), n=outCount(db,m);
+  var alts=alternatives(db,m).slice().sort(function(a,b){
+    if(a.kind!==b.kind) return a.kind==='same' ? -1 : 1;
+    return a.m.price-b.m.price;
+  });
+  var sameAlts=alts.filter(function(a){ return a.kind==='same'; });
+  var cheapest=alts.slice().sort(function(a,b){ return a.m.price-b.m.price; })[0];
+  var heroAlt=sameAlts.length?sameAlts[0]:cheapest;
+  var saveAmt=heroAlt?Math.round((m.price-heroAlt.m.price)*10)/10:0;
+  var totalPh=phList(db,{area:db.area}).length;
+  var heroTxt = heroAlt ? (saveAmt>0
+      ? `${sameAlts.length?t('أوفر بديل بنفس المادة العلمية','Cheaper alternative with the same active substance'):t('أرخص بديل متاح','Cheapest alternative available')}: <b>${esc(medName(heroAlt.m))}</b> ${t('بـ','at')} ${egp(heroAlt.m.price)} ${cur()} — ${t('يعني','that is')} <b>${egp(saveAmt)} ${cur()}</b> ${t('أوفر من العلبة الأصلية.','less than the original pack.')}`
+      : `${t('أقرب بديل متاح هو','The closest alternative is')} <b>${esc(medName(heroAlt.m))}</b> ${t('بـ','at')} ${egp(heroAlt.m.price)} ${cur()}.`) : '';
+  var heroTail = heroAlt ? (alts.some(function(a){return a.kind==='same';})
+      ? t(' البدائل اللي تحتها نفس المادة العلمية ('+medSub(m)+')، واللي مكتوب عليها «نفس العائلة» بدائل بنفس المفعول تقريبًا.',' The alternatives below share the same active substance ('+medSub(m)+'); the ones marked "same class" work in a similar way.')
+      : t(' مفيش بديل مسجّل بنفس مادة '+medSub(m)+' في قاعدة البيانات، فدي أقرب بدائل من نفس العائلة الدوائية.',' No registered alternative with the same substance ('+medSub(m)+') is in the database, so these are the closest options from the same drug class.')) : '';
+  return `<div class="wrap">
+    ${head(db)}${tabs()}
+    <button class="btn ghost" data-go="search" style="width:auto;margin-bottom:10px">${icon('back')} ${t('رجوع للبحث','Back to search')}</button>
+
+    <div class="card">
+      <div class="hero">
+        <div class="ic">${icon('pill')}</div>
+        <div style="flex:1 1 auto;min-width:0">
+          <h2>${esc(medName(m))}</h2>
+          <div class="sci">${t(esc(m.sa)+' • '+esc(m.en), esc(m.b)+' • '+esc(m.sub))}</div>
+          <div class="chips">${statusChip(db,m)}</div>
+        </div>
+        <div style="text-align:end;flex:0 0 auto">
+          <div class="big-price">${egp(m.price)} ${cur()}</div>
+          <div class="muted" style="font-size:12.5px">${t('سعر استرشادي','indicative price')}</div>
+        </div>
+      </div>
+      <div class="facts">
+        <div class="fact"><span>${t('الشكل','Form')}</span><b>${esc(formName(m.form))}</b></div>
+        <div class="fact"><span>${t('التركيز','Strength')}</span><b>${esc(strTxt(m.str))}</b></div>
+        <div class="fact"><span>${t('العلبة','Pack')}</span><b>${esc(packTxt(m.pack))}</b></div>
+        <div class="fact"><span>${t('المادة العلمية','Active substance')}</span><b>${esc(medSub(m))}</b></div>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:#cfe2eb;background:#f8fbfd">
+      <h2>${icon('pill')} ${t('البديل — وفر كام؟','Alternative — how much you save')}</h2>
+      ${heroAlt?`<p class="sub">${heroTxt}${heroTail}</p>`:''}
+      <div class="list">
+        <div class="alt" style="border-color:var(--primary);background:#fff">
+          <div class="tx">
+            <b>${esc(medName(m))}</b>
+            <small>${medSmall(m)}</small>
+            <span class="chips"><span class="chip neutral">${t('الأصلي','Original')}</span></span>
+          </div>
+          <div class="pr"><b>${egp(m.price)} ${cur()}</b><small class="muted">${st==='short'?t('ناقص','Short'):t('متوفر','In stock')}</small></div>
+        </div>
+        ${alts.map(function(a,i){
+          var d=Math.round((a.m.price-m.price)*10)/10;
+          var diffTxt = d<0 ? `<span class="diff-down">${t('أوفر ','Save ')}${egp(-d)} ${cur()}</span>`
+                       : (d>0 ? `<span class="diff-up">${egp(d)} ${cur()} ${t('أغلى','more')}</span>` : `<span class="muted">${t('نفس السعر','Same price')}</span>`);
+          return `<div class="alt">
+            <div class="tx">
+              <b>${esc(medName(a.m))}${cheapest&&a.m.id===cheapest.m.id&&d<0?' <span class="chip warn">'+t('الأوفر','Best value')+'</span>':''}</b>
+              <small>${medSmall(a.m)}</small>
+              <span class="chips"><span class="chip ${a.kind==='same'?'':'neutral'}">${a.kind==='same'?t('نفس المادة العلمية','Same substance'):t('نفس العائلة: ','Same class: ')+esc(clsName(a.m.cls))}</span></span>
+            </div>
+            <div class="pr"><b>${egp(a.m.price)} ${cur()}</b><small>${diffTxt}</small></div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="warnline">${icon('alert')} <span>${t('اسأل الدكتور أو الصيدلي قبل تغيير الدوا. البديل بنفس المادة مش بالضرورة بنفس الجرعة ولا مناسب لنفس الحالة.','Ask the doctor or pharmacist before switching. A same-substance alternative is not necessarily the same dose, and may not suit the same condition.')}</span></div>
+    </div>
+
+    ${st==='short'?`
+    <div class="card" style="border-color:#f2d3cf;background:#fdf8f7">
+      <h2 style="color:var(--bad)">${icon('alert')} ${t('الدوا ناقص قريب منك','This medicine is short near you')}</h2>
+      <p class="sub">${t('متبلَّغ إنه ناقص في','Reported short at')} <b>${n} ${t('من','of')} ${phWord(totalPh)}</b> ${t('في','in')} ${esc(areaName(db.area))}. ${t('لو دورت عليه ولقيته، بلّغ عشان غيرك يستفيد.','If you track it down, report it so others can find it too.')}</p>
+      <button class="btn danger" data-report="1">${icon('flag')} ${t('بلّغ إنه مش موجود','Report it as unavailable')}</button>
+    </div>`:''}
+
+    ${reportOpen?`
+    <div class="card">
+      <h2>${icon('flag')} ${t('بلّغ إن الدوا مش موجود','Report this medicine as unavailable')}</h2>
+      <p class="sub">${t('البلاغ بيروح للمركز اللي تختاره وبيظهر على خريطة النقص على طول.','The report goes to the district you pick and appears on the shortage map straight away.')}</p>
+      <div style="margin-bottom:10px">
+        <select id="reparea">
+          ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${a===db.area?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
+        </select>
+      </div>
+      <div class="btns">
+        <button class="btn primary" data-confirm="1">${t('أكّد البلاغ','Confirm report')}</button>
+        <button class="btn ghost" data-cancel="1">${t('إلغاء','Cancel')}</button>
+      </div>
+      <div class="note">${t('مفيش بيانات شخصية بتتبعت — المركز واسم الدوا بس.','No personal data is sent — only the district and the medicine.')}</div>
+    </div>`:''}
+
+    <div class="card">
+      <h2>${icon('pin')} ${t('صيدليات قريبة منك','Pharmacies near you')}</h2>
+      <p class="sub">${t(esc(db.area)+' — الحالة محدَّثة على حسب بلاغات المستخدمين والصيدليات', esc(areaName(db.area))+' — status updated from user and pharmacy reports')}</p>
+      <div class="btns" style="margin:0 0 4px">
+        <button class="btn soft" data-geo="1">${icon('pin')} ${t('استخدم موقعي','Use my location')}</button>
+        <button class="btn ghost" data-go="nearby" data-nearmed="1">${icon('store')} ${t('كل الصيدليات','All pharmacies')}</button>
+      </div>
+      ${geoLine(db)}
+      <div class="list" style="margin-top:10px">
+        ${(function(){ var rows=phList(db,{area:db.area,limit:8}); var all=phList(db,{area:db.area}); var ch=cheapestOf(all,m,db); return bestLine(db,all,m,ch)+rows.map(function(ph){ return phRow(db,ph,m,ch); }).join(''); })()}
+      </div>
+      ${totalPh>8?`<div class="note">${t('فيه '+phWord(totalPh-8)+' كمان في '+esc(db.area)+' — ',' '+phWord(totalPh-8)+' more in '+esc(areaName(db.area))+' — ')}<a href="#" data-go="nearby" data-nearmed="1" style="color:var(--primary)">${t('شوفهم كلهم','see them all')}</a></div>`:''}
+      <div class="note">${t('الأسعار اللي جنب كل صيدلية لـ '+esc(m.b)+' استرشادية وبتختلف من صيدلية لصيدلية.','The price next to each pharmacy is for '+esc(medName(m))+'; it is indicative and varies between pharmacies.')}</div>
+      <div class="note">${t('أسماء الصيدليات والشوارع والأرقام والإحداثيات بيانات تجريبية للعرض.','Pharmacy names, streets, numbers and coordinates are demo data.')}</div>
+    </div>
+    ${foot()}
+  </div>`;
+}
+
+/* ---------- location & distances ---------- */
+var geo={state:'idle', lat:null, lng:null, msg:''};
+var nearQ='', nearScope='area', nearDeliver=false, nearMed=null;
+var CENTERS={'دمنهور':[31.0341,30.4682],'كفر الدوار':[31.1339,30.1295],'أبو حمص':[31.1043,30.3144],
+ 'أبو المطامير':[30.9086,30.1747],'إيتاي البارود':[30.8878,30.4069],'رشيد':[31.4044,30.4194],
+ 'المحمودية':[31.1837,30.5303],'الدلنجات':[30.8176,30.5417],'شبراخيت':[31.0333,30.7167],
+ 'حوش عيسى':[30.9333,30.3167],'إدكو':[31.3053,30.2972],'بدر':[30.5667,30.1167],
+ 'الرحمانية':[31.1000,30.6333],'كوم حمادة':[30.7667,30.6833],'وادي النطرون':[30.3833,30.3500],
+ 'النوبارية':[30.6533,30.0167]};
+var ORIGIN=null;
+function originPoint(db){
+  if(geo.state==='ok' && geo.lat!=null) return [geo.lat,geo.lng];
+  var c=CENTERS[db&&db.area]; return c||null;
+}
+function haversine(a,b,c,d){
+  var R=6371, r=Math.PI/180;
+  var dLat=(c-a)*r, dLng=(d-b)*r;
+  var x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a*r)*Math.cos(c*r)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function distOf(ph){
+  if(ORIGIN) return haversine(ORIGIN[0],ORIGIN[1],ph.lat,ph.lng);
+  return ph.d;
+}
+function fmtDist(km){
+  if(km==null||isNaN(km)) return '';
+  if(km<1) return Math.round(km*1000)+t(' متر',' m');
+  if(km<10) return (Math.round(km*10)/10).toFixed(1)+t(' كم',' km');
+  return Math.round(km)+t(' كم',' km');
+}
+function useMyLocation(){
+  if(!navigator.geolocation){ geo={state:'fail',lat:null,lng:null,msg:t('المتصفح ده مش بيدعم تحديد الموقع.','This browser does not support location.')}; render(); return; }
+  geo={state:'asking',lat:null,lng:null,msg:''}; render();
+  navigator.geolocation.getCurrentPosition(function(pos){
+    geo={state:'ok',lat:pos.coords.latitude,lng:pos.coords.longitude,msg:''};
+    render(); toast(t('اتحدد موقعك ✓ رتّبنا الصيدليات بالأقرب','Location set ✓ Pharmacies sorted by distance'));
+  }, function(e){
+    var m = e.code===1 ? t('المتصفح رفض إذن الموقع.','The browser denied location permission.')
+          : e.code===2 ? t('المتصفح مش لاقي موقعك دلوقتي.','The browser cannot find your location right now.')
+          : t('طلب الموقع خد وقت أطول من اللازم.','The location request timed out.');
+    geo={state:'fail',lat:null,lng:null,msg:m+t(' اختار مركزك من القايمة وهنرتّب الصيدليات بالمسافة التقريبية.',' Pick your district and we will sort pharmacies by approximate distance.')};
+    render();
+  }, {enableHighAccuracy:false, timeout:6000, maximumAge:300000});
+}
+function geoLine(db){
+  if(geo.state==='ok') return `<div class="geo ok">${icon('pin')} ${t('المسافات محسوبة من موقعك الحالي. إحداثيات الصيدليات نفسها تجريبية.','Distances are measured from your current location. The pharmacy coordinates themselves are demo data.')}</div>`;
+  if(geo.state==='asking') return `<div class="geo">${icon('clock')} ${t('بنسأل المتصفح عن موقعك…','Asking the browser for your location…')}</div>`;
+  if(geo.state==='fail') return `<div class="geo warn">${icon('alert')} ${esc(geo.msg)}</div>`;
+  return `<div class="geo">${icon('info')} ${t('المسافات من مركز '+esc(db.area)+' تقريبية. دوس «استخدم موقعي» تحسب المسافة الحقيقية.','Distances are from the centre of '+esc(areaName(db.area))+', approximate. Tap "Use my location" for real distances.')}</div>`;
+}
+function phList(db,o){
+  o=o||{};
+  var list=PHARMACIES.slice();
+  if(o.area && o.area!=='all') list=list.filter(function(p){ return p.area===o.area; });
+  if(o.q){ var n=norm(o.q); list=list.filter(function(p){ return norm(p.name+' '+p.street+' '+p.area).indexOf(n)>-1; }); }
+  if(o.deliveryOnly) list=list.filter(function(p){ return p.delivery; });
+  list.sort(function(a,b){ return distOf(a)-distOf(b); });
+  return o.limit ? list.slice(0,o.limit) : list;
+}
+function phRow(db,ph,med,cheapest){
+  var km=distOf(ph);
+  var has = med ? (stockOf(db,med.id,ph.id)==='in') : null;
+  var price = med ? priceAt(med,ph) : null;
+  var priceChip = price==null ? '' : `<span class="chip price${has?'':' off'}">${egp(price)} ${cur()}</span>`;
+  var statusChip = has===null ? '' : (has?`<span class="chip">${icon('check')} ${t('متوفر','In stock')}</span>`:`<span class="chip bad">${icon('alert')} ${t('ناقص','Short')}</span>`);
+  var bestChip = '';
+  if(price!=null && has && cheapest!=null){
+    if(price<=cheapest+0.001) bestChip=`<span class="chip best">${icon('check')} ${t('الأرخص','Cheapest')}</span>`;
+    else if(price-cheapest>0.009) bestChip=`<span class="chip diff">${egp(price-cheapest)} ${cur()} ${t('أغلى','more')}</span>`;
+  }
+  var chips=(priceChip||statusChip||bestChip)?`<div class="chips">${priceChip}${statusChip}${bestChip}</div>`:'';
+  var wa='https://wa.me/'+ph.phone.replace(/^0/,'20');
+  return `<div class="ph">
+    <div class="tx">
+      <b>${esc(ph.name)} ${ph.delivery?'<span class="chip warn">'+t('بيوصل','Delivery')+'</span>':''}</b>
+      <small>${esc(ph.street)} • ${esc(areaName(ph.area))} • ${geo.state==='ok'?t('على بعد ','away '):'≈ '}${fmtDist(km)}</small>
+      ${chips}
+    </div>
+    <div class="phbtns">
+      <a class="btn sm primary" href="tel:${ph.phone}">${icon('phone')} ${ph.delivery?t('اطلب توصيل','Order delivery'):t('اتصال بالصيدلية','Call pharmacy')}</a>
+      <a class="btn sm soft" href="${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>
+    </div>
+  </div>`;
+}
+function trustedStrip(){
+  return `<div class="card" style="background:#f8fbfd;border-color:#cfe2eb">
+    <h2>${icon('phone')} ${t('أرقام موثوقة','Verified numbers')}</h2>
+    <div class="ph">
+      <div class="tx"><b>${t('هيئة الدواء المصرية — خدمة «توافر»','Egyptian Drug Authority — "Tawafur" service')}</b><small>${t('تعرف منها إن الصنف متسجّل رسميًا','Check whether a product is officially registered')}</small></div>
+      <a class="btn sm primary" href="tel:15301">${icon('phone')} 15301</a>
+    </div>
+    <div class="note">${t('ده الرقم الحقيقي الوحيد في التطبيق. باقي الأرقام بيانات تجريبية للعرض.','This is the only real number in the app. All other numbers are demo data.')}</div>
+  </div>`;
+}
+
+/* ---------- pharmacies screen ---------- */
+var PH_CAP=60;
+function phListHTML(db){
+  var list=phList(db,{area: nearScope==='area'?db.area:'all', q:nearQ, deliveryOnly:nearDeliver});
+  if(!list.length) return '<div class="muted">'+t('مفيش نتايج — جرّب تشيل فلتر «اللي بيوصل بس» أو تختار «كل المحافظة».','No results — try removing the "Delivery only" filter, or pick "Whole governorate".')+'</div>';
+  var shown=list.slice(0,PH_CAP);
+  var med = nearMed ? medById(nearMed) : null;
+  var ch = cheapestOf(shown, med, db);
+  return bestLine(db,shown,med,ch) + shown.map(function(p){ return phRow(db,p,med,ch); }).join('')
+    + (list.length>PH_CAP ? `<div class="note">${t('بنعرض أقرب '+PH_CAP+' من '+list.length+' — ضيّق البحث بالاسم أو الشارع.','Showing the nearest '+PH_CAP+' of '+list.length+' — narrow the search by name or street.')}</div>` : '');
+}
+function viewNearby(db){
+  var list=phList(db,{area: nearScope==='area'?db.area:'all', q:nearQ, deliveryOnly:nearDeliver});
+  return `<div class="wrap">
+    ${head(db)}${tabs()}
+    <div class="card">
+      <h2>${icon('store')} ${t('صيدليات','Pharmacies in')} ${nearScope==='area'?esc(areaName(db.area)):t('البحيرة','Beheira')}</h2>
+      <p class="sub">${t('اختار مركزك من القايمة، أو خلّينا نستخدم موقعك، ودوّر باسم الصيدلية أو الشارع.','Pick your district, or let us use your location, then search by pharmacy name or street.')}</p>
+      <div style="margin-bottom:10px">
+        <select id="neararea" aria-label="${t('المركز','District')}">
+          ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${a===db.area?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
+        </select>
+      </div>
+      <div class="btns" style="margin-top:0">
+        <button class="btn soft" data-geo="1">${icon('pin')} ${t('استخدم موقعي','Use my location')}</button>
+        <button class="btn ghost" data-go="search">${icon('back')} ${t('رجوع للبحث','Back to search')}</button>
+      </div>
+      ${geoLine(db)}
+      <div class="searchbox" style="margin:12px 0 10px">
+        ${icon('search')}
+        <input id="pq" type="search" value="${esc(nearQ)}" placeholder="${t('اسم صيدلية أو شارع','Pharmacy name or street')}" autocomplete="off">
+      </div>
+      ${nearMed&&medById(nearMed)?`<div class="note">${t('الأسعار المعروضة لـ','Prices shown for')} <b>${esc(medName(medById(nearMed)))}</b> ${t('استرشادية وبتختلف من صيدلية لصيدلية — ','are indicative and vary between pharmacies — ')}<a href="#" data-nearmed="0" style="color:var(--primary)">${t('شيل الأسعار','hide prices')}</a></div>`:''}
+      <div class="chips">
+        <button class="chipbtn ${nearScope==='area'?'on':''}" data-scope="area">${t('المركز الحالي','This district')}</button>
+        <button class="chipbtn ${nearScope==='gov'?'on':''}" data-scope="gov">${t('كل المحافظة','Whole governorate')}</button>
+        <button class="chipbtn ${nearDeliver?'on':''}" data-del="1">${t('اللي بيوصل بس','Delivery only')}</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>${icon('pin')} ${list.length} ${t('صيدلية','pharmacies')}${geo.state==='ok'?t(' — الأقرب الأول',' — nearest first'):''}</h2>
+      <div class="list" id="phlist">${phListHTML(db)}</div>
+      <div class="note">${t('أسماء الصيدليات والشوارع والأرقام والإحداثيات كلها بيانات تجريبية للعرض — مش صيدليات حقيقية.','Pharmacy names, streets, numbers and coordinates are all demo data — these are not real pharmacies.')}</div>
+    </div>
+    ${trustedStrip()}
+    ${foot()}
+  </div>`;
+}
+
+/* ---------- shortage map ---------- */
+function viewBoard(db){
+  var rows=boardRows(db,boardArea);
+  var total=rows.reduce(function(s2,r){ return s2+r.n; },0);
+  var max=rows.length?rows[0].n:1;
+  var shorts=MEDS.filter(function(m){ return medStatus(db,m)==='short'; }).length;
+  var topM=rows.length?medById(rows[0].id):null;
+  return `<div class="wrap">
+    ${head(db)}${tabs()}
+    <div class="card">
+      <h2>${icon('chart')} ${t('خريطة النقص — محافظة البحيرة','Shortage map — Beheira governorate')}</h2>
+      <p class="sub">${t('كل بلاغ بيحط نقطة على مركزه. الخريطة بتتبني من الناس في المراكز والقرى، من غير ما حد ينزل القاهرة.','Every report puts a mark on its district. The map is built by people in the districts and villages, without anyone travelling to Cairo.')}</p>
+      <div class="stat-row">
+        <div class="stat"><b>${total}</b><span>${t('بلاغ','reports')}</span></div>
+        <div class="stat"><b>${shorts}</b><span>${t('أدوية ناقصة','medicines short')}</span></div>
+        <div class="stat"><b style="font-size:16px">${topM?esc(medName(topM)):'—'}</b><span>${t('الأكثر طلبًا','most reported')}</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>${icon('pin')} ${t('المراكز','Districts')}</h2>
+      <div class="mapgrid">
+        ${AREAS.map(function(a){
+          var n=areaTotal(db,a), tm=topMedIn(db,a);
+          var lvl = n>=20 ? 'hi' : (n>=8 ? 'mid' : 'lo');
+          return `<button class="zone ${lvl} ${boardArea===a?'sel':''}" data-zone="${esc(a)}">
+            <span class="zn">${esc(areaName(a))}</span>
+            <span class="zc">${n}</span>
+            <span class="zt">${tm?esc(medName(tm)):t('مفيش بلاغات','No reports')}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="chips" style="margin-top:12px">
+        <span class="chip bad">${t('نقص شديد (20+)','Severe shortage (20+)')}</span>
+        <span class="chip warn">${t('متوسط (8+)','Moderate (8+)')}</span>
+        <span class="chip">${t('خفيف','Low')}</span>
+      </div>
+      ${boardArea!=='all'?`<div class="btns"><button class="btn ghost" data-zone="all">${t('شوف المحافظة كلها','Show the whole governorate')}</button></div>`:''}
+    </div>
+
+    <div class="card">
+      <h2>${icon('alert')} ${t('الأدوية الأكثر بلاغًا','Most reported medicines')}${boardArea!=='all'?' — '+esc(areaName(boardArea)):''}</h2>
+      <div>
+        ${rows.map(function(r){
+          var m=medById(r.id); if(!m) return '';
+          var ta=topArea(db,r.id);
+          return `<div class="bar-row">
+            <div class="nm">${esc(medName(m))}<small>${esc(medSub(m))}${boardArea==='all'?t(' • أكثر بلاغات في '+esc(areaName(ta||'—')),' • most reports in '+esc(areaName(ta||'—'))):''}</small></div>
+            <div class="bw"><i style="width:${Math.max(6,Math.round(r.n/max*100))}%"></i></div>
+            <div class="ct">${r.n}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="note">${t('الأرقام دي بيانات تجريبية في النموذج الأولي — بتبدأ من بلاغات فعلية على الأرض.','These numbers are demo data in the prototype — they start from real reports on the ground.')}</div>
+      <div class="note">${t('البلاغات دي بتحوّل الشكوى الفردية لخريطة: الصيدلية تعرف تنقذ إيه، والموزّع يعرف يوزّع فين، والمسؤول يشوف رقم مش حكاية.','Each report turns a personal complaint into a map: a pharmacy knows what to stock, a distributor knows where to send it, and an official sees a number instead of an anecdote.')}</div>
+    </div>
+    ${foot()}
+  </div>`;
+}
+
+/* ---------- pharmacist screen ---------- */
+function viewPharmacy(db){
+  var rows=boardRows(db,db.area);
+  var totalRep=rows.reduce(function(s,r){ return s+r.n; },0);
+  return `<div class="wrap">
+    ${head(db)}${tabs()}
+    <div class="card">
+      <h2>${icon('store')} ${t('شاشة الصيدلي','Pharmacist screen')}</h2>
+      <p class="sub">${t('البلاغات اللي وصلت من منطقتك. علّم على الدوا اللي عندك عشان المرضى يشوفوه متوفر.','Reports that came in from your district. Mark what you have so patients see it as available.')}</p>
+      <select id="pharea" aria-label="${t('المركز','District')}">
+        ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${db.area===a?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
+      </select>
+    </div>
+    <div class="card">
+      <h2>${icon('flag')} ${t('بلاغات '+esc(db.area)+' ('+totalRep+')', esc(areaName(db.area))+' reports ('+totalRep+')')}</h2>
+      <div class="list">
+        ${rows.length?rows.map(function(r){
+          var m=medById(r.id); if(!m) return '';
+          var marked=db.available && db.available[m.id];
+          return `<div class="ph">
+            <div class="tx"><b>${esc(medName(m))}</b><small>${esc(medSub(m))} • ${esc(packTxt(m.pack))} • ${r.n} ${t('بلاغ','reports')}</small></div>
+            ${marked?`<span class="chip">${icon('check')} ${t('علّمت إنه متوفر','Marked in stock')}</span>`
+                    :`<button class="btn sm primary" data-mark="${m.id}">${t('متوفر عندي','In stock here')}</button>`}
+          </div>`;
+        }).join(''):'<div class="muted">'+t('مفيش بلاغات في المنطقة دي.','No reports in this district.')+'</div>'}
+      </div>
+      <div class="note">${t('لما الصيدلي يعلّم إن الدوا متوفر، حالته بتتغير للمرضى في نفس المنطقة على طول.','When the pharmacist marks a medicine in stock, patients in the same district see it change right away.')}</div>
+    </div>
+    ${foot()}
+  </div>`;
+}
+
+/* ---------- render & events ---------- */
+function render(){
+  var db=store(), app=document.getElementById('app'), html='';
+  LANG = db.lang==='en' ? 'en' : 'ar';
+  applyDir();
+  ORIGIN=originPoint(db);
+  if(view==='search') html=viewSearch(db);
+  else if(view==='detail') html=viewDetail(db);
+  else if(view==='nearby') html=viewNearby(db);
+  else if(view==='board') html=viewBoard(db);
+  else if(view==='pharmacy') html=viewPharmacy(db);
+  else html=viewSearch(db);
+  app.innerHTML=html;
+  window.scrollTo(0,0);
+}
+document.addEventListener('click', function(ev){
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang]');
+  if(!el) return;
+  if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
+  var d=el.dataset, db=store();
+  if(d.lang){ db.lang = (d.lang==='en'?'en':'ar'); save(); render(); return; }
+  if(d.zone){ boardArea = (d.zone==='all'?'all':d.zone); view='board'; render(); return; }
+  if(d.geo){ useMyLocation(); return; }
+  if(d.scope){ nearScope=d.scope; render(); return; }
+  if(d.del){ nearDeliver=!nearDeliver; render(); return; }
+  if(d.med){ medId=d.med; view='detail'; reportOpen=false; render(); return; }
+  if(d.sugg){ q=d.sugg; render(); var inp=document.getElementById('q'); if(inp){ inp.focus(); inp.setSelectionRange(q.length,q.length); } return; }
+  if(d.nearmed!==undefined && !d.go){ nearMed = d.nearmed==='1'?medId:null; render(); return; }
+  if(d.go){ if(d.go==='nearby') nearMed = d.nearmed==='1'?medId:null; view=d.go; reportOpen=false; render(); return; }
+  if(d.report){ reportOpen=true; render(); return; }
+  if(d.cancel){ reportOpen=false; render(); return; }
+  if(d.confirm){
+    var sel=document.getElementById('reparea');
+    var area=sel?sel.value:db.area;
+    db.reports.push({id:uid(), medId:medId, area:area, ts:Date.now(), mine:true});
+    if(!db.stock[medId]) db.stock[medId]={};
+    save(); reportOpen=false; render();
+    toast(t('تم البلاغ ✓ ظهر في لوحة '+area,'Report sent ✓ It is now on the '+areaName(area)+' board'));
+    return;
+  }
+  if(d.mark){
+    db.available=db.available||{};
+    db.available[d.mark]=true;
+    db.stock[d.mark]={};
+    save(); render();
+    toast(t('تم ✓ الدوا بقى ظاهر «متوفر» للمرضى في '+db.area,'Done ✓ Patients in '+areaName(db.area)+' now see it as in stock'));
+    return;
+  }
+  if(d.reset){
+    if(confirm(t('نرجّع البيانات التجريبية من الأول؟','Reset the demo data?'))){
+      mem=seed(); mem.lang=db.lang; save(); view='search'; q=''; medId=null; reportOpen=false; boardArea='all'; render();
+      toast(t('رجعت البيانات التجريبية','Demo data reset'));
+    }
+    return;
+  }
+});
+document.addEventListener('input', function(ev){
+  if(ev.target.id==='pq'){
+    nearQ=ev.target.value;
+    var box2=document.getElementById('phlist');
+    if(box2) box2.innerHTML=phListHTML(store());
+    return;
+  }
+  if(ev.target.id==='q'){
+    q=ev.target.value;
+    var box=document.getElementById('results');
+    if(box) box.innerHTML=resultsHTML(store(), q);
+  }
+});
+document.addEventListener('change', function(ev){
+  var db=store();
+  if(ev.target.id==='areaSel'){ db.area=ev.target.value; save(); render(); return; }
+  if(ev.target.id==='neararea'){ db.area=ev.target.value; save(); render(); return; }
+  if(ev.target.id==='boardarea'){ boardArea=ev.target.value; render(); }
+  if(ev.target.id==='pharea'){ db.area=ev.target.value; save(); render(); }
+});
+render();
+</script>
+</body>
+</html>
