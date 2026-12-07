@@ -223,6 +223,12 @@ var CLS={
 };
 /* الأسعار استرشادية من دليل أسعار الدواء (ديسمبر 2026) وقد تختلف من صيدلية لأخرى */
 var MEDS=[
+{id:'cough-dm', b:'شراب كحة جافة (ديكستروميثورفان)', en:'Dry cough syrup (dextromethorphan)', sub:'dextromethorphan', sa:'ديكستروميثورفان', cls:'cough', form:'شراب', str:'15 مجم/5 مل', pack:'120 مل', price:45},
+{id:'cough-ambro', b:'شراب بلغم (أمبروكسول)', en:'Chesty cough syrup (ambroxol)', sub:'ambroxol', sa:'أمبروكسول', cls:'cough', form:'شراب', str:'30 مجم/5 مل', pack:'120 مل', price:38},
+{id:'nasal-xylo', b:'بخاخ أنف (زيلوميتازولين)', en:'Nose spray (xylometazoline)', sub:'xylometazoline', sa:'زيلوميتازولين', cls:'nasal', form:'بخاخ', str:'0.1%', pack:'10 مل', price:28},
+{id:'throat-benz', b:'أقراص حلق (بنزوكايين)', en:'Throat lozenges (benzocaine)', sub:'benzocaine', sa:'بنزوكايين', cls:'throat', form:'أقراص للمص', str:'—', pack:'24 قرص', price:30},
+{id:'simeth', b:'سيميثيكون (انتفاخ)', en:'Simethicone (bloating)', sub:'simethicone', sa:'سيميثيكون', cls:'gas', form:'أقراص', str:'40 مجم', pack:'30 قرص', price:22},
+{id:'ors', b:'محلول معالجة الجفاف ORS', en:'ORS rehydration sachets', sub:'oral-rehydration-salts', sa:'أملاح معالجة الجفاف', cls:'ors', form:'أكياس', str:'—', pack:'10 أكياس', price:15},
   {id:'panadol-adv', b:'بانادول أدفانس', en:'Panadol Advance', sub:'paracetamol', sa:'باراسيتامول', cls:'pain', form:'أقراص', str:'500 مجم', pack:'24 قرص', price:46},
   {id:'panadol-extra', b:'بانادول إكسترا', en:'Panadol Extra', sub:'paracetamol-caffeine', sa:'باراسيتامول + كافيين', cls:'pain', form:'أقراص', str:'500 مجم', pack:'24 قرص', price:58},
   {id:'cataflam', b:'كتافلام', en:'Cataflam', sub:'diclofenac', sa:'ديكلوفيناك (بوتاسيوم)', cls:'pain', form:'أقراص', str:'50 مجم', pack:'20 قرص', price:86, st:'short'},
@@ -621,7 +627,7 @@ function toast(msg){
 }
 
 /* ---------- state ---------- */
-var view='search', q='', medId=null, reportOpen=false, boardArea='all';
+var view='search', q='', medId=null, reportOpen=false, boardArea='all', symId=null;
 
 /* ---------- header & tabs ---------- */
 function head(db){
@@ -641,7 +647,7 @@ function head(db){
   <div style="margin:8px 0 0;padding:7px 10px;border-radius:10px;background:#fff7e6;border:1px solid #f0d9a8;color:#7a5b12;font-size:11.5px;line-height:1.5">${t('بيانات تجريبية للعرض — الأسعار والتوفر والبلاغات محاكاة، مش بيانات صيدليات حقيقية.','Demo data — prices, stock and reports are simulated, not real pharmacy data.')}</div>`;
 }
 function tabs(){
-  var tabs=[['search','search',t('بحث','Search')],['nearby','pin',t('صيدليات','Pharmacies')],['board','chart',t('اللوحة','Map')],['pharmacy','store',t('الصيدلي','Pharmacist')]];
+  var tabs=[['search','search',t('بحث','Search')],['symptoms','pill',t('الأعراض','Symptoms')],['nearby','pin',t('صيدليات','Pharmacies')],['board','chart',t('اللوحة','Map')],['pharmacy','store',t('الصيدلي','Pharmacist')]];
   return '<div class="tabs">'+tabs.map(function(x){
     return `<button class="tab ${view===x[0]?'on':''}" data-go="${x[0]}">${icon(x[1])} <span>${x[2]}</span></button>`;
   }).join('')+'</div>';
@@ -970,6 +976,57 @@ function viewNearby(db){
 }
 
 /* ---------- shortage map ---------- */
+
+/* ---------- symptom search (separate from the drug-name search) ---------- */
+var SYMPTOMS=[
+ {id:'cold', ar:'برد وزكام', en:'Cold', arSub:'رشح وانسداد أنف', enSub:'Runny or blocked nose',
+  noteAr:'برد بسيط: مسكن/خافض حرارة، بخاخ أنف للانسداد، ومضاد هيستامين لو فيه رشح.', noteEn:'A simple cold: a pain/fever tablet, a nose spray for blockage, and an antihistamine for a runny nose.',
+  meds:['panadol-adv','nasal-xylo','zyrtec']},
+ {id:'cough', ar:'كحة', en:'Cough', arSub:'جافة أو بالبلغم', enSub:'Dry or chesty',
+  noteAr:'الكحة الجافة ليها دوا غير الكحة اللي بالبلغم — متخلطهمش.', noteEn:'A dry cough takes a different medicine from a chesty one — do not mix them.',
+  meds:['cough-dm','cough-ambro']},
+ {id:'fever', ar:'سخونية', en:'Fever', arSub:'حرارة عالية', enSub:'High temperature',
+  noteAr:'خافض حرارة. لو السخونية عدّت ٣ أيام أو معاها تشنجات، روح لدكتور فورًا.', noteEn:'A fever reducer. If it lasts more than 3 days or comes with convulsions, see a doctor immediately.',
+  meds:['panadol-adv','brufen']},
+ {id:'headache', ar:'صداع', en:'Headache', arSub:'صداع عادي', enSub:'Everyday headache',
+  noteAr:'مسكن عادي. الصداع المتكرر أو الشديد محتاج دكتور مش مسكن.', noteEn:'An ordinary painkiller. Repeated or severe headaches need a doctor, not a painkiller.',
+  meds:['panadol-extra','brufen']},
+ {id:'allergy', ar:'حساسية ورشح', en:'Allergy', arSub:'رشح وحكة', enSub:'Sneezing and itching',
+  noteAr:'مضاد هيستامين. لو فيه ضيق نفس، ده طوارئ مش دوا.', noteEn:'An antihistamine. Shortness of breath is an emergency, not a pharmacy purchase.',
+  meds:['telfast','zyrtec']},
+ {id:'throat', ar:'التهاب حلق', en:'Sore throat', arSub:'ألم عند البلع', enSub:'Pain when swallowing',
+  noteAr:'أقراص للمص ومسكن. لو معاه سخونية عالية أو صديد، محتاج دكتور.', noteEn:'Lozenges and a painkiller. With a high fever or pus, see a doctor.',
+  meds:['throat-benz','panadol-adv']},
+ {id:'stomach', ar:'مغص وانتفاخ', en:'Stomach ache', arSub:'غازات وانتفاخ', enSub:'Gas and bloating',
+  noteAr:'طارد للغازات. ألم شديد أو مستمر في البطن مش للحبوب — دكتور.', noteEn:'A gas reliever. Severe or lasting abdominal pain is not a tablet problem — see a doctor.',
+  meds:['simeth']},
+ {id:'diarrhea', ar:'إسهال', en:'Diarrhoea', arSub:'جفاف', enSub:'Dehydration',
+  noteAr:'الأهم تعويض السوائل والأملاح. لو معاه دم أو سخونية، دكتور.', noteEn:'Replacing fluids and salts matters most. With blood or fever, see a doctor.',
+  meds:['ors']}
+];
+function viewSymptoms(db){
+  var cur=null;
+  SYMPTOMS.forEach(function(x){ if(x.id===symId) cur=x; });
+  var body;
+  if(!cur){
+    body=`<div class="card">
+      <h2>${icon('pill')} ${t('عندك إيه؟','What do you have?')}</h2>
+      <p class="sub">${t('اختار العَرَض، وهنوريك أدوية الـOTC المناسبة بسعرها وبدايلها.','Pick a symptom and we show the suitable OTC options with prices and alternatives.')}</p>
+      <div class="mapgrid">${SYMPTOMS.map(function(x){
+        return `<button class="zone lo" data-sym="${x.id}"><span class="zn">${esc(t(x.ar,x.en))}</span><span class="zt">${esc(t(x.arSub,x.enSub))}</span></button>`;
+      }).join('')}</div>
+    </div>`;
+  } else {
+    var meds=cur.meds.map(medById).filter(Boolean);
+    body=`<button class="btn ghost" data-sym="" style="width:auto;margin-bottom:10px">${icon('back')} ${t('رجوع للأعراض','Back to symptoms')}</button>
+      <div class="card"><h2>${icon('pill')} ${esc(t(cur.ar,cur.en))}</h2>
+      <p class="sub" style="margin:0">${esc(t(cur.noteAr,cur.noteEn))}</p></div>
+      <div class="list">${meds.map(function(m){ return medRow(db,m); }).join('')}</div>
+      <div class="warnline">${icon('alert')} <span>${t('ده مش تشخيص ولا روشتة. اسأل الصيدلي أو الدكتور قبل ما تاخد أي دوا، وخصوصًا في الحمل أو مع مرض مزمن أو أدوية تانية.','This is not a diagnosis or a prescription. Ask the pharmacist or doctor before taking anything, especially in pregnancy, with a chronic illness, or with other medication.')}</span></div>`;
+  }
+  return `<div class="wrap">${head(db)}${tabs()}${body}${foot()}</div>`;
+}
+
 function viewBoard(db){
   var rows=boardRows(db,boardArea);
   var total=rows.reduce(function(s2,r){ return s2+r.n; },0);
@@ -1068,6 +1125,7 @@ function render(){
   applyDir();
   ORIGIN=originPoint(db);
   if(view==='search') html=viewSearch(db);
+  else if(view==='symptoms') html=viewSymptoms(db);
   else if(view==='detail') html=viewDetail(db);
   else if(view==='nearby') html=viewNearby(db);
   else if(view==='board') html=viewBoard(db);
@@ -1077,7 +1135,7 @@ function render(){
   window.scrollTo(0,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
@@ -1086,6 +1144,7 @@ document.addEventListener('click', function(ev){
   if(d.geo){ useMyLocation(); return; }
   if(d.scope){ nearScope=d.scope; render(); return; }
   if(d.del){ nearDeliver=!nearDeliver; render(); return; }
+  if(d.sym!==undefined){ symId = d.sym||null; view='symptoms'; render(); return; }
   if(d.med){ medId=d.med; view='detail'; reportOpen=false; render(); return; }
   if(d.sugg){ q=d.sugg; render(); var inp=document.getElementById('q'); if(inp){ inp.focus(); inp.setSelectionRange(q.length,q.length); } return; }
   if(d.nearmed!==undefined && !d.go){ nearMed = d.nearmed==='1'?medId:null; render(); return; }
