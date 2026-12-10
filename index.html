@@ -420,6 +420,19 @@ body{font-size:var(--fs-body);line-height:1.5}
 .toolblock:first-child{border-top:0;padding-top:0;margin-top:0}
 .toolblock h2{font-size:15.5px;margin:0 0 8px}
 
+.minigrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:600px){.minigrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.minigrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
+.minicard{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #e5e5ea;border-radius:12px;padding:8px;font:inherit;color:#0f1b3d;text-align:center;cursor:pointer}
+.minicard .mcic{width:100%;height:132px;border-radius:8px;background:#f4f4f6;display:grid;place-items:center;overflow:hidden;color:#c7c7cc}
+.minicard .mcic img{width:100%;height:100%;object-fit:contain}
+.minicard .mcic .i{width:26px;height:26px}
+.minigrid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:600px){.minigrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.minigrid.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
+.minicard.noimg .mcic{height:84px}
+.minicard b{font-size:12.5px;line-height:1.4;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.minicard small{font-size:12px;color:#5d6779;font-weight:700}
 .medgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 @media(min-width:700px){.medgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
 @media(min-width:1000px){.medgrid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:855px;margin-left:auto;margin-right:auto}}
@@ -600,8 +613,8 @@ body{background:var(--bg);color:var(--ink)}
 .stat span{display:block;font-size:11.5px;color:#5d6779;margin-top:2px}
 .twocol{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:760px){.twocol{grid-template-columns:1fr 1fr}}
-.list.mini{background:#fff;border-radius:14px;padding:4px 6px;box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05)}
-.rowline{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;border-bottom:1px solid #e5e5ea;padding:11px 8px;font:inherit;font-size:13px;color:#0f1b3d;text-align:start;cursor:pointer}
+.list.mini{background:#fff;border-radius:12px;padding:0;border:1px solid #e5e5ea;overflow:hidden}
+.rowline{display:flex;align-items:center;gap:8px;width:100%;min-height:66px;background:transparent;border:0;border-bottom:1px solid #e5e5ea;padding:8px 16px;font:inherit;font-size:13px;color:#0f1b3d;text-align:start;cursor:pointer}
 .rowline:last-child{border-bottom:0}
 .rowline .rn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .rowline .rp{font-weight:800;color:#0f1b3d}
@@ -1714,12 +1727,13 @@ function viewSearch(db){
       <button class="tcard twide" data-toolopen="age"><span class="tci">${icon('cake')}</span><span class="tct"><b>${t('حاسبة العمر','Age calculator')}</b><small>${t('بالهجري والميلادي','Hijri and Gregorian')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
     </div>
     <div class="section-label"><span>${t('أُضيفت حديثاً','Recently added')}</span><span class="sl-sample">${t('بيانات تجريبية','sample data')}</span></div>
-    <div class="list mini">${addedRecently(4).map(function(x){
-      return `<button class="rowline" data-openmed="${x.m.id}"><span class="rn">${esc(medName(x.m))}</span><span class="rp">${egp(x.m.price)} ${cur()}</span><span class="rd">${t('اتضاف قبل','added')} ${x.d} ${t('يوم','days')}</span></button>`;
+    <div class="minigrid">${(function(){var a=MEDS.map(function(m){return {m:m,d:sampleDaysAgo(m.id+'a',14)};}).sort(function(x,y){return x.d-y.d;});var w=a.filter(function(x){return PHOTOS[x.m.id]}),r=w.concat(a.filter(function(x){return !PHOTOS[x.m.id]})),o=[],nm={};r.forEach(function(x){var k=norm(medName(x.m));if(o.length<10&&!nm[k]){nm[k]=1;o.push(x);}});return o;})().map(function(x){
+      var pic=PHOTOS[x.m.id];
+      return `<button class="minicard" data-openmed="${x.m.id}"><span class="mcic">${pic?'<img src="'+pic+'" alt="" loading="lazy">':icon('pill')}</span><b>${esc(medName(x.m))}</b><small>${egp(x.m.price)} ${cur()}</small></button>`;
     }).join('')}</div>
     <div class="section-label"><span>${t('أدلة وكتب','Guides and books')}</span><a class="sl-link" data-go="guides" href="#">${t('كل الأدلة','All guides')}</a></div>
-    <div class="list mini">${GUIDES.map(function(g){
-      return `<button class="rowline" data-guide="${g.id}"><span class="rn">${esc(t(g.ar,g.en))}</span><span class="rd">${g.min} ${t('دقايق','min')}</span></button>`;
+    <div class="minigrid g3">${GUIDES.map(function(g){
+      return `<button class="minicard noimg" data-guide="${g.id}"><span class="mcic">${icon('info')}</span><b>${esc(t(g.ar,g.en))}</b><small>${g.min} ${t('دقايق','min')}</small></button>`;
     }).join('')}</div>
     <div class="section-label">${t('ليه صيدليات البحيرة؟','Why Beheira Pharmacies?')}</div>
     <div class="valuegrid">
@@ -1791,14 +1805,14 @@ function viewTools(db){
     </section>
     <a class="tcard twide" data-toolopen="age" href="#"><span class="tci">${icon('cake')}</span><span class="tct"><b>${t('حاسبة العمر','Age calculator')}</b><small>${t('بالهجري والميلادي','Hijri and Gregorian')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
     <div class="tgrid">
-      <a class="tcard" data-toolopen="preg" href="#"><span class="tci">${icon('heart')}</span><span class="tct"><b>${t('حاسبة الحمل','Pregnancy calculator')}</b><small>${t('موعد الولادة وأسابيع الحمل','due date and weeks')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <a class="tcard" data-toolopen="ovu" href="#"><span class="tci">${icon('calendar')}</span><span class="tct"><b>${t('حاسبة التبويض','Ovulation calculator')}</b><small>${t('يوم التبويض وأيام الخصوبة','ovulation and fertile days')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <a class="tcard" data-toolopen="period" href="#"><span class="tci">${icon('moon')}</span><span class="tct"><b>${t('حاسبة الدورة','Period calculator')}</b><small>${t('موعد دورتك الجاية','your next cycles')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <a class="tcard" data-toolopen="cal" href="#"><span class="tci">${icon('flame')}</span><span class="tct"><b>${t('حاسبة السعرات','Calorie calculator')}</b><small>${t('للتخسيس والتثبيت والزيادة','to lose, hold or gain')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <a class="tcard" data-toolopen="bmi" href="#"><span class="tci">${icon('scale')}</span><span class="tct"><b>${t('كتلة الجسم BMI','BMI')}</b><small>${t('هل وزنك طبيعي لطولك؟','is your weight in range?')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <button class="tcard" data-info="growth"><span class="tci">${icon('baby')}</span><span class="tct"><b>${t('حاسبة نمو الطفل','Child growth')}</b><small>${t('قيد الإعداد','under preparation')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
-      <a class="tcard" data-toolopen="unit" href="#"><span class="tci">${icon('pill')}</span><span class="tct"><b>${t('سعر القرص','Price per tablet')}</b><small>${t('سعر العلبة ÷ عدد الأقراص','pack price ÷ tablets')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <a class="tcard" data-toolopen="diff" href="#"><span class="tci">${icon('chart')}</span><span class="tct"><b>${t('فرق السعر %','Price difference %')}</b><small>${t('الفرق بين سعرين','between two prices')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="preg" href="#" style="--c:#ff2d55;--c2:#ff8ca1"><span class="tci">${icon('heart')}</span><span class="tct"><b>${t('حاسبة الحمل','Pregnancy calculator')}</b><small>${t('موعد الولادة وأسابيع الحمل','due date and weeks')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="ovu" href="#" style="--c:#af52de;--c2:#d3a0ed"><span class="tci">${icon('calendar')}</span><span class="tct"><b>${t('حاسبة التبويض','Ovulation calculator')}</b><small>${t('يوم التبويض وأيام الخصوبة','ovulation and fertile days')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="period" href="#" style="--c:#ff3b30;--c2:#ff938d"><span class="tci">${icon('moon')}</span><span class="tct"><b>${t('حاسبة الدورة','Period calculator')}</b><small>${t('موعد دورتك الجاية','your next cycles')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="cal" href="#" style="--c:#ff9500;--c2:#ffc573"><span class="tci">${icon('flame')}</span><span class="tct"><b>${t('حاسبة السعرات','Calorie calculator')}</b><small>${t('للتخسيس والتثبيت والزيادة','to lose, hold or gain')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="bmi" href="#" style="--c:#34c759;--c2:#8fe0a4"><span class="tci">${icon('scale')}</span><span class="tct"><b>${t('كتلة الجسم BMI','BMI')}</b><small>${t('هل وزنك طبيعي لطولك؟','is your weight in range?')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <button class="tcard" data-info="growth" style="--c:#007aff;--c2:#73b6ff"><span class="tci">${icon('baby')}</span><span class="tct"><b>${t('حاسبة نمو الطفل','Child growth')}</b><small>${t('قيد الإعداد','under preparation')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
+      <a class="tcard" data-toolopen="unit" href="#" style="--c:#8e8e93;--c2:#c7c7cc"><span class="tci">${icon('pill')}</span><span class="tct"><b>${t('سعر القرص','Price per tablet')}</b><small>${t('سعر العلبة ÷ عدد الأقراص','pack price ÷ tablets')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="diff" href="#" style="--c:#32ade6;--c2:#86cff2"><span class="tci">${icon('chart')}</span><span class="tct"><b>${t('فرق السعر %','Price difference %')}</b><small>${t('الفرق بين سعرين','between two prices')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
         </div>
   </div>
   ${foot()}</div>`;
