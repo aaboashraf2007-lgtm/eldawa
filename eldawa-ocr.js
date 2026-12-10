@@ -6,13 +6,10 @@
    - بيرجّع أحسن ٣ مرشّحين + النص اللي اتقري، والقرار النهائي للمستخدم (شاشة تأكيد).
 */
 window.EldawaOCR = (function () {
-  /* المسار بيتغيّر تلقائيًا: مجلد ocr/ لو موجود، وإلا جنب الملف نفسه */
-  var BASE = 'ocr/';
-  var VER = '?v=4';
-  var LIB = BASE + 'tesseract.min.js' + VER;
+  var LIB = 'ocr/tesseract.min.js';
   var workerP = null, libP = null, IDX = null;
   /* إعدادات القراءة — بتتظبط من صفحة القياس، والتطبيق بيستخدم الافتراضي */
-  var OPTS = { psm: '11', whitelist: '', sharpen: true, minSide: 1400, passes: ['11','6'] };
+  var OPTS = { psm: '11', whitelist: '', sharpen: true, minSide: 1400 };
   function configure(o) {
     var k; for (k in (o || {})) OPTS[k] = o[k];
     if (workerP) { workerP.then(function (w) { try { w.terminate(); } catch (e) {} }).catch(function () {}); workerP = null; }
@@ -24,17 +21,11 @@ window.EldawaOCR = (function () {
     if (window.Tesseract) return Promise.resolve();
     if (libP) return libP;
     libP = new Promise(function (res, rej) {
-      function attempt(src, isRetry) {
-        var s = document.createElement('script');
-        s.src = src; s.async = true;
-        s.onload = function () { res(); };
-        s.onerror = function () {
-          if (!isRetry) { BASE = ''; LIB = 'tesseract.min.js' + VER; attempt(LIB, true); return; }
-          libP = null; rej(new Error('lib'));
-        };
-        document.head.appendChild(s);
-      }
-      attempt(LIB, false);
+      var s = document.createElement('script');
+      s.src = LIB; s.async = true;
+      s.onload = function () { res(); };
+      s.onerror = function () { libP = null; rej(new Error('lib')); };
+      document.head.appendChild(s);
     });
     return libP;
   }
@@ -43,9 +34,9 @@ window.EldawaOCR = (function () {
     if (workerP) return workerP;
     workerP = loadLib().then(function () {
       return Tesseract.createWorker('eng', 1, {
-        workerPath: BASE + 'worker.min.js' + VER,
-        corePath: BASE + 'tesseract-core-simd-lstm.wasm.js' + VER,
-        langPath: BASE || './',
+        workerPath: 'ocr/worker.min.js',
+        corePath: 'ocr/tesseract-core-simd-lstm.wasm.js',
+        langPath: 'ocr/',
         logger: function (m) { if (onProgress) onProgress(m); },
         errorHandler: function () {}
       });
@@ -60,118 +51,55 @@ window.EldawaOCR = (function () {
     return workerP;
   }
 
-  /* ---------- تجهيز الصورة: نسخ متعددة (تباين / عتبة تكيّفية / قص الحدود) ---------- */
-  function loadImage(file) {
+  /* ---------- تجهيز الصورة: تصغير/تكبير + رمادي + شد التباين ---------- */
+  function prepImage(file, maxSide) {
+    maxSide = maxSide || OPTS.minSide;
     return new Promise(function (res, rej) {
-      var url = URL.createObjectURL(file), img = new Image();
-      img.onload = function () { URL.revokeObjectURL(url); res(img); };
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var w = img.width, h = img.height, long = Math.max(w, h);
+        var sc = long > maxSide ? maxSide / long : (long < maxSide ? Math.min(4, maxSide / long) : 1);
+        var cw = Math.round(w * sc), ch = Math.round(h * sc);
+        var c = document.createElement('canvas');
+        c.width = cw; c.height = ch;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, cw, ch);
+        var d = ctx.getImageData(0, 0, cw, ch), p = d.data, i, g;
+        var lo = 255, hi = 0;
+        for (i = 0; i < p.length; i += 4) {
+          g = (p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114) | 0;
+          p[i] = p[i + 1] = p[i + 2] = g;
+          if (g < lo) lo = g; if (g > hi) hi = g;
+        }
+        /* شد تباين لطيف (مش كامل، عشان ما نحرقش النص الفاتح) */
+        var lo2 = lo + (hi - lo) * 0.06, hi2 = hi - (hi - lo) * 0.06;
+        var rng = Math.max(1, hi2 - lo2);
+        for (i = 0; i < p.length; i += 4) {
+          var v = ((p[i] - lo2) * 255 / rng) | 0;
+          p[i] = p[i + 1] = p[i + 2] = v < 0 ? 0 : (v > 255 ? 255 : v);
+        }
+        if (OPTS.sharpen) {
+          var src = new Uint8ClampedArray(cw * ch);
+          for (i = 0; i < p.length; i += 4) src[i >> 2] = p[i];
+          for (var y = 1; y < ch - 1; y++) {
+            for (var x = 1; x < cw - 1; x++) {
+              var o = y * cw + x;
+              var val = 5 * src[o] - src[o - 1] - src[o + 1] - src[o - cw] - src[o + cw];
+              var q = (y * cw + x) * 4;
+              val = val < 0 ? 0 : (val > 255 ? 255 : val);
+              p[q] = p[q + 1] = p[q + 2] = val;
+            }
+          }
+        }
+        ctx.putImageData(d, 0, 0);
+        var data = c.toDataURL('image/jpeg', 0.92);
+        URL.revokeObjectURL(url);
+        res(data);
+      };
       img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('img')); };
       img.src = url;
     });
-  }
-
-  function grayStretch(p) {
-    var i, g, hist = new Uint32Array(256), n = p.length / 4;
-    for (i = 0; i < p.length; i += 4) {
-      g = (p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114) | 0;
-      p[i] = p[i + 1] = p[i + 2] = g; hist[g]++;
-    }
-    var lo = 0, hi = 255, acc = 0, cut = n * 0.02;
-    for (i = 0; i < 256; i++) { acc += hist[i]; if (acc >= cut) { lo = i; break; } }
-    acc = 0;
-    for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc >= cut) { hi = i; break; } }
-    var rng = Math.max(1, hi - lo);
-    for (i = 0; i < p.length; i += 4) {
-      var v = ((p[i] - lo) * 255 / rng) | 0;
-      p[i] = p[i + 1] = p[i + 2] = v < 0 ? 0 : (v > 255 ? 255 : v);
-    }
-  }
-
-  function sharpen(p, w, h) {
-    var src = new Uint8ClampedArray(w * h), i;
-    for (i = 0; i < p.length; i += 4) src[i >> 2] = p[i];
-    for (var y = 1; y < h - 1; y++) {
-      for (var x = 1; x < w - 1; x++) {
-        var o = y * w + x;
-        var val = 5 * src[o] - src[o - 1] - src[o + 1] - src[o - w] - src[o + w];
-        var q = o * 4;
-        p[q] = p[q + 1] = p[q + 2] = val < 0 ? 0 : (val > 255 ? 255 : val);
-      }
-    }
-  }
-
-  function adaptiveThreshold(p, w, h, win, C) {
-    win = win || 15; C = C || 8;
-    var integral = new Float64Array((w + 1) * (h + 1)), x, y;
-    for (y = 1; y <= h; y++) {
-      var rowsum = 0;
-      for (x = 1; x <= w; x++) {
-        rowsum += p[((y - 1) * w + (x - 1)) * 4];
-        integral[y * (w + 1) + x] = integral[(y - 1) * (w + 1) + x] + rowsum;
-      }
-    }
-    var r = Math.max(1, win >> 1);
-    for (y = 0; y < h; y++) {
-      var y1 = Math.max(0, y - r), y2 = Math.min(h - 1, y + r);
-      for (x = 0; x < w; x++) {
-        var x1 = Math.max(0, x - r), x2 = Math.min(w - 1, x + r);
-        var area = (x2 - x1 + 1) * (y2 - y1 + 1);
-        var sum = integral[(y2 + 1) * (w + 1) + (x2 + 1)] - integral[y1 * (w + 1) + (x2 + 1)]
-                - integral[(y2 + 1) * (w + 1) + x1] + integral[y1 * (w + 1) + x1];
-        var mean = sum / area;
-        var q = (y * w + x) * 4;
-        var v = p[q] > mean - C ? 255 : 0;
-        p[q] = p[q + 1] = p[q + 2] = v;
-      }
-    }
-  }
-
-  function draw(img, sx, sy, sw, sh, scale) {
-    var cw = Math.round(sw * scale), ch = Math.round(sh * scale);
-    var c = document.createElement('canvas');
-    c.width = cw; c.height = ch;
-    var ctx = c.getContext('2d');
-    ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
-    return { c: c, ctx: ctx, w: cw, h: ch };
-  }
-
-  function prepVariants(file) {
-    return loadImage(file).then(function (img) {
-      var w = img.width, h = img.height, long = Math.max(w, h);
-      var scale = long < 1000 ? 3 : Math.min(3, Math.max(1, 1600 / long));
-      if (long * scale > 2000) scale = 2000 / long;
-      if (long * scale < 900) scale = 900 / long;
-      var out = [];
-
-      var a = draw(img, 0, 0, w, h, scale);
-      var da = a.ctx.getImageData(0, 0, a.w, a.h);
-      grayStretch(da.data);
-      if (OPTS.sharpen) sharpen(da.data, a.w, a.h);
-      a.ctx.putImageData(da, 0, 0);
-      out.push({ name: 'contrast', data: a.c.toDataURL('image/jpeg', 0.92) });
-
-      var b2 = draw(img, 0, 0, w, h, scale);
-      var db = b2.ctx.getImageData(0, 0, b2.w, b2.h);
-      grayStretch(db.data);
-      adaptiveThreshold(db.data, b2.w, b2.h, 15, 8);
-      b2.ctx.putImageData(db, 0, 0);
-      out.push({ name: 'threshold', data: b2.c.toDataURL('image/png') });
-
-      var mx = Math.round(w * 0.06), my = Math.round(h * 0.06);
-      var c3 = draw(img, mx, my, w - 2 * mx, h - 2 * my, scale);
-      var dc = c3.ctx.getImageData(0, 0, c3.w, c3.h);
-      grayStretch(dc.data);
-      if (OPTS.sharpen) sharpen(dc.data, c3.w, c3.h);
-      c3.ctx.putImageData(dc, 0, 0);
-      out.push({ name: 'crop', data: c3.c.toDataURL('image/jpeg', 0.92) });
-
-      return out;
-    });
-  }
-
-  function prepImage(file) {
-    return prepVariants(file).then(function (v) { return v[0].data; });
   }
 
   /* ---------- فهرس المطابقة ---------- */
@@ -184,7 +112,7 @@ window.EldawaOCR = (function () {
     contains:1, each:1, every:1, uses:1, used:1, indications:1, dosage:1, store:1, keep:1, out:1,
     reach:1, child:1, expiry:1, batch:1, lot:1, made:1, egypt:1, eipico:1, amoun:1, memphis:1, nile:1,
     pharco:1, eva:1, mina:1, sigma:1, medical:1, pharma:1, pharmaceuticals:1, industries:1, co:1 };
-  var MIN = 4;
+  var MIN = 5;
 
   function tokens(s) {
     return String(s || '').toLowerCase()
@@ -334,51 +262,30 @@ window.EldawaOCR = (function () {
   }
 
   /* ---------- الواجهة ---------- */
-  function recognize(w, dataUrl, psm) {
-    return w.setParameters({ tessedit_pageseg_mode: psm })
-      .then(function () { return w.recognize(dataUrl); })
-      .then(function (r) { return (r && r.data && r.data.text) || ''; });
-  }
-
-  /* المسار السريع: نسخة التباين بوضعين للتقسيم. لو النتيجة ضعيفة بنوسّع
-     لكل النسخ المعالجة وبنطابق النص المتجمّع كله — أقوى من اختيار نسخة واحدة */
   function scan(file, onProgress) {
-    return prepVariants(file).then(function (vars) {
+    return prepImage(file).then(function (dataUrl) {
       return getWorker(onProgress).then(function (w) {
-        var texts = [], per = [], tried = 0;
-
-        function readAll(list) {
-          var chain = Promise.resolve();
-          list.forEach(function (v) {
-            ['11', '6'].forEach(function (psm) {
-              chain = chain.then(function () {
-                if (onProgress) onProgress({ status: 'recognizing text', progress: Math.min(0.95, tried / 6) });
-                return recognize(w, v.data, psm);
-              }).then(function (txt) {
-                tried++; texts.push(txt);
-                var r = match(txt, 3);
-                per.push({ variant: v.name, psm: psm, top: r.top.map(function (c) { return { b: c.m && c.m.b, s: Math.round(c.s * 100) / 100 }; }) });
-              });
+        var passes = (OPTS.passes && OPTS.passes.length) ? OPTS.passes : [OPTS.psm];
+        var texts = [], chain = Promise.resolve();
+        passes.forEach(function (psm) {
+          chain = chain.then(function () {
+            return w.setParameters({ tessedit_pageseg_mode: psm }).then(function () {
+              return w.recognize(dataUrl);
             });
+          }).then(function (r) {
+            texts.push((r && r.data && r.data.text) || '');
           });
-          return chain;
-        }
-
-        function finish(variantName) {
-          var res = match(texts.join('\n'), 3);
-          res.raw = texts.join('\n');
-          res.image = vars[0].data;
-          res.variant = variantName;
-          res.passes = tried;
-          res.perVariant = per;
+        });
+        return chain.then(function () {
+          var text = texts.join('\n');
+          var res = match(text, 3);
+          res.image = dataUrl;
           res.confident = !!(res.top[0] && res.top[0].s >= 0.74);
           return res;
-        }
-
-        return readAll(vars).then(function () { return finish('merged'); });
+        });
       });
     });
   }
 
-  return { scan: scan, match: match, prep: prepImage, variants: prepVariants, loadLib: loadLib, configure: configure, opts: function () { return OPTS; } };
+  return { scan: scan, match: match, prep: prepImage, loadLib: loadLib, configure: configure, opts: function () { return OPTS; } };
 })();

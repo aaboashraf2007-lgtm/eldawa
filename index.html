@@ -3,15 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#14567a">
+<meta name="theme-color" content="#0052b5">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="صيدليات البحيرة">
+<meta name="application-name" content="صيدليات البحيرة">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="صيدليات البحيرة">
+<meta property="og:title" content="صيدليات البحيرة — دور على دواك واعرف بديله">
+<meta property="og:description" content="اقرا علبة الدوا بالكاميرا، شوف سعره وتاريخ تحديثه، والبديل الأرخص، وصيدلية قريبة منك في مراكز البحيرة.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="og-image.png">
 <title>صيدليات البحيرة — دور على دواك واعرف بديله</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#f3f6f8;--card:#fff;--ink:#122c39;--muted:#6b8391;
-  --primary:#14567a;--primary-d:#0f4260;--primary-soft:#e3eef4;
+  --bg:#f3f2f7;--card:#fff;--ink:#0f1b3d;--muted:#5d6779;
+  --primary:#0052b5;--primary-d:#00418f;--primary-soft:#e7f0fb;
   --amber:#b8791c;--amber-soft:#fbf1de;--ok:#2c7a56;--ok-soft:#e5f3ec;
-  --bad:#a8443a;--bad-soft:#fbe9e7;--line:#e0e9ee;
+  --bad:#a8443a;--bad-soft:#fbe9e7;--line:#e9ebf2;
   --shadow:0 2px 12px rgba(18,44,57,.07);--r:16px;
 }
 html,body{margin:0;padding:0}
@@ -31,7 +47,7 @@ body{
 .brand b{display:block;font-size:23px;letter-spacing:.2px}
 .brand span{display:block;font-size:13.5px;color:var(--muted);margin-top:-2px}
 .area-pill{
-  font-size:13px;color:var(--primary-d);background:var(--primary-soft);border:1px solid #cfe2eb;
+  font-size:13px;color:var(--primary-d);background:var(--primary-soft);border:1px solid #dbe7f7;
   padding:6px 12px;border-radius:999px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;
 }
 .area-pill .i{width:15px;height:15px}
@@ -68,7 +84,7 @@ body{
 .searchbox{position:relative;margin-bottom:12px}
 .searchbox .i{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:var(--muted);width:22px;height:22px}
 input[type=search],input[type=text],select,textarea{
-  width:100%;font:inherit;font-size:18px;color:var(--ink);background:#fbfdfe;
+  width:100%;font:inherit;font-size:18px;color:var(--ink);background:#fbfcfe;
   border:1.5px solid var(--line);border-radius:14px;padding-block:15px;padding-inline:46px 14px;outline:none;
 }
 select,textarea{padding:12px 14px;font-size:17px}
@@ -84,7 +100,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
 .list{display:grid;gap:10px}
 .med{
   display:flex;align-items:center;gap:10px;width:100%;text-align:start;font:inherit;color:inherit;cursor:pointer;
-  background:#fbfdfe;border:1.5px solid var(--line);border-radius:13px;padding:8px 10px;
+  background:#fbfcfe;border:1.5px solid var(--line);border-radius:13px;padding:8px 10px;
 }
 .med:hover{border-color:#b9d3e0}
 .med .ic{width:54px;height:54px;border-radius:12px;background:var(--primary-soft);display:grid;place-items:center;color:var(--primary-d);flex:0 0 auto;overflow:hidden}
@@ -112,7 +128,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
 }
 .chip.bad{background:var(--bad-soft);color:var(--bad);border-color:#f2d3cf}
 .chip.warn{background:var(--amber-soft);color:var(--amber);border-color:#f0dfc2}
-.chip.neutral{background:#eef3f6;color:var(--muted);border-color:var(--line)}
+.chip.neutral{background:#eff2f8;color:var(--muted);border-color:var(--line)}
 .chip.gray{background:#eef2f5;color:#6b7c88;border-color:var(--line)}
 .chip.ok{background:var(--ok-soft);color:var(--ok);border-color:#bfe0ce;font-weight:800}
 .livedot{color:var(--ok);font-weight:700}
@@ -128,12 +144,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
 .demobar span{display:block;opacity:.96}
 .hideinp{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .scanimg{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#0d2230;margin:10px 0}
-.ocrtxt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--muted);background:#f1f5f8;
+.ocrtxt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--muted);background:#f2f4f9;
   border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;word-break:break-word;direction:ltr;text-align:left}
 .scancard{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}
-.scancard img{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#f1f5f8;flex:0 0 auto}
+.scancard img{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#f2f4f9;flex:0 0 auto}
 .chip.rx{background:#f4eaf8;color:#7a3d8f;border-color:#e2cfea}
-.chip.price{background:#eaf2f8;color:#0b3c5d;border-color:#cfe2eb;font-weight:800}
+.chip.price{background:#eaf2f8;color:#0b3c5d;border-color:#dbe7f7;font-weight:800}
 .chip.price.off{background:#f1f4f6;color:#8b98a3;border-color:var(--line);font-weight:600}
 .chip.best{background:#e3f4ea;color:#12703f;border-color:#bfe3cd;font-weight:800}
 .chip.diff{background:#fbf3e6;color:#a2671a;border-color:#f0dfc2;font-weight:600}
@@ -152,7 +168,7 @@ body{font-size:var(--fs-body);line-height:1.65}
 .sub{font-size:var(--fs-sm);line-height:1.6}
 .scan-hero{
   position:relative;overflow:hidden;border-radius:var(--r-lg);padding:var(--sp-4);
-  background:linear-gradient(160deg,#175d84 0%,#0f4260 58%,#0c3349 100%);color:#fff;
+  background:linear-gradient(160deg,#0a5cc9 0%,#00418f 58%,#003a7d 100%);color:#fff;
   box-shadow:var(--shadow-2);margin-bottom:var(--sp-3);
 }
 .scan-hero::after{
@@ -189,12 +205,12 @@ body{font-size:var(--fs-body);line-height:1.65}
 .med .tx b{font-size:17px;font-weight:800;letter-spacing:-.2px}
 .med .pline .price{font-size:17px}
 .med .tx small{font-size:12.5px}
-.scancard{border-radius:var(--r-sm);padding:12px;gap:12px;background:#fbfdfe}
+.scancard{border-radius:var(--r-sm);padding:12px;gap:12px;background:#fbfcfe}
 .scancard b{letter-spacing:-.2px}
 .scancard small{line-height:1.5}
 .chiprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
 .chiplbl{flex:1 1 100%;font-size:var(--fs-cap);color:var(--muted);font-weight:700}
-.chipbtn{background:#fff;border:1.5px solid #cfe2eb;color:var(--primary-d);border-radius:999px;padding:9px 14px;
+.chipbtn{background:#fff;border:1.5px solid #dbe7f7;color:var(--primary-d);border-radius:999px;padding:9px 14px;
   font:inherit;font-size:15px;font-weight:800;letter-spacing:-.1px;cursor:pointer}
 .chipbtn:active{background:var(--primary-soft)}
 .btn{border-radius:var(--r-sm);font-weight:800;letter-spacing:-.1px}
@@ -213,7 +229,7 @@ body{font-size:var(--fs-body);line-height:1.65}
 .hero .sci{font-size:15px;color:var(--muted);margin-top:2px}
 .big-price{font-size:26px;font-weight:800;color:var(--primary-d);line-height:1.1}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-.fact{background:#fbfdfe;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.fact{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .fact span{display:block;font-size:12.5px;color:var(--muted)}
 .fact b{font-size:16px}
 .btn{
@@ -231,7 +247,7 @@ body{font-size:var(--fs-body);line-height:1.65}
 .btns .btn{flex:1 1 180px}
 
 /* alternatives */
-.alt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fbfdfe}
+.alt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fbfcfe}
 .alt .tx{flex:1 1 auto;min-width:0}
 .alt .tx b{display:block;font-size:17px}
 .alt .tx small{display:block;color:var(--muted);font-size:13.5px}
@@ -257,17 +273,17 @@ body{font-size:var(--fs-body);line-height:1.65}
 /* board */
 .stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:6px}
 .stat-row.two{grid-template-columns:1fr 1fr}
-.stat.wide{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfdfe}
+.stat.wide{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfcfe}
 .stat.wide b{font-size:16px;color:var(--primary-d)}
 .stat.wide span{font-size:12.5px;color:var(--muted)}
-.stat{background:#fbfdfe;border:1.5px solid var(--line);border-radius:13px;padding:11px;text-align:center}
+.stat{background:#fbfcfe;border:1.5px solid var(--line);border-radius:13px;padding:11px;text-align:center}
 .stat b{display:block;font-size:24px;color:var(--primary-d);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stat span{font-size:12.5px;color:var(--muted)}
 .bar-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .bar-row:last-child{border-bottom:0}
 .bar-row .nm{flex:0 0 42%;font-size:15px;font-weight:700;min-width:0}
 .bar-row .nm small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
-.bar-row .bw{flex:1 1 auto;height:12px;background:#eef3f6;border-radius:999px;overflow:hidden}
+.bar-row .bw{flex:1 1 auto;height:12px;background:#eff2f8;border-radius:999px;overflow:hidden}
 .bar-row .bw>i{display:block;height:100%;background:var(--amber);border-radius:999px}
 .bar-row .ct{flex:0 0 auto;font-weight:800;font-size:15px;color:var(--primary-d);min-width:26px;text-align:center}
 
@@ -278,7 +294,7 @@ body{font-size:var(--fs-body);line-height:1.65}
   opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:200;text-align:center;
 }
 .toast.show{opacity:1;transform:none}
-.areapick{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);border:1px solid #cfe2eb;border-radius:999px;padding:4px 10px;color:var(--primary-d);font-size:13px;flex:0 0 auto}
+.areapick{display:inline-flex;align-items:center;gap:6px;background:var(--primary-soft);border:1px solid #dbe7f7;border-radius:999px;padding:4px 10px;color:var(--primary-d);font-size:13px;flex:0 0 auto}
 .areapick .i{width:15px;height:15px}
 .areapick select{appearance:none;-webkit-appearance:none;background:transparent;border:0;font:inherit;font-size:13px;color:inherit;padding:2px;max-width:140px;outline:none}
 .geo{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;color:var(--muted);background:#f4f8fa;border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-top:10px}
@@ -293,6 +309,46 @@ body{font-size:var(--fs-body);line-height:1.65}
 .hdrctl{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .hdrctl .areapick{max-width:150px}
 .topbar:empty{display:none}
+.phcarousel{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}
+.phcard{flex:0 0 200px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px;scroll-snap-align:start;cursor:pointer}
+.phcard .phname{font-weight:800;font-size:13.5px;color:#0f1b3d;margin-bottom:3px}
+.phcard .pharea{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.phcard .pharea .i{width:13px;height:13px}
+.phcard .phstate{font-size:11.5px;color:#a2671a;background:#fbf3e6;border:1px solid #f0dfc2;border-radius:999px;padding:2px 8px;display:inline-block;margin:7px 0}
+.phcard .phacts{display:flex;gap:6px}
+.phbtn{flex:1 1 0;text-align:center;font-size:12px;font-weight:700;border-radius:9px;padding:7px 0;background:#eff3fa;color:#8b98a3;border:1px solid var(--line)}
+.phcard .phnote{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+.addph{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;background:#eef7fb;border:1px solid #dbe7f7;border-radius:14px;padding:12px;margin:8px 0}
+.addph>div:first-child{min-width:0;flex:1 1 150px}
+.addph b{display:block;font-size:14px;color:#0f1b3d}
+.addph small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+.addph .btn{flex:0 0 auto}
+.addphform .fld{display:block;margin:8px 0}
+.addphform .fld span{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.addphform .fld input,.addphform .fld select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.classgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 4px}
+@media(min-width:760px){.classgrid{grid-template-columns:repeat(6,1fr)}}
+.clscard{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 6px 10px;cursor:pointer;font:inherit}
+.clscard b{font-size:12.5px;color:#0f1b3d;text-align:center;line-height:1.25}
+.clscard span{font-size:11.5px;color:var(--muted)}
+.valuegrid{display:grid;grid-template-columns:1fr;gap:8px;margin:6px 0 4px}
+@media(min-width:700px){.valuegrid{grid-template-columns:repeat(2,1fr)}}
+.vcard{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:inherit}
+.vcard .vic{display:inline-flex;width:30px;height:30px;border-radius:9px;background:#eaf3f8;color:var(--primary);align-items:center;justify-content:center;margin-bottom:6px}
+.vcard b{display:block;font-size:14px;margin-bottom:3px;color:#0f1b3d}
+.vcard small{display:block;font-size:12px;color:var(--muted);line-height:1.5}
+.home-hero{background:linear-gradient(180deg,#0052b5,#00418f);color:#fff;border-radius:18px;padding:20px 16px 16px;margin:10px 0 6px}
+.home-hero h1{margin:0 0 6px;font-size:23px;line-height:1.35;font-weight:800}
+.home-hero p{margin:0 0 14px;font-size:13.5px;opacity:.9}
+.herofield{display:flex;align-items:center;gap:6px;background:#fff;border-radius:14px;padding:5px 6px}
+.herofield input{flex:1 1 auto;min-width:0;border:0;outline:0;font:inherit;font-size:15px;padding:9px 6px;background:transparent;color:#12232e}
+.hfbtn{border:0;background:#eff3fa;color:#0052b5;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+.hfbtn .i{width:17px;height:17px}
+.hfgo{border:0;background:#0052b5;color:#fff;border-radius:10px;height:36px;padding:0 12px;display:flex;align-items:center;gap:5px;font:inherit;font-weight:800;cursor:pointer;flex:0 0 auto}
+.hfgo .i{width:16px;height:16px}
+.usechips .chiplbl{color:rgba(255,255,255,.85)}
+.home-hero .chipbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}
+.home-hero .chips{margin-top:10px}
 .brand b{white-space:nowrap}
 @media (max-width:470px){
   .brand .btxt span{display:none}
@@ -312,7 +368,7 @@ body{font-size:var(--fs-body);line-height:1.65}
 .mapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .zone{
   font:inherit;text-align:center;cursor:pointer;border-radius:14px;padding:12px 8px;
-  border:1.5px solid var(--line);background:#fbfdfe;color:var(--ink);
+  border:1.5px solid var(--line);background:#fbfcfe;color:var(--ink);
 }
 .zone .zn{display:block;font-size:14px;font-weight:700}
 .zone .zc{display:block;font-size:24px;font-weight:800;line-height:1.2;color:var(--primary-d)}
@@ -333,7 +389,7 @@ body{font-size:var(--fs-body);line-height:1.65}
 .shdisc{font-size:11.5px;line-height:1.5;margin-top:8px;color:#7b7b86}
 .sheet{position:fixed;inset:0;z-index:70;background:#fff;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sheet .shbar{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-size:14px;color:var(--primary-d)}
-.sheet .xbtn{background:#f1f5f8;border:0;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;color:#4a5a68;cursor:pointer;font:inherit}
+.sheet .xbtn{background:#f2f4f9;border:0;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;color:#4a5a68;cursor:pointer;font:inherit}
 .sheet .xbtn .i{width:17px;height:17px}
 .sheet .shbody{padding:14px 14px 26px}
 .sheet .shphoto{width:100%;max-height:240px;object-fit:contain;background:#f7fafc;border-radius:14px;display:block}
@@ -369,6 +425,96 @@ body{font-size:var(--fs-body);line-height:1.65}
 }
 @media print{.tabs,.toast{display:none!important}}
 </style>
+<style>
+/* ===== bright-blue visual language (reference rhythm): white cards, light grey page ===== */
+:root{
+  --bg:#f3f2f7;--card:#fff;
+  --ink:#0f1b3d;--muted:#5d6779;
+  --primary:#0052b5;--primary-d:#00418f;--primary-soft:#e7f0fb;
+  --line:#e9ebf2;
+  --shadow:0 1px 2px rgba(15,27,61,.05),0 6px 18px rgba(15,27,61,.05);
+}
+body{background:var(--bg);color:var(--ink)}
+.card{background:#fff;border:0;box-shadow:var(--shadow)}
+.home-hero{background:#0052b5;border-radius:20px;padding:26px 18px 18px;margin:12px 0 10px;
+  box-shadow:0 12px 28px rgba(0,82,181,.18)}
+.home-hero h1{font-size:24px;line-height:1.32;letter-spacing:-.3px}
+.home-hero p{color:#dbe9fb;opacity:1;margin-bottom:16px}
+.herofield{border-radius:999px;padding:6px;box-shadow:0 8px 20px rgba(3,30,66,.20)}
+.hfbtn{background:#eff3fa;color:#0052b5;border-radius:999px}
+.hfgo{background:#0052b5;border-radius:999px;padding:0 16px}
+.usechips .chipbtn{background:transparent;border:1px solid rgba(255,255,255,.62);color:#fff}
+.home-hero .chips:not(.usechips) .chipbtn{background:#fff;border-color:#fff;color:#0052b5}
+.section-label{color:#0f1b3d;font-size:14.5px;letter-spacing:0;margin:26px 0 10px}
+.section-label::after{background:#e4e7f0}
+.clscard,.vcard,.phcard{background:#fff;border:0;box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05)}
+.clscard{border-radius:14px;padding:14px 8px 12px}
+.vcard{border-radius:14px;padding:14px}
+.vcard .vic{background:#e7f0fb;color:#0052b5;border-radius:10px}
+.phcard{border-radius:14px;padding:12px}
+.chipbtn{background:#fff;border:1px solid #dbe7f7;color:#0052b5}
+.btn.primary{background:#0052b5;border-color:#0052b5;box-shadow:0 6px 16px rgba(0,82,181,.22)}
+.addph{background:#eef4fe;border:1px solid #d9e6fb;border-radius:16px}
+/* closer to the reference rhythm */
+.section-label{font-size:15px;letter-spacing:0;margin:26px 0 12px;color:#0f1b3d}
+.section-label::after{display:none}
+.home-hero h1{font-size:26px;line-height:1.3}
+.home-hero p{font-size:14.5px;margin-bottom:16px}
+.herofield{padding:6px 6px 6px 8px}
+.herofield input{font-size:15.5px;padding:10px 4px}
+.hfgo{height:42px;font-size:15px}
+.hfbtn{width:42px;height:42px}
+.usechips .chipbtn,.home-hero .chips:not(.usechips) .chipbtn{padding:8px 15px;font-size:14px}
+.clscard{padding:16px 8px 14px;gap:6px}
+.clscard svg{width:54px;height:54px}
+.clscard b{font-size:13.5px}
+.clscard span{font-size:12px}
+.phcard{padding:14px 12px;text-align:center}
+.phcard .phav{width:54px;height:54px;border-radius:50%;background:#e8f2ff;color:#0052b5;font-weight:800;
+  font-size:22px;display:grid;place-items:center;margin:0 auto 8px}
+.phcard .phname{font-size:14px;margin-bottom:2px}
+.phcard .pharea{justify-content:center;font-size:12.5px}
+.phcard .phstate{margin:8px 0}
+.phcard .phacts{justify-content:center;gap:8px}
+.phcard .phbtn{flex:0 0 auto;padding:7px 16px;border-radius:999px}
+.phcard .phnote{margin-top:8px}
+.vcard{padding:16px}
+.vcard b{font-size:14.5px}
+.demobar{font-size:12.5px;padding:9px 12px;gap:8px}
+.demobar .i{width:16px;height:16px}
+.demobar b{font-size:12.5px;display:inline}
+.demobar span{font-size:12px}
+
+.section-label{justify-content:space-between;gap:10px}
+.sl-link{color:#0052b5;font-weight:800;font-size:13.5px;text-decoration:none}
+.sl-count{color:#5d6779;font-weight:700;font-size:13px}
+.herofield .hfbtn.cam{background:#e8f2ff;color:#0052b5}
+.tabs{margin:14px 0 2px}
+.home-hero .chiplbl{color:rgba(255,255,255,.9)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 4px}
+@media(min-width:700px){.tiles{grid-template-columns:repeat(7,1fr)}}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:0;border-radius:14px;
+  padding:12px 6px 10px;font:inherit;font-size:12.5px;font-weight:800;color:#0f1b3d;cursor:pointer;
+  box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05)}
+.tile .tic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+.tile .tic .i{width:20px;height:20px}
+.t1 .tic{background:#e7f6ee;color:#12703f}
+.t2 .tic{background:#eceff6;color:#0f1b3d}
+.t3 .tic{background:#e8f2ff;color:#0052b5}
+.t4 .tic{background:#e6f4f7;color:#0e7490}
+.t5 .tic{background:#fdecea;color:#c0392b}
+.t6 .tic{background:#f1f2f6;color:#5d6779}
+.t7 .tic{background:#fdf1e3;color:#b8791c}
+.herofield .hfbtn.bar{background:#e8f2ff;color:#0052b5}
+.bcov{position:fixed;inset:0;background:rgba(9,17,33,.86);display:grid;place-items:center;z-index:80;padding:16px}
+.bcbox{width:100%;max-width:420px;background:#0f1b3d;border-radius:16px;padding:12px}
+.bcbox video{width:100%;border-radius:12px;background:#000;aspect-ratio:4/3;object-fit:cover}
+.bchint{color:#dbe9fb;font-size:13px;text-align:center;margin-top:8px}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+.kv div{background:#f7f9fd;border-radius:12px;padding:10px}
+.kv span{display:block;font-size:12px;color:#5d6779}
+.kv b{font-size:17px;color:#0f1b3d}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -382,6 +528,7 @@ body{font-size:var(--fs-body);line-height:1.65}
 /* ===== الدوا — دور على دواك واعرف بديله (نموذج أولي) ===== */
 /* ---------- أيقونات ---------- */
 var PATHS={
+  mic:'<path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
   pill:'<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>',
   pin:'<path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.6"/>',
@@ -395,6 +542,7 @@ var PATHS={
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
   x:'<path d="M6.5 6.5l11 11"/><path d="M17.5 6.5l-11 11"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+  bar:'<path d="M4 5v14"/><path d="M7.5 5v14"/><path d="M11 5v14"/><path d="M15 5v14"/><path d="M18 5v14"/><path d="M20.5 5v14"/>',
   rx:'<path d="M4 20V6.5A2.5 2.5 0 0 1 6.5 4H11a4 4 0 0 1 0 8H4"/><path d="M12.5 12l7 8"/><path d="M19.5 12l-7 8"/>',
   image:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l5-5 4 4 2-2 5 5"/>',
   cam:'<path d="M3 8.5h3.2L8.4 5.6h7.2l2.2 2.9H21V19H3z"/><circle cx="12" cy="13.2" r="3.6"/>'
@@ -410,9 +558,6 @@ function logoMark(px){
    + '<circle cx="35" cy="17" r="3.4" fill="#ffffff"/>'
    + '</svg>';
 }
-var LOGO_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="4" y="12" width="28" height="22" rx="5" fill="#14567a"/><rect x="4" y="19" width="28" height="4.5" fill="#ffffff"/><rect x="10" y="27" width="9" height="3.4" rx="1.7" fill="#8fc4de"/><path d="M35 8c-5 0-9 4-9 9 0 6.6 9 15 9 15s9-8.4 9-15c0-5-4-9-9-9z" fill="#e0574a"/><circle cx="35" cy="17" r="3.4" fill="#ffffff"/></svg>');
-(function(){ var l=document.createElement('link'); l.rel='icon'; l.type='image/svg+xml'; l.href=LOGO_URI; document.head.appendChild(l); })();
 
 /* ---------- تخزين ---------- */
 var mem=null;
@@ -531,6 +676,29 @@ MEDS.forEach(function(m){
 });
 function areaName(a){ return LANG==='en' ? (AREAS_EN[a]||a) : a; }
 function clsName(k){ return LANG==='en' ? (CLS_EN[k]||k||'') : (CLS[k]||''); }
+/* رسومات التصنيفات — أشكال مسطّحة بسيطة من رسمنا */
+var CLS_ART = {
+  pain:'<circle cx="24" cy="26" r="13" fill="#d6e4f7"/><rect x="14" y="21" width="20" height="9" rx="4.5" fill="#0052b5"/><rect x="21" y="23.5" width="6" height="4" rx="2" fill="#e0574a"/>',
+  cold:'<circle cx="24" cy="26" r="12" fill="#e4eefc"/><path d="M18 22c4 2 8-2 12 0" stroke="#0052b5" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20" cy="30" r="2.4" fill="#9fc4ee"/><circle cx="28" cy="31" r="2" fill="#9fc4ee"/>',
+  cough:'<rect x="16" y="16" width="16" height="20" rx="6" fill="#d6e4f7"/><path d="M24 20v12" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="38" r="2.6" fill="#e0574a"/>',
+  throat:'<path d="M18 14c6 0 12 4 12 12s-5 14-12 14z" fill="#d6e4f7"/><path d="M22 20v14" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="27" r="3" fill="#e0574a"/>',
+  nasal:'<path d="M18 16c0 8 0 14 6 18" stroke="#0052b5" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="30" cy="20" r="4" fill="#9fc4ee"/><circle cx="33" cy="30" r="2.6" fill="#e0574a"/>',
+  allergy:'<circle cx="24" cy="26" r="12" fill="#e4eefc"/><path d="M24 17v18M15 26h18" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="33" r="3" fill="#e0574a"/>',
+  gi:'<path d="M16 22c0-6 6-8 9-4 3 4 0 8 4 10 4 2 8 0 8 6s-8 8-14 6-7-10-7-18z" fill="#d6e4f7"/><circle cx="27" cy="27" r="2.6" fill="#e0574a"/>',
+  abx:'<circle cx="24" cy="26" r="12" fill="#e4eefc"/><rect x="19" y="21" width="10" height="10" rx="2.5" fill="#0052b5"/><circle cx="33" cy="18" r="3" fill="#e0574a"/>',
+  dm:'<path d="M24 14c6 7 10 11 10 16a10 10 0 0 1-20 0c0-5 4-9 10-16z" fill="#d6e4f7"/><circle cx="24" cy="31" r="4" fill="#0052b5"/>',
+  bp:'<path d="M24 34c-7-4-11-8-11-13a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 5-4 9-11 13z" fill="#d6e4f7"/><path d="M18 26h5l2-4 3 8 2-4h4" stroke="#0052b5" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  lipid:'<circle cx="24" cy="26" r="12" fill="#e4eefc"/><path d="M15 26h18" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="26" r="3" fill="#e0574a"/>',
+  resp:'<path d="M24 16v12" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><path d="M22 22c-4 0-8 3-8 8s4 8 8 8" fill="#d6e4f7"/><path d="M26 22c4 0 8 3 8 8s-4 8-8 8" fill="#9fc4ee"/>',
+  blood:'<path d="M24 14c5 6 9 10 9 15a9 9 0 0 1-18 0c0-5 4-9 9-15z" fill="#e0574a" opacity="0.85"/><rect x="20" y="26" width="8" height="3" rx="1.5" fill="#fff"/>',
+  vit:'<rect x="14" y="18" width="20" height="16" rx="5" fill="#d6e4f7"/><path d="M24 21v10M19 26h10" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/>',
+  topical:'<rect x="17" y="14" width="14" height="8" rx="3" fill="#9fc4ee"/><path d="M19 22h10l3 14a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z" fill="#d6e4f7"/><circle cx="24" cy="31" r="3" fill="#e0574a"/>',
+  paed:'<circle cx="24" cy="22" r="7" fill="#d6e4f7"/><path d="M15 40c0-6 4-10 9-10s9 4 9 10z" fill="#9fc4ee"/><circle cx="21" cy="21" r="1.6" fill="#0052b5"/><circle cx="27" cy="21" r="1.6" fill="#0052b5"/>',
+  other:'<rect x="15" y="20" width="18" height="14" rx="4" fill="#d6e4f7"/><path d="M19 27h10" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="18" r="3" fill="#e0574a"/>'
+};
+function clsArt(id){ return '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">'+(CLS_ART[id]||CLS_ART.other)+'</svg>'; }
+function clsCounts(){ var c={}; MEDS.forEach(function(m){ c[m.cls]=(c[m.cls]||0)+1; }); return c; }
+
 function formName(f){ return LANG==='en' ? (FORM_EN[f]||f) : f; }
 /* أيقونة الشكل الدوائي: من حقل form نفسه، ولو مش معروف نرجع لقرص */
 function formKind(f){
@@ -836,7 +1004,7 @@ function toast(msg){
 }
 
 /* ---------- state ---------- */
-var view='search', q='', medId=null, reportOpen=false, boardArea='all', symId=null, symMore=false, sheetMed=null;
+var view='search', q='', medId=null, addPhOpen=false, addPhMsg='', reportOpen=false, boardArea='all', symId=null, symMore=false, sheetMed=null;
 var scanState={busy:false, res:null, err:'', prog:''};
 
 /* ---------- header & tabs ---------- */
@@ -1087,34 +1255,100 @@ function viewScan(db){
     ${foot()}
   </div>`;
 }
+
+/* إضافة صيدلية — بتتحفظ على الجهاز وبتظهر في الدليل على طول */
+function addPhFormHTML(){
+  return `<div class="card addphform">
+    <h2>${icon('store')} ${t('أضف صيدليتك','Add your pharmacy')}</h2>
+    ${addPhMsg?`<div class="note" style="color:var(--ok);font-weight:700">${esc(addPhMsg)}</div>`:''}
+    <label class="fld"><span>${t('اسم الصيدلية','Pharmacy name')}</span><input id="ap_name" type="text" autocomplete="off"></label>
+    <label class="fld"><span>${t('المركز','Centre')}</span>
+      <select id="ap_area">${AREAS.map(function(a){ return `<option value="${esc(a)}">${esc(areaName(a))}</option>`; }).join('')}</select></label>
+    <label class="fld"><span>${t('العنوان','Address')}</span><input id="ap_street" type="text" autocomplete="off"></label>
+    <label class="fld"><span>${t('التليفون','Phone')}</span><input id="ap_phone" type="tel" inputmode="tel" autocomplete="off"></label>
+    <label class="fld"><span>${t('المواعيد','Opening hours')}</span><input id="ap_hours" type="text" placeholder="${t('مثال: ٩ ص — ١١ م','e.g. 9am - 11pm')}" autocomplete="off"></label>
+    <label class="fld"><span>${t('ملاحظة (اختياري)','Note (optional)')}</span><input id="ap_note" type="text" autocomplete="off"></label>
+    <div class="btns" style="margin-top:8px">
+      <button class="btn primary" data-addphsave="1">${t('أضف الصيدلية','Add the pharmacy')}</button>
+      <button class="btn ghost" data-addphclose="1">${t('إلغاء','Cancel')}</button>
+    </div>
+    <div class="note">${t('بيانات تجريبية: التطبيق مش متوصل بقاعدة بيانات صيدليات، فالصيدلية بتتسجل على الجهاز ده بس.','Sample data: the app is not connected to a pharmacy database, so the pharmacy is stored on this device only.')}</div>
+  </div>`;
+}
 function viewSearch(db){
+  var cnt = clsCounts();
   var suggs = isEn() ? ['Panadol Cold & Flu','Concor','Augmentin','Omeprazole','Voltaren'] : ['بانادول كولد آند فلو','كونكور','أوجمنتين','أوميبرازول','فولتارين'];
   return `<div class="wrap">
-    ${head(db)}${tabs()}
-    <section class="scan-hero">
-      <span class="sh-kicker">${icon('cam')} ${t('قارئ علبة الدوا','Box reader')}</span>
-      <h1>${t('صوّر العلبة، واعرف دواك وسعره وبديله الأرخص','Photograph the box, get the drug, its price and the cheaper alternative')}</h1>
-      <p>${t('القراءة بتحصل على الموبايل نفسه. مفيش سيرفر ومفيش مفتاح API، وبتشتغل من غير نت بعد أول تحميل.','Reading happens on the phone itself. No server, no API key, and it works offline after the first load.')}</p>
-      <button class="sh-cta" data-go="scan">
-        <span class="sh-cta-ic">${icon('cam')}</span>
-        <span class="sh-cta-tx">
-          <b>${t('افتح الكاميرا وصوّر العلبة','Open the camera and scan the box')}</b>
-          <small>${t('دقة القراءة متقاسة على ٥١ علبة — والكتابة تحت جاهزة لو ما قراش','Measured on 51 boxes, and typing is one tap away if it misses')}</small>
-        </span>
-        <span class="sh-cta-go">←</span>
-      </button>
+    ${head(db)}
+    <section class="home-hero">
+      <h1>${t('اعرف سعر دوائك والبديل الأرخص','Find your medicine\'s price and the cheaper alternative')}</h1>
+      <p>${t('ابحث باسم الدوا أو الباركود','Search by medicine name or barcode')}</p>
+      <div class="herofield">
+        <input id="q" type="search" value="${esc(q)}" placeholder="${t('اكتب اسم الدوا…','Medicine name…')}" autocomplete="off">
+        <button class="hfbtn" type="button" id="micbtn" data-mic="1" aria-label="${t('ابحث بالصوت','Search by voice')}">${icon('mic')}</button>
+        <button class="hfbtn cam" type="button" data-go="scan" aria-label="${t('اقرا علبة الدوا بالكاميرا','Read the box with the camera')}">${icon('cam')}</button>
+        <button class="hfbtn bar" type="button" data-barcode="1" aria-label="${t('امسح الباركود','Scan the barcode')}">${icon('bar')}</button>
+        <button class="hfgo" type="button" data-dosearch="1">${icon('search')} <span>${t('بحث','Search')}</span></button>
+      </div>
+      <div class="chips usechips">
+        <span class="chiplbl">${t('أو ابحث حسب الاستخدام:','Or search by use:')}</span>
+        ${[['headache',t('صداع','Headache')],['cold',t('برد','Cold')],['allergy',t('حساسية','Allergy')],['heartburn',t('حموضة','Acidity')],['coughdry',t('كحة','Cough')]].map(function(x){ return `<button class="chipbtn" data-sym="${x[0]}">${x[1]}</button>`; }).join('')}
+        <button class="chipbtn" data-go="symptoms">${t('كل الاستخدامات','All uses')}</button>
+      </div>
+      <div class="chips">
+        <span class="chiplbl">${t('الأكثر بحثاً:','Popular searches:')}</span>
+        ${suggs.map(function(x){ return `<button class="chipbtn" data-sugg="${esc(x)}">${esc(x)}</button>`; }).join('')}
+      </div>
     </section>
-    <div class="section-label">${t('أو دوّر بالاسم','Or search by name')}</div>
-    <div class="searchbox">
-      ${icon('search')}
-      <input id="q" type="search" value="${esc(q)}" placeholder="${t('اكتب اسم الدوا — عربي أو إنجليزي','Medicine name or substance')}" autocomplete="off">
+    <div class="tiles">
+      <button class="tile t1" data-go="cats"><span class="tic">${icon('store')}</span>${t('التصنيفات','Categories')}</button>
+      <button class="tile t2" data-go="companies"><span class="tic">${icon('flag')}</span>${t('الشركات','Companies')}</button>
+      <button class="tile t3" data-go="actives"><span class="tic">${icon('rx')}</span>${t('المواد الفعالة','Active ingredients')}</button>
+      <button class="tile t4" data-go="pricelist"><span class="tic">${icon('clock')}</span>${t('سجل الأسعار','Price list')}</button>
+      <button class="tile t5" data-go="pricegaps"><span class="tic">${icon('chart')}</span>${t('تغيّرات الأسعار','Price differences')}</button>
+      <button class="tile t6" data-go="nearby"><span class="tic">${icon('pin')}</span>${t('الصيدليات','Pharmacies')}</button>
+      <button class="tile t7" data-go="search"><span class="tic">${icon('pill')}</span>${t('الأدوية','Medicines')}</button>
     </div>
-    <div class="sugg">
-      ${suggs.map(function(s){ return `<button data-sugg="${esc(s)}">${esc(s)}</button>`; }).join('')}
+    <div class="section-label"><span>${t('صيدليات في مراكزك','Pharmacies in your centres')}</span><a class="sl-link" data-go="nearby" href="#">${t('كل الصيدليات','All pharmacies')}</a></div>
+    <div class="phcarousel">
+      ${phList(db,{}).sort(function(a,b){ return (b.local?1:0)-(a.local?1:0); }).slice(0,10).map(function(ph){
+        return `<div class="phcard" data-go="nearby" role="button" tabindex="0">
+          <div class="phav">${esc(ph.name.replace(/^صيدلية\s*/,'').trim().slice(0,1) || 'ص')}</div>
+          <div class="phname">${esc(ph.name)}</div>
+          <div class="pharea">${icon('pin')} ${esc(areaName(ph.area))}</div>
+          <div class="phstate">${t('المواعيد مش مسجّلة','Opening hours not recorded')}</div>
+          <div class="phacts">
+            <span class="phbtn off" aria-disabled="true">${t('واتساب','WhatsApp')}</span>
+            <span class="phbtn off" aria-disabled="true">${t('اتصال','Call')}</span>
+          </div>
+          <div class="phnote">${t('بيانات تجريبية — الأرقام مش حقيقية','Sample data — the numbers are not real')}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="addph">
+      <div>
+        <b>${t('أنت صيدلي؟ أضف صيدليتك مجاناً','Are you a pharmacist? Add your pharmacy for free')}</b>
+        <small>${t('اسم الصيدلية والمركز والعنوان والتليفون والمواعيد — بتظهر في الدليل على طول على الجهاز ده.','Name, centre, address, phone and hours — it appears in the directory on this device straight away.')}</small>
+      </div>
+      <button class="btn primary" data-addph="1">${t('أضف صيدليتك','Add your pharmacy')}</button>
+    </div>
+    ${addPhOpen?addPhFormHTML():''}
+    <div class="section-label"><span>${t('تصفح حسب التصنيف','Browse by class')}</span><span class="sl-count">${Object.keys(CLS).filter(function(k){ return (cnt[k]||0)>0; }).length} ${t('تصنيف','classes')}</span></div>
+    <div class="classgrid">
+      ${Object.keys(CLS).filter(function(k){ return (cnt[k]||0)>0; }).map(function(k){
+        return `<button class="clscard" data-cls="${k}">${clsArt(k)}<b>${esc(clsName(k))}</b><span>${cnt[k]} ${t('دواء','items')}</span></button>`;
+      }).join('')}
+    </div>
+    <div class="section-label">${t('ليه صيدليات البحيرة؟','Why Beheira Pharmacies?')}</div>
+    <div class="valuegrid">
+      <div class="vcard"><span class="vic">${icon('clock')}</span><b>${t('سعر بتاريخه','Price with its date')}</b><small>${t('كل سعر معروض جنبه تاريخ آخر تحديث لقائمة الأسعار (يونيو ٢٠٢٦) — مفيش تاريخ أسعار لكل صنف لوحده.','Every price is shown next to the price list\'s last update date (June 2026). We do not keep a per-drug price history.')}</small></div>
+      <a class="vcard" data-go="search" href="#"><span class="vic">${icon('pill')}</span><b>${t('البديل الأرخص فوراً','The cheaper alternative, instantly')}</b><small>${t('نفس المادة العلمية بسعر أوفر — من نفس الكتالوج.','Same active substance at a lower price, from the same catalogue.')}</small></a>
+      <a class="vcard" data-go="nearby" href="#"><span class="vic">${icon('pin')}</span><b>${t('صيدلية قريبة منك','A pharmacy near you')}</b><small>${t('دليل صيدليات مرتب بمركزك داخل البحيرة.','A pharmacy directory scoped to your centre in Beheira.')}</small></a>
+      <a class="vcard" data-reportcard="1" href="#"><span class="vic">${icon('flag')}</span><b>${t('مجتمع يصحح البيانات','A community that corrects the data')}</b><small>${t('بلّغ عن سعر أو معلومة غلط من صفحة الصنف، والبلاغ بيتسجل.','Report a wrong price or detail from the product page, and the report is stored.')}</small></a>
     </div>
     <div id="results">${resultsHTML(db,q)}</div>
     <div class="note">${t('الأسعار من قائمة أسعار الأدوية المصرية المنشورة (نسخة يونيو 2026)، ومكتوب «سعر استرشادي» على كل صنف لأن السعر النهائي بيتحدد في الصيدلية.','Prices come from the published Egyptian drug price list (June 2026 snapshot); each row is marked "indicative" because the final price is set at the pharmacy.')}</div>
-    <div class="card" style="margin-top:14px;background:#f8fbfd;border-color:#cfe2eb">
+    <div class="card" style="margin-top:14px;background:#f8fafd;border-color:#dbe7f7">
       <h2>${icon('info')} ${t('بنكمّل، مش بنكرّر','We add to it, we do not duplicate it')}</h2>
       <p class="sub" style="margin:0">${t('خدمة «توافر» بتاعة هيئة الدواء المصرية على <b>15301</b> بتقولك الصنف متسجّل ولا لأ. إحنا بنكمّلها: <b>بديل بنفس المادة العلمية وسعره</b>، و<b>خريطة نقص</b> مبنية من بلاغات الناس في المراكز والقرى، مش من القاهرة والتوصيل بس.','The Egyptian Drug Authority\'s "Tawafur" service on <b>15301</b> tells you whether a product is registered. We add what it does not do: <b>an alternative with the same active substance and its price</b>, and <b>a shortage map</b> built from reports by people in districts and villages, not just Cairo delivery.')}</p>
       <a class="btn sm soft" href="tel:15301" style="margin-top:10px">${icon('phone')} ${t('خدمة توافر — 15301','Tawafur service — 15301')}</a>
@@ -1122,6 +1356,129 @@ function viewSearch(db){
     ${foot()}
   </div>`;
 }
+
+/* ---------- صفحات التصنيفات / الشركات / المواد الفعالة / الأسعار ---------- */
+function pageWrap(db, title, body){
+  return `<div class="wrap">${head(db)}${tabs()}
+    <div class="section-label"><span>${esc(title)}</span></div>
+    ${body}
+    ${foot()}</div>`;
+}
+function viewCats(db){
+  var cnt=clsCounts();
+  var rows=Object.keys(CLS).filter(function(k){ return (cnt[k]||0)>0; }).map(function(k){
+    return `<button class="clscard" data-cls="${k}">${clsArt(k)}<b>${esc(clsName(k))}</b><span>${cnt[k]} ${t('دواء','items')}</span></button>`;
+  }).join('');
+  return pageWrap(db, t('التصنيفات','Categories'),
+    `<div class="classgrid">${rows}</div>
+     <div class="note">${t('التصنيفات والأعداد محسوبة من الكتالوج اللي على الجهاز.','Categories and counts are computed from the catalogue on this device.')}</div>`);
+}
+function viewActives(db){
+  var map={};
+  MEDS.forEach(function(m){
+    var k=m.sa||m.sub||'';
+    if(!k) return;
+    if(!map[k]) map[k]={n:0,min:m.price,ex:m};
+    map[k].n++;
+    if(m.price<map[k].min){ map[k].min=m.price; map[k].ex=m; }
+  });
+  var keys=Object.keys(map).sort(function(a,b){ return map[b].n-map[a].n; }).slice(0,80);
+  var rows=keys.map(function(k){
+    return `<button class="med" data-openmed="${map[k].ex.id}" style="width:100%;text-align:start;border:0">
+      <div class="tx"><b>${esc(k)}</b><small>${map[k].n} ${t('صنف','items')} — ${t('أرخص','cheapest')} ${egp(map[k].min)}</small></div>
+    </button>`;
+  }).join('');
+  return pageWrap(db, t('المواد الفعالة','Active ingredients'),
+    `<div class="card" style="padding:6px">${rows}</div>
+     <div class="note">${t('أكتر ٨٠ مادة علمية بعدد أصنافها وأرخص سعر ليها في الكتالوج.','Every active substance with its item count and its cheapest catalogue price.')}</div>`);
+}
+function viewPriceList(db){
+  var ps=MEDS.map(function(m){ return m.price; });
+  var mn=Math.min.apply(null,ps), mx=Math.max.apply(null,ps);
+  return pageWrap(db, t('سجل الأسعار','Price list'),
+    `<div class="card">
+      <h2>${icon('clock')} ${t('لقطة واحدة، مش سجل تاريخي','One snapshot, not a history')}</h2>
+      <p class="sub">${t('الأسعار كلها من قائمة أسعار الأدوية المصرية المنشورة، نسخة يونيو ٢٠٢٦. مفيش عندنا أسعار قديمة نقارن بيها، فالصفحة دي بتعرض اللقطة الحالية بس.','All prices come from the published Egyptian drug price list, June 2026 snapshot. We hold no older prices to compare against, so this page shows the current snapshot only.')}</p>
+      <div class="kv">
+        <div><span>${t('عدد الأصناف','Items')}</span><b>${MEDS.length}</b></div>
+        <div><span>${t('أرخص سعر','Lowest')}</span><b>${egp(mn)}</b></div>
+        <div><span>${t('أغلى سعر','Highest')}</span><b>${egp(mx)}</b></div>
+        <div><span>${t('تاريخ القائمة','List date')}</span><b>${t('يونيو ٢٠٢٦','June 2026')}</b></div>
+      </div>
+    </div>
+    <button class="btn primary" style="width:100%" data-go="search">${icon('search')} ${t('اتصفح الأصناف بأسعارها','Browse the items with prices')}</button>`);
+}
+function viewPriceGaps(db){
+  var best={};
+  MEDS.forEach(function(m){ var k=m.sa||m.sub||''; if(!k) return; if(!best[k]||m.price<best[k].price) best[k]=m; });
+  var gaps=[];
+  MEDS.forEach(function(m){
+    var k=m.sa||m.sub||''; if(!k) return;
+    var b=best[k]; if(!b||b.id===m.id) return;
+    var d=m.price-b.price; if(d>0) gaps.push({m:m,b:b,d:d});
+  });
+  gaps.sort(function(a,b){ return b.d-a.d; });
+  var rows=gaps.slice(0,20).map(function(g){
+    return `<button class="med" data-openmed="${g.m.id}" style="width:100%;text-align:start;border:0">
+      <div class="tx"><b>${esc(medName(g.m))}</b><small>${egp(g.m.price)} ${t('مقابل','vs')} ${egp(g.b.price)} — ${esc(medName(g.b))}</small></div>
+      <div class="pline"><span class="price">+${egp(g.d)}</span></div>
+    </button>`;
+  }).join('');
+  return pageWrap(db, t('تغيّرات الأسعار','Price differences'),
+    `<div class="card" style="padding:6px">${rows}</div>
+     <div class="note">${t('دي فروق سعر بين صنفين بنفس المادة العلمية في نفس اللقطة، مش تغيّر سعر صنف مع الوقت.','These are price differences between two items with the same active substance in the same snapshot, not a change in one item over time.')}</div>`);
+}
+function viewCompanies(db){
+  return pageWrap(db, t('الشركات','Companies'),
+    `<div class="card">
+      <h2>${icon('flag')} ${t('مفيش بيانات شركة في الكتالوج','No manufacturer data in the catalogue')}</h2>
+      <p class="sub">${t('الكتالوج اللي على الجهاز فيه الاسم والمادة العلمية والسعر، ومفيهوش اسم الشركة المصنّعة. مش هنعرض أسماء شركات مخترعة. لحد ما نجيبها، اتصفح بالتصنيف.','The catalogue on this device holds the name, active substance and price, but not the manufacturer. We will not show invented company names. Until we have them, browse by category instead.')}</p>
+      <button class="btn primary" style="width:100%;margin-top:10px" data-go="cats">${icon('store')} ${t('اتصفح التصنيفات','Browse the categories')}</button>
+    </div>`);
+}
+/* ---------- الباركود ---------- */
+var BARCODE_MAP = {};   /* code -> product id، بيتضاف لما نجيب باركودات الكتالوج */
+function scanBarcode(){
+  if(!('BarcodeDetector' in window)){
+    toast(t('قراءة الباركود مش مدعومة على المتصفح ده — اكتب الكود أو اسم الدوا','Barcode scanning is not supported in this browser — type the code or the name'));
+    return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    toast(t('مش قادرين نفتح الكاميرا من هنا','We cannot open the camera from here'));
+    return;
+  }
+  var ov=document.createElement('div');
+  ov.className='bcov';
+  ov.innerHTML='<div class="bcbox"><video id="bcv" playsinline muted></video>'
+    +'<div class="bchint">'+t('وجّه الكاميرا ناحية الباركود','Point the camera at the barcode')+'</div>'
+    +'<button class="btn ghost" id="bccancel" style="width:100%;margin-top:10px">'+t('إلغاء','Cancel')+'</button></div>';
+  document.body.appendChild(ov);
+  var stream=null, stop=false;
+  function close(){ stop=true; if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); } ov.remove(); }
+  document.getElementById('bccancel').onclick=close;
+  navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' } }).then(function(st){
+    stream=st;
+    var v=document.getElementById('bcv'); v.srcObject=st; v.play();
+    var det=new window.BarcodeDetector();
+    function tick(){
+      if(stop) return;
+      det.detect(v).then(function(codes){
+        if(codes && codes.length && codes[0].rawValue){
+          var code=String(codes[0].rawValue);
+          close();
+          var id=BARCODE_MAP[code];
+          if(id){ openMed(id); return; }
+          q=code; view='search'; render();
+          toast(t('الكود ','Code ')+code+t(' مش في خريطة الباركود — عرضنا نتايج البحث بالكود',' is not in the barcode map — showing search results for the digits'));
+          return;
+        }
+        setTimeout(tick,320);
+      }).catch(function(){ setTimeout(tick,500); });
+    }
+    tick();
+  }).catch(function(){ close(); toast(t('مش قادرين نفتح الكاميرا — اكتب الكود أو اسم الدوا','We could not open the camera — type the code or the name')); });
+}
+
 /* ---------- medicine detail (alternatives are the hero) ---------- */
 /* «الأوفر» بيتحسب بين البدائل اللي بنفس المادة العلمية بس — مش بين العائلة كلها */
 function altRow(a,m,cheapestSame){
@@ -1230,7 +1587,7 @@ function viewDetail(db){
 
     ${LIVE.on?liveCard(db,m):''}
 
-    <div class="card" style="border-color:#cfe2eb;background:#f8fbfd">
+    <div class="card" style="border-color:#dbe7f7;background:#f8fafd">
       <h2>${icon('pill')} ${t('البديل — وفر كام؟','Alternative — how much you save')}</h2>
       ${heroAlt?`<p class="sub">${heroTxt}${heroTail}</p>`:''}
       <div class="list">
@@ -1353,7 +1710,7 @@ function geoLine(db){
 }
 function phList(db,o){
   o=o||{};
-  var list=PHARMACIES.slice();
+  var list=PHARMACIES.concat((db&&db.localPh)||[]);
   if(o.area && o.area!=='all') list=list.filter(function(p){ return p.area===o.area; });
   if(o.q){ var n=norm(o.q); list=list.filter(function(p){ return norm(p.name+' '+p.street+' '+p.area).indexOf(n)>-1; }); }
   if(o.deliveryOnly) list=list.filter(function(p){ return p.delivery; });
@@ -1391,7 +1748,7 @@ function phRow(db,ph,med,cheapest){
   </div>`;
 }
 function trustedStrip(){
-  return `<div class="card" style="background:#f8fbfd;border-color:#cfe2eb">
+  return `<div class="card" style="background:#f8fafd;border-color:#dbe7f7">
     <h2>${icon('phone')} ${t('أرقام موثوقة','Verified numbers')}</h2>
     <div class="ph">
       <div class="tx"><b>${t('هيئة الدواء المصرية — خدمة «توافر»','Egyptian Drug Authority — "Tawafur" service')}</b><small>${t('تعرف منها إن الصنف متسجّل رسميًا','Check whether a product is officially registered')}</small></div>
@@ -1673,6 +2030,26 @@ function sheetHTML(db){
     </div>
   </div>`;
 }
+/* البحث بالصوت — بيظهر بس لو المتصفح بيدعمه */
+function startVoice(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return;
+  var rec = new SR();
+  rec.lang = 'ar-EG'; rec.interimResults = false; rec.maxAlternatives = 1;
+  var btn = document.getElementById('micbtn');
+  if(btn) btn.classList.add('listening');
+  rec.onresult = function(e){
+    var txt = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+    if(txt){ q = txt; render(); var rb=document.getElementById('results'); if(rb) rb.scrollIntoView({block:'start'}); }
+  };
+  rec.onerror = function(){ if(btn) btn.classList.remove('listening'); };
+  rec.onend = function(){ if(btn) btn.classList.remove('listening'); };
+  try { rec.start(); } catch(e) { if(btn) btn.classList.remove('listening'); }
+}
+function micSupport(){
+  var b = document.getElementById('micbtn'); if(!b) return;
+  if(!(window.SpeechRecognition || window.webkitSpeechRecognition)) b.style.display = 'none';
+}
 function render(){
   var db=store(), app=document.getElementById('app'), html='';
   LANG = db.lang==='en' ? 'en' : 'ar';
@@ -1686,22 +2063,51 @@ function render(){
   else if(view==='nearby') html=viewNearby(db);
   else if(view==='board') html=viewBoard(db);
   else if(view==='pharmacy') html=viewPharmacy(db);
+  else if(view==='cats') html=viewCats(db);
+  else if(view==='companies') html=viewCompanies(db);
+  else if(view==='actives') html=viewActives(db);
+  else if(view==='pricelist') html=viewPriceList(db);
+  else if(view==='pricegaps') html=viewPriceGaps(db);
   else html=viewSearch(db);
   if(sheetMed) html += sheetHTML(db);
   if(view==='nearby' && nearMed) liveWatch(nearMed);
   app.innerHTML=demoBanner()+html;
+  micSupport();
   /* تحت الصفحة: خريطة النقص + لوحة الصيدلية (من foot()) */
   if(RENDER_KEEP){ RENDER_KEEP=false; window.scrollTo(0,RENDER_Y); }
   else window.scrollTo(0,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
   if(d.lang){ db.lang = (d.lang==='en'?'en':'ar'); save(); render(); return; }
   if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
   if(d.pickFile){ var fi2=document.getElementById('boxfile2'); if(fi2) fi2.click(); return; }
+  if(d.clear){ q=''; render(); var qc=document.getElementById('q'); if(qc) qc.focus(); return; }
+  if(d.dosearch){ var qs=document.getElementById('q'); if(qs) q=qs.value; render(); var rb=document.getElementById('results'); if(rb) rb.scrollIntoView({block:'start'}); return; }
+  if(d.mic){ startVoice(); return; }
+  if(d.barcode){ scanBarcode(); return; }
+  if(d.addph){ addPhOpen=true; addPhMsg=''; render(); var f=document.getElementById('ap_name'); if(f) f.focus(); return; }
+  if(d.addphclose){ addPhOpen=false; addPhMsg=''; render(); return; }
+  if(d.addphsave){
+    var nm=(document.getElementById('ap_name')||{}).value||'';
+    var ar=(document.getElementById('ap_area')||{}).value||'';
+    var st=(document.getElementById('ap_street')||{}).value||'';
+    var ph=(document.getElementById('ap_phone')||{}).value||'';
+    var hr=(document.getElementById('ap_hours')||{}).value||'';
+    var nt=(document.getElementById('ap_note')||{}).value||'';
+    if(!nm.trim()){ addPhMsg=''; render(); var f2=document.getElementById('ap_name'); if(f2) f2.focus(); return; }
+    var db0=store();
+    db0.localPh = db0.localPh || [];
+    db0.localPh.push({id:'local-'+Date.now(), name:nm.trim(), area:ar, street:st.trim(), phone:ph.trim(), hours:hr.trim(), note:nt.trim(), local:true});
+    save();
+    addPhOpen=false; addPhMsg=''; render();
+    return;
+  }
+  if(d.reportcard){ medId = (MEDS[0] && MEDS[0].id) || null; view='detail'; reportOpen=true; render(); window.scrollTo(0,0); return; }
+  if(d.cls){ q = clsName(d.cls); view='search'; render(); var rc=document.getElementById('results'); if(rc) rc.scrollIntoView({block:'start'}); return; }
   if(d.openmed){ medId=d.openmed; view='detail'; reportOpen=false; scanState.res=scanState.res; render(); window.scrollTo(0,0); return; }
   if(d.zone){ boardArea = (d.zone==='all'?'all':d.zone); view='board'; render(); return; }
   if(d.geo){ useMyLocation(); return; }
