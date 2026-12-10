@@ -2144,16 +2144,21 @@ jobs:
           BvfizoJ2E2KcISLlcU6B+9cuWMjOBtBU1w1KS0++0X2C2XPppp2QlcYUV42k/9tn/z8/oPkmvlUBAA==
           B3
           base64 -d <<'B4' | gunzip > build_photos.py
-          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
+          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
           B4
           python3 build_photos.py || echo 'photo build failed, continuing'
           ls photos | wc -l || true
