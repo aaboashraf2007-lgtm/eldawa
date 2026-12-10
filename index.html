@@ -3243,17 +3243,20 @@ function liveCard(db,m){
       ${ins.slice(0,4).map(function(x){
         return `<div class="ph">
           <div class="tx"><b>${esc(x.p.name)}</b>
-            <small>${esc(x.p.street)} • ${esc(areaName(x.p.area))}${distSuffix(x.p)}</small>
+            ${distLine(x.p)}
+            <small>${esc(x.p.street)} • ${esc(areaName(x.p.area))}</small>
             <span class="chips"><span class="chip ok">${icon('check')} ${t('موجود دلوقتي','In stock now')}</span>
               ${priceAt(m,x.p)>0?`<span class="chip price">${egp(priceAt(m,x.p))} ${cur()}</span>`:''}
               ${fmtWhen(x.r.ts)?`<span class="chip gray">${icon('clock')} ${fmtWhen(x.r.ts)}</span>`:''}
               ${x.r.q?`<span class="chip neutral">${t('حوالي','about')} ${x.r.q} ${t('علبة','packs')}</span>`:''}</span>
           </div>
-          ${x.p.demo?`<div class="phbtns"><span class="chip warn">${t('بيانات عرض','Sample data')}</span></div>`
+          ${x.p.demo?`<div class="phbtns"><span class="chip warn">${t('بيانات عرض','Sample data')}</span>
+              <button class="btn sm ghost" onclick="reserveAt('${esc(x.p.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية','Reserve at the pharmacy')}</button></div>`
             :`<div class="phbtns"><a class="btn sm primary" href="tel:${telHref(x.p.phone)}">${icon('phone')} ${t('اتصال','Call')}</a></div>`}
         </div>`;
       }).join('')}
     </div>
+    ${RESV.note?`<div class="note" style="font-size:12.5px">${esc(RESV.note)}</div>`:''}
     <div class="note">${t('الحالة دي جاية من الصيدلية نفسها — آخر ضغطة زرار بتتسجل بالساعة.','This status comes from the pharmacy itself — each tap is stamped with the time.')}</div>
     <button class="btn ghost" data-report="1" style="margin-top:10px">${icon('flag')} ${t('الدوا مش موجود في صيدلية تانية؟ بلّغ','Not available elsewhere? Report it')}</button>
   </div>`;
