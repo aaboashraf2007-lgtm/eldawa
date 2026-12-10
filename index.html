@@ -3735,7 +3735,7 @@ function viewNearby(db){
         <input id="pq" type="search" value="${esc(nearQ)}" placeholder="${t('اسم صيدلية أو شارع','Pharmacy name or street')}" autocomplete="off">
       </div>
       ${nearMed&&medById(nearMed)?`<div class="note">${t('الأسعار المعروضة لـ','Prices shown for')} <b>${esc(medName(medById(nearMed)))}</b> ${t('استرشادية وبتختلف من صيدلية لصيدلية — ','are indicative and vary between pharmacies — ')}<a href="#" data-nearmed="0" style="color:var(--primary)">${t('شيل الأسعار','hide prices')}</a></div>`:''}
-      ${nearMed&&medById(nearMed)&&!Object.keys(LIVE.map||{}).length?`<div class="note" style="color:#8a5a00">${t('مفيش صيدلية أكدت إن عندها الدوا ده لحد الآن — القايمة دي صيدليات المركز، مش صيدليات مؤكد إن عندها الدوا. اتصل قبل ما تروح.','No pharmacy has confirmed this medicine yet. This is the district list, not a list of pharmacies that have it — call before you go.')}</div>`:''}
+      ${nearMed&&medById(nearMed)&&!Object.keys(LIVE.map||{}).length?`<div class="note" style="color:#8a5a00">${t('مفيش صيدلية حقيقية أكدت إن عندها الدوا ده لحد الآن — القايمة دي صيدليات المركز، مش صيدليات مؤكد إن عندها الدوا. اتصل قبل ما تروح.','No pharmacy has confirmed this medicine yet. This is the district list, not a list of pharmacies that have it — call before you go.')}</div>`:''}
       <div class="chips">
         <button class="chipbtn ${scope!=='all'?'on':''}" data-scope="area">${t('المركز الحالي','This district')}</button>
         <button class="chipbtn ${scope==='all'?'on':''}" data-scope="gov">${t('كل المراكز','All centres')}</button>
