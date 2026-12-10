@@ -26,10 +26,10 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#f3f2f7;--card:#fff;--ink:#0f1b3d;--muted:#5d6779;
+  --bg:#f2f2f7;--card:#fff;--ink:#0f1b3d;--muted:#5d6779;
   --primary:#0052b5;--primary-d:#00418f;--primary-soft:#e7f0fb;
   --amber:#b8791c;--amber-soft:#fbf1de;--ok:#2c7a56;--ok-soft:#e5f3ec;
-  --bad:#a8443a;--bad-soft:#fbe9e7;--line:#e9ebf2;
+  --bad:#a8443a;--bad-soft:#fbe9e7;--line:#e5e5ea;
   --shadow:0 2px 12px rgba(18,44,57,.07);--r:16px;
 }
 html,body{margin:0;padding:0}
@@ -46,14 +46,15 @@ body{
   background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;
   padding-bottom:96px;-webkit-text-size-adjust:100%;
 }
-.wrap{max-width:780px;margin:0 auto;padding:14px}
+.wrap{max-width:1140px;margin:0 auto;padding:16px 12px}
 /* كل بلوك في الصفحة يقعد جوه عمود واحد في النص، مش بعرض الشاشة */
-#app>*{max-width:780px;margin-left:auto;margin-right:auto}
+#app>*{max-width:1140px;margin-left:auto;margin-right:auto}
 #app>.demobar{max-width:none}
 #app>*:not(.wrap):not(.demobar){padding-left:14px;padding-right:14px;box-sizing:border-box}
+#app>.fnav,#app>.fbot,#app>.fprint{max-width:none;padding-left:12px;padding-right:12px}
 .i{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:0 0 auto}
 .stick{position:sticky;top:var(--demoh,0px);z-index:59;background:#f3f2f7;padding:6px 0 0;transition:box-shadow .18s ease}
-.stick>*{max-width:780px;margin-left:auto;margin-right:auto}
+.stick>*{max-width:1140px;margin-left:auto;margin-right:auto}
 .stick .sticksearch{padding:0 2px}
 .stick.stuck{box-shadow:0 4px 14px rgba(15,27,61,.10)}
 .sticksearch{display:none;align-items:center;gap:6px;flex:1;min-width:0}
@@ -69,7 +70,7 @@ body{
 .stick.stuck .sticksearch .hfbtn{width:34px;height:34px}
 .sticksearch input{flex:1;min-width:0;font:inherit;font-size:14px;padding:9px 12px;border-radius:12px;border:1px solid #dbe7f7;background:#fff}
 .sticksearch .hfbtn{width:38px;height:38px;flex:0 0 auto}
-.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px;max-width:780px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px;padding:10px 2px 14px;max-width:1140px;margin:0 auto}
 .logo{
   width:50px;height:50px;border-radius:15px;background:var(--primary);color:#fff;
   display:grid;place-items:center;font-size:26px;font-weight:800;flex:0 0 auto;box-shadow:var(--shadow);
@@ -103,7 +104,7 @@ body{
 .tab.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .tab .i{width:18px;height:18px}
 .tab span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card{background:var(--card);border:1px solid #e5e5ea;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:none}
 .card h2{margin:0 0 6px;font-size:19px;display:flex;align-items:center;gap:8px}
 .card h2 .i{color:var(--primary);width:21px;height:21px}
 .sub{margin:0 0 12px;font-size:14px;color:var(--muted)}
@@ -295,7 +296,7 @@ body{font-size:var(--fs-body);line-height:1.5}
 .warnline .i{color:var(--amber);flex:0 0 auto;margin-top:2px}
 
 /* pharmacies */
-.ph{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #e6eef3;border-radius:var(--r-sm);background:#fff;box-shadow:0 1px 2px rgba(18,44,57,.04)}
+.ph{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid #e5e5ea;border-radius:16px;background:#fff;box-shadow:none}
 .ph .tx{flex:1 1 auto;min-width:0}
 .ph .tx b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.2px}
 .ph .tx small{display:block;color:var(--muted);font-size:13px}
@@ -418,13 +419,19 @@ body{font-size:var(--fs-body);line-height:1.5}
 .toolblock{border-top:1px solid #e6eef7;padding-top:12px;margin-top:14px}
 .toolblock:first-child{border-top:0;padding-top:0;margin-top:0}
 .toolblock h2{font-size:15.5px;margin:0 0 8px}
-.fnav{margin:16px 0 8px;border-top:1px solid #e6eef7;padding-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;text-align:start}
-.fnav .fcol{min-width:0}
-.fnav .fcol h3{margin:0 0 6px;font-size:13px;font-weight:800;color:#12232e}
-.fnav .fcol .fg{display:grid;grid-template-columns:1fr;gap:0}
-.fnav .fg a{display:block;padding:4px 0;font-size:12px;line-height:1.5;color:#0b5cad;text-decoration:none;overflow-wrap:anywhere}
+.fnav{background:#fff;border-top:1px solid #e5e5ea;padding:34px 12px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 10px;text-align:center}
+.fnav .fcol{min-width:0;text-align:center}
+.fnav .fcol h3{margin:0 0 14px;font-size:15px;font-weight:700;color:#0f1b3d}
+.fnav .fcol .fg{display:block}
+.fnav .fg a{display:block;padding:6px 0;font-size:13.5px;line-height:1.6;color:#0b5cad;text-decoration:none;overflow-wrap:anywhere;text-align:center}
 .fnav .fg a:active{opacity:.6}
-@media(min-width:640px){.fnav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:760px){.fnav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0 12px;padding:40px 24px 18px}}
+.fbot{background:#fff;border-top:1px solid #e5e5ea;padding:16px 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fbot .fsoc{display:flex;gap:14px;align-items:center}
+.fbot .fsoc span{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:#12232e}
+.fbot .fright{display:flex;align-items:center;gap:8px;font-size:13px;color:#12232e}
+.fbot .fright b{font-weight:700}
+.fprint{background:#fff;padding:6px 14px 22px;text-align:center;font-size:11.5px;line-height:1.8;color:#8a8f99}
 .info h1{font-size:20px;margin:0 0 8px}
 .info p{font-size:14px;line-height:1.75;color:#26343f;margin:0 0 10px}
 .info .ph-note{background:#fff8e8;border:1px solid #f3e0b5;border-radius:12px;padding:10px 12px;font-size:13px;color:#6b5320;margin:12px 0}
@@ -484,7 +491,7 @@ body{font-size:var(--fs-body);line-height:1.5}
   --shadow:0 1px 2px rgba(15,27,61,.05),0 6px 18px rgba(15,27,61,.05);
 }
 body{background:var(--bg);color:var(--ink)}
-.card{background:#fff;border:0;box-shadow:var(--shadow)}
+.card{background:#fff;border:1px solid #e5e5ea;box-shadow:none}
 .home-hero{background:#0052b5;border-radius:20px;padding:26px 18px 18px;margin:12px 0 10px;
   box-shadow:0 12px 28px rgba(0,82,181,.18)}
 .home-hero h1{font-size:clamp(24px,6.6vw,33.6px);line-height:1.2;letter-spacing:-.2px;font-weight:800}
@@ -577,7 +584,7 @@ body{background:var(--bg);color:var(--ink)}
 .twocol{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:760px){.twocol{grid-template-columns:1fr 1fr}}
 .list.mini{background:#fff;border-radius:14px;padding:4px 6px;box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05)}
-.rowline{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;border-bottom:1px solid #eef1f7;padding:9px 6px;font:inherit;font-size:13px;color:#0f1b3d;text-align:start;cursor:pointer}
+.rowline{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;border-bottom:1px solid #e5e5ea;padding:11px 8px;font:inherit;font-size:13px;color:#0f1b3d;text-align:start;cursor:pointer}
 .rowline:last-child{border-bottom:0}
 .rowline .rn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .rowline .rp{font-weight:800;color:#0f1b3d}
@@ -586,7 +593,7 @@ body{background:var(--bg);color:var(--ink)}
 .rowline .rch.down{color:#12703f}
 .rowline .rd{font-size:11.5px;color:#5d6779}
 .sl-sample{font-size:11px;font-weight:800;color:#b8791c;background:#fdf1e3;border:1px solid #f0dfc2;border-radius:999px;padding:2px 8px}
-.toolsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:780px;margin-left:auto;margin-right:auto}
+.toolsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:1140px;margin-left:auto;margin-right:auto}
 @media(min-width:760px){.toolsgrid{grid-template-columns:repeat(4,1fr)}}
 .toolcard{background:#fff;border:0;border-radius:14px;padding:12px;text-align:start;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05)}
 .toolcard .tic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:8px}
@@ -898,7 +905,8 @@ function langSwitch(){
 }
 /* ---------- footer sitemap ---------- */
 var FOOTNAV=[
- ['الدليل','Guide',[['الأدوية','Medicines','go','search'],['المواد الفعالة','Active ingredients','go','actives'],['شركات الأدوية','Companies','go','companies'],['التصنيفات الدوائية','Drug classes','go','cats'],['الصيدليات','Pharmacies','go','nearby'],['الأسعار','Prices','go','pricelist'],['سجل الأسعار','Price list','go','pricelist'],['آخر التغيّرات','Latest changes','go','pricegaps'],['أحدث الأسعار','Newest prices','go','pricegaps'],['محرك البحث','Search','go','search'],['البحث حسب الاستخدام','Search by use','go','symptoms']]],
+ ['الدليل','Guide',[['الأدوية','Medicines','go','search'],['المواد الفعالة','Active ingredients','go','actives'],['شركات الأدوية','Companies','go','companies'],['التصنيفات الدوائية','Drug classes','go','cats'],['الصيدليات','Pharmacies','go','nearby']]],
+ ['الأسعار','Prices',[['سجل الأسعار','Price list','go','pricelist'],['آخر التغيّرات','Latest changes','go','pricegaps'],['أحدث الأسعار','Newest prices','go','pricegaps'],['محرك البحث','Search','go','search'],['البحث حسب الاستخدام','Search by use','go','symptoms']]],
  ['للصيدليات','For pharmacies',[['أضف صيدليتك مجاناً','Add your pharmacy free','go','pharmacy'],['دخول الصيدلي','Pharmacist entry','go','pharmacy'],['الصيدلية المميزة','Featured pharmacy','info','featured']]],
  ['أدوات صحية','Health tools',[['حاسبة الحمل','Pregnancy calculator','go','tools'],['حاسبة التبويض','Ovulation calculator','go','tools'],['حاسبة الدورة الشهرية','Period calculator','go','tools'],['حاسبة السعرات','Calories calculator','go','tools'],['كتلة الجسم BMI','BMI','go','tools'],['حاسبة نمو الطفل','Child growth','info','growth'],['حاسبة العمر','Age calculator','go','tools']]],
  ['عن الموقع','About',[['من نحن','About us','info','about'],['المراجعة الطبية','Medical review','info','medical'],['اتصل بنا','Contact us','info','contact'],['مقالات طبية','Medical articles','go','guides'],['كتب طبية مجانية','Free medical books','info','books']]],
@@ -963,11 +971,10 @@ function viewInfo(db, key){
 function foot(){
   var mapLink = view==='board' ? '' : `<div class="boardlink"><button data-go="board">${icon('chart')} ${t('خريطة النقص','Shortage map')}</button></div>`;
   var phLink = `<div class="seclink"><a class="btn soft" style="text-decoration:none;width:auto" href="pharmacy.html">${icon('store')} ${t('لوحة الصيدلية — سجّل اللي عندك','Pharmacist panel — record your stock')}</a></div>`;
-  var credit = `<div class="foot credit">${t('صور علب الأدوية من','Pack photos from')} <a href="https://egyptdwa.com" target="_blank" rel="noopener">egyptdwa.com</a></div>`;
-  var disc = `<div class="foot disc">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each price was last checked; prices can change without notice, so confirm at purchase.')}</div>`;
-  var social = `<div class="foot social"><span class="soc" title="${t('فيسبوك — اللينك قريب','Facebook — link coming soon')}">${icon('fb')}</span><span class="soc" title="${t('إنستجرام — اللينك قريب','Instagram — link coming soon')}">${icon('ig')}</span></div>`;
-  var rights = `<div class="foot credit">© ${new Date().getFullYear()} ${t('صيدليات البحيرة — جميع الحقوق محفوظة','Beheira Pharmacies — all rights reserved')}</div>`;
-  return `${footNav()}${phLink}${mapLink}${disc}${social}${rights}${credit}`;
+  var social = `<div class="fsoc"><span title="${t('إكس — اللينك قريب','X — link coming soon')}">${icon('x')}</span><span title="${t('إنستجرام — اللينك قريب','Instagram — link coming soon')}">${icon('ig')}</span><span title="${t('فيسبوك — اللينك قريب','Facebook — link coming soon')}">${icon('fb')}</span></div>`;
+  var rights = `<div class="fright">${logoMark(22)}<b>${t('صيدليات البحيرة','Beira Pharmacies')}</b><span>© ${new Date().getFullYear()} ${t('جميع الحقوق محفوظة','all rights reserved')}</span></div>`;
+  var credit = `<div class="fprint">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each price was last checked; prices can change without notice, so confirm at purchase.')}<br>${t('صور علب الأدوية من','Pack photos from')} egyptdwa.com ${t('— أسماء الصيدليات والأرقام بيانات تجريبية.','— pharmacy names and numbers are sample data.')}</div>`;
+  return `${phLink}${mapLink}${footNav()}<div class="fbot">${rights}${social}</div>${credit}`;
 }
 
 function phWord(n){ return isEn() ? (n===1?'1 pharmacy':n+' pharmacies') : (n===1?'صيدلية واحدة':(n===2?'صيدليتين':n+' صيدليات')); }
