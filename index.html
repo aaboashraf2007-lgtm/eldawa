@@ -1438,7 +1438,7 @@ function applyDir(){
 }
 /* ---------- footer sitemap ---------- */
 var FOOTNAV=[
- ['الدليل','Guide',[['الأدوية','Medicines','go','browse'],['المواد الفعالة','Active ingredients','go','actives'],['شركات الأدوية','Companies','go','companies'],['التصنيفات الدوائية','Drug classes','go','cats'],['الصيدليات','Pharmacies','go','nearby']]],
+ ['الدليل','Guide',[['الأدوية','Medicines','go','browse'],['المواد الفعالة','Active ingredients','go','actives'],['التصنيفات الدوائية','Drug classes','go','cats'],['الصيدليات','Pharmacies','go','nearby']]],
  ['الأسعار','Prices',[['سجل الأسعار','Price list','go','pricelist'],['آخر التغيّرات','Latest changes','go','pricegaps'],['أحدث الأسعار','Newest prices','go','pricegaps'],['محرك البحث','Search','go','footersearch'],['البحث حسب الاستخدام','Search by use','go','symptoms']]],
  ['للصيدليات','For pharmacies',[['تسجيل صيدليتك','Register your pharmacy','go','pharmacy']]],
  ['أدوات صحية','Health tools',[['حاسبة الحمل','Pregnancy calculator','toolopen','preg'],['حاسبة التبويض','Ovulation calculator','toolopen','ovu'],['حاسبة الدورة الشهرية','Period calculator','toolopen','period'],['حاسبة السعرات','Calories calculator','toolopen','cal'],['كتلة الجسم BMI','BMI','toolopen','bmi'],['حاسبة نمو الطفل','Child growth','toolopen','growth'],['حاسبة العمر','Age calculator','toolopen','age']]],
@@ -2154,7 +2154,6 @@ function viewSearch(db){
       ${phOn()?`<button class="tile t5" data-go="pricegaps"><span class="tic">${icon('chart')}</span>${t('تغيّرات الأسعار','Price differences')}</button>`:''}
       <button class="tile t4" data-go="pricelist"><span class="tic">${icon('clock')}</span>${t('سجل الأسعار','Price list')}</button>
       <button class="tile t3" data-go="actives"><span class="tic">${icon('flask')}</span>${t('المواد الفعالة','Active ingredients')}</button>
-      <button class="tile t2" data-go="companies"><span class="tic">${icon('factory')}</span>${t('الشركات','Companies')}</button>
       <button class="tile t1" data-go="cats"><span class="tic">${icon('grid')}</span>${t('التصنيفات','Categories')}</button>
     </div>
     ${(function(){ var L=phList(db,db.gov?{}:{area:db.area}); if(!L.length) return ''; var nm=db.gov?t('كل المراكز','all centres'):areaName(db.area);
@@ -2819,6 +2818,9 @@ function medListGrid(db,list,cap){
   return `<div class="medgrid">${list.slice(0,cap||60).map(function(m){ return medRow(db,m); }).join('')}</div>`;
 }
 function viewCompany(db, co){
+  return closedCompanies(db);   /* التجميع بالشركة اتقفل: بيانات مش مسجّلة في الكتالوج */
+}
+function viewCompanyOld(db, co){
   var list=MEDS.filter(function(m){ return sampleMaker(m.id)===co; }).sort(function(a,b){ return a.price-b.price; });
   var min=list.length?list[0].price:0;
   return `<div class="wrap">${head(db)}${tabs()}${backBtn()}${crumb(co)}
@@ -2896,6 +2898,17 @@ function mfrNote(){
            'The grouping on this page is sample data to show the shape, not the real manufacturer. The catalogue now records a manufacturer for '+have+' of '+all+' items ('+pct+'%), and the drug page shows it. Prices come from the published price list.');
 }
 function viewCompanies(db){
+  return closedCompanies(db);
+}
+function closedCompanies(db){
+  return pageWrap(db, t('شركات الأدوية','Drug companies'),
+    `<section class="card info">
+      <p class="sub" style="margin:0 0 10px">${t('الصفحة دي متقفلة. الكتالوج مش مسجّل فيه اسم الشركة المصنّعة لكل دواء، فأي تجميع باسم شركة كان هيبقى تخمين — وأحنا مش بنعرض تخمين على إنه بيانات.','This page is closed. The catalogue does not record a manufacturer for every item, so any grouping by company would be a guess, and we do not show a guess as data.')}</p>
+      <p class="sub" style="margin:0 0 10px">${t('الشركة المصنّعة بتظهر في صفحة الصنف لما تكون مسجّلة فعلًا في الكتالوج.','A manufacturer appears on a drug page when the catalogue actually records one.')}</p>
+      <div class="btns"><button class="btn primary" data-go="cats" style="width:auto">${t('اتفرج على التصنيفات','Browse categories')}</button></div>
+    </section>`);
+}
+function viewCompanyUnused(db){
   var map=companyMap();
   var keys=Object.keys(map).sort(function(a,b){ return map[b].n-map[a].n; });
   var cards=keys.map(function(c){
