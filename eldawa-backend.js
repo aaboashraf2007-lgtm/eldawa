@@ -248,6 +248,24 @@
     },
 
     /* المريض بيبلّغ إن الدوا مش موجود. لو داخل بحساب، البلاغ بيتربط بحسابه. */
+    /* حجز عند الصيدلية: المريض بيكتب اسم الدوا ورقمه، والصيدلي بيشوفه في لوحته.
+       لو السيرفر رفض (rules) بنرجّع الخطأ زي ما هو — مفيش نجاح وهمي. */
+    reserve: function (o) {
+      var rec = { medId: o.medId, medName: o.medName || '', phId: o.phId, uid: uid(),
+                  name: String(o.name || '').slice(0, 60), phone: String(o.phone || '').slice(0, 20),
+                  ts: Date.now(), status: 'pending' };
+      if (MODE !== 'firebase' || !db) return Promise.reject({ code: 'offline' });
+      return db.collection('reservations').add(rec).then(function () { return rec; });
+    },
+    watchReservationsForPharmacy: function (phId, cb) {
+      if (MODE !== 'firebase' || !db) return function () {};
+      return db.collection('reservations').where('phId', '==', phId).onSnapshot(function (snap) {
+        var list = [];
+        snap.forEach(function (d) { var v = d.data() || {}; v.id = d.id; list.push(v); });
+        list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+        cb(list);
+      }, function () { cb([]); });
+    },
     addReport: function (o) {
       var rec = { medId: o.medId, area: o.area, phId: o.phId || '', ts: Date.now() };
       var u = uid();

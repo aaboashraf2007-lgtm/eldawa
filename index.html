@@ -3501,6 +3501,40 @@ function geoLine(db){
 var DEMO_PH={id:'demo-mohamed', name:'صيدلية محمد', street:'', area:'أبو حمص',
              lat:31.0849085, lng:30.3097319,
              phone:'201205884258', wa:'201205884258', demo:true};
+/* ---------- الحجز عند الصيدلية ---------- */
+var RESV={busy:false, note:'', mode:''};
+function reserveAt(phId){
+  var med=medById(medId); if(!med) return;
+  var ph=(phId===DEMO_PH.id)?DEMO_PH:(PHARMACIES.filter(function(p){ return p.id===phId; })[0]||null);
+  if(!ph) return;
+  var waNum=phWaNum(ph);
+  var goWa=function(){
+    var msg=t('عايز أحجز '+medName(med)+' — من موقع صيدليات البحيرة','I want to reserve '+medName(med)+' — from the Beheira pharmacies site');
+    if(waNum){ try{ window.open('https://wa.me/'+waNum+'?text='+encodeURIComponent(msg),'_blank','noopener'); }catch(e){} }
+    RESV.mode='wa';
+    RESV.note=waNum
+      ? t('الحجز المباشر مش متاح دلوقتي، ففتحنا واتساب الصيدلية برسالة فيها اسم الدوا — ابعت الرسالة وهما يردوا عليك.','Direct reservation is not available right now, so we opened WhatsApp to the pharmacy with the drug name ready — send it and they will reply.')
+      : t('الحجز المباشر مش متاح دلوقتي، والصيدلية دي مش مسجّلة رقم واتساب.','Direct reservation is not available right now, and this pharmacy has no WhatsApp number on record.');
+    render(); toast(RESV.note);
+  };
+  if(!window.EldawaAuth || !AU || !AU.signedIn()){
+    RESV.mode='signin';
+    RESV.note=t('لازم تدخل بحسابك الأول عشان تحجز، وبعدها الحجز بيتبعت للصيدلية باسمك ورقمك.','Sign in to your account first to reserve; the reservation then goes to the pharmacy with your name and number.');
+    render(); toast(RESV.note); return;
+  }
+  var B=window.EldawaBackend;
+  if(!B || !B.reserve){ goWa(); return; }
+  var st=AU.state ? AU.state() : {};
+  var prof=(st&&st.profile)||{};
+  RESV.busy=true; RESV.note=''; RESV.mode=''; render();
+  B.reserve({medId:med.id, medName:medName(med), phId:ph.id, name:(prof.name||AU.name()||''), phone:(prof.phone||'')})
+    .then(function(){
+      RESV.busy=false; RESV.mode='ok';
+      RESV.note=t('✓ الحجز اتبعت للصيدلية — هما هيأكدوه ويردوا عليك.','✓ Your reservation was sent to the pharmacy — they will confirm it and get back to you.');
+      render(); toast(RESV.note);
+    })
+    .catch(function(){ RESV.busy=false; goWa(); });
+}
 function phList(db,o){
   o=o||{};
   o=o||{};
@@ -3581,7 +3615,9 @@ function phRow(db,ph,med,cheapest){
       <div class="phbtns">
         ${ph.phone?`<a class="btn sm primary" href="tel:${telHref(ph.phone)}">${icon('phone')} ${t('اتصل','Call')}</a>`:''}
         ${wa?`<a class="btn sm soft" href="${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}
+        <button class="btn sm ghost" onclick="reserveAt('${esc(ph.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية','Reserve at the pharmacy')}</button>
       </div>
+      ${RESV.note?`<div class="note" style="margin:8px 0 0;font-size:12.5px">${esc(RESV.note)}</div>`:''}
     </div>`;
   }
   return `<div class="ph">

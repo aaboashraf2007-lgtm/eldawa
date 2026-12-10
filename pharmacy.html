@@ -293,7 +293,7 @@ var SAVE_KEY = 'eldawa_pharmacist_v1';
 /* ===== حالة الصفحة =====
    الصفحة دي مالهاش كود سري ولا اختيار صيدلية حر: الصيدلي بيدخل بحسابه،
    والصفحة بتفتح على صيدليته هو بس. القواعد على السيرفر هي اللي بتمنع أي حد تاني. */
-var S = { ph:null, q:'', phq:'', area:'', med:null, qty:10, reports:[], mine:[],
+var S = { ph:null, q:'', phq:'', area:'', med:null, qty:10, reports:[], mine:[], res:[],
           busy:false, err:'', step:'loading', taken:{}, email:'', pass:'' };
 
 /* ---------- الخطوات ---------- */
@@ -436,6 +436,19 @@ function viewMain(){
   </div>
 
   <div class="card">
+    <h2>طلبات الحجز</h2>
+    <p class="sub">مريض حجز الدوا من صفحة الدوا على الموقع. كلّم الرقم وأكّدله.</p>
+    <div class="list">
+      ${S.res.length?S.res.map(function(r){
+        return `<div class="item">
+          <div class="tx"><b>${esc(r.medName||r.medId||'')}</b><small>${esc(r.name||'من غير اسم')}${r.phone?' • '+esc(r.phone):''} • ${clock(r.ts)} • ${ago(r.ts)}</small></div>
+          ${r.phone?`<a class="btn sm primary" href="tel:${esc(r.phone)}">اتصال</a>`:'<span class="chip gray">من غير رقم</span>'}
+        </div>`;
+      }).join(''):'<div class="note">مفيش طلبات حجز لحد الآن. لو مريض حجز من صفحة الدوا، الطلب بيظهر هنا على طول.</div>'}
+    </div>
+  </div>
+
+  <div class="card">
     <h2>آخر اللي سجّلته</h2>
     <div class="list">
       ${S.mine.length?S.mine.slice(0,12).map(function(r){
@@ -489,6 +502,7 @@ function openMain(){
     render();
   });
   unsubs.push(B.watchStockForPharmacy(phId, function(list){ S.mine=list||[]; render(); }));
+  if(B.watchReservationsForPharmacy) unsubs.push(B.watchReservationsForPharmacy(phId, function(list){ S.res=list||[]; render(); }));
 }
 function record(s, qty){
   if(!S.med || S.busy || !S.ph) return;
