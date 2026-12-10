@@ -431,6 +431,7 @@ body{font-size:var(--fs-body);line-height:1.5}
 @media(min-width:600px){.minigrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:900px){.minigrid.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
 .minicard.noimg .mcic{height:84px}
+.minigrid .minicard.noimg{padding:14px 8px;justify-content:center}
 .shortgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 @media(min-width:700px){.shortgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
 .shortcard{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #e5e5ea;border-radius:16px;padding:14px;text-align:start;font:inherit;color:#0f1b3d;cursor:pointer}
@@ -444,7 +445,11 @@ body{font-size:var(--fs-body);line-height:1.5}
 .medgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 @media(min-width:700px){.medgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
 @media(min-width:1000px){.medgrid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:855px;margin-left:auto;margin-right:auto}}
-.medgrid .med{flex-direction:column;align-items:stretch;gap:6px;padding:8px;border:1px solid #e5e5ea;border-radius:12px;background:#fff;text-align:center}
+.medgrid .med{flex-direction:column;align-items:stretch;gap:6px;padding:8px;border:1px solid #e5e5ea;border-radius:12px;background:#fff;text-align:center;min-height:238px}
+.medgrid .med.noimg{justify-content:flex-start;padding-top:14px}
+.medgrid .med .tx{display:flex;flex-direction:column;flex:1}
+.medgrid .med .pline{margin-top:auto}
+.medgrid .med .tx b,.minicard b,.shortcard b,.medgrid .med .tx small{unicode-bidi:plaintext}
 .medgrid .med .ic{width:100%;height:140px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:#f4f4f6;margin:0 auto}
 .medgrid .med .ic img{width:100%;height:100%;object-fit:contain}
 .medgrid .med .tx{gap:4px;text-align:center}
@@ -1320,8 +1325,8 @@ function medRow(db,m){
   var altTxt = ch ? (diff>0 ? t('أوفر (نفس المادة): ','Cheaper, same substance: ')+esc(medName(ch.m))+' '+egp(ch.m.price)+' '+cur()
                           : t('بديل (نفس المادة): ','Alt, same substance: ')+esc(medName(ch.m))+' '+egp(ch.m.price)+' '+cur()) : '';
   var pic=PHOTOS[m.id];
-  return `<div class="med" data-med="${m.id}" role="button" tabindex="0">
-    ${pic?'<span class="ic hasph"><img src="'+pic+'" alt="" loading="lazy"></span>':'<span class="ic noph">'+icon('pill')+'</span>'}
+  return `<div class="med${pic?'':' noimg'}" data-med="${m.id}" role="button" tabindex="0">
+    ${pic?'<span class="ic hasph"><img src="'+pic+'" alt="" loading="lazy"></span>':''}
     <span class="tx">
       <b>${esc(medName(m))}</b>
       <small>${medCardMeta(m)}</small>
@@ -1713,7 +1718,7 @@ function viewSearch(db){
     <div class="section-label"><span>${t('أُضيفت حديثاً','Recently added')}</span><span class="sl-sample">${t('بيانات تجريبية','sample data')}</span></div>
     <div class="minigrid">${(function(){var a=MEDS.map(function(m){return {m:m,d:sampleDaysAgo(m.id+'a',14)};}).sort(function(x,y){return x.d-y.d;});var w=a.filter(function(x){return PHOTOS[x.m.id]}),r=w.concat(a.filter(function(x){return !PHOTOS[x.m.id]})),o=[],nm={};r.forEach(function(x){var k=norm(medName(x.m));if(o.length<10&&!nm[k]){nm[k]=1;o.push(x);}});return o;})().map(function(x){
       var pic=PHOTOS[x.m.id];
-      return `<button class="minicard" data-openmed="${x.m.id}"><span class="mcic">${pic?'<img src="'+pic+'" alt="" loading="lazy">':icon('pill')}</span><b>${esc(medName(x.m))}</b><small>${egp(x.m.price)} ${cur()}</small></button>`;
+      return `<button class="minicard${pic?'':' noimg'}" data-openmed="${x.m.id}">${pic?'<span class="mcic"><img src="'+pic+'" alt="" loading="lazy"></span>':''}<b>${esc(medName(x.m))}</b><small>${egp(x.m.price)} ${cur()}</small></button>`;
     }).join('')}</div>
     <div class="section-label">${t('ليه صيدليات البحيرة؟','Why Beheira Pharmacies?')}</div>
     <div class="valuegrid">
@@ -1771,6 +1776,24 @@ function viewTools(db){
   ${foot()}</div>`;
 }
 
+/* ---------- تنظيف أسماء الأدوية المكسورة (ترجمة حرفية للأسماء اللاتينية) ---------- */
+var NAME_FIX={fixed:0,dropped:0};
+(function(){
+  var out=[];
+  MEDS.forEach(function(m){
+    var b=String(m.b||'').trim(), en=String(m.en||'').trim();
+    var L=(b.match(/[\u0600-\u06FF]/g)||[]).length;
+    var junk = !b
+      || /^[0-9\u0660-\u0669\s.\-]+$/.test(b)
+      || (/[0-9\u0660-\u0669]/.test(b) && L<=5 && !/[0-9]\.[0-9]/.test(b) && b.indexOf('%')<0)
+      || /^[\u0625\u0623\u0627]\s*-/.test(b);
+    if(junk){
+      if(/[A-Za-z]/.test(en)){ m.b=en; NAME_FIX.fixed++; out.push(m); }
+      else { NAME_FIX.dropped++; }
+    } else out.push(m);
+  });
+  MEDS=out;
+})();
 /* ---------- معايير منظمة الصحة العالمية لنمو الطفل (WHO Child Growth Standards, 2006) ----------
    LMS شهرياً من 0 لـ 60 شهر، مأخوذة من جداول who.int الرسمية:
    weight-for-age 0-5y zscores، و length/height-for-age 0-2y و 2-5y zscores (أولاد وبنات).
