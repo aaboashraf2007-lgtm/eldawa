@@ -504,6 +504,7 @@ body{font-size:var(--fs-body);line-height:1.5}
 .shmed{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfbfd;text-align:start}
 .shrx{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#2f6f4f}
 .shrx.on{color:#7a3d8f}
+.shrx.unk{color:#8a6d1f}
 .shdose{font-size:13px;line-height:1.6;margin-top:6px;color:#222}
 .shdose b{font-weight:700}
 .shwarn{font-size:12.5px;line-height:1.6;margin-top:6px;color:#8a4b12;display:flex;gap:6px;align-items:flex-start}
@@ -1807,8 +1808,8 @@ function viewSearch(db){
       }).join('');
     })()}</div>
     <div class="note">${t('البلاغات دي متسجلة على الجهاز ده من اللي بيدوسوا «مش لاقيه». لما التطبيق يتوصل بقاعدة بيانات، نفس البلاغات بتتجمع من كل المستخدمين.','These reports are the ones recorded on this device by people tapping «not found». Once the app is connected to a database, the same reports are collected from every user.')}</div>
-    <div class="section-label"><span>${t('أُضيفت حديثاً','Recently added')}</span><span class="sl-sample">${t('بيانات تجريبية','sample data')}</span></div>
-    <div class="minigrid">${(function(){var a=MEDS_P.map(function(m){return {m:m,d:sampleDaysAgo(m.id+'a',14)};}).sort(function(x,y){return x.d-y.d;});var w=a,o=[],nm={};w.forEach(function(x){var k=norm(medName(x.m));if(o.length<10&&!nm[k]){nm[k]=1;o.push(x);}});return o;})().map(function(x){
+    <div class="section-label"><span>${t('آخر تحديث للبيانات','Recently updated')}</span></div>
+    <div class="minigrid">${(function(){var D=function(s){var p=String(s||'').split('/');return p.length===3?((+p[2])*10000+(+p[1])*100+(+p[0])):0;};var a=MEDS_P.map(function(m){return {m:m,d:D(m.chk)?-D(m.chk):1e9};}).sort(function(x,y){return x.d-y.d;});var w=a,o=[],nm={};w.forEach(function(x){var k=norm(medName(x.m));if(o.length<10&&!nm[k]){nm[k]=1;o.push(x);}});return o;})().map(function(x){
       var pic=PHOTOS[x.m.id];
       return `<button class="minicard${pic?'':' noimg'}" data-openmed="${x.m.id}">${pic?'<span class="mcic"><img src="'+pic+'" alt="" loading="lazy" decoding="async" onerror="photoFail(this)"></span>':''}<b>${esc(medName(x.m))}</b><small>${egp(x.m.price)} ${cur()}</small></button>`;
     }).join('')}</div>
@@ -2164,14 +2165,14 @@ function medDataTable(m){
     [t('المادة العلمية','Active substance'), medSub(m)],
     [t('الشكل والعبوة','Form and pack'), [m.form, m.str, m.pack].filter(Boolean).join(' · ') || '—'],
     [t('التصنيف','Class'), clsName(m.cls)],
-    [t('شروط الصرف','Dispensing'), m.rx===true ? t('روشتة','Prescription only') : (m.rx===false ? t('بدون روشتة','Over the counter') : t('مش متسجل — اسأل الصيدلي','not recorded — ask the pharmacist'))],
+    [t('شروط الصرف','Dispensing'), m.rx===true ? t('روشتة','Prescription only') : (m.rx===false ? t('بدون روشتة','Over the counter') : t('مش في قائمة الأدوية غير الوصفية (يونيو ٢٠٢٦) — اسأل الصيدلي','not on the EDA non-prescription list (June 2026) — ask the pharmacist'))],
     [t('الباركود (GTIN)','Barcode (GTIN)'), (window.GTIN&&GTIN[m.id]) || t('مش متسجل عندنا','not recorded here')],
     [t('الشركة المصنّعة','Manufacturer'), (m.mfr||t('مش متسجل عندنا','not recorded'))]
   ];
   return `<div class="tablewrap"><table class="ptable"><tbody>${rows.map(function(r){
     return `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`;
   }).join('')}</tbody></table></div>
-  <div class="note">${t('اللي مش موجود في الكتالوج بنكتب مكانه «مش متسجل عندنا»، ومبنحطش بيانات تخمين.','Anything not in the catalogue reads "not recorded"; nothing is filled with a guess.')}</div>`;
+  <div class="note">${t('اللي مش موجود في الكتالوج بنكتب مكانه «مش متسجل عندنا»، ومبنحطش بيانات تخمين.','Anything not in the catalogue reads "not recorded"; nothing is filled with a guess.')} ${t('قوائم الأدوية غير الوصفية من هيئة الدواء المصرية:','Egyptian Drug Authority non-prescription lists:')} <a href="https://edaegypt.gov.eg/media/3sahxlf0/%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9-%D8%BA%D9%8A%D8%B1-%D8%A7%D9%84%D9%88%D8%B5%D9%81%D9%8A%D8%A9-%D9%8A%D9%88%D9%86%D9%8A%D9%88-2026_.pdf" target="_blank" rel="noopener">${t('يونيو ٢٠٢٦','June 2026')}</a></div>`;
 }
 function medFaq(m, cheapestSame){
   var qs = [
@@ -2180,7 +2181,7 @@ function medFaq(m, cheapestSame){
     [t('في بديل أرخص؟','Is there a cheaper alternative?'), cheapestSame
       ? t('أيوه: ','Yes: ')+medName(cheapestSame.m)+' '+t('بـ','at')+' '+egp(cheapestSame.m.price)+' '+cur()+t(' بنفس المادة العلمية.',' with the same active substance.')
       : t('مفيش بديل مسجّل عندنا بنفس المادة العلمية.','We have no recorded alternative with the same active substance.')],
-    [t('ينفع من غير روشتة؟','Can I take it without a prescription?'), m.rx===true ? t('لأ، الصنف ده بيتصرف بروشتة.','No, this item is prescription-only.') : (m.rx===false ? t('الكتالوج بيقول إنه بيتصرف من غير روشتة، وبرضه اسأل الصيدلي.','The catalogue lists it as over the counter, but still ask the pharmacist.') : t('مش متسجل عندنا إن كان محتاج روشتة — اسأل الصيدلي.','We do not have on record whether it needs a prescription — ask the pharmacist.'))]
+    [t('ينفع من غير روشتة؟','Can I take it without a prescription?'), m.rx===true ? t('لأ، الصنف ده بيتصرف بروشتة.','No, this item is prescription-only.') : (m.rx===false ? t('الكتالوج بيقول إنه بيتصرف من غير روشتة، وبرضه اسأل الصيدلي.','The catalogue lists it as over the counter, but still ask the pharmacist.') : t('مش في قائمة الأدوية غير الوصفية لهيئة الدواء (يونيو ٢٠٢٦) — اسأل الصيدلي.','Not on the Egyptian Drug Authority non-prescription list (June 2026) — ask the pharmacist.'))]
   ];
   return `<div class="card">
     <h2>${icon('info')} ${t('أسئلة شائعة','Common questions')}</h2>
@@ -2303,7 +2304,7 @@ function viewPriceList(db){
   var ps=MEDS.map(function(m){ return m.price; });
   var mn=Math.min.apply(null,ps), mx=Math.max.apply(null,ps);
   var rows=MEDS.slice(0,40).map(function(m){
-    return `<tr><td>${esc(medName(m))}<br><span class="sub">${esc(medSub(m))}</span></td><td class="num">${egp(m.price)}</td><td class="num">${sampleDate(m.id)}</td></tr>`;
+    return `<tr><td>${esc(medName(m))}<br><span class="sub">${esc(medSub(m))}</span></td><td class="num">${egp(m.price)}</td><td class="num">${esc(m.chk||'—')}</td></tr>`;
   }).join('');
   return pageWrap(db, t('سجل الأسعار','Price list'),
     `<div class="card">
@@ -2316,39 +2317,47 @@ function viewPriceList(db){
         <div><span>${t('تاريخ القائمة','List date')}</span><b>${t('يونيو ٢٠٢٦','June 2026')}</b></div>
       </div>
     </div>
-    <div class="section-label"><span>${t('آخر ٤٠ صنف في السجل','Last 40 items in the log')}</span><span class="sl-sample">${t('تواريخ تجريبية','sample dates')}</span></div>
+    <div class="section-label"><span>${t('أول ٤٠ صنف في الكتالوج','First 40 items in the catalogue')}</span></div>
     <div class="tablewrap">
       <table class="ptable">
         <thead><tr><th>${t('الصنف','Item')}</th><th>${t('السعر','Price')}</th><th>${t('تاريخ الرصد','Recorded')}</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <div class="note">${t('التواريخ دي تجريبية لعرض شكل السجل. القائمة نفسها من يونيو ٢٠٢٦، ومفيش عندنا رصد تاريخي حقيقي لكل صنف.','These dates are sample data to show the log shape. The list itself is the June 2026 snapshot and we hold no real per-item history.')}</div>
+    <div class="note">${t('عمود التاريخ ده آخر تحديث مسجّل لبيانات الصنف نفسه، مش تاريخ سعر. السجل الكامل لتغيّرات الأسعار في صفحة «تغيّرات الأسعار».','The date column is the last recorded update of that item\'s data, not a price date. The full record of price changes is on the price-changes page.')}</div>
     <button class="btn primary" style="width:100%;margin-top:10px" data-go="search">${icon('search')} ${t('اتصفح الأصناف بأسعارها','Browse the items with prices')}</button>`);
 }
 function viewPriceGaps(db){
-  var best={};
-  MEDS.forEach(function(m){ var k=m.sa||m.sub||''; if(!k) return; if(!best[k]||m.price<best[k].price) best[k]=m; });
-  var gaps=[];
-  MEDS.forEach(function(m){
-    var k=m.sa||m.sub||''; if(!k) return;
-    var b=best[k]; if(!b||b.id===m.id) return;
-    var d=m.price-b.price; if(d>0) gaps.push({m:m,b:b,d:d});
-  });
-  gaps.sort(function(a,b){ return b.d-a.d; });
-  var rows=gaps.slice(0,20).map(function(g){
-    return `<button class="med" data-openmed="${g.m.id}" style="width:100%;text-align:start;border:0">
-      <div class="tx"><b>${esc(medName(g.m))}</b><small>${egp(g.m.price)} ${t('مقابل','vs')} ${egp(g.b.price)} — ${esc(medName(g.b))}</small></div>
-      <div class="pline"><span class="price">+${egp(g.d)}</span></div>
-    </button>`;
-  }).join('');
   var chips = [['30',t('آخر ٣٠ يوم','Last 30 days')],['90',t('آخر ٣ شهور','Last 3 months')],['365',t('آخر سنة','Last year')],['all',t('السجل الكامل','Full log')]].map(function(x){
     return `<button class="chipbtn ${pricePeriod===x[0]?'on':''}" data-period="${x[0]}">${x[1]}</button>`;
   }).join('');
+  if(!PH.length){
+    return pageWrap(db, t('تغيّرات الأسعار','Price differences'),
+      `<div class="chips" style="margin:0 0 6px">${chips}</div>
+       <div class="card" style="padding:10px">${t('بنحمّل سجل الأسعار…','Loading the price log…')}</div>`);
+  }
+  var days = pricePeriod==='all' ? 1e6 : (pricePeriod==='365' ? 365 : (pricePeriod==='90' ? 90 : 30));
+  var newest = PH[0].t;
+  var rows = PH.filter(function(x){ return (newest-x.t)/86400000 <= days; });
+  var ups = rows.filter(function(x){ return x.up; }).length;
+  var body = rows.slice(0,60).map(function(x){
+    var m = medById(x.id);
+    var nm = m ? medName(m) : x.id;
+    return `<button class="med" data-openmed="${esc(x.id)}" style="width:100%;text-align:start;border:0">
+      <div class="tx"><b>${esc(nm)}</b><small>${esc(x.d)} · ${egp(x.o)} → ${egp(x.n)} ${cur()}</small></div>
+      <div class="pline"><span class="price">${x.up?'▲':'▼'} ${Math.abs(x.pct||0).toFixed(1)}%</span></div>
+    </button>`;
+  }).join('');
   return pageWrap(db, t('تغيّرات الأسعار','Price differences'),
-    `<div class="chips" style="margin:0 0 6px">${chips}<span class="sl-sample">${t('سجل تجريبي','sample history')}</span></div>
-     <div class="card" style="padding:6px">${rows}</div>
-     <div class="note">${t('الصفوف دي فروق سعر بين صنفين بنفس المادة العلمية في نفس اللقطة، مش تغيّر سعر صنف مع الوقت. شرايط المدة فوق بتغيّر الشكل للعرض بس — مفيش عندنا سجل أسعار حقيقي بالتواريخ.','These rows are price differences between two items with the same active substance in the same snapshot, not a change in one item over time. The period chips above only change the shape of the view; we hold no real dated price history.')}</div>`);
+    `<div class="chips" style="margin:0 0 6px">${chips}</div>
+     <div class="kv">
+       <div><span>${t('تغيّرات في الفترة','Changes in range')}</span><b>${rows.length}</b></div>
+       <div><span>${t('زيادة','Increases')}</span><b>${ups}</b></div>
+       <div><span>${t('انخفاض','Decreases')}</span><b>${rows.length-ups}</b></div>
+       <div><span>${t('آخر تغيير مسجّل','Newest change')}</span><b>${esc(PHNEW)}</b></div>
+     </div>
+     <div class="card" style="padding:6px">${body || `<div class="note">${t('مفيش تغييرات مسجلة في الفترة دي.','No recorded changes in this range.')}</div>`}</div>
+     <div class="note">${t('السجل ده تغيّرات سعر مسجّلة بالتاريخ لكل صنف، مصدرها إيجيبت دواء. معظم التغييرات (٥٬٤٨٨ من ٦٬٣١٠) حصلت في سبتمبر ٢٠٢٦، وآخر ٣٠ يوم فيه ٩ تغييرات بس.','This is a dated record of price changes per item, sourced from egyptdwa. Most of the changes (5,488 of 6,310) happened in September 2026 and only 9 fall in the last 30 days.')} <a href="https://egyptdwa.com/price-log" target="_blank" rel="noopener">${t('السجل الأصلي','Source log')}</a></div>`);
 }
 function companyMap(){
   var map={};
@@ -3155,9 +3164,9 @@ function doseFor(m){
 }
 function rxInfo(m){
   var info=doseFor(m);
-  var rxline = m.rx===true ? t('ب روشتة','Prescription only') : (m.rx===false ? t('بدون روشتة','No prescription needed') : t('الروشتة: مش متسجل — اسأل الصيدلي','Prescription: not recorded — ask the pharmacist'));
+  var rxline = m.rx===true ? t('ب روشتة','Prescription only') : (m.rx===false ? t('بدون روشتة','No prescription needed') : t('مش في قائمة الأدوية غير الوصفية (يونيو ٢٠٢٦) — اسأل الصيدلي','Not on the EDA non-prescription list (June 2026) — ask the pharmacist'));
   return `<div class="shmed">
-      <div class="shrx${m.rx?' on':''}">${icon('rx')} ${esc(rxline)}</div>
+      <div class="shrx${m.rx?' on':(m.rx===false?'':' unk')}">${icon('rx')} ${esc(rxline)}</div>
       ${info?`<div class="shdose"><b>${info.leaf?t('الجرعة (من نشرة الدوا)','Dose (from the product leaflet)'):t('جرعة المادة الفعالة (للكبار)','Adult dose of the active substance')}</b> ${esc(t(info.ar,info.en))}</div>`:''}
       ${info&&info.w?`<div class="shwarn">${icon('alert')} ${esc(t(info.w.ar,info.w.en))}</div>`:''}
       <div class="shdisc">${t('استشر الصيدلي قبل الاستخدام.','Ask the pharmacist before use.')}</div>
@@ -3217,7 +3226,7 @@ function micSupport(){
 
 /* ---------- حركة اسم الدوا في خانة البحث: بتتكتب وبتتمسح وبتلف، زي الموقع المرجعي ---------- */
 var typeTok=0, typeTimer=null;
-var sortBy='price', letterF='', catF='', pricePeriod='30';
+var sortBy='price', letterF='', catF='', pricePeriod='30', PH=[], PHSRC='', PHNEW='';
 function typePhrases(){
   return isEn() ? ['Type the medicine name…','Type the active substance…','Or scan the barcode']
                 : ['اكتب اسم الدوا…','اكتب المادة العلمية…','أو امسح الباركود'];
@@ -3471,7 +3480,8 @@ function mfrClean(x){
     for(var i=0;i<rows.length;i++){
       var a=rows[i], o={};
       for(var k=0;k<keys.length;k++) o[keys[k]]=a[k];
-      meds[i]={id:o.id,b:o.ar,en:o.en||'',sa:o.ing||'',sub:o.ing||'',cls:o.cls||'other',
+      var ig=(o.ing&&/^\s*coming soon/i.test(String(o.ing)))?'':(o.ing||'');
+      meds[i]={id:o.id,b:o.ar,en:o.en||'',sa:ig,sub:ig,cls:o.cls||'other',
                form:o.form||'',str:o.str||'',pack:'',price:o.price,chk:o.chk||'',u:o.u||'',mfr:mfrClean(o.mfr)};
       if(o.ph) PHOTOS[o.id]=o.ph;
       else if(o.img) PHOTOS[o.id]='photos/'+String(o.img).replace(/\.[A-Za-z0-9]+$/,'')+'.webp';
@@ -3479,6 +3489,18 @@ function mfrClean(x){
     }
     if(d.cls) for(var ck in d.cls){ if(!CLS[ck]) CLS[ck]=d.cls[ck]; if(!CLS_EN[ck]) CLS_EN[ck]=ck; }
     MEDS=meds; MEDS_P=MEDS; indexMeds(MEDS); st.loading=false; st.date=best;
+    fetch('data/rx.json').then(function(r){ return r.ok?r.json():null; }).then(function(x){
+      if(!x||!x.otc) return; var s={}, i3, n=0;
+      for(i3=0;i3<x.otc.length;i3++) s[x.otc[i3]]=1;
+      for(i3=0;i3<MEDS.length;i3++){ if(s[MEDS[i3].id]){ MEDS[i3].rx=false; n++; } }
+      if(n) render();
+    }).catch(function(){});
+    fetch('data/price-history.json').then(function(r){ return r.ok?r.json():null; }).then(function(x){
+      if(!x||!x.rows) return; PH=x.rows.map(function(a){
+        var p=String(a[1]||'').split('/');
+        return {id:a[0], t:Date.UTC(+p[2],(+p[1])-1,+p[0]), d:a[1], o:a[2], n:a[3], pct:a[4], up:a[5]==='u'};
+      }); PHSRC=x.source_url||''; PHNEW=x.rows.length?x.rows[0][1]:'';
+    }).catch(function(){});
     /* الباركود: بنربط كود eg-drugs بالصنف بتاعنا مرة واحدة عند التحميل، بالاسم بعد التطبيع */
     try{
       fetch('data/barcodes.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(bd){
