@@ -664,7 +664,21 @@ body{background:var(--bg);color:var(--ink)}
 .toolform label{display:block;font-size:12px;color:#5d6779;font-weight:700}
 .toolform input,.toolform select{width:100%;font:inherit;padding:9px 10px;border:1px solid #dbe7f7;border-radius:10px;margin-top:3px;background:#fff}
 .toolform .btn{grid-column:1 / -1}
-.toolout{font-size:17px;font-weight:800;color:#0052b5;margin-top:6px}
+.toolout{margin-top:12px;padding:14px 16px;border-radius:14px;background:#f2f7ff;border:1px solid #dbe7f7;
+  min-height:56px;display:flex;flex-direction:column;gap:2px;justify-content:center}
+.toolout b{font-size:26px;line-height:1.25;color:#0052b5;font-weight:800;display:block}
+.toolout span{font-size:14px;font-weight:600;color:#3d4a5c;display:block}
+.toolout em{font-style:normal;font-size:13.5px;font-weight:600;color:#8a93a3}
+.toolbackrow{margin-top:10px}
+.toolcard-solo{margin-top:16px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.toolcard-solo .toolblock{border-top:0;padding-top:0;margin-top:0}
+.toolcard-solo .toolblock h2{display:none}
+.thero-sm{padding:32px 24px;border-radius:20px;margin-top:12px}
+.thero-sm .thero-ico{width:48px;height:48px;border-radius:14px;margin-bottom:12px}
+.thero-sm .thero-ico .i{width:24px;height:24px}
+.thero-sm h1{font-size:26px;margin-bottom:6px}
+.thero-sm p{font-size:14px;max-width:520px}
+@media(max-width:600px){.thero-sm{padding:24px 18px}.thero-sm h1{font-size:22px}.toolout b{font-size:23px}}
 .coav{width:40px;height:40px;border-radius:50%;background:#e8f2ff;color:#0052b5;display:grid;place-items:center;margin:0 auto 6px}
 .coav svg{width:20px;height:20px}
 .ptable .sub{font-size:11px;color:#5d6779}
@@ -752,6 +766,7 @@ var mem=null;
 var LIVE={on:false, real:false, med:null, map:{}, loaded:{}, at:0, off:null};
 var LB=window.EldawaBackend;
 var RENDER_KEEP=false, RENDER_Y=0;
+var toolOpen=null;
 function rerenderLive(){ RENDER_KEEP=true; RENDER_Y=(window.scrollY||0); render(); }
 function liveWatch(medId){
   if(!LB || !LIVE.on || !medId || LIVE.med===medId) return;
@@ -1687,16 +1702,16 @@ function viewSearch(db){
     </div>
     ${addPhOpen?addPhFormHTML():''}
     <div class="section-label"><span>${t('أدوات صحية مجانية','Free health tools')}</span><a class="sl-link" data-go="tools" href="#">${t('كل الأدوات','All tools')}</a></div>
-    <div class="toolsgrid">
-      <button class="tcard" data-go="tools" href="#" style="--c:#ff2d55;--c2:#ff8ca1"><span class="tci">${icon('heart')}</span><span class="tct"><b>${t('حاسبة الحمل','Pregnancy calculator')}</b><small>${t('موعد الولادة وأسابيع الحمل','due date and weeks')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
-      <button class="tcard" data-go="tools" href="#" style="--c:#af52de;--c2:#d3a0ed"><span class="tci">${icon('calendar')}</span><span class="tct"><b>${t('حاسبة التبويض','Ovulation calculator')}</b><small>${t('يوم التبويض وأيام الخصوبة','ovulation and fertile days')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
-      <button class="tcard" data-go="tools" href="#" style="--c:#ff3b30;--c2:#ff938d"><span class="tci">${icon('moon')}</span><span class="tct"><b>${t('حاسبة الدورة','Period calculator')}</b><small>${t('موعد دورتك الجاية','your next cycles')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
-      <button class="tcard" data-go="tools" href="#" style="--c:#ff9500;--c2:#ffc573"><span class="tci">${icon('flame')}</span><span class="tct"><b>${t('حاسبة السعرات','Calorie calculator')}</b><small>${t('للتخسيس والتثبيت والزيادة','to lose, hold or gain')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
-      <button class="tcard" data-go="tools" href="#" style="--c:#34c759;--c2:#8fe0a4"><span class="tci">${icon('scale')}</span><span class="tct"><b>${t('كتلة الجسم BMI','BMI')}</b><small>${t('هل وزنك طبيعي لطولك؟','is your weight in range?')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
+        <div class="toolsgrid">
+      <button class="tcard" data-toolopen="preg" style="--c:#ff2d55;--c2:#ff8ca1"><span class="tci">${icon('heart')}</span><span class="tct"><b>${t('حاسبة الحمل','Pregnancy calculator')}</b><small>${t('موعد الولادة وأسابيع الحمل','due date and weeks')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
+      <button class="tcard" data-toolopen="ovu" style="--c:#af52de;--c2:#d3a0ed"><span class="tci">${icon('calendar')}</span><span class="tct"><b>${t('حاسبة التبويض','Ovulation calculator')}</b><small>${t('يوم التبويض وأيام الخصوبة','ovulation and fertile days')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
+      <button class="tcard" data-toolopen="period" style="--c:#ff3b30;--c2:#ff938d"><span class="tci">${icon('moon')}</span><span class="tct"><b>${t('حاسبة الدورة','Period calculator')}</b><small>${t('موعد دورتك الجاية','your next cycles')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
+      <button class="tcard" data-toolopen="cal" style="--c:#ff9500;--c2:#ffc573"><span class="tci">${icon('flame')}</span><span class="tct"><b>${t('حاسبة السعرات','Calorie calculator')}</b><small>${t('للتخسيس والتثبيت والزيادة','to lose, hold or gain')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
+      <button class="tcard" data-toolopen="bmi" style="--c:#34c759;--c2:#8fe0a4"><span class="tci">${icon('scale')}</span><span class="tct"><b>${t('كتلة الجسم BMI','BMI')}</b><small>${t('هل وزنك طبيعي لطولك؟','is your weight in range?')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
       <button class="tcard" data-info="growth" style="--c:#007aff;--c2:#73b6ff"><span class="tci">${icon('baby')}</span><span class="tct"><b>${t('حاسبة نمو الطفل','Child growth')}</b><small>${t('قيد الإعداد','under preparation')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
-      <button class="tcard" data-go="tools" href="#" style="--c:#8e8e93;--c2:#c7c7cc"><span class="tci">${icon('pill')}</span><span class="tct"><b>${t('سعر القرص','Price per tablet')}</b><small>${t('سعر العلبة ÷ عدد الأقراص','pack price ÷ tablets')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
-      <button class="tcard" data-go="tools" href="#" style="--c:#32ade6;--c2:#86cff2"><span class="tci">${icon('chart')}</span><span class="tct"><b>${t('فرق السعر %','Price difference %')}</b><small>${t('الفرق بين سعرين','between two prices')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
-      <a class="tcard twide" data-go="tools" href="#"><span class="tci">${icon('cake')}</span><span class="tct"><b>${t('حاسبة العمر','Age calculator')}</b><small>${t('بالهجري والميلادي','Hijri and Gregorian')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <button class="tcard" data-toolopen="unit" style="--c:#8e8e93;--c2:#c7c7cc"><span class="tci">${icon('pill')}</span><span class="tct"><b>${t('سعر القرص','Price per tablet')}</b><small>${t('سعر العلبة ÷ عدد الأقراص','pack price ÷ tablets')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
+      <button class="tcard" data-toolopen="diff" style="--c:#32ade6;--c2:#86cff2"><span class="tci">${icon('chart')}</span><span class="tct"><b>${t('فرق السعر %','Price difference %')}</b><small>${t('الفرق بين سعرين','between two prices')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
+      <button class="tcard twide" data-toolopen="age"><span class="tci">${icon('cake')}</span><span class="tct"><b>${t('حاسبة العمر','Age calculator')}</b><small>${t('بالهجري والميلادي','Hijri and Gregorian')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
     </div>
     <div class="section-label"><span>${t('أُضيفت حديثاً','Recently added')}</span><span class="sl-sample">${t('بيانات تجريبية','sample data')}</span></div>
     <div class="list mini">${addedRecently(4).map(function(x){
@@ -1774,86 +1789,98 @@ function viewTools(db){
       <h1>${t('الأدوات الصحية','Health tools')}</h1>
       <p>${t('حاسبات دوائية وصحية بالعربي، من غير تسجيل، وكل واحدة بتوريك المعادلة اللي حسبت بيها.','Pharmacy and health calculators in Arabic, no sign-up, and each one shows the formula it used.')}</p>
     </section>
-    <a class="tcard twide" href="#t-age"><span class="tci">${icon('cake')}</span><span class="tct"><b>${t('حاسبة العمر','Age calculator')}</b><small>${t('بالهجري والميلادي','Hijri and Gregorian')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+    <a class="tcard twide" data-toolopen="age" href="#"><span class="tci">${icon('cake')}</span><span class="tct"><b>${t('حاسبة العمر','Age calculator')}</b><small>${t('بالهجري والميلادي','Hijri and Gregorian')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
     <div class="tgrid">
-      <a class="tcard" href="#t-preg"><span class="tci">${icon('heart')}</span><span class="tct"><b>${t('حاسبة الحمل','Pregnancy calculator')}</b><small>${t('موعد الولادة وأسابيع الحمل','due date and weeks')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <a class="tcard" href="#t-ovu"><span class="tci">${icon('calendar')}</span><span class="tct"><b>${t('حاسبة التبويض','Ovulation calculator')}</b><small>${t('يوم التبويض وأيام الخصوبة','ovulation and fertile days')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <a class="tcard" href="#t-period"><span class="tci">${icon('moon')}</span><span class="tct"><b>${t('حاسبة الدورة','Period calculator')}</b><small>${t('موعد دورتك الجاية','your next cycles')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <a class="tcard" href="#t-cal"><span class="tci">${icon('flame')}</span><span class="tct"><b>${t('حاسبة السعرات','Calorie calculator')}</b><small>${t('للتخسيس والتثبيت والزيادة','to lose, hold or gain')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <a class="tcard" href="#t-bmi"><span class="tci">${icon('scale')}</span><span class="tct"><b>${t('كتلة الجسم BMI','BMI')}</b><small>${t('هل وزنك طبيعي لطولك؟','is your weight in range?')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="preg" href="#"><span class="tci">${icon('heart')}</span><span class="tct"><b>${t('حاسبة الحمل','Pregnancy calculator')}</b><small>${t('موعد الولادة وأسابيع الحمل','due date and weeks')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="ovu" href="#"><span class="tci">${icon('calendar')}</span><span class="tct"><b>${t('حاسبة التبويض','Ovulation calculator')}</b><small>${t('يوم التبويض وأيام الخصوبة','ovulation and fertile days')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="period" href="#"><span class="tci">${icon('moon')}</span><span class="tct"><b>${t('حاسبة الدورة','Period calculator')}</b><small>${t('موعد دورتك الجاية','your next cycles')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="cal" href="#"><span class="tci">${icon('flame')}</span><span class="tct"><b>${t('حاسبة السعرات','Calorie calculator')}</b><small>${t('للتخسيس والتثبيت والزيادة','to lose, hold or gain')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="bmi" href="#"><span class="tci">${icon('scale')}</span><span class="tct"><b>${t('كتلة الجسم BMI','BMI')}</b><small>${t('هل وزنك طبيعي لطولك؟','is your weight in range?')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
       <button class="tcard" data-info="growth"><span class="tci">${icon('baby')}</span><span class="tct"><b>${t('حاسبة نمو الطفل','Child growth')}</b><small>${t('قيد الإعداد','under preparation')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
-      <a class="tcard" href="#t-unit"><span class="tci">${icon('pill')}</span><span class="tct"><b>${t('سعر القرص','Price per tablet')}</b><small>${t('سعر العلبة ÷ عدد الأقراص','pack price ÷ tablets')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <a class="tcard" href="#t-diff"><span class="tci">${icon('chart')}</span><span class="tct"><b>${t('فرق السعر %','Price difference %')}</b><small>${t('الفرق بين سعرين','between two prices')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-    </div>
+      <a class="tcard" data-toolopen="unit" href="#"><span class="tci">${icon('pill')}</span><span class="tct"><b>${t('سعر القرص','Price per tablet')}</b><small>${t('سعر العلبة ÷ عدد الأقراص','pack price ÷ tablets')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+      <a class="tcard" data-toolopen="diff" href="#"><span class="tci">${icon('chart')}</span><span class="tct"><b>${t('فرق السعر %','Price difference %')}</b><small>${t('الفرق بين سعرين','between two prices')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
+        </div>
   </div>
-  <div class="section-label"><span>${t('الحاسبات','The calculators')}</span></div>
-    <div class="card toolsbox">
-<div class="toolblock" id="t-bmi">
+  ${foot()}</div>`;
+}
+
+var TOOLMETA={
+  age:{n:['حاسبة العمر','Age calculator'],d:['بالهجري والميلادي','Hijri and Gregorian'],ic:'cake',c:'#5856d6',c2:'#a3a2e9'},
+  preg:{n:['حاسبة الحمل','Pregnancy calculator'],d:['موعد الولادة وأسابيع الحمل','due date and weeks'],ic:'heart',c:'#ff2d55',c2:'#ff8ca1'},
+  ovu:{n:['حاسبة التبويض','Ovulation calculator'],d:['يوم التبويض وأيام الخصوبة','ovulation and fertile days'],ic:'calendar',c:'#af52de',c2:'#d3a0ed'},
+  period:{n:['حاسبة الدورة','Period calculator'],d:['موعد دورتك الجاية','your next cycles'],ic:'moon',c:'#ff3b30',c2:'#ff938d'},
+  cal:{n:['حاسبة السعرات','Calorie calculator'],d:['للتخسيس والتثبيت والزيادة','to lose, hold or gain'],ic:'flame',c:'#ff9500',c2:'#ffc573'},
+  bmi:{n:['كتلة الجسم BMI','BMI'],d:['هل وزنك طبيعي لطولك؟','is your weight in range?'],ic:'scale',c:'#34c759',c2:'#8fe0a4'},
+  unit:{n:['سعر القرص','Price per tablet'],d:['سعر العلبة ÷ عدد الأقراص','pack price ÷ tablets'],ic:'pill',c:'#8e8e93',c2:'#c7c7cc'},
+  diff:{n:['فرق السعر %','Price difference %'],d:['الفرق بين سعرين','between two prices'],ic:'chart',c:'#32ade6',c2:'#86cff2'}
+};
+function toolHTML(id){
+  if(id==='bmi') return `<div class="toolblock" id="t-bmi">
       <h2>${icon('chart')} ${t('مؤشر كتلة الجسم','Body mass index')}</h2>
       <div class="toolform">
         <label>${t('الوزن (كجم)','Weight (kg)')}<input id="tw" type="number" inputmode="decimal" placeholder="70"></label>
         <label>${t('الطول (سم)','Height (cm)')}<input id="th" type="number" inputmode="decimal" placeholder="170"></label>
         <button class="btn primary" data-toolcalc="bmi">${t('احسب','Calculate')}</button>
       </div>
-      <div class="toolout" id="out-bmi"></div>
+      <div class="toolout" id="out-bmi"><em>${t('النتيجة تظهر هنا','The result appears here')}</em></div>
       <div class="note">${t('الحساب: الوزن ÷ (الطول بالمتر)². فئات المؤشر المعروضة هي فئات منظمة الصحة العالمية المعتادة، ودي مش نصيحة طبية.','Formula: weight ÷ (height in metres)². The bands shown are the usual WHO bands, not medical advice.')}</div>
-    </div>
-    <div class="toolblock" id="t-age">
+    </div>`;
+  if(id==='age') return `<div class="toolblock" id="t-age">
       <h2>${icon('clock')} ${t('حاسبة العمر','Age calculator')}</h2>
       <div class="toolform">
         <label>${t('تاريخ الميلاد','Birth date')}<input id="tbd" type="date"></label>
         <button class="btn primary" data-toolcalc="age">${t('احسب','Calculate')}</button>
       </div>
-      <div class="toolout" id="out-age"></div>
-    </div>
-    <div class="toolblock" id="t-unit">
+      <div class="toolout" id="out-age"><em>${t('النتيجة تظهر هنا','The result appears here')}</em></div>
+    </div>`;
+  if(id==='unit') return `<div class="toolblock" id="t-unit">
       <h2>${icon('pill')} ${t('سعر القرص','Price per tablet')}</h2>
       <div class="toolform">
         <label>${t('سعر العلبة','Pack price')}<input id="tpp" type="number" inputmode="decimal" placeholder="46"></label>
         <label>${t('عدد الأقراص','Tablets in the pack')}<input id="tpc" type="number" inputmode="numeric" placeholder="24"></label>
         <button class="btn primary" data-toolcalc="unit">${t('احسب','Calculate')}</button>
       </div>
-      <div class="toolout" id="out-unit"></div>
-    </div>
-    <div class="toolblock" id="t-diff">
+      <div class="toolout" id="out-unit"><em>${t('النتيجة تظهر هنا','The result appears here')}</em></div>
+    </div>`;
+  if(id==='diff') return `<div class="toolblock" id="t-diff">
       <h2>${icon('chart')} ${t('فرق السعر %','Price difference %')}</h2>
       <div class="toolform">
         <label>${t('السعر الأول','First price')}<input id="ta" type="number" inputmode="decimal" placeholder="46"></label>
         <label>${t('السعر التاني','Second price')}<input id="tb" type="number" inputmode="decimal" placeholder="31"></label>
         <button class="btn primary" data-toolcalc="diff">${t('احسب','Calculate')}</button>
       </div>
-      <div class="toolout" id="out-diff"></div>
-    </div>
-    <div class="toolblock" id="t-preg">
+      <div class="toolout" id="out-diff"><em>${t('النتيجة تظهر هنا','The result appears here')}</em></div>
+    </div>`;
+  if(id==='preg') return `<div class="toolblock" id="t-preg">
       <h2>${icon('clock')} ${t('حاسبة الحمل','Pregnancy calculator')}</h2>
       <div class="toolform">
         <label>${t('أول يوم في آخر دورة','First day of your last period')}<input id="tpl" type="date" lang="ar-EG"></label>
         <button class="btn primary" data-toolcalc="preg">${t('احسب','Calculate')}</button>
       </div>
-      <div class="toolout" id="out-preg"></div>
+      <div class="toolout" id="out-preg"><em>${t('النتيجة تظهر هنا','The result appears here')}</em></div>
       <div class="note">${t('الحساب بقاعدة نيجيله: ٢٨٠ يوم من أول يوم في آخر دورة. ده تقدير للتاريخ المتوقع، والسونار والطبيب هما اللي يحددوا.','Naegele\'s rule: 280 days from the first day of the last period. This is an estimate of the due date; the ultrasound and your doctor decide.')}</div>
-    </div>
-    <div class="toolblock" id="t-ovu">
+    </div>`;
+  if(id==='ovu') return `<div class="toolblock" id="t-ovu">
       <h2>${icon('clock')} ${t('حاسبة التبويض','Ovulation calculator')}</h2>
       <div class="toolform">
         <label>${t('أول يوم في آخر دورة','First day of your last period')}<input id="tol" type="date"></label>
         <label>${t('طول الدورة (يوم)','Cycle length (days)')}<input id="toc" type="number" inputmode="numeric" placeholder="28" value="28"></label>
         <button class="btn primary" data-toolcalc="ovu">${t('احسب','Calculate')}</button>
       </div>
-      <div class="toolout" id="out-ovu"></div>
+      <div class="toolout" id="out-ovu"><em>${t('النتيجة تظهر هنا','The result appears here')}</em></div>
       <div class="note">${t('الحساب: يوم التبويض = أول يوم دورة + (طول الدورة − ١٤)، وأيام الخصوبة الخمسة اللي قبله واليوم اللي بعده. دي حسبة تقويمية، مش تأكيد، والدورة مش منتظمة عند كل الناس.','Ovulation day = first day of the period + (cycle length − 14), with the five days before it and the day after as the fertile window. This is a calendar estimate, not a confirmation, and cycles vary.')}</div>
-    </div>
-    <div class="toolblock" id="t-period">
+    </div>`;
+  if(id==='period') return `<div class="toolblock" id="t-period">
       <h2>${icon('clock')} ${t('حاسبة الدورة','Period calculator')}</h2>
       <div class="toolform">
         <label>${t('أول يوم في آخر دورة','First day of your last period')}<input id="tcl" type="date"></label>
         <label>${t('طول الدورة (يوم)','Cycle length (days)')}<input id="tcc" type="number" inputmode="numeric" placeholder="28" value="28"></label>
         <button class="btn primary" data-toolcalc="per">${t('احسب','Calculate')}</button>
       </div>
-      <div class="toolout" id="out-per"></div>
+      <div class="toolout" id="out-per"><em>${t('النتيجة تظهر هنا','The result appears here')}</em></div>
       <div class="note">${t('بنضيف طول الدورة على أول يوم في آخر دورة، وبنكررها ٣ مرات. لو الدورة مش منتظمة، الأرقام دي هتختلف.','Adds the cycle length to the first day of the last period and repeats it three times. If your cycle is irregular the dates will differ.')}</div>
-    </div>
-    <div class="toolblock" id="t-cal">
+    </div>`;
+  if(id==='cal') return `<div class="toolblock" id="t-cal">
       <h2>${icon('chart')} ${t('حاسبة السعرات','Calorie calculator')}</h2>
       <div class="toolform">
         <label>${t('النوع','Sex')}<select id="tsx"><option value="m">${t('ذكر','Male')}</option><option value="f">${t('أنثى','Female')}</option></select></label>
@@ -1868,10 +1895,24 @@ function viewTools(db){
         </select></label>
         <button class="btn primary" data-toolcalc="cal">${t('احسب','Calculate')}</button>
       </div>
-      <div class="toolout" id="out-cal"></div>
+      <div class="toolout" id="out-cal"><em>${t('النتيجة تظهر هنا','The result appears here')}</em></div>
       <div class="note">${t('الحساب بمعادلة ميفلين-سانت جور للتمثيل الغذائي الأساسي، مضروبة في معامل النشاط. الرقم تقديري، ومش نصيحة طبية ولا نظام غذائي.','Mifflin-St Jeor resting energy equation multiplied by an activity factor. The number is an estimate, not medical advice or a diet plan.')}</div>
-    </div>
-</div>`;
+    </div>`;
+  return '';
+}
+function viewToolPage(db){
+  var m=TOOLMETA[toolOpen]||TOOLMETA.age;
+  return `<div class="wrap">${head(db)}${tabs()}${backBtn()}${crumb(t(m.n[0],m.n[1]))}
+  <div class="twrap">
+    <div class="toolbackrow"><button class="backbtn" data-go="tools">${icon('back')}<span>${t('كل الأدوات','All tools')}</span></button></div>
+    <section class="thero thero-sm">
+      <span class="thero-ico" style="background:linear-gradient(135deg,${m.c},${m.c2})">${icon(m.ic)}</span>
+      <h1>${t(m.n[0],m.n[1])}</h1>
+      <p>${t(m.d[0],m.d[1])}</p>
+    </section>
+    <div class="toolcard-solo">${toolHTML(toolOpen)}</div>
+  </div>
+  ${foot()}</div>`;
 }
 
 function filterNodes(sel, term){
@@ -1887,7 +1928,9 @@ function fmtDate(d){
 }
 function toolCalc(kind){
   function num(id){ var v=parseFloat((document.getElementById(id)||{}).value); return isFinite(v)?v:null; }
-  function put(id, txt){ var el=document.getElementById(id); if(el) el.textContent=txt; }
+  function put(id, txt){ var el=document.getElementById(id); if(!el) return;
+    var s=String(txt), k=s.indexOf(' — ');
+    el.innerHTML = k>0 ? '<b>'+esc(s.slice(0,k))+'</b><span>'+esc(s.slice(k+3))+'</span>' : '<b>'+esc(s)+'</b>'; }
   if(kind==='bmi'){
     var w=num('tw'), h=num('th');
     if(!w||!h){ put('out-bmi', t('اكتب الوزن والطول','Enter weight and height')); return; }
@@ -2833,6 +2876,7 @@ function render(){
   else if(view==='pricelist') html=viewPriceList(db);
   else if(view==='pricegaps') html=viewPriceGaps(db);
   else if(view==='tools') html=viewTools(db);
+  else if(view==='tool') html=viewToolPage(db);
   else if(view==='guides') html=viewGuides(db);
   else if(view==='info') html=viewInfo(db, infoKey);
   else html=viewSearch(db);
@@ -2848,7 +2892,7 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-guide],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-info]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-guide],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-info],[data-toolopen]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
@@ -2864,6 +2908,7 @@ document.addEventListener('click', function(ev){
   if(d.guide){ view='guides'; render(); setTimeout(function(){ var el=document.getElementById('g-'+d.guide); if(el) el.scrollIntoView({block:'start'}); },60); return; }
   if(d.toolcalc){ toolCalc(d.toolcalc); return; }
   if(d.letter!==undefined){ letterF=d.letter; view='search'; render(); var lb=document.getElementById('results'); if(lb) lb.scrollIntoView({block:'start'}); return; }
+  if(d.toolopen){ toolOpen=d.toolopen; view='tool'; render(); window.scrollTo(0,0); return; }
   if(d.info){ infoKey=d.info; view='info'; render(); return; }
   if(d.pickarea){ db.gov=false; db.area=d.pickarea; save(); nearScope='area'; render(); nearFeedback(); return; }
   if(d.nearest){ nearestPharmacy(); return; }
