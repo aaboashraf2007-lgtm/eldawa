@@ -392,11 +392,11 @@ body{font-size:var(--fs-body);line-height:1.5}
 .clsimg img{display:block;width:100%;height:100%;object-fit:cover;background:#e7f4f6}
 .clsimg.ico{background:#f7f9fb;display:flex;align-items:center;justify-content:center}
 .clsimg.ico img{object-fit:contain;background:transparent;padding:16%;width:100%;height:100%}
-.livecard{border-color:#bfe0ce;background:var(--ok-soft)}
+.card.livecard{border-color:#bfe0ce;background:var(--ok-soft)}
 html[data-theme="dark"] .ph{background:#0f1c1e;border-color:#24403f}
-html[data-theme="dark"] .livecard{border-color:#24403f}
-.altcard{border-color:#c1eef3;background:#f4fbfc}
-html[data-theme="dark"] .altcard{border-color:#24403f;background:#0f1c1e}
+html[data-theme="dark"] .card.livecard{border-color:#24403f}
+.card.altcard{border-color:#c1eef3;background:#f4fbfc}
+html[data-theme="dark"] .card.altcard{border-color:#24403f;background:#0f1c1e}
 html[data-theme="dark"] .alt{background:#132326;border-color:#24403f}
 .clscard{padding:8px 6px 10px}
 .clscard b{font-size:12.5px;color:#082023;text-align:center;line-height:1.25}
@@ -3245,7 +3245,7 @@ function liveCard(db,m){
             <small>${esc(x.p.street)} • ${esc(areaName(x.p.area))}${distSuffix(x.p)}</small>
             <span class="chips"><span class="chip ok">${icon('check')} ${t('موجود دلوقتي','In stock now')}</span>
               ${priceAt(m,x.p)>0?`<span class="chip price">${egp(priceAt(m,x.p))} ${cur()}</span>`:''}
-              <span class="chip gray">${icon('clock')} ${fmtWhen(x.r.ts)}</span>
+              ${fmtWhen(x.r.ts)?`<span class="chip gray">${icon('clock')} ${fmtWhen(x.r.ts)}</span>`:''}
               ${x.r.q?`<span class="chip neutral">${t('حوالي','about')} ${x.r.q} ${t('علبة','packs')}</span>`:''}</span>
           </div>
           ${x.p.demo?`<div class="phbtns"><span class="chip warn">${t('بيانات عرض','Sample data')}</span></div>`
