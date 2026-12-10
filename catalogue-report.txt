@@ -1,0 +1,4 @@
+letters 54
+cards 29600 in 164s
+details 29600/29600 in 824s
+catalogue rows=29440 dropped=160 bytes=8430360 subs=5120 total 826s

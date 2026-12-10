@@ -1,2 +1,3 @@
 csv bytes=7457308
 csv rows=27617 barcode rows=10851 unique=10435 bytes=2841531
+barcodes.json already present: 2841531 bytes

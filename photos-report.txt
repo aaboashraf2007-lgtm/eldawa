@@ -1,4 +1,18 @@
-python 3.14.4
-tools ffmpeg=True convert=True pillow=False
-rows=1308 todo=0
-done ok=0 failed=0 files=1308 elapsed=0s
+ffmpeg=True batch=3000 size=160 q=72
+rows=29440 have=0 missing=29440 batch=3000
+done ok=2976 failed=24 withph=2976/29440 elapsed=119s size=8.3MB
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 
+ERR drug.webp :: gs/drug.svg. Error opening input files: Server returned 404 Not Found 

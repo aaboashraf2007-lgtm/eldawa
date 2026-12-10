@@ -12,6 +12,8 @@ try:
     say('csv bytes=%d'%len(raw))
 except Exception as e:
     say('download FAILED %s'%str(e)[:140]); sys.exit(0)
+try: open('eg_drugs.csv','wb').write(raw)
+except Exception: pass
 rows=list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))))
 out=[]
 for r in rows:
