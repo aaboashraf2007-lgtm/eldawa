@@ -3560,8 +3560,8 @@ function liveCard(db,m){
   }
   if(!ins.length){
     var nearPh=phList(db,{area:db.gov?'all':db.area}).filter(function(p){ return !p.demo && phWaNum(p); })[0]||null;
-    return head+`<button class="btn primary" style="width:100%" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>
-      <div class="livebar warn" style="margin-top:10px">${icon('alert')} ${t('مفيش صيدلية أكدت التوفر لسه — اطلبه وأول ما حد يأكد هيظهر هنا','No pharmacy has confirmed availability yet — order it, and the first confirmation appears here')}</div>
+    return head+`<div class="livebar warn">${icon('alert')} ${t('مفيش صيدلية أكدت التوفر لسه — اطلبه وأول ما حد يأكد هيظهر هنا','No pharmacy has confirmed availability yet — order it, and the first confirmation appears here')}</div>
+      <button class="btn primary" style="width:100%;margin-top:10px" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>
       ${nearPh?`<a class="btn primary" style="width:100%;margin-top:10px" href="tel:${telHref(nearPh.phone)}">${icon('phone')} ${t('اتصل واسأل: ','Call and ask: ')}${esc(nearPh.name)}</a>`:''}
       <div class="note" style="margin-top:8px">${t('الصيدلي بيدوس زرار واحد من لوحة الصيدلية، والحالة بتظهر هنا على طول. اللي سجّلوا «خلص»: '+outs+'.','A pharmacist taps one button on the pharmacy panel and it appears here straight away. Pharmacies that recorded "out of stock": '+outs+'.')}</div>
     </div>`;
@@ -3659,7 +3659,6 @@ function viewDetail(db){
         <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
         <div class="pricecol">
           <div class="pricemeta">${t('أرخص سعر مسجّل','Lowest recorded price')}${m.chk?' · '+t('آخر تحديث: ','updated ')+esc(m.chk):''}</div>
-          ${(heroAlt&&saveAmt>0)?`<button class="pricealt" data-med="${esc(heroAlt.m.id)}">${icon('check')} ${t('بديل أرخص: ','Cheaper: ')}<b>${esc(medName(heroAlt.m))}</b> ${egp(heroAlt.m.price)} ${cur()} · ${t('توفر ','save ')}${egp(saveAmt)} ${cur()}</button>`:''}
         </div>
       </div>
       <div class="dtools">
@@ -3676,7 +3675,7 @@ function viewDetail(db){
       <div class="facts">
         <div class="fact"><span>${t('الشكل','Form')}</span><b>${formIcon(m.form)} ${esc(formName(m.form))}</b></div>
         ${nameHasStr(m)?'':`<div class="fact"><span>${t('التركيز','Strength')}</span><b>${esc(strTxt(m.str)||'—')}</b></div>`}
-        <div class="fact"><span>${t('العلبة','Pack')}</span><b>${esc(packTxt(m.pack)||'—')}</b></div>
+        ${packTxt(m.pack)?`<div class="fact"><span>${t('العلبة','Pack')}</span><b>${esc(packTxt(m.pack))}</b></div>`:''}
         <div class="fact"><span>${t('المادة العلمية','Active substance')}</span><b>${esc(medSub(m))}</b></div>
       </div>
     </div>
@@ -3685,7 +3684,7 @@ function viewDetail(db){
 
     <div class="card">
       <h2>${icon('pill')} ${t('البديل الأرخص','The cheapest alternative')}</h2>
-      ${heroAlt?`<button class="pricealt" data-med="${esc(heroAlt.m.id)}" style="width:100%;justify-content:flex-start">${icon('check')} <span style="flex:1 1 auto;text-align:start">${t('بديل أرخص بنفس المادة الفعالة','A cheaper alternative with the same active substance')}: <b>${esc(medName(heroAlt.m))}</b> ${egp(heroAlt.m.price)} ${cur()}${saveAmt>0?` · ${t('وفّر ','save ')}${egp(saveAmt)} ${cur()}`:''}</span> ${icon('arrowleft')}</button>`
+      ${heroAlt?`<button class="pricealt" data-med="${esc(heroAlt.m.id)}" style="width:100%;justify-content:flex-start">${icon('check')} <span style="flex:1 1 auto;text-align:start">${t('بديل أرخص بنفس المادة الفعالة','A cheaper alternative with the same active substance')}: <b>${esc(medName(heroAlt.m))}</b> ${egp(heroAlt.m.price)} ${cur()}${(function(){var pu=perUnit(heroAlt.m);var pc=m.price>0?Math.round((m.price-heroAlt.m.price)/m.price*100):0;return (pu?` · ${egp(pu)} ${cur()} / ${t('قرص','tablet')}`:'')+(pc>0?` · ${t('وفّر ','save ')}${pc}٪`:'');})()}</span> ${icon('arrowleft')}</button>`
         :`<p class="sub" style="margin:0">${t('مفيش بديل مسجّل بنفس المادة العلمية والتركيز.','No registered alternative with the same active substance and strength.')}</p>`}
       <button class="rlink" data-go="alts" style="margin-top:10px;color:var(--primary);font-size:13.5px;background:none;border:0;font:inherit;cursor:pointer">${t('كل البدائل (','All alternatives (')}${(function(){var bb=altBuckets(db,m);return bb.exact.length+bb.variant.length+bb.cls.length;})()}) ${icon('arrowleft')}</button>
     </div>
@@ -5070,6 +5069,7 @@ document.addEventListener('change', function(ev){
   }
   if(ev.target.closest&&ev.target.closest('[data-morelist]')){ RES_CAP+=40; render(); return; }
   if(ev.target.id==='sortSel'){ sortBy=ev.target.value; RES_CAP=40; render(); return; }
+  if(ev.target.id==='altSortSel'){ altSort=ev.target.value; render(); return; }
   if(ev.target.closest&&ev.target.closest('[data-more]')){ RES_CAP+=40; render(); return; }
   if(ev.target.id==='catSel'){ catF=ev.target.value; render(); return; }
   if(ev.target.id==='boardarea'){ boardArea=ev.target.value; render(); }
