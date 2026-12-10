@@ -514,6 +514,7 @@ body{background:var(--bg);color:var(--ink)}
 .kv div{background:#f7f9fd;border-radius:12px;padding:10px}
 .kv span{display:block;font-size:12px;color:#5d6779}
 .kv b{font-size:17px;color:#0f1b3d}
+.phcard .phstate .sdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c98a1f;margin-inline-end:5px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -1309,20 +1310,26 @@ function viewSearch(db){
       <button class="tile t6" data-go="nearby"><span class="tic">${icon('pin')}</span>${t('الصيدليات','Pharmacies')}</button>
       <button class="tile t7" data-go="search"><span class="tic">${icon('pill')}</span>${t('الأدوية','Medicines')}</button>
     </div>
-    <div class="section-label"><span>${t('صيدليات في مراكزك','Pharmacies in your centres')}</span><a class="sl-link" data-go="nearby" href="#">${t('كل الصيدليات','All pharmacies')}</a></div>
+    <div class="section-label"><span>${t('صيدليات مميزة','Featured pharmacies')}</span><a class="sl-link" data-go="nearby" href="#">${t('كل الصيدليات','All pharmacies')}</a></div>
     <div class="phcarousel">
       ${phList(db,{}).sort(function(a,b){ return (b.local?1:0)-(a.local?1:0); }).slice(0,10).map(function(ph){
         return `<div class="phcard" data-go="nearby" role="button" tabindex="0">
           <div class="phav">${esc(ph.name.replace(/^صيدلية\s*/,'').trim().slice(0,1) || 'ص')}</div>
           <div class="phname">${esc(ph.name)}</div>
           <div class="pharea">${icon('pin')} ${esc(areaName(ph.area))}</div>
-          <div class="phstate">${t('المواعيد مش مسجّلة','Opening hours not recorded')}</div>
+          <div class="phstate"><span class="sdot"></span>${t('المواعيد مش مسجّلة','Opening hours not recorded')}</div>
           <div class="phacts">
             <span class="phbtn off" aria-disabled="true">${t('واتساب','WhatsApp')}</span>
             <span class="phbtn off" aria-disabled="true">${t('اتصال','Call')}</span>
           </div>
           <div class="phnote">${t('بيانات تجريبية — الأرقام مش حقيقية','Sample data — the numbers are not real')}</div>
         </div>`;
+      }).join('')}
+    </div>
+    <div class="section-label"><span>${t('تصفح حسب التصنيف','Browse by class')}</span><span class="sl-count">${Object.keys(CLS).filter(function(k){ return (cnt[k]||0)>0; }).length} ${t('تصنيف','classes')}</span></div>
+    <div class="classgrid">
+      ${Object.keys(CLS).filter(function(k){ return (cnt[k]||0)>0; }).map(function(k){
+        return `<button class="clscard" data-cls="${k}">${clsArt(k)}<b>${esc(clsName(k))}</b><span>${cnt[k]} ${t('دواء','items')}</span></button>`;
       }).join('')}
     </div>
     <div class="addph">
@@ -1333,12 +1340,6 @@ function viewSearch(db){
       <button class="btn primary" data-addph="1">${t('أضف صيدليتك','Add your pharmacy')}</button>
     </div>
     ${addPhOpen?addPhFormHTML():''}
-    <div class="section-label"><span>${t('تصفح حسب التصنيف','Browse by class')}</span><span class="sl-count">${Object.keys(CLS).filter(function(k){ return (cnt[k]||0)>0; }).length} ${t('تصنيف','classes')}</span></div>
-    <div class="classgrid">
-      ${Object.keys(CLS).filter(function(k){ return (cnt[k]||0)>0; }).map(function(k){
-        return `<button class="clscard" data-cls="${k}">${clsArt(k)}<b>${esc(clsName(k))}</b><span>${cnt[k]} ${t('دواء','items')}</span></button>`;
-      }).join('')}
-    </div>
     <div class="section-label">${t('ليه صيدليات البحيرة؟','Why Beheira Pharmacies?')}</div>
     <div class="valuegrid">
       <div class="vcard"><span class="vic">${icon('clock')}</span><b>${t('سعر بتاريخه','Price with its date')}</b><small>${t('كل سعر معروض جنبه تاريخ آخر تحديث لقائمة الأسعار (يونيو ٢٠٢٦) — مفيش تاريخ أسعار لكل صنف لوحده.','Every price is shown next to the price list\'s last update date (June 2026). We do not keep a per-drug price history.')}</small></div>
@@ -2050,6 +2051,43 @@ function micSupport(){
   var b = document.getElementById('micbtn'); if(!b) return;
   if(!(window.SpeechRecognition || window.webkitSpeechRecognition)) b.style.display = 'none';
 }
+
+/* ---------- حركة اسم الدوا في خانة البحث: بتتكتب وبتتمسح وبتلف، زي الموقع المرجعي ---------- */
+var typeTok=0, typeTimer=null;
+function typePhrases(){
+  return isEn() ? ['Type the medicine name…','Type the active substance…','Or scan the barcode']
+                : ['اكتب اسم الدوا…','اكتب المادة العلمية…','أو امسح الباركود'];
+}
+function initTyping(){
+  var el=document.getElementById('q');
+  typeTok++; var tok=typeTok;
+  if(typeTimer){ clearTimeout(typeTimer); typeTimer=null; }
+  if(!el) return;
+  if(el.value && el.value.length) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var phs=typePhrases(), pi=0, ci=0, del=false;
+  el.placeholder=phs[0];
+  function halt(){ typeTok++; }
+  el.addEventListener('focus', halt);
+  el.addEventListener('input', halt);
+  function step(){
+    if(tok!==typeTok) return;
+    var cur=phs[pi];
+    if(!del){
+      ci++;
+      el.placeholder=cur.slice(0,ci);
+      if(ci>=cur.length){ del=true; typeTimer=setTimeout(step,2000); return; }
+      typeTimer=setTimeout(step,200);
+    } else {
+      ci-=2; if(ci<0) ci=0;
+      el.placeholder=cur.slice(0,ci);
+      if(ci<=0){ del=false; pi=(pi+1)%phs.length; typeTimer=setTimeout(step,320); return; }
+      typeTimer=setTimeout(step,100);
+    }
+  }
+  typeTimer=setTimeout(step,400);
+}
+
 function render(){
   var db=store(), app=document.getElementById('app'), html='';
   LANG = db.lang==='en' ? 'en' : 'ar';
@@ -2073,6 +2111,7 @@ function render(){
   if(view==='nearby' && nearMed) liveWatch(nearMed);
   app.innerHTML=demoBanner()+html;
   micSupport();
+  initTyping();
   /* تحت الصفحة: خريطة النقص + لوحة الصيدلية (من foot()) */
   if(RENDER_KEEP){ RENDER_KEEP=false; window.scrollTo(0,RENDER_Y); }
   else window.scrollTo(0,0);
