@@ -1672,7 +1672,7 @@ function addPhFormHTML(){
       <button class="btn primary" data-addphsave="1">${t('أضف الصيدلية','Add the pharmacy')}</button>
       <button class="btn ghost" data-addphclose="1">${t('إلغاء','Cancel')}</button>
     </div>
-    <div class="note">${t('بيانات تجريبية: التطبيق مش متوصل بقاعدة بيانات صيدليات، فالصيدلية بتتسجل على الجهاز ده بس.','Sample data: the app is not connected to a pharmacy database, so the pharmacy is stored on this device only.')}</div>
+    <div class="note">${t('الصيدلية بتتحفظ على الجهاز ده بس. مش بتتبعت لأي سيرفر ومش بتتضاف لدليل الصيدليات (الصفحات الصفراء) اللي في الأعلى.','The pharmacy is saved on this device only. It is not sent to any server and is not added to the Yellow Pages directory shown above.')}</div>
   </div>`;
 }
 function viewBrowse(db){
@@ -2459,17 +2459,17 @@ function viewCompanies(db){
 /* ---------- الباركود ---------- */
 var BARCODE_MAP = {};   /* code -> product id، بيتضاف لما نجيب باركودات الكتالوج */
 
-/* أقرب صيدلية: بنحسب المسافة من إحداثيات السجلات المخزّنة — بيانات تجريبية */
+/* أقرب صيدلية: بنحسب المسافة من إحداثيات السجلات المخزّنة لو موجودة */
 function nearestPharmacy(){
   var db=store();
   var origin = ORIGIN || originPoint(db);
   if(!origin){ toast(t('اختار مركزك الأول','Pick your centre first')); return; }
   var list=phList(db,{}).filter(function(p){ return p.lat && p.lng; });
-  if(!list.length){ toast(t('مفيش إحداثيات مسجّلة للصيدليات','No stored coordinates for the pharmacies')); return; }
+  if(!list.length){ toast(t('دليل الصيدليات (الصفحات الصفراء) فيه الاسم والعنوان والتليفون بس، من غير إحداثيات، فمقدرش أحسب أقرب صيدلية.','The directory (Yellow Pages) has name, address and phone only, with no coordinates, so the nearest pharmacy cannot be calculated.')); return; }
   list.sort(function(a,b){ return distOf(a)-distOf(b); });
   var best=list[0];
   nearQ = best.name; nearScope='gov'; view='nearby'; render();
-  toast(t('أقرب صيدلية في السجلات: ','Nearest in the stored records: ')+best.name+t(' — مسافة تقديرية من بيانات تجريبية',' — approximate distance from sample data'));
+  toast(t('الأقرب حسب الإحداثيات المسجّلة: ','Nearest by the stored coordinates: ')+best.name);
 }
 
 var BCDATA=null;
