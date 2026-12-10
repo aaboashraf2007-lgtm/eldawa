@@ -1,10 +1,15 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#006068">
+<script>/* الوضع الليلي افتراضي هنا كمان عشان الصفحة نفسها متفلشش أبيض */
+(function(){var t="dark";try{var s=localStorage.getItem("eldawa-theme");if(s==="light"||s==="dark")t=s;}catch(e){}
+document.documentElement.setAttribute("data-theme",t);
+var m=document.querySelector('meta[name="theme-color"]');
+if(m)m.setAttribute("content",t==="dark"?"#070f10":"#006068");})();</script>
 <title>صيدليات البحيرة على الموبايل</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
@@ -18,12 +23,14 @@
   --primary:#006068;--primary-soft:#d3f5f9;--bezel:#0b1213;--bezel-2:#152426;
 }
 html[data-theme="dark"]{
+  background:#070f10;
   --bg:#070f10;--card:#0f1c1e;--ink:#ddf2f3;--muted:#85adb1;--line:#21383a;
   --primary:#138c98;--primary-soft:#0e2e30;--bezel:#030808;--bezel-2:#0d1a1c;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+html{background:#e8f3f3}
 body{
   font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif;
   background:var(--bg);color:var(--ink);min-height:100vh;
@@ -143,7 +150,7 @@ body.framed .framed-note{display:block;font-size:14px;color:var(--muted);text-al
     if (m) m.setAttribute('content', dark ? '#070f10' : '#006068');
     if (themeTxt) themeTxt.textContent = dark ? 'الوضع النهاري' : 'الوضع الليلي';
   }
-  paintChrome(stored());
+  paintChrome(stored() || 'dark');
 
   /* الإطار بيلف حوالين نفسه؟ ما بيحصلش، بس لو حصل بنقفل الإطار ونقول للمستخدم */
   var guard = setTimeout(function(){

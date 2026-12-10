@@ -1,13 +1,15 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="اقرا علبة الدوا بالكاميرا، شوف سعره وتاريخ تحديثه، والبديل الأرخص، وصيدلية قريبة منك في مراكز البحيرة.">
 <meta name="theme-color" content="#006068">
-<script>/* الوضع الليلي: بنقرا الاختيار قبل ما الصفحة تترسم عشان مفيش فلاش أبيض */
-(function(){try{var t=localStorage.getItem("eldawa-theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);}
-if(t==="dark"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#091112");}}catch(e){}})();</script>
+<script>/* الوضع الليلي افتراضي: بنقرا الاختيار المحفوظ قبل أول رسمة عشان مفيش فلاش */
+(function(){var t="dark";try{var s=localStorage.getItem("eldawa-theme");if(s==="light"||s==="dark")t=s;}catch(e){}
+var d=document.documentElement;d.setAttribute("data-theme",t);
+if(t==="dark"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#091112");}
+else{d.style.backgroundColor="#f3f2f7";}})();</script>
 <link rel="canonical" href="https://aaboashraf2007-lgtm.github.io/eldawa/">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -37,6 +39,7 @@ if(t==="dark"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.s
   --shadow:0 2px 12px rgba(18,44,57,.07);--r:16px;
 }
 html,body{margin:0;padding:0}
+html{background:#f3f2f7}
 @font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/plex-arabic-400.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
 @font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/plex-latin-400.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/plex-arabic-500.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
@@ -1026,7 +1029,7 @@ html[data-theme="dark"] .faq{border-bottom:1px solid #1d3133}
 html[data-theme="dark"] .faq b{color:#ddf2f3}
 html[data-theme="dark"] .faq p{color:#85adb1}
 
-html[data-theme="dark"]{color-scheme:dark;
+html[data-theme="dark"]{color-scheme:dark;background:#091112;
   --bg:#091112;--card:#0f1c1e;--ink:#ddf2f3;--muted:#85adb1;--line:#21383a;
   --primary:#138c98;--primary-d:#13d7e9;--primary-soft:#0e2e30;
   --amber:#e0b063;--amber-soft:#33280f;--ok:#7fd0a8;--ok-soft:#13302a;--bad:#f0938a;--bad-soft:#3a1e1c;
@@ -1650,6 +1653,7 @@ function setTheme(v,announce){
   var dark = (v==='dark');
   document.documentElement.setAttribute('data-theme', dark?'dark':'light');
   try{ localStorage.setItem('eldawa-theme', dark?'dark':'light'); }catch(e){}
+  document.documentElement.style.backgroundColor = dark?'#091112':'#f3f2f7';
   var mt=document.querySelector('meta[name="theme-color"]');
   if(mt) mt.setAttribute('content', dark?'#091112':'#006068');
   var b=document.querySelector('[data-theme-toggle]');
