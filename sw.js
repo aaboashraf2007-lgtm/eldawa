@@ -1,7 +1,7 @@
 /* الدوا — خدمة العمل من غير نت
    بتخزّن ملفات الموقع ومحرك القراءة (OCR) على الموبايل أول مرة، وبعد كدا بيشتغل أوفلاين.
    لو حدّثت أي ملف، غيّر رقم النسخة تحت (v1 -> v2) عشان المتصفح ينزّل النسخة الجديدة. */
-var CACHE = 'eldawa-v73';
+var CACHE = 'eldawa-v74';
 var FLAT = [];
 var ASSETS = [
   './fonts/plex-arabic-400.woff2',
@@ -48,6 +48,7 @@ var ASSETS = [
   './worker.min.js',
   './tesseract-core-simd-lstm.wasm.js',
   './eng.traineddata.gz',
+  './ara.traineddata.gz',
   './manifest.webmanifest',
   './logo.svg',
   './icon-192.png',
