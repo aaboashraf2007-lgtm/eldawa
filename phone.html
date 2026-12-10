@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0052b5">
+<meta name="theme-color" content="#006068">
 <title>صيدليات البحيرة على الموبايل</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
@@ -14,12 +14,12 @@
 @font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/plex-latin-400.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/plex-latin-700.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
 :root{
-  --bg:#eef1f6;--card:#fff;--ink:#0f1b3d;--muted:#5d6779;--line:#e2e7f0;
-  --primary:#0052b5;--primary-soft:#e7f0fb;--bezel:#0d1117;--bezel-2:#1b2230;
+  --bg:#e8f3f3;--card:#fff;--ink:#082023;--muted:#526b6d;--line:#d9eaec;
+  --primary:#006068;--primary-soft:#d3f5f9;--bezel:#0b1213;--bezel-2:#152426;
 }
 html[data-theme="dark"]{
-  --bg:#0a0e15;--card:#141a26;--ink:#e9eef7;--muted:#9aa7bd;--line:#2b3448;
-  --primary:#2f7fe0;--primary-soft:#152a44;--bezel:#05070b;--bezel-2:#121826;
+  --bg:#070f10;--card:#0f1c1e;--ink:#ddf2f3;--muted:#85adb1;--line:#21383a;
+  --primary:#138c98;--primary-soft:#0e2e30;--bezel:#030808;--bezel-2:#0d1a1c;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -67,21 +67,21 @@ h1{margin:2px 0 0;font-size:clamp(20px,4.6vw,27px);line-height:1.35;font-weight:
 }
 .notch::after{
   content:"";position:absolute;top:8px;inset-inline-end:14px;width:9px;height:9px;border-radius:50%;
-  background:#101a2c;box-shadow:0 0 0 1px rgba(90,150,220,.35) inset;
+  background:#0a1d1e;box-shadow:0 0 0 1px rgba(90,150,220,.35) inset;
 }
 .screen{
   position:relative;width:388px;height:844px;border-radius:47px;overflow:hidden;background:#fff;
 }
-html[data-theme="dark"] .screen{background:#0c1017}
+html[data-theme="dark"] .screen{background:#091112}
 .screen iframe{display:block;width:388px;height:844px;border:0;background:transparent}
 .spinner{
   position:absolute;inset:0;display:grid;place-items:center;gap:10px;
-  font-size:13.5px;color:#5d6779;background:#fff;z-index:2;transition:opacity .25s ease;
+  font-size:13.5px;color:#526b6d;background:#fff;z-index:2;transition:opacity .25s ease;
 }
-html[data-theme="dark"] .spinner{background:#0c1017;color:#9aa7bd}
+html[data-theme="dark"] .spinner{background:#091112;color:#85adb1}
 .spinner.gone{opacity:0;pointer-events:none}
 .spinner i{
-  width:26px;height:26px;border-radius:50%;border:2.5px solid #dbe7f7;border-top-color:#0052b5;
+  width:26px;height:26px;border-radius:50%;border:2.5px solid #c1eef3;border-top-color:#006068;
   animation:spin .9s linear infinite;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -140,7 +140,7 @@ body.framed .framed-note{display:block;font-size:14px;color:var(--muted);text-al
     var dark = theme === 'dark';
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
     var m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', dark ? '#0a0e15' : '#0052b5');
+    if (m) m.setAttribute('content', dark ? '#070f10' : '#006068');
     if (themeTxt) themeTxt.textContent = dark ? 'الوضع النهاري' : 'الوضع الليلي';
   }
   paintChrome(stored());
@@ -173,7 +173,7 @@ body.framed .framed-note{display:block;font-size:14px;color:var(--muted);text-al
       if (d && d.documentElement) {
         d.documentElement.setAttribute('data-theme', v);
         var mt = d.querySelector('meta[name="theme-color"]');
-        if (mt) mt.setAttribute('content', dark ? '#0c1017' : '#0052b5');
+        if (mt) mt.setAttribute('content', dark ? '#091112' : '#006068');
       }
     } catch(e){}
   });
