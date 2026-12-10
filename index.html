@@ -3848,6 +3848,7 @@ function viewDetail(db){
           <div class="chips">${rxChip(m)}${statusChip(db,m)}</div>
         </div>
       </div>
+      ${drwHTML(db,m)}
       <div class="pricerow">
         <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
         <div class="pricecol">
@@ -3865,7 +3866,6 @@ function viewDetail(db){
         <span class="st">${[1,2,3,4,5].map(function(n){ return `<button data-rate="${n}" data-medid="${esc(m.id)}" class="${(rateGet(m.id)||0)>=n?'on':''}" aria-label="${n}">★</button>`; }).join('')}</span>
         <small>${rateGet(m.id)?t('تقييمك على الجهاز ده: '+rateGet(m.id)+' من ٥','Your rating on this device: '+rateGet(m.id)+' of 5'):t('لسه مقيّمتوش — قيّمه من هنا','Not rated yet — rate it here')}</small>
       </div>
-      ${drwHTML(db,m)}
     </div>
 
     ${dtabBar()}
