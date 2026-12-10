@@ -401,6 +401,9 @@ body{font-size:var(--fs-body);line-height:1.65}
 .zone.mid .zc{color:var(--amber)}
 .zone.sel{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft) inset}
 @media(max-width:520px){.mapgrid{grid-template-columns:repeat(2,1fr)}}
+.toolblock{border-top:1px solid #e6eef7;padding-top:12px;margin-top:14px}
+.toolblock:first-child{border-top:0;padding-top:0;margin-top:0}
+.toolblock h2{font-size:15.5px;margin:0 0 8px}
 .fnav{margin:16px 0 6px;border-top:1px solid #e6eef7}
 .fnav details{border-bottom:1px solid #e6eef7;padding:2px 0}
 .fnav summary{list-style:none;cursor:pointer;font-weight:800;font-size:14px;padding:11px 2px;color:#12232e;display:flex;align-items:center;justify-content:space-between}
@@ -1671,7 +1674,9 @@ function viewGuides(db){
 }
 function viewTools(db){
   return pageWrap(db, t('أدوات صحية مجانية','Free health tools'), `
-    <div class="card">
+    <div class="card toolsbox">
+      <h2>${icon('pill')} ${t('كل الأدوات في مكان واحد','All tools in one place')}</h2>
+    <div class="toolblock">
       <h2>${icon('chart')} ${t('مؤشر كتلة الجسم','Body mass index')}</h2>
       <div class="toolform">
         <label>${t('الوزن (كجم)','Weight (kg)')}<input id="tw" type="number" inputmode="decimal" placeholder="70"></label>
@@ -1681,7 +1686,7 @@ function viewTools(db){
       <div class="toolout" id="out-bmi"></div>
       <div class="note">${t('الحساب: الوزن ÷ (الطول بالمتر)². فئات المؤشر المعروضة هي فئات منظمة الصحة العالمية المعتادة، ودي مش نصيحة طبية.','Formula: weight ÷ (height in metres)². The bands shown are the usual WHO bands, not medical advice.')}</div>
     </div>
-    <div class="card">
+    <div class="toolblock">
       <h2>${icon('clock')} ${t('حاسبة العمر','Age calculator')}</h2>
       <div class="toolform">
         <label>${t('تاريخ الميلاد','Birth date')}<input id="tbd" type="date"></label>
@@ -1689,7 +1694,7 @@ function viewTools(db){
       </div>
       <div class="toolout" id="out-age"></div>
     </div>
-    <div class="card">
+    <div class="toolblock">
       <h2>${icon('pill')} ${t('سعر القرص','Price per tablet')}</h2>
       <div class="toolform">
         <label>${t('سعر العلبة','Pack price')}<input id="tpp" type="number" inputmode="decimal" placeholder="46"></label>
@@ -1698,7 +1703,7 @@ function viewTools(db){
       </div>
       <div class="toolout" id="out-unit"></div>
     </div>
-    <div class="card">
+    <div class="toolblock">
       <h2>${icon('chart')} ${t('فرق السعر %','Price difference %')}</h2>
       <div class="toolform">
         <label>${t('السعر الأول','First price')}<input id="ta" type="number" inputmode="decimal" placeholder="46"></label>
@@ -1707,7 +1712,7 @@ function viewTools(db){
       </div>
       <div class="toolout" id="out-diff"></div>
     </div>
-    <div class="card">
+    <div class="toolblock">
       <h2>${icon('clock')} ${t('حاسبة الحمل','Pregnancy calculator')}</h2>
       <div class="toolform">
         <label>${t('أول يوم في آخر دورة','First day of your last period')}<input id="tpl" type="date" lang="ar-EG"></label>
@@ -1716,7 +1721,7 @@ function viewTools(db){
       <div class="toolout" id="out-preg"></div>
       <div class="note">${t('الحساب بقاعدة نيجيله: ٢٨٠ يوم من أول يوم في آخر دورة. ده تقدير للتاريخ المتوقع، والسونار والطبيب هما اللي يحددوا.','Naegele\'s rule: 280 days from the first day of the last period. This is an estimate of the due date; the ultrasound and your doctor decide.')}</div>
     </div>
-    <div class="card">
+    <div class="toolblock">
       <h2>${icon('clock')} ${t('حاسبة التبويض','Ovulation calculator')}</h2>
       <div class="toolform">
         <label>${t('أول يوم في آخر دورة','First day of your last period')}<input id="tol" type="date"></label>
@@ -1726,7 +1731,7 @@ function viewTools(db){
       <div class="toolout" id="out-ovu"></div>
       <div class="note">${t('الحساب: يوم التبويض = أول يوم دورة + (طول الدورة − ١٤)، وأيام الخصوبة الخمسة اللي قبله واليوم اللي بعده. دي حسبة تقويمية، مش تأكيد، والدورة مش منتظمة عند كل الناس.','Ovulation day = first day of the period + (cycle length − 14), with the five days before it and the day after as the fertile window. This is a calendar estimate, not a confirmation, and cycles vary.')}</div>
     </div>
-    <div class="card">
+    <div class="toolblock">
       <h2>${icon('clock')} ${t('حاسبة الدورة','Period calculator')}</h2>
       <div class="toolform">
         <label>${t('أول يوم في آخر دورة','First day of your last period')}<input id="tcl" type="date"></label>
@@ -1736,7 +1741,7 @@ function viewTools(db){
       <div class="toolout" id="out-per"></div>
       <div class="note">${t('بنضيف طول الدورة على أول يوم في آخر دورة، وبنكررها ٣ مرات. لو الدورة مش منتظمة، الأرقام دي هتختلف.','Adds the cycle length to the first day of the last period and repeats it three times. If your cycle is irregular the dates will differ.')}</div>
     </div>
-    <div class="card">
+    <div class="toolblock">
       <h2>${icon('chart')} ${t('حاسبة السعرات','Calorie calculator')}</h2>
       <div class="toolform">
         <label>${t('النوع','Sex')}<select id="tsx"><option value="m">${t('ذكر','Male')}</option><option value="f">${t('أنثى','Female')}</option></select></label>
@@ -1754,7 +1759,7 @@ function viewTools(db){
       <div class="toolout" id="out-cal"></div>
       <div class="note">${t('الحساب بمعادلة ميفلين-سانت جور للتمثيل الغذائي الأساسي، مضروبة في معامل النشاط. الرقم تقديري، ومش نصيحة طبية ولا نظام غذائي.','Mifflin-St Jeor resting energy equation multiplied by an activity factor. The number is an estimate, not medical advice or a diet plan.')}</div>
     </div>
-`);
+</div>`);
 }
 
 function filterNodes(sel, term){
