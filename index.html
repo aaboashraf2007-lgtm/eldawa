@@ -3291,8 +3291,8 @@ function viewPharm(db, id){
 function mfrNote(){
   var all=MEDS.length, have=MEDS.filter(function(m){ return !!m.mfr; }).length;
   var pct=all?Math.round(have/all*100):0;
-  return t('التجميع في الصفحة دي تجريبي لعرض الشكل، مش على اسم الشركة المصنّعة. الكتالوج بقى فيه اسم الشركة المصنّعة لـ'+have+' صنف من '+all+' ('+pct+'%)، وبيظهر في صفحة الصنف. الأسعار من قائمة الأسعار المنشورة.',
-           'The grouping on this page is sample data to show the shape, not the real manufacturer. The catalogue now records a manufacturer for '+have+' of '+all+' items ('+pct+'%), and the drug page shows it. Prices come from the published price list.');
+  return t('اسم الشركة المصنّعة مسجّل عندنا لـ'+have+' صنف من '+all+' ('+pct+'%)، وبيظهر في تاب «البيانات» وتاب «الشركة» لكل صنف على حدة. دليل الشركات نفسه مقفول لأن التجميع مش مكتمل لكل الأصناف — مش بنعرض شركة على إنها قايمة كاملة وإحنا ناقصين.',
+           'We record a manufacturer for '+have+' of '+all+' items ('+pct+'%), and it shows in the Data and Company tabs for each item. The company directory itself is closed because the grouping is incomplete — we do not present a company page as a full list when ours is partial.');
 }
 function viewCompanies(db){
   return closedCompanies(db);
@@ -4037,11 +4037,13 @@ function geoLine(db){
   if(geo.state==='fail') return `<div class="geo warn">${icon('alert')} ${esc(geo.msg)}</div>`;
   return '';
 }
+/* صيدلية العرض: صيدلية محمد. من غير رقم تليفون ولا واتساب — الرقم اللي كان عليها
+   كان رقم شخصي، ومينفعش يظهر على موقع عام كخط تواصل صيدلية. الحجز بيتم من جوه الموقع بس. */
 /* صيدلية العرض: صيدلية محمد. بتظهر في دمنهور وفي «كل المراكز»، وبتعتبر إنها شايلة كل
    أصناف الكتالوج من غير ما نكتب ٢٩٬٤٤٠ مستند مخزون. مكتوب عليها إنها تجريبية للعرض. */
 var DEMO_PH={id:'demo-mohamed', name:'صيدلية محمد', street:'', area:'أبو حمص',
              lat:31.0849085, lng:30.3097319,
-             phone:'201205884258', wa:'201205884258', demo:true};
+             phone:'', wa:'', demo:true};
 /* ---------- الحجز عند الصيدلية ---------- */
 var RESV={busy:false, note:'', mode:'', ph:null, med:null, phone:'', name:''};
 /* المريض بيكتب رقمه في نافذة الحجز — بنملاها لو الحساب فيه رقم، ومش بنجبره في أي مكان تاني */
