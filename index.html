@@ -1410,6 +1410,13 @@ function strTxt(v){ return LANG==='en' ? String(v).replace(/مجم/g,'mg').repla
 function packTxt(v){ return LANG==='en' ? String(v).replace(/أقراص|قرص/g,'tabs').replace(/كبسولات|كبسولة/g,'caps') : v; }
 function medName(m){ return LANG==='en' ? (m.en||m.b) : m.b; }
 function medSub(m){ return LANG==='en' ? (m.sub||m.sa) : m.sa; }
+/* الاسم بيدي بيشيل التركيز جواه، فلو التركيز مكتوب في الاسم مش بنكرره في الخانات */
+function nameHasStr(m){
+  if(!m.str) return false;
+  var norm=function(x){ return String(x||'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));})
+    .replace(/\s+/g,'').replace(/مجم|ملجم/g,'mg').replace(/مل/g,'ml').replace(/جم/g,'gm').toLowerCase(); };
+  return norm(medName(m)).indexOf(norm(strTxt(m.str)))>=0;
+}
 function medCardMeta(m){
   var bits=[LANG==='en'?esc(m.sub):esc(m.sa), formIcon(m.form)+' '+esc(formName(m.form))];
   if(m.str) bits.push(esc(strTxt(m.str)));
@@ -2934,6 +2941,88 @@ function viewCompanyUnused(db){
 }
 /* ---------- الباركود ---------- */
 var BARCODE_MAP = {};   /* code -> product id، بيتضاف لما نجيب باركودات الكتالوج */
+var BC_T2 = {};   /* code -> product id، مطابقة الاسم + التركيز */
+var BC_T3 = {};   /* code -> [أول صنف، باقي العبوات]، مطابقة الاسم لوحده */
+var BC_ALTS = null;  /* العبوات التانية اللي بتتعرض تحت صفحة الدوا اللي فتحها الباركود */
+
+/* تطبيع أسماء الأدوية والباركود: أرقام عربية -> إنجليزي، تشكيل وتطويل، همزات وألف/يا/تا مربوطة،
+   كسر بين رقم وحرف (600مجم -> 600 مجم)، والفاصلة العشرية بتفضل عشرية (7.5 مش 7 و 5). */
+var BC_ARD='٠١٢٣٤٥٦٧٨٩';
+var BC_FORM={};
+('قرص اقراص كبسول كبسوله كبسولات شراب نقط مرهم كريم لبوس امبول امبولات فيال ساشيه اكياس كيس بخاخ بخاخه محلول معل معلق فوار فموي تحتوي في من ال و مع '
++'رابيد مد اكستندد تاب tabs tab tablet tablets cap caps capsule capsules syrup susp suspension drops drop cream gel oint vial vials amp amps ampoule sachet sachets '
++'solution oral fc fctabs film coated x retard sr mr plus forte بلس زجاجه زجاجات للانف للاف للاطفال مهبلي جلدي للعين للاذن فم وريد عضل حقن للحقن معوي استخدام خارجي')
+ .split(' ').forEach(function(w){ if(w) BC_FORM[w]=1; });
+var BC_UNIT={mg:'mg','مجم':'mg','ملجم':'mg','مج':'mg','جم':'gm',g:'gm',gm:'gm','جرام':'gm','مل':'ml',ml:'ml','ميكروجرام':'mcg',mcg:'mcg',mkg:'mcg',iu:'iu',i:'iu','وحده':'iu'};
+function bcNorm(x){
+  return String(x||'').replace(/[٠-٩]/g,function(d){ return String(BC_ARD.indexOf(d)); })
+    .toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'')
+    .replace(/[أإآ]/g,'ا').replace(/[ىي]/g,'ي').replace(/[ةه]/g,'ه')
+    .replace(/(\d)[.,](\d)/g,'$1\u0001$2')
+    .replace(/(\d)([^\d\s])/g,'$1 $2').replace(/([^\d\s])(\d)/g,'$1 $2')
+    .replace(/[^\w\u0600-\u06FF]+/g,' ').replace(/\u0001/g,'.').replace(/\s+/g,' ').trim();
+}
+function bcUnitVal(n,u){ return (u==='gm'?n*1000:n)+(u==='gm'?'mg':u); }
+/* اسم الصنف -> {brand, str, pack}: الاسم، التركيز (وبيتجمع لو فيه أكتر من تركيز)، وعدد العلبة */
+function bcParse(name){
+  var toks=bcNorm(name).split(' ').filter(Boolean), brand=[], str=[], pack=null, i, t, u, u2;
+  function isNum(x){ return /^\d+(\.\d+)?$/.test(x); }
+  for(i=0;i<toks.length;i++){
+    t=toks[i];
+    if(isNum(t)){
+      u=BC_UNIT[toks[i+1]||''];
+      if(u){ str.push(bcUnitVal(+t,u)); i++; continue; }
+      if(isNum(toks[i+1]||'') && BC_UNIT[toks[i+2]||'']){ u2=BC_UNIT[toks[i+2]]; str.push(bcUnitVal(+t,u2)); str.push(bcUnitVal(+toks[i+1],u2)); i+=2; continue; }
+      if(brand.length && pack===null){ pack=+t; continue; }
+      continue;
+    }
+    if(BC_FORM[t]) continue;
+    if(!pack) brand.push(t);
+  }
+  return {brand:brand.join(' '), str:str.sort().join('+'), pack:pack===null?'':String(pack)};
+}
+/* لو فيه أكتر من صنف بنفس الاسم: نختار نفس العلبة، وبعدين الأرخص، ونعرض الباقي تحت الصفحة */
+function bcPickBest(list,pack){
+  var alts=list.slice(), byId=window.BCMED||{}, pk=window.BCPACK||{};
+  if(pack){ var same=list.filter(function(id){ return pk[id]===String(pack); }); if(same.length) alts=same; }
+  alts.sort(function(a,b){ var ma=byId[a], mb=byId[b]; return ((ma&&ma.price)||0)-((mb&&mb.price)||0); });
+  var first=alts[0], rest=alts.slice(1);
+  list.forEach(function(id){ if(id!==first && rest.indexOf(id)<0) rest.push(id); });
+  return {id:first, alts:rest};
+}
+function bcResolve(arName,enName){
+  var I=window.BCIDX; if(!I) return null;
+  var p=bcParse(arName), e=bcParse(enName||''), l, r;
+  if(p.brand){
+    l=I.f[p.brand+'|'+p.str+'|'+p.pack]; if(l&&l.length) return {tier:'full',id:l[0],alts:l.slice(1)};
+    l=I.s[p.brand+'|'+p.str]; if(l&&l.length){ r=bcPickBest(l,p.pack); return {tier:'strength',id:r.id,alts:r.alts}; }
+  }
+  if(e.brand){
+    l=I.fe[e.brand+'|'+e.str+'|'+e.pack]; if(l&&l.length) return {tier:'full',id:l[0],alts:l.slice(1)};
+    l=I.se[e.brand+'|'+e.str]; if(l&&l.length){ r=bcPickBest(l,e.pack); return {tier:'strength',id:r.id,alts:r.alts}; }
+  }
+  if(p.brand){ l=I.b[p.brand]; if(l&&l.length){ r=bcPickBest(l,p.pack); return {tier:'brand',id:r.id,alts:r.alts}; } }
+  if(e.brand){ l=I.be[e.brand]; if(l&&l.length){ r=bcPickBest(l,e.pack); return {tier:'brand',id:r.id,alts:r.alts}; } }
+  return null;
+}
+function bcGo(id,alts){
+  BC_ALTS = {for:id, list:(alts||[])};
+  medId=id; view='detail'; render(); window.scrollTo(0,0);
+}
+function bcAltsCard(m){
+  var a=BC_ALTS;
+  if(!a || a.for!==m.id || !a.list || !a.list.length) return '';
+  var items=a.list.slice(0,8).map(function(id){
+    var o=medById(id); if(!o) return '';
+    return '<button class="btn ghost" data-med="'+esc(o.id)+'" style="width:100%;margin-top:6px;text-align:right">'
+      +esc(medName(o))+' — '+esc(strTxt(o.str)||'')+' '+esc(packTxt(o.pack)||'')+' — '+egp(o.price)+' '+cur()+'</button>';
+  }).join('');
+  if(!items) return '';
+  return '<div class="card altcard">'
+    +'<h2>'+icon('pill')+' '+t('نفس الاسم — باقي العبوات','Same name — the other packs')+'</h2>'
+    +'<p class="sub">'+t('الباركود ده مش متسجل بنفس التركيز أو العلبة اللي عندنا، فدي كل العبوات المسجلة بنفس الاسم.','This barcode is not recorded for the strength or pack we hold, so here are all the packs we hold under the same name.')+'</p>'
+    +'<div class="list">'+items+'</div></div>';
+}
 
 /* أقرب صيدلية: بنحسب المسافة من إحداثيات السجلات المخزّنة لو موجودة */
 function nearestPharmacy(){
@@ -2983,7 +3072,8 @@ function bcOpen(code,row){
   if(rec.uses) body+='<div class="shdisc">'+esc(rec.uses)+'</div>';
   body+='<div class="shdisc">'+t('الباركود ','Barcode ')+esc(rec.bc)+t(' — البيانات من قاعدة بيانات eg-drugs',' — data from the eg-drugs database')+'</div>';
   if(hit) body+='<button class="btn primary" data-med="'+esc(hit.id)+'">'+t('افتح صفحة الدوا عندنا','Open our drug page')+'</button>';
-  else body+='<div class="shdisc">'+t('الدوا ده مش في قايمة الأدوية بتاعتنا لسه','This drug is not in our catalogue yet')+'</div>';
+  else body='<div class="shdisc" style="font-weight:700">'+t('الباركود ده مش موجود في الكتالوج بتاعنا.','This barcode is not in our catalogue.')+'</div>'
+    +t('دي بياناته من قاعدة eg-drugs لحد ما يتضاف عندنا.','These are its eg-drugs records until it is added here.')+'<br><br>'+body;
   el.innerHTML='<div class="shbar"><b>'+t('تفاصيل الدوا','Medicine details')+'</b>'
     +'<button class="xbtn" data-close="1" aria-label="'+t('قفل','Close')+'">'+icon('x')+'</button></div>'
     +'<div class="shbody">'+body+'</div>';
@@ -3011,11 +3101,15 @@ function bcChoose(code,rows){
 }
 function bcHandle(code){
   var id=BARCODE_MAP[code];
-  if(id){ medId=id; view='detail'; render(); window.scrollTo(0,0); return; }
+  if(id){ bcGo(id); return; }
+  var id2=BC_T2[code];
+  if(id2){ bcGo(id2); return; }
+  var t3=BC_T3[code];
+  if(t3 && t3.length){ bcGo(t3[0], t3.slice(1)); return; }
   bcLoad().then(function(map){
     var rows=map[code];
     if(rows&&rows.length===1){ bcOpen(code,rows[0]); return; }
-    if(rows&&rows.length>1){ bcChoose(code,rows); return; }
+    if(rows&&rows.length>1){ bcOpen(code,rows[0]); return; }
     q=code; view='search'; render();
     toast(t('الباركود ده مش عندنا لسه — عرضنا نتايج البحث بالكود','We do not have this barcode yet — showing search results for the digits'));
   }).catch(function(){
@@ -3205,11 +3299,13 @@ function viewDetail(db){
       </div>
       <div class="facts">
         <div class="fact"><span>${t('الشكل','Form')}</span><b>${formIcon(m.form)} ${esc(formName(m.form))}</b></div>
-        <div class="fact"><span>${t('التركيز','Strength')}</span><b>${esc(strTxt(m.str)||'—')}</b></div>
+        ${nameHasStr(m)?'':`<div class="fact"><span>${t('التركيز','Strength')}</span><b>${esc(strTxt(m.str)||'—')}</b></div>`}
         <div class="fact"><span>${t('العلبة','Pack')}</span><b>${esc(packTxt(m.pack)||'—')}</b></div>
         <div class="fact"><span>${t('المادة العلمية','Active substance')}</span><b>${esc(medSub(m))}</b></div>
       </div>
     </div>
+
+    ${bcAltsCard(m)}
 
     ${LIVE.on?liveCard(db,m):''}
 
@@ -3275,7 +3371,7 @@ function viewDetail(db){
         <button class="btn ghost" data-go="nearby" data-nearmed="1">${icon('store')} ${t('كل الصيدليات','All pharmacies')}</button>
       </div>
       ${geoLine(db)}
-      <div class="card" style="margin-top:10px;background:#f4fbfc;box-shadow:none;border:1px solid #d3f0f3">
+      <div class="card altcard" style="margin-top:10px;box-shadow:none">
         <h2 style="font-size:15px">${icon('info')} ${t('قبل ما تروح','Before you go')}</h2>
         <p class="sub" style="margin:0">${t('المخزون مش مسجّل لكل الصيدليات. ','Stock is not recorded for every pharmacy. ')}${t('اتصل أو ابعت واتساب الأول تتأكد إن الصنف موجود، وخد صورة الروشتة معاك، واسأل عن سعر القرص مش سعر العلبة بس.','Call or message first to check the item is in stock, take a photo of the prescription with you, and ask for the price per tablet, not just the pack price.')}</p>
       </div>
@@ -4521,21 +4617,30 @@ function mfrClean(x){
       }); PHSRC=x.source_url||''; PHNEW=x.rows.length?x.rows[0][1]:'';
       if(PH.length) render();
     }).catch(function(){});
-    /* الباركود: بنربط كود eg-drugs بالصنف بتاعنا مرة واحدة عند التحميل، بالاسم بعد التطبيع */
+    /* الباركود: ربط كود eg-drugs بالصنف بتاعنا على تلات درجات — اسم كامل، اسم + تركيز، اسم لوحده.
+       الدرجتين الأولانيين بيفتحوا صفحة الدوا على طول، والدرجة التالتة بتفتح أقرب عبوة وبتعرض
+       باقي العبوات تحت الصفحة. ورقة eg-drugs مش بتظهر غير لما مفيش أي مطابقة. */
     try{
       fetch('data/barcodes.json').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(bd){
-        var DROP='قرص اقراص كبسول كبسوله شراب نقط مرهم كريم لبوس امبول فيال ساشيه اكياس بخاخ محلول معل معلق فوار فموي جم مل مجم ملجم جرعه في من ال';
-        function nm(x){ return String(x||'').replace(/[أإآ]/g,'ا').replace(/[ةه]/g,'ه').replace(/ى/g,'ي')
-          .replace(/[\u064B-\u0652\u0640]/g,'').replace(/[0-9٠-٩]+/g,' ')
-          .split(/[^ء-يA-Za-z]+/).filter(function(w){ return w && DROP.indexOf(w)<0; }).join(' '); }
-        var byName={}, i2;
-        for(i2=0;i2<MEDS.length;i2++){ var k=nm(MEDS[i2].b); if(!k) continue; if(byName[k]===undefined) byName[k]=MEDS[i2].id; else byName[k]=null; }
-        var rows=(bd.rows||[]), j2, hit=0;
-        for(j2=0;j2<rows.length;j2++){
-          var r=rows[j2], k2=nm(r[1]), sid=k2?byName[k2]:null;
-          if(sid){ if(!BARCODE_MAP[r[0]]) BARCODE_MAP[r[0]]=sid; if(!GTIN[sid]) GTIN[sid]=r[0]; hit++; }
+        var iF={}, iS={}, iB={}, iFE={}, iSE={}, iBE={}, i2, m, p, e, byId={}, packs={};
+        function add(map,key,val){ (map[key]=map[key]||[]).push(val); }
+        for(i2=0;i2<MEDS.length;i2++){
+          m=MEDS[i2]; byId[m.id]=m; p=bcParse(m.b); packs[m.id]=p.pack;
+          if(p.brand){ add(iB,p.brand,m.id); if(p.str){ add(iS,p.brand+'|'+p.str,m.id); add(iF,p.brand+'|'+p.str+'|'+p.pack,m.id); } }
+          e=bcParse(m.en||'');
+          if(e.brand){ add(iBE,e.brand,m.id); if(e.str){ add(iSE,e.brand+'|'+e.str,m.id); add(iFE,e.brand+'|'+e.str+'|'+e.pack,m.id); } }
         }
-        window.BCLINK=hit;
+        window.BCMED=byId; window.BCPACK=packs; window.BCIDX={f:iF,s:iS,b:iB,fe:iFE,se:iSE,be:iBE};
+        var rows=(bd.rows||[]), j2, r, o, hit=0, t1=0, t2=0, t3=0;
+        for(j2=0;j2<rows.length;j2++){
+          r=rows[j2]; o=bcResolve(r[1], r[2]);
+          if(!o) continue;
+          if(o.tier==='full'||o.tier==='fullEn'){ if(!BARCODE_MAP[r[0]]) BARCODE_MAP[r[0]]=o.id; if(!GTIN[o.id]) GTIN[o.id]=r[0]; t1++; }
+          else if(o.tier==='strength'||o.tier==='strengthEn'){ if(!BC_T2[r[0]]) BC_T2[r[0]]=o.id; t2++; }
+          else { if(!BC_T3[r[0]]) BC_T3[r[0]]=[o.id].concat(o.alts||[]); t3++; }
+          hit++;
+        }
+        window.BCLINK=hit; window.BCTIERS={full:t1, strength:t2, brand:t3};
       }).catch(function(){});
     }catch(e){}
 
