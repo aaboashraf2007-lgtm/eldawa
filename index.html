@@ -40,6 +40,21 @@ body{
 }
 .wrap{max-width:780px;margin:0 auto;padding:14px}
 .i{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:0 0 auto}
+.stick{position:sticky;top:var(--demoh,0px);z-index:59;background:#f3f2f7;padding:6px 0 0;transition:box-shadow .18s ease}
+.stick.stuck{box-shadow:0 4px 14px rgba(15,27,61,.10)}
+.sticksearch{display:none;align-items:center;gap:6px;flex:1;min-width:0}
+.stick.stuck .sticksearch{display:flex}
+.stick.stuck .hdrctl{display:none}
+.stick.stuck .btxt span{display:none}
+.stick.stuck .top{padding:4px 2px 8px}
+.stick.stuck .brand{gap:6px;flex:0 0 auto;max-width:42%}
+.stick.stuck .brand svg{width:24px;height:24px}
+.stick.stuck .btxt b{font-size:13.5px;white-space:nowrap}
+.stick.stuck .sticksearch{flex:1 1 auto}
+.stick.stuck .sticksearch input{font-size:13px;padding:8px 10px}
+.stick.stuck .sticksearch .hfbtn{width:34px;height:34px}
+.sticksearch input{flex:1;min-width:0;font:inherit;font-size:14px;padding:9px 12px;border-radius:12px;border:1px solid #dbe7f7;background:#fff}
+.sticksearch .hfbtn{width:38px;height:38px;flex:0 0 auto}
 .top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
 .logo{
   width:50px;height:50px;border-radius:15px;background:var(--primary);color:#fff;
@@ -331,8 +346,9 @@ body{font-size:var(--fs-body);line-height:1.65}
 .classgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 4px}
 @media(min-width:760px){.classgrid{grid-template-columns:repeat(6,1fr)}}
 .clscard{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px 10px;cursor:pointer;font:inherit}
-.clsimg{display:block;width:100%;border-radius:14px;overflow:hidden;margin-bottom:4px;line-height:0}
+.clsimg{display:block;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;margin-bottom:4px;line-height:0;flex:0 0 auto}
 .clsimg svg{display:block;width:100%;height:auto;aspect-ratio:1/1}
+.clsimg img{display:block;width:100%;height:100%;object-fit:cover;background:#eef2f8}
 .clscard{padding:8px 6px 10px}
 .clscard b{font-size:12.5px;color:#0f1b3d;text-align:center;line-height:1.25}
 .clscard span{font-size:11.5px;color:var(--muted)}
@@ -550,7 +566,7 @@ body{background:var(--bg);color:var(--ink)}
 .toolcard small{display:block;font-size:11.5px;color:#5d6779;margin-top:2px}
 .toolform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
 .toolform label{display:block;font-size:12px;color:#5d6779;font-weight:700}
-.toolform input{width:100%;font:inherit;padding:9px 10px;border:1px solid #dbe7f7;border-radius:10px;margin-top:3px}
+.toolform input,.toolform select{width:100%;font:inherit;padding:9px 10px;border:1px solid #dbe7f7;border-radius:10px;margin-top:3px;background:#fff}
 .toolform .btn{grid-column:1 / -1}
 .toolout{font-size:17px;font-weight:800;color:#0052b5;margin-top:6px}
 .coav{width:40px;height:40px;border-radius:50%;background:#e8f2ff;color:#0052b5;display:grid;place-items:center;margin:0 auto 6px}
@@ -768,7 +784,10 @@ function artCls(id){
     +'<path d="M24 92c0-14 12-23 26-23s26 9 26 23z" fill="'+pal[1]+'" opacity="0.92"/>'
     +cue+'</svg>';
 }
-function clsArt(id){ return '<span class="clsimg">'+artCls(id)+'</span>'; }
+function clsArt(id){
+  var k=ART_CUE[id]?id:'other';
+  return '<span class="clsimg"><img src="art/'+k+'.jpg" alt="" width="360" height="360" loading="lazy" decoding="async"></span>';
+}
 function clsCounts(){ var c={}; MEDS.forEach(function(m){ c[m.cls]=(c[m.cls]||0)+1; }); return c; }
 
 function formName(f){ return LANG==='en' ? (FORM_EN[f]||f) : f; }
@@ -1083,8 +1102,18 @@ var view='search', q='', medId=null, addPhOpen=false, addPhMsg='', reportOpen=fa
 var scanState={busy:false, res:null, err:'', prog:''};
 
 /* ---------- header & tabs ---------- */
+function qsSync(v){
+  q=v||'';
+  var rb=document.getElementById('results');
+  if(rb){ try{ rb.innerHTML=resultsHTML(store(), q); }catch(e){} }
+}
 function head(db){
-  return `<div class="top">
+  var stickySearch = (view==='search') ? `<div class="sticksearch">
+      <input id="qs" type="search" value="${esc(q)}" placeholder="${t('اسم الدوا أو الباركود','Name or barcode')}" autocomplete="off" oninput="qsSync(this.value)">
+      <button class="hfbtn bar" type="button" data-barcode="1" aria-label="${t('امسح الباركود','Scan the barcode')}">${icon('bar')}</button>
+      <button class="hfbtn" type="button" data-mic="1" aria-label="${t('ابحث بالصوت','Search by voice')}">${icon('mic')}</button>
+    </div>` : '';
+  return `<div class="stick"><div class="top">
     <div class="brand">${logoMark(34)}<div class="btxt"><b>${t('صيدليات البحيرة','Beheira Pharmacies')}</b><span>${t('بديل دواك بأرخص سعر، وخريطة نقص لكل مركز في البحيرة','Cheaper alternatives for your medicine, and a shortage map for every district in Beheira')}</span></div></div>
     <div class="hdrctl">
       <label class="areapick">${icon('pin')}
@@ -1096,7 +1125,8 @@ function head(db){
       </label>
       ${langSwitch()}
     </div>
-  </div>
+    ${stickySearch}
+  </div></div>
   <div class="topbar"></div>
   <div style="margin:6px 0 0;padding:7px 10px;border-radius:10px;background:#f1f8f4;border:1px solid #cfe6d8;color:#2c6b4a;font-size:11.5px;line-height:1.5">${t('الأسعار من قائمة أسعار الأدوية المصرية المنشورة — آخر تحديث للقائمة: يونيو 2026.','Prices from the published Egyptian drug price list — list last updated June 2026.')}</div>`;
 }
@@ -1597,7 +1627,55 @@ function viewTools(db){
         <button class="btn primary" data-toolcalc="diff">${t('احسب','Calculate')}</button>
       </div>
       <div class="toolout" id="out-diff"></div>
-    </div>`);
+    </div>
+    <div class="card">
+      <h2>${icon('clock')} ${t('حاسبة الحمل','Pregnancy calculator')}</h2>
+      <div class="toolform">
+        <label>${t('أول يوم في آخر دورة','First day of your last period')}<input id="tpl" type="date"></label>
+        <button class="btn primary" data-toolcalc="preg">${t('احسب','Calculate')}</button>
+      </div>
+      <div class="toolout" id="out-preg"></div>
+      <div class="note">${t('الحساب بقاعدة نيجيله: ٢٨٠ يوم من أول يوم في آخر دورة. ده تقدير للتاريخ المتوقع، والسونار والطبيب هما اللي يحددوا.','Naegele\'s rule: 280 days from the first day of the last period. This is an estimate of the due date; the ultrasound and your doctor decide.')}</div>
+    </div>
+    <div class="card">
+      <h2>${icon('clock')} ${t('حاسبة التبويض','Ovulation calculator')}</h2>
+      <div class="toolform">
+        <label>${t('أول يوم في آخر دورة','First day of your last period')}<input id="tol" type="date"></label>
+        <label>${t('طول الدورة (يوم)','Cycle length (days)')}<input id="toc" type="number" inputmode="numeric" placeholder="28" value="28"></label>
+        <button class="btn primary" data-toolcalc="ovu">${t('احسب','Calculate')}</button>
+      </div>
+      <div class="toolout" id="out-ovu"></div>
+      <div class="note">${t('الحساب: يوم التبويض = أول يوم دورة + (طول الدورة − ١٤)، وأيام الخصوبة الخمسة اللي قبله واليوم اللي بعده. دي حسبة تقويمية، مش تأكيد، والدورة مش منتظمة عند كل الناس.','Ovulation day = first day of the period + (cycle length − 14), with the five days before it and the day after as the fertile window. This is a calendar estimate, not a confirmation, and cycles vary.')}</div>
+    </div>
+    <div class="card">
+      <h2>${icon('clock')} ${t('حاسبة الدورة','Period calculator')}</h2>
+      <div class="toolform">
+        <label>${t('أول يوم في آخر دورة','First day of your last period')}<input id="tcl" type="date"></label>
+        <label>${t('طول الدورة (يوم)','Cycle length (days)')}<input id="tcc" type="number" inputmode="numeric" placeholder="28" value="28"></label>
+        <button class="btn primary" data-toolcalc="per">${t('احسب','Calculate')}</button>
+      </div>
+      <div class="toolout" id="out-per"></div>
+      <div class="note">${t('بنضيف طول الدورة على أول يوم في آخر دورة، وبنكررها ٣ مرات. لو الدورة مش منتظمة، الأرقام دي هتختلف.','Adds the cycle length to the first day of the last period and repeats it three times. If your cycle is irregular the dates will differ.')}</div>
+    </div>
+    <div class="card">
+      <h2>${icon('chart')} ${t('حاسبة السعرات','Calorie calculator')}</h2>
+      <div class="toolform">
+        <label>${t('النوع','Sex')}<select id="tsx"><option value="m">${t('ذكر','Male')}</option><option value="f">${t('أنثى','Female')}</option></select></label>
+        <label>${t('العمر (سنة)','Age (years)')}<input id="tag" type="number" inputmode="numeric" placeholder="26"></label>
+        <label>${t('الوزن (كجم)','Weight (kg)')}<input id="tcw" type="number" inputmode="decimal" placeholder="70"></label>
+        <label>${t('الطول (سم)','Height (cm)')}<input id="tch" type="number" inputmode="decimal" placeholder="170"></label>
+        <label>${t('النشاط','Activity')}<select id="tac">
+          <option value="1.2">${t('قاعد أغلب اليوم','Mostly sitting')}</option>
+          <option value="1.375">${t('حركة خفيفة','Light activity')}</option>
+          <option value="1.55">${t('حركة متوسطة','Moderate activity')}</option>
+          <option value="1.725">${t('حركة عالية','High activity')}</option>
+        </select></label>
+        <button class="btn primary" data-toolcalc="cal">${t('احسب','Calculate')}</button>
+      </div>
+      <div class="toolout" id="out-cal"></div>
+      <div class="note">${t('الحساب بمعادلة ميفلين-سانت جور للتمثيل الغذائي الأساسي، مضروبة في معامل النشاط. الرقم تقديري، ومش نصيحة طبية ولا نظام غذائي.','Mifflin-St Jeor resting energy equation multiplied by an activity factor. The number is an estimate, not medical advice or a diet plan.')}</div>
+    </div>
+`);
 }
 
 function filterNodes(sel, term){
@@ -1606,6 +1684,10 @@ function filterNodes(sel, term){
     var txt=norm(el.textContent||'');
     el.style.display = (!q || txt.indexOf(q)>=0) ? '' : 'none';
   });
+}
+function fmtDate(d){
+  var m=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  return d.getDate()+' '+m[d.getMonth()]+' '+d.getFullYear();
 }
 function toolCalc(kind){
   function num(id){ var v=parseFloat((document.getElementById(id)||{}).value); return isFinite(v)?v:null; }
@@ -1623,11 +1705,40 @@ function toolCalc(kind){
     var y=n.getFullYear()-b.getFullYear(), mo=n.getMonth()-b.getMonth(), da=n.getDate()-b.getDate();
     if(da<0){ mo--; da+=new Date(n.getFullYear(), n.getMonth(), 0).getDate(); }
     if(mo<0){ y--; mo+=12; }
-    put('out-age', y+' '+t('سنة','years')+' · '+mo+' '+t('شهر','months')+' · '+da+' '+t('يوم','days'));
+    var hj='';
+    try{
+      hj=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(b);
+    }catch(e){ hj=''; }
+    put('out-age', y+' '+t('سنة','years')+' · '+mo+' '+t('شهر','months')+' · '+da+' '+t('يوم','days')+(hj? ' · '+t('هجري','Hijri')+': '+hj : ''));
   } else if(kind==='unit'){
     var p=num('tpp'), c=num('tpc');
     if(!p||!c){ put('out-unit', t('اكتب السعر والعدد','Enter the price and the count')); return; }
     put('out-unit', egp(Math.round(p/c*100)/100)+' '+cur()+' '+t('للقرص','per tablet'));
+  } else if(kind==='preg'){
+    var l=(document.getElementById('tpl')||{}).value;
+    if(!l){ put('out-preg', t('اختار أول يوم في آخر دورة','Pick the first day of your last period')); return; }
+    var L=new Date(l), due=new Date(L.getTime()+280*86400000), now=new Date();
+    var days=Math.floor((now-L)/86400000);
+    var wk=Math.floor(days/7), dy=days%7;
+    put('out-preg', (days>=0? t('أنت في الأسبوع','Week')+' '+(wk+1)+' ('+wk+' + '+dy+' '+t('يوم','days')+') · ' : '') + t('التاريخ المتوقع','Due date')+': '+fmtDate(due));
+  } else if(kind==='ovu'){
+    var l2=(document.getElementById('tol')||{}).value, cl=num('toc')||28;
+    if(!l2){ put('out-ovu', t('اختار أول يوم في آخر دورة','Pick the first day of your last period')); return; }
+    var L2=new Date(l2), ov=new Date(L2.getTime()+(cl-14)*86400000);
+    var f1=new Date(ov.getTime()-5*86400000), f2=new Date(ov.getTime()+1*86400000);
+    put('out-ovu', t('يوم التبويض المتوقع','Estimated ovulation')+': '+fmtDate(ov)+' · '+t('أيام الخصوبة','Fertile window')+': '+fmtDate(f1)+' — '+fmtDate(f2));
+  } else if(kind==='per'){
+    var l3=(document.getElementById('tcl')||{}).value, c3=num('tcc')||28;
+    if(!l3){ put('out-per', t('اختار أول يوم في آخر دورة','Pick the first day of your last period')); return; }
+    var L3=new Date(l3), out=[];
+    for(var i2=1;i2<=3;i2++){ out.push(fmtDate(new Date(L3.getTime()+i2*c3*86400000))); }
+    put('out-per', t('الدورات الجاية','Next periods')+': '+out.join(' · '));
+  } else if(kind==='cal'){
+    var sx=(document.getElementById('tsx')||{}).value, ag=num('tag'), cw=num('tcw'), ch=num('tch'), af=parseFloat((document.getElementById('tac')||{}).value)||1.2;
+    if(!ag||!cw||!ch){ put('out-cal', t('كمّل العمر والوزن والطول','Fill in age, weight and height')); return; }
+    var bmr=10*cw+6.25*ch-5*ag+(sx==='f'?-161:5);
+    var tdee=bmr*af;
+    put('out-cal', Math.round(bmr)+' '+t('سعر/يوم للراحة','kcal at rest')+' · '+Math.round(tdee)+' '+t('سعر/يوم بنشاطك','kcal with your activity'));
   } else if(kind==='diff'){
     var a=num('ta'), b2=num('tb');
     if(!a||!b2){ put('out-diff', t('اكتب السعرين','Enter both prices')); return; }
@@ -2481,10 +2592,22 @@ function initTyping(){
 }
 
 var navStack=[], lastView=null, suppressPush=false;
+var _stuck=false;
+function stickWatch(){
+  var el=document.querySelector('.stick'); if(!el) return;
+  var dbn=document.querySelector('.demobar');
+  if(dbn){ document.documentElement.style.setProperty('--demoh', dbn.offsetHeight+'px'); }
+  var y=window.scrollY||document.documentElement.scrollTop||0;
+  var want=y>110;
+  if(want!==_stuck){ _stuck=want; el.classList.toggle('stuck', want); }
+}
+window.addEventListener('scroll', stickWatch, {passive:true});
 function render(){
   var db=store(), app=document.getElementById('app'), html='';
+  var _y0=(window.scrollY||document.documentElement.scrollTop||0), _sameView=(lastView===view);
   if(!suppressPush && lastView && lastView!==view){ navStack.push(lastView); if(navStack.length>20) navStack.shift(); }
   lastView=view; suppressPush=false;
+  _stuck=null;
   LANG = db.lang==='en' ? 'en' : 'ar';
   applyDir();
   ORIGIN=originPoint(db);
@@ -2511,7 +2634,9 @@ function render(){
   initTyping();
   /* تحت الصفحة: خريطة النقص + لوحة الصيدلية (من foot()) */
   if(RENDER_KEEP){ RENDER_KEEP=false; window.scrollTo(0,RENDER_Y); }
+  else if(_sameView){ window.scrollTo(0,_y0); }
   else window.scrollTo(0,0);
+  setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
   var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-guide],[data-toolcalc],[data-actletter],[data-period],[data-back]');
