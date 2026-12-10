@@ -1,0 +1,12 @@
+Abu Hommos pharmacy directory additions
+
+The nine records with IDs starting with ovt- come from Overture Maps Places
+(release 2026-11-18.0), provider Meta, and are shared under the Community Data
+License Agreement - Permissive, Version 2.0. Its full text is in
+data/CDLA-Permissive-2.0.txt and is linked from the pharmacy directory.
+Provider and record identifiers are stored alongside the records in data.js.
+
+Source terms: https://docs.overturemaps.org/attribution/
+License source: https://cdla.dev/permissive-2.0/
+
+This notice does not apply to the existing Yellow Pages records or other data.

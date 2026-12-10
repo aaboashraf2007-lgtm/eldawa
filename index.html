@@ -478,6 +478,13 @@ body{font-size:var(--fs-body);line-height:1.5}
 .medgrid .med .pline .price{font-size:13px}
 .medgrid .med .altline,.medgrid .med .rrow,.medgrid .med .chips{display:none}
 .medgrid .med .ic.noph{color:#b9bcc4}
+/* Match the home page's recently updated rectangular tiles on Medicines only. */
+.medicines-results .medgrid{max-width:none}
+.medicines-results .medgrid .med .ic{height:132px;grid-template: minmax(0,1fr) / minmax(0,1fr)}
+.medicines-results .medgrid .med .ic img{min-width:0;min-height:0;object-fit:contain}
+.medicines-results .medgrid .med .pline .price{margin-inline-start:0}
+@media(min-width:700px){.medicines-results .medgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+@media(min-width:900px){.medicines-results .medgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}}
 .fnav{background:#fff;border-top:1px solid #e5e5ea;padding:34px 12px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 10px;text-align:center}
 .fnav .fcol{min-width:0;text-align:center}
 .fnav .fcol h3{margin:0 0 14px;font-size:16px;font-weight:700;color:#000}
@@ -485,15 +492,15 @@ body{font-size:var(--fs-body);line-height:1.5}
 .fnav .fg a{display:block;padding:6px 0;font-size:14px;line-height:1.6;color:#000;text-decoration:none;overflow-wrap:anywhere;text-align:center}
 .fnav .fg a:hover{color:#0052b5}
 .fnav .fg a:active{opacity:.6}
-@media(min-width:760px){.fnav{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px;padding:40px 24px 18px}}
+.fnav .fcol-health .fg a{font-size:13px;padding-block:7px}
+@media(min-width:760px){.fnav{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 12px;padding:34px 18px 22px}}
+@media(min-width:1024px){.fnav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0 12px;padding:38px 24px 22px}}
 .fbot{background:#fff;border-top:1px solid #e5e5ea;padding:16px 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.fbot .fsoc{display:flex;gap:14px;align-items:center}
-.fbot .fsoc span{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:#12232e}
-.fbot .fsoc a,.fbot .fsoc span{width:30px;height:30px;pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;color:#12232e;text-decoration:none}
-.fbot .fsoc svg{width:22px;height:22px;display:block}
-@media(max-width:600px){.fbot .fsoc a,.fbot .fsoc span{width:44px;height:44px}.fbot .fsoc svg{width:24px;height:24px}.fbot .fsoc{gap:6px}}
-.fbot .fsoc .socph{opacity:.9}
-.fbot .fsoc a:hover{color:#0b57d0}
+.fbot .fsoc{display:flex;gap:10px;align-items:center}
+.fbot .fsoc a{width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;color:#12232e;text-decoration:none;border:1px solid #e4e9f1;border-radius:12px;background:#f6f8fc}
+.fbot .fsoc svg{width:27px;height:27px;display:block}
+.fbot .fsoc a:hover{color:#0b57d0;background:#edf3ff}
+.fbot .fsoc a:focus-visible{outline:2px solid #0052b5;outline-offset:2px}
 .fbot .fright{display:flex;align-items:center;gap:8px;font-size:13px;color:#12232e}
 .fbot .fright b{font-weight:700}
 .fprint{background:#fff;padding:6px 14px 22px;text-align:center;font-size:11.5px;line-height:1.8;color:#8a8f99}
@@ -597,6 +604,12 @@ body{background:var(--bg);color:var(--ink)}
 .phcard .phav{width:54px;height:54px;border-radius:50%;background:#e8f2ff;color:#0052b5;font-weight:800;
   font-size:22px;display:grid;place-items:center;margin:0 auto 8px}
 .phcard .phname{font-size:14px;margin-bottom:2px}
+#homePh .phcard{display:flex;flex-direction:column;justify-content:space-between;gap:10px;cursor:default}
+#homePh .phbtn{color:var(--primary);padding:7px 10px}
+.ph-title{font:inherit;color:inherit;text-align:start;border:0;background:none;padding:0;cursor:pointer}
+.ph-title:hover{text-decoration:underline}
+.ph-title:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.ph-hours{font-size:12px;color:var(--muted)}
 .phcard .pharea{justify-content:center;font-size:12.5px}
 .phcard .phstate{margin:8px 0}
 .phcard .phacts{justify-content:center;gap:8px}
@@ -769,7 +782,7 @@ body{background:var(--bg);color:var(--ink)}
 <div class="toast" id="toast"></div>
 <script src="eldawa-config.js"></script>
 <script src="eldawa-backend.js"></script>
-<script src="data.js?v=20261210b"></script>
+<script src="data.js?v=20261210c"></script>
 <script>var PHOTOS={};var GTIN={};var MEDS_P=MEDS.filter(function(m){return !!PHOTOS[m.id];});</script>
 <script src="eldawa-ocr.js"></script>
 <script>
@@ -1064,9 +1077,12 @@ function applyDir(){
 }
 /* ---------- footer sitemap ---------- */
 var FOOTNAV=[
- ['الدليل','Guide',[['الأدوية','Medicines','go','search'],['المواد الفعالة','Active ingredients','go','actives'],['شركات الأدوية','Companies','go','companies'],['التصنيفات الدوائية','Drug classes','go','cats'],['الصيدليات','Pharmacies','go','nearby']]],
- ['الأسعار','Prices',[['سجل الأسعار','Price list','go','pricelist'],['آخر التغيّرات','Latest changes','go','pricegaps'],['أحدث الأسعار','Newest prices','go','pricegaps'],['محرك البحث','Search','go','search'],['البحث حسب الاستخدام','Search by use','go','symptoms']]],
- ['أدوات صحية','Health tools',[['حاسبة الحمل','Pregnancy calculator','toolopen','preg'],['حاسبة التبويض','Ovulation calculator','toolopen','ovu'],['حاسبة الدورة الشهرية','Period calculator','toolopen','period'],['حاسبة السعرات','Calories calculator','toolopen','cal'],['كتلة الجسم BMI','BMI','toolopen','bmi'],['حاسبة نمو الطفل','Child growth','toolopen','growth'],['حاسبة العمر','Age calculator','toolopen','age']]]
+ ['الدليل','Guide',[['الأدوية','Medicines','go','browse'],['المواد الفعالة','Active ingredients','go','actives'],['شركات الأدوية','Companies','go','companies'],['التصنيفات الدوائية','Drug classes','go','cats'],['الصيدليات','Pharmacies','go','nearby']]],
+ ['الأسعار','Prices',[['سجل الأسعار','Price list','go','pricelist'],['آخر التغيّرات','Latest changes','go','pricegaps'],['أحدث الأسعار','Newest prices','go','pricegaps'],['محرك البحث','Search','go','footersearch'],['البحث حسب الاستخدام','Search by use','go','symptoms']]],
+ ['للصيدليات','For pharmacies',[['تسجيل صيدليتك','Register your pharmacy','go','pharmacy']]],
+ ['أدوات صحية','Health tools',[['حاسبة الحمل','Pregnancy calculator','toolopen','preg'],['حاسبة التبويض','Ovulation calculator','toolopen','ovu'],['حاسبة الدورة الشهرية','Period calculator','toolopen','period'],['حاسبة السعرات','Calories calculator','toolopen','cal'],['كتلة الجسم BMI','BMI','toolopen','bmi'],['حاسبة نمو الطفل','Child growth','toolopen','growth'],['حاسبة العمر','Age calculator','toolopen','age']]],
+ ['عن الموقع','About',[['من نحن','About us','go','about']]],
+ ['قانوني','Legal',[['إخلاء المسؤولية الطبية','Medical disclaimer','go','medicalnotice'],['التخزين على الجهاز','Device storage','go','devicestorage']]]
 ];
 function footNav(){
   return '<div class="fnav">'+FOOTNAV.map(function(g){
@@ -1074,12 +1090,13 @@ function footNav(){
       var label=isEn()?it[1]:it[0];
       return '<a href="#" data-'+it[2]+'="'+it[3]+'">'+esc(label)+'</a>';
     }).join('');
-    return '<div class="fcol"><h3>'+(isEn()?g[1]:g[0])+'</h3><div class="fg">'+items+'</div></div>';
+    return '<div class="fcol'+(g[1]==='Health tools'?' fcol-health':'')+'"><h3>'+(isEn()?g[1]:g[0])+'</h3><div class="fg">'+items+'</div></div>';
   }).join('')+'</div>';
 }
-/* ---------- footer social slots (decorative until real page links arrive) ---------- */
-var SOCIAL={fb:'https://www.facebook.com/mohamed.ashraf.147479',ig:'https://www.instagram.com/mohamed__2.007'};
+/* ---------- footer social links ---------- */
+var SOCIAL={fb:'https://www.facebook.com/mohamed.ashraf.147479',ig:'https://www.instagram.com/mohamed__2.007',tt:"https://www.tiktok.com/@mohamed_2.007?_r=1&_t=ZS-9C7FK8pYbK8"};
 var SOC_ICO={
+ tt:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 2h-3.2v13.7a3.1 3.1 0 1 1-3.1-3.1c.3 0 .6 0 .9.1V9.4a6.3 6.3 0 1 0 5.4 6.3V8.9a8.5 8.5 0 0 0 4.9 1.5V7.2c-2.8-.1-4.8-2.2-4.9-5.2z"/></svg>',
  fb:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.51 1.49-3.9 3.77-3.9 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.89h2.78l-.45 2.91h-2.33V22c4.78-.76 8.44-4.92 8.44-9.94z"/></svg>',
  ig:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.43-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07zm0 5.18a4.66 4.66 0 100 9.32 4.66 4.66 0 000-9.32zm0 7.69a3.03 3.03 0 110-6.06 3.03 3.03 0 010 6.06zm5.93-7.87a1.09 1.09 0 11-2.18 0 1.09 1.09 0 012.18 0z"/></svg>'
 };
@@ -1101,17 +1118,17 @@ function photoFail(img){
   var box=img.parentNode;
   if(box&&box!==host&&box.parentNode&&box.classList&&/img|ph|thumb|pic/i.test(box.className)) box.parentNode.removeChild(box);
   else if(img.parentNode) img.parentNode.removeChild(img);
-}function socSlot(k,href){
-  if(href) return '<a class="socl" href="'+esc(href)+'" target="_blank" rel="noopener" aria-label="'+(k==='fb'?'Facebook':'Instagram')+'">'+SOC_ICO[k]+'</a>';
-  return '<span class="socph" role="img" aria-label="'+(k==='fb'?'Facebook':'Instagram')+'">'+SOC_ICO[k]+'</span>';
 }
-/* ---------- honest placeholder pages ---------- */
+function socSlot(k,href){
+  var label={fb:'Facebook',ig:'Instagram',tt:'TikTok'}[k];
+  return href ? '<a class="socl" href="'+esc(href)+'" target="_blank" rel="noopener" aria-label="'+label+'">'+SOC_ICO[k]+'</a>' : '';
+}
 function foot(){
   var mapLink = (view==='board'||view==='search') ? '' : `<div class="boardlink"><button data-go="board">${icon('chart')} ${t('خريطة النقص','Shortage map')}</button></div>`;
   var phLink = '';
-  var social = '<div class="fsoc">'+socSlot('fb',SOCIAL.fb)+socSlot('ig',SOCIAL.ig)+'</div>';
+  var social = '<div class="fsoc">'+socSlot('fb',SOCIAL.fb)+socSlot('ig',SOCIAL.ig)+socSlot('tt',SOCIAL.tt)+'</div>';
   var rights = `<div class="fright">${logoMark(22)}<b>${t('صيدليات البحيرة','Beira Pharmacies')}</b><span>© ${new Date().getFullYear()} ${t('جميع الحقوق محفوظة','all rights reserved')}</span></div>`;
-  var credit = `<div class="fprint">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each price was last checked; prices can change without notice, so confirm at purchase.')}<br>${t('صور علب الأدوية من','Pack photos from')} egyptdwa.com ${t('— أسماء الصيدليات وأرقام تليفوناتها من دليل يلوبيدجز.','— pharmacy names and phone numbers come from the Yellow Pages directory.')}<br>${t('بيانات الباركود والاستخدامات من','Barcode and indications data from')} <a href="https://github.com/mahmoudfalous/eg-drugs" target="_blank" rel="noopener">eg-drugs</a> ${t('بترخيص CC BY 4.0 — محمود محمد','by Mahmoud Mohamed, CC BY 4.0')}.</div>`;
+  var credit = `<div class="fprint">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each price was last checked; prices can change without notice, so confirm at purchase.')}<br>${t('صور علب الأدوية من','Pack photos from')} egyptdwa.com ${t('— أسماء الصيدليات وأرقام تليفوناتها في الدليل الأصلي من دليل يلوبيدجز.','— pharmacy names and phone numbers in the original directory come from the Yellow Pages directory.')}<br>${t('بيانات الباركود والاستخدامات من','Barcode and indications data from')} <a href="https://github.com/mahmoudfalous/eg-drugs" target="_blank" rel="noopener">eg-drugs</a> ${t('بترخيص CC BY 4.0 — محمود محمد','by Mahmoud Mohamed, CC BY 4.0')}.</div>`;
   return `${phLink}${mapLink}${footNav()}<div class="fbot">${rights}${social}</div>${credit}`;
 }
 
@@ -1672,7 +1689,7 @@ function addPhFormHTML(){
       <button class="btn primary" data-addphsave="1">${t('أضف الصيدلية','Add the pharmacy')}</button>
       <button class="btn ghost" data-addphclose="1">${t('إلغاء','Cancel')}</button>
     </div>
-    <div class="note">${t('الصيدلية بتتحفظ على الجهاز ده بس. مش بتتبعت لأي سيرفر ومش بتتضاف لدليل الصيدليات (الصفحات الصفراء) اللي في الأعلى.','The pharmacy is saved on this device only. It is not sent to any server and is not added to the Yellow Pages directory shown above.')}</div>
+    <div class="note">${t('الصيدلية بتتحفظ على الجهاز ده بس. مش بتتبعت لأي سيرفر ومش بتتضاف لدليل الصيدليات.','The pharmacy is saved on this device only. It is not sent to any server or added to the pharmacy directory.')}</div>
   </div>`;
 }
 function viewBrowse(db){
@@ -1699,7 +1716,7 @@ function viewBrowse(db){
       <div class="letters">${letterList().map(function(c){ return `<button class="lbtn ${letterF===c?'on':''}" data-letter="${esc(c)}">${esc(c)}</button>`; }).join('')}
         <button class="lbtn ${!letterF?'on':''}" data-letter="">${t('الكل','All')}</button></div>
     </div>
-    <div id="results">${resultsHTML(db,'')}</div>
+    <div id="results" class="medicines-results" data-medicines-grid>${resultsHTML(db,'')}</div>
     ${foot()}</div>`;
 }
 function viewSearch(db){
@@ -1740,14 +1757,11 @@ function viewSearch(db){
       return `<div class="section-label"><span>${t('صيدليات '+nm+' ('+L.length+')','Pharmacies in '+nm+' ('+L.length+')')}</span><a class="sl-link" data-go="nearby" href="#">${t('كل الصيدليات','All pharmacies')}</a></div>
     <div class="phcarousel" id="homePh">
       ${L.map(function(ph){
-        var tel=ph.phone?telHref(ph.phone):'';
-        return `<div class="phcard" data-go="nearby" role="button" tabindex="0">
-          <div class="phav">${esc(ph.name.replace(/^صيدلية\s*/,'').trim().slice(0,1) || 'ص')}</div>
-          <div class="phname">${esc(ph.name)}</div>
-          <div class="pharea">${icon('pin')} ${esc(areaName(ph.area))}</div>
-          <div class="phstate">${esc(ph.street||'')}</div>
-          <div class="phacts">${tel?`<a class="phbtn" href="tel:${esc(tel)}">${t('اتصال','Call')}</a>`:''}</div>
-          <div class="phnote">${t('الاسم والعنوان من الصفحات الصفراء','Name and address from Yellow Pages')}</div>
+        var tel=ph.phone?telHref(ph.phone):'', wa=phWaNum(ph);
+        return `<div class="phcard">
+          <div class="phname"><button class="ph-title" data-go="nearby">${esc(ph.name)}</button></div>
+          ${phVerifiedHours(ph)}
+          <div class="phacts">${tel?`<a class="phbtn" href="tel:${esc(tel)}">${t('اتصال','Call')}</a>`:''}${wa?`<a class="phbtn" href="https://wa.me/${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}</div>
         </div>`;
       }).join('')}
     </div>`; })()}
@@ -2196,6 +2210,14 @@ function backBtn(){
   if(!navStack.length) return '';
   return `<div class="backrow"><button class="backbtn" data-back="1">${icon('back')}<span>${t('رجوع للبحث','Back to search')}</span></button></div>`;
 }
+function viewFooterNotice(db, kind){
+  var copy={
+    about:['من نحن', '<p>صيدليات البحيرة مشروع بيساعدك تدور على اسم الدوا ومادته الفعالة وتراجع سعره الاسترشادي، وتلاقي صيدليات حسب المركز. وفيه كمان أدوات حسابية صحية للتوعية.</p><p>دليل الصيدليات مش بيان مباشر بالمخزون. اتصل بالصيدلية قبل ما تروح لو محتاج تتأكد من التوفر أو السعر. مصادر البيانات مذكورة أسفل الصفحة.</p>'],
+    medicalnotice:['إخلاء المسؤولية الطبية', '<p>المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.</p><p>نتائج الأدوات الصحية تقديرات للتوعية، مش تشخيص. ما تبدأش علاج، أو تغيّر الجرعة، أو تبدّل الدوا اعتمادًا على نتيجة البحث أو الحاسبة وحدها.</p>'],
+    devicestorage:['التخزين على الجهاز', '<p>الموقع بيستخدم مساحة تخزين المتصفح عشان يفتكر اختيار المركز، والبلاغات اللي اتسجلت على الجهاز، وبيانات الصيدلية اللي حفظتها هنا. كمان ممكن يحتفظ بنسخ من ملفات الموقع لتشغيل أجزاء منه من غير إنترنت.</p><p>تقدر تمسح بيانات الموقع من إعدادات المتصفح. ده ممكن يمسح الاختيارات وبيانات الصيدلية والملفات المحفوظة على الجهاز ده، لكنه مش بيمسح البلاغات اللي اتبعتت بالفعل أو رسائل واتساب.</p>']
+  }[kind];
+  return pageWrap(db,copy[0],'<section class="card info"><h1>'+copy[0]+'</h1>'+copy[1]+'</section>');
+}
 function crumb(title){
   return `<div class="crumb"><button class="crumbhome" data-go="search">${t('الرئيسية','Home')}</button><span class="sep">›</span><span>${esc(title)}</span></div>`;
 }
@@ -2435,7 +2457,7 @@ function viewPharm(db, id){
         ${ph.phone?`<a class="btn primary" href="tel:${telHref(ph.phone)}">${icon('phone')} ${t('اتصال بالصيدلية','Call pharmacy')}</a>`:''}
         ${wa?`<a class="btn soft" href="${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}
       </div>
-      <div class="note">${t('الاسم والعنوان والمركز وأرقام التليفونات من دليل يلوبيدجز لصيدليات البحيرة. المواعيد ومخزون الدوا لسه مش متسجلين عندنا.','Name, street, district and phone numbers come from the Yellow Pages directory of Beheira pharmacies. Opening hours and stock are not recorded here yet.')}</div>
+      <div class="note">${t('المواعيد ومخزون الدوا لسه مش متسجلين عندنا.','Opening hours and stock are not recorded here yet.')}</div>
     </div>
     <div class="section-label"><span>${head2}</span></div>
     ${body}
@@ -2465,7 +2487,7 @@ function nearestPharmacy(){
   var origin = ORIGIN || originPoint(db);
   if(!origin){ toast(t('اختار مركزك الأول','Pick your centre first')); return; }
   var list=phList(db,{}).filter(function(p){ return p.lat && p.lng; });
-  if(!list.length){ toast(t('دليل الصيدليات (الصفحات الصفراء) فيه الاسم والعنوان والتليفون بس، من غير إحداثيات، فمقدرش أحسب أقرب صيدلية.','The directory (Yellow Pages) has name, address and phone only, with no coordinates, so the nearest pharmacy cannot be calculated.')); return; }
+  if(!list.length){ toast(t('مفيش إحداثيات للصيدليات في الدليل، فمقدرش أحسب أقرب صيدلية.','The pharmacy directory has no coordinates, so the nearest pharmacy cannot be calculated.')); return; }
   list.sort(function(a,b){ return distOf(a)-distOf(b); });
   var best=list[0];
   nearQ = best.name; nearScope='gov'; view='nearby'; render();
@@ -2801,7 +2823,7 @@ function viewDetail(db){
       ${geoLine(db)}
       <div class="card" style="margin-top:10px;background:#f8fafd;box-shadow:none;border:1px solid #e4ebf7">
         <h2 style="font-size:15px">${icon('info')} ${t('قبل ما تروح','Before you go')}</h2>
-        <p class="sub" style="margin:0">${t('أرقام التليفونات من دليل يلوبيدجز، والمخزون مش متسجل. ','Phone numbers come from the Yellow Pages directory; stock is not recorded. ')}${t('اتصل أو ابعت واتساب الأول تتأكد إن الصنف موجود، وخد صورة الروشتة معاك، واسأل عن سعر القرص مش سعر العلبة بس.','Call or message first to check the item is in stock, take a photo of the prescription with you, and ask for the price per tablet, not just the pack price.')}</p>
+        <p class="sub" style="margin:0">${t('المخزون مش متسجل. ','Stock is not recorded. ')}${t('اتصل أو ابعت واتساب الأول تتأكد إن الصنف موجود، وخد صورة الروشتة معاك، واسأل عن سعر القرص مش سعر العلبة بس.','Call or message first to check the item is in stock, take a photo of the prescription with you, and ask for the price per tablet, not just the pack price.')}</p>
       </div>
       <div class="list" style="margin-top:10px">
         ${(function(){
@@ -2815,7 +2837,7 @@ function viewDetail(db){
       </div>
       ${totalPh>8?`<div class="note">${t('فيه '+phWord(totalPh-8)+' كمان '+(db.gov?'في كل المراكز':'في '+esc(db.area))+' — ',' '+phWord(totalPh-8)+' more '+(db.gov?'across all centres':'in '+esc(areaName(db.area)))+' — ')}<a href="#" data-go="nearby" data-nearmed="1" style="color:var(--primary)">${t('شوفهم كلهم','see them all')}</a></div>`:''}
       <div class="note">${t('الأسعار اللي جنب كل صيدلية لـ '+esc(m.b)+' استرشادية وبتختلف من صيدلية لصيدلية.','The price next to each pharmacy is for '+esc(medName(m))+'; it is indicative and varies between pharmacies.')}</div>
-      <div class="note">${t('أسماء الصيدليات والشوارع والأرقام من دليل الصفحات الصفراء (yellowpages.com.eg). المواعيد والمخزون والمسافات مش مسجّلة.','Pharmacy names, streets and phone numbers come from the Yellow Pages Egypt directory (yellowpages.com.eg). Opening hours, stock and distances are not recorded.')}</div>
+      <div class="note">${t('المواعيد والمخزون والمسافات مش مسجّلة.','Opening hours, stock and distances are not recorded.')}</div>
     </div>
     ${foot()}
   </div>`;
@@ -2912,6 +2934,7 @@ function phList(db,o){
 }
 function telHref(n){ return String(n||'').replace(/[^0-9+]/g,''); }
 function phWaNum(ph){
+  if(ph.whatsappVerifiedOnly) return '';
   var c=[ph.phone,ph.phone2];
   for(var i=0;i<c.length;i++){ var d=String(c[i]||'').replace(/[^0-9]/g,''); if(/^01[0-9]{9}$/.test(d)) return '20'+d.slice(1); }
   return '';
@@ -2923,6 +2946,20 @@ function phTelChips(ph){
     out+='<a class="chip" href="tel:'+telHref(n)+'" style="text-decoration:none;color:inherit">'+icon('phone')+' '+esc(n)+'</a>';
   });
   return out;
+}
+function phVerifiedHours(ph){
+  var hours=typeof ph.hours==='string'?ph.hours.trim():'', source=typeof ph.hoursSource==='string'?ph.hoursSource.trim():'';
+  return !ph.local && hours && source ? `<div class="ph-hours">${t('المواعيد','Hours')}: ${esc(hours)}</div>` : '';
+}
+function phDirectoryRow(ph){
+  var tel=ph.phone?telHref(ph.phone):'', wa=phWaNum(ph);
+  return `<div class="ph phcompact">
+    <div class="tx"><b><button class="ph-title" data-openph="${esc(ph.id)}" aria-label="${t('تفاصيل الصيدلية','Pharmacy details')}: ${esc(ph.name)}">${esc(ph.name)}</button></b>${phVerifiedHours(ph)}</div>
+    <div class="phbtns">
+      ${tel?`<a class="btn sm primary" href="tel:${esc(tel)}">${icon('phone')} ${t('اتصال','Call')}</a>`:''}
+      ${wa?`<a class="btn sm soft" href="https://wa.me/${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}
+    </div>
+  </div>`;
 }
 function phRow(db,ph,med,cheapest){
   var km=distOf(ph);
@@ -2961,7 +2998,7 @@ function phListHTML(db){
   var shown=list.slice(0,PH_CAP);
   var med = nearMed ? medById(nearMed) : null;
   var ch = cheapestOf(shown, med, db);
-  return bestLine(db,shown,med,ch) + shown.map(function(p){ return phRow(db,p,med,ch); }).join('')
+  return bestLine(db,shown,med,ch) + shown.map(function(p){ return med?phRow(db,p,med,ch):phDirectoryRow(p); }).join('')
     + (list.length>PH_CAP ? `<div class="note">${t('بنعرض أقرب '+PH_CAP+' من '+list.length+' — ضيّق البحث بالاسم أو الشارع.','Showing the nearest '+PH_CAP+' of '+list.length+' — narrow the search by name or street.')}</div>` : '');
 }
 function nearFeedback(){
@@ -3004,7 +3041,8 @@ function viewNearby(db){
     <div class="card" id="phcard">
       <h2>${icon('pin')} ${list.length} ${t('صيدلية','pharmacies')}${geo.state==='ok'?t(' — الأقرب الأول',' — nearest first'):''}</h2>
       <div class="list" id="phlist">${phListHTML(db)}</div>
-      <div class="note">${t('الأسماء والشوارع والمراكز وأرقام التليفونات من دليل يلوبيدجز لصيدليات البحيرة، والمسافات تقريبية.','Names, streets, districts and phone numbers come from the Yellow Pages directory of Beheira pharmacies, and distances are approximate.')}</div>
+      <div class="note"><a href="data/CDLA-Permissive-2.0.txt" class="ph-data-licence">${t('ترخيص بيانات الصيدليات المضافة من Overture Maps','License for pharmacy data added from Overture Maps')}</a></div>
+      <div class="note">${t('المواعيد بتظهر لما تكون متاحة من مصدر موثوق. المسافات بتظهر لو فيه إحداثيات، والمخزون مش متسجّل.','Hours are shown when confirmed by a reliable source. Distances are shown when coordinates are available. Stock is not recorded.')}</div>
     </div>
     <div class="card">
       <div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
@@ -3177,7 +3215,7 @@ function phFormHTML(db, acct){
       <button class="btn primary" data-phsave="1">${t('حفظ بيانات الصيدلية','Save the pharmacy')}</button>
       ${acct.name?`<button class="btn ghost" data-phcancel="1">${t('إلغاء','Cancel')}</button>`:''}
     </div>
-    <div class="note">${t('مهم: الموقع لسه مفيش له سيرفر. البيانات دي بتتحفظ على الجهاز ده بس ومحدش بيراجعها. عشان صيدليتك تظهر لكل الناس، ابعت نفس البيانات على واتساب.','Important: the site has no server yet. These details are saved on this device only and nobody reviews them. To get your pharmacy listed for everyone, send the same details on WhatsApp.')}
+    <div class="note">${t('الحفظ هنا على الجهاز ده بس، ومش بينشر الصيدلية في الدليل. لو عايز تطلب إضافة صيدليتك للدليل، تقدر تبعت البيانات على واتساب.','Saving here keeps the details on this device and does not publish a listing. You can send the details on WhatsApp to request a directory listing.')}
       <button class="btn sm primary" data-phwa="1" style="margin-top:8px">${icon('phone')} ${t('ابعت البيانات على واتساب','Send the details on WhatsApp')}</button></div>
   </div>`;
 }
@@ -3409,6 +3447,7 @@ function render(){
   else if(view==='actives') html=viewActives(db);
   else if(view==='pricelist') html=viewPriceList(db);
   else if(view==='pricegaps') html=viewPriceGaps(db);
+  else if(view==='about'||view==='medicalnotice'||view==='devicestorage') html=viewFooterNotice(db,view);
   else if(view==='tools') html=viewTools(db);
   else if(view==='tool') html=viewToolPage(db);
   else html=viewSearch(db);
@@ -3473,6 +3512,12 @@ document.addEventListener('click', function(ev){
   if(d.med){ sheetMed=d.med; render(); try{ history.pushState({sheet:d.med},''); }catch(e){} return; }
   if(d.sugg){ q=d.sugg; render(); var inp=document.getElementById('q'); if(inp){ inp.focus(); inp.setSelectionRange(q.length,q.length); } return; }
   if(d.nearmed!==undefined && !d.go){ nearMed = d.nearmed==='1'?medId:null; render(); return; }
+  if(d.go==='footersearch'){
+    view='search'; reportOpen=false; render(); window.scrollTo(0,0);
+    var footerSearch=document.getElementById('q');
+    if(footerSearch) footerSearch.focus({preventScroll:true});
+    return;
+  }
   if(d.go){ if(d.go==='nearby') nearMed = d.nearmed==='1'?medId:null; view=d.go; reportOpen=false; render(); return; }
   if(d.close){ closeSheet(); return; }
   if(d.sheetgo){

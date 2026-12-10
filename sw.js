@@ -1,7 +1,7 @@
 /* الدوا — خدمة العمل من غير نت
    بتخزّن ملفات الموقع ومحرك القراءة (OCR) على الموبايل أول مرة، وبعد كدا بيشتغل أوفلاين.
    لو حدّثت أي ملف، غيّر رقم النسخة تحت (v1 -> v2) عشان المتصفح ينزّل النسخة الجديدة. */
-var CACHE = 'eldawa-v53';
+var CACHE = 'eldawa-v55';
 var FLAT = [];
 var ASSETS = [
   './fonts/plex-arabic-400.woff2',
@@ -17,6 +17,8 @@ var ASSETS = [
   './index.html',
   './pharmacy.html',
   './data.js',
+  './data.js?v=20261210c',
+  './data/CDLA-Permissive-2.0.txt',
   './data/catalogue.json',
   './data/rx.json',
   './data/barcodes.json',
