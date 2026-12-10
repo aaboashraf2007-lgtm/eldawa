@@ -335,6 +335,7 @@ body{font-size:var(--fs-body);line-height:1.65}
 .phcard .phacts{display:flex;gap:6px}
 .phbtn{flex:1 1 0;text-align:center;font-size:12px;font-weight:700;border-radius:9px;padding:7px 0;background:#eff3fa;color:#8b98a3;border:1px solid var(--line)}
 .phcard .phnote{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.4}
+.addphbtns{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
 .addph{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;background:#eef7fb;border:1px solid #dbe7f7;border-radius:14px;padding:12px;margin:8px 0}
 .addph>div:first-child{min-width:0;flex:1 1 150px}
 .addph b{display:block;font-size:14px;color:#0f1b3d}
@@ -1469,8 +1470,6 @@ function viewSearch(db){
       <button class="tile t6" data-go="nearby"><span class="tic">${icon('pin')}</span>${t('الصيدليات','Pharmacies')}</button>
       <button class="tile t7" data-go="search"><span class="tic">${icon('pill')}</span>${t('الأدوية','Medicines')}</button>
     </div>
-    <div class="statrow">
-      <div class="stat"><b>${MEDS.length}</b><span>${t('دواء بسعره','medicines with a price')}</span></div>
       <div class="stat"><b>${Object.keys(CLS).filter(function(k){ return (cnt[k]||0)>0; }).length}</b><span>${t('تصنيف','classes')}</span></div>
       <div class="stat"><b>${AREAS.length}</b><span>${t('مركز في البحيرة','centres in Beheira')}</span></div>
     </div>
@@ -1515,7 +1514,10 @@ function viewSearch(db){
         <b>${t('أنت صيدلي؟ أضف صيدليتك مجاناً','Are you a pharmacist? Add your pharmacy for free')}</b>
         <small>${t('اسم الصيدلية والمركز والعنوان والتليفون والمواعيد — بتظهر في الدليل على طول على الجهاز ده.','Name, centre, address, phone and hours — it appears in the directory on this device straight away.')}</small>
       </div>
-      <button class="btn primary" data-addph="1">${t('أضف صيدليتك','Add your pharmacy')}</button>
+      <div class="addphbtns">
+        <button class="btn primary" data-addph="1">${t('أضف صيدليتك','Add your pharmacy')}</button>
+        <button class="btn soft" data-go="pharmacy">${t('دخول لصيدليتي','Open my pharmacy')}</button>
+      </div>
     </div>
     ${addPhOpen?addPhFormHTML():''}
     <div class="section-label"><span>${t('أدوات صحية مجانية','Free health tools')}</span><a class="sl-link" data-go="tools" href="#">${t('كل الأدوات','All tools')}</a></div>
