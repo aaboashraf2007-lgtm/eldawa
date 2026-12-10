@@ -1823,6 +1823,33 @@ function unitsOf(m){
   return 0;
 }
 function perUnit(m){ var n=unitsOf(m); return (n>0 && m.price>0) ? Math.round(m.price/n*100)/100 : 0; }
+/* «آخر تحديث» بالتاريخ النسبي الأول، والتاريخ الكامل جنبه كتفصيل تاني.
+   m.chk متسجل بصيغة dd/mm/yyyy في الكتالوج. */
+function chkDate(str){
+  var m=String(str||'').match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if(!m) return null;
+  var d=+m[1], mo=+m[2], y=+m[3]; if(y<100) y+=2000;
+  var t=new Date(y,mo-1,d).getTime();
+  return isNaN(t)?null:t;
+}
+function relSince(str){
+  var t=chkDate(str); if(!t) return '';
+  var days=Math.floor((Date.now()-t)/86400000);
+  if(days<0) return '';
+  if(days<1) return t('النهاردة','today');
+  if(days<2) return t('امبارح','yesterday');
+  if(days<30) return t('من '+days+' يوم',''+days+' days ago');
+  var mo=Math.round(days/30);
+  if(days<365) return t('من '+mo+' شهر',''+mo+' months ago');
+  var yr=Math.round(days/365);
+  return yr<2 ? t('من سنة','a year ago') : t('من '+yr+' سنة',''+yr+' years ago');
+}
+function chkLine(str){
+  if(!str) return '';
+  var rel=relSince(str);
+  if(!rel) return t('آخر تحديث: ','updated ')+esc(str);
+  return t('آخر تحديث: ','updated ')+esc(rel)+' <span class="muted">('+esc(str)+')</span>';
+}
 function altSortRows(list,mode,med){
   var rows=list.slice();
   if(mode==='unit') rows.sort(function(a,b){ var pa=perUnit(a)||1e9, pb=perUnit(b)||1e9; return pa-pb; });
@@ -2955,7 +2982,7 @@ function medDataTable(m){
 }
 function medFaq(m){
   var qs = [
-    [t('كم سعر ','What is the price of ')+medName(m)+'؟', `${egp(m.price)} ${cur()} — ${t('سعر استرشادي — آخر تحديث: ','Indicative price — last update: ')}${m.chk?esc(m.chk):t('مش مسجّل عندنا','not recorded here')}${t('، والسعر النهائي في الصيدلية.','; the final price is set at the pharmacy.')}`],
+    [t('كم سعر ','What is the price of ')+medName(m)+'؟', `${egp(m.price)} ${cur()} — ${t('سعر استرشادي — ','Indicative price — ')}${m.chk?(relSince(m.chk)?t('آخر تحديث: ','updated ')+esc(relSince(m.chk))+' ('+esc(m.chk)+')':t('آخر تحديث: ','updated ')+esc(m.chk)):t('مش مسجّل عندنا','not recorded here')}${t('، والسعر النهائي في الصيدلية.','; the final price is set at the pharmacy.')}`],
     [t('إيه المادة الفعالة والتركيز؟','What is the active substance and strength?'), `${medSub(m)}${m.str? ' · '+m.str : ''}`],
     [t('إيه شكله والعلبة فيها كام؟','What form is it and how much is in the pack?'), `${formName(m.form)}${m.str? ' · '+m.str : ''}${packTxt(m.pack)? ' · '+packTxt(m.pack) : ''}`],
     [t('ألاقيه فين؟','Where can I find it?'), t('شوف «الصيدليات اللي في المركز» فوق. اللي مكتوب جنبها «موجود دلوقتي» دي اللي أكدت التوفر، والباقي لسه ما أكّدش. ولو محدش أكّد، اطلبه وأول ما صيدلية تأكد هيظهر هنا.','See "Pharmacies in the district" above. The ones marked "in stock now" have confirmed it; the rest have not confirmed yet. If nobody has, order it and the first pharmacy to confirm appears here.')],
@@ -3706,28 +3733,38 @@ function dtabBar(){
     return '<button class="chipbtn'+(dtab===x[0]?' on':'')+'" onclick="dgo(\''+x[0]+'\')">'+x[1]+'</button>';
   }).join('')+'</div>';
 }
-function altRowTab(x,m){
-  var pu=perUnit(x), pc=(m.price>0&&x.price<m.price)?Math.round((m.price-x.price)/m.price*100):0;
+function altRowTab(x,m,comparable,label){
+  var pu=perUnit(x), pm=perUnit(m), pc=0;
+  if(comparable && pu>0 && pm>0 && pu<pm) pc=Math.round((pm-pu)/pm*100);
   return `<div class="alt" data-med="${esc(x.id)}">
-    <div class="tx"><b>${esc(medName(x))}</b><small>${medSmall(x)}</small></div>
+    <div class="tx"><b>${esc(medName(x))}</b><small>${medSmall(x)}</small>
+      ${label?`<span class="chips"><span class="chip gray">${label}</span></span>`:''}</div>
     <div class="pr"><b>${egp(x.price)} ${cur()}</b><small class="muted">${pu?egp(pu)+' '+cur()+' / '+t('قرص','tablet'):''}${pc?' · '+t('وفّر ','save ')+pc+'٪':''}</small></div>
   </div>`;
 }
 function dtabAlts(db,m){
   var bb=altBuckets(db,m);
-  var pool=altSortRows(bb.exact,'unit',m).concat(altSortRows(bb.variant,'unit',m));
+  var exact=altSortRows(bb.exact,'unit',m);
+  var variant=altSortRows(bb.variant,'unit',m);
+  var cls=altSortRows(bb.cls,'unit',m);
   var n=bb.exact.length+bb.variant.length;
-  var top=pool.slice(0,3);
+  /* الترتيب: نفس المادة والتركيز الأول، وبعدين نفس المادة بتركيز/شكل مختلف، وبعدين نفس التصنيف.
+     نسبة «وفّر» بتتحسب بس للسطور اللي نفس المادة والتركيز، وبين سعر القرص. */
+  var picked=[];
+  exact.slice(0,3).forEach(function(x){ picked.push({x:x,k:'exact'}); });
+  if(picked.length<3) variant.slice(0,3-picked.length).forEach(function(x){ picked.push({x:x,k:'variant'}); });
+  if(picked.length<3) cls.slice(0,3-picked.length).forEach(function(x){ picked.push({x:x,k:'cls'}); });
+  var lab={variant:t('تركيز أو شكل مختلف','Other strength or form'), cls:t('نفس التصنيف — مش بديل مباشر','Same class — not a direct substitute')};
   return `<div class="card">
     <h2>${icon('pill')} ${t('البدائل','Alternatives')} (${n})</h2>
-    <p class="sub">${t('الأرخص للقرص من اللي بنفس المادة العلمية أو نفس الاسم. سلة «نفس التصنيف» في شاشة كل البدائل.','Cheapest per tablet among the same active substance or the same name. The "same class" bucket lives on the all-alternatives screen.')}</p>
+    <p class="sub">${t('بنفس المادة العلمية والتركيز الأول، وبعديهم اللي بتركيز أو شكل مختلف. نسبة التوفير بتتحسب بس بين اللي نفس المادة والتركيز، وبسعر القرص.','Same active substance and strength first, then other strengths or forms. The saving percentage is only shown between the same substance and strength, per tablet.')}</p>
     <div class="list">
       <div class="alt" style="border-color:var(--primary)">
         <div class="tx"><b>${esc(medName(m))}</b><small>${medSmall(m)}</small>
           <span class="chips"><span class="chip neutral">${t('الأصلي','Original')}</span></span></div>
         <div class="pr"><b>${egp(m.price)} ${cur()}</b><small class="muted">${perUnit(m)?egp(perUnit(m))+' '+cur()+' / '+t('قرص','tablet'):''}</small></div>
       </div>
-      ${top.map(function(x){ return altRowTab(x,m); }).join('')}
+      ${picked.map(function(r){ return altRowTab(r.x,m,r.k==='exact',r.k==='exact'?'':lab[r.k]); }).join('')}
     </div>
     ${n?`<button class="rlink" data-go="alts" style="margin-top:10px;color:var(--primary);font-size:13.5px;background:none;border:0;font:inherit;cursor:pointer">${t('كل البدائل (','All alternatives (')}${n}) ${icon('arrowleft')}</button>`:`<p class="sub" style="margin:10px 0 0">${t('مفيش بديل مسجّل عندنا بنفس المادة العلمية أو نفس الاسم.','We hold no alternative with the same active substance or the same name.')}</p>`}
     <div class="warnline">${icon('alert')} <span>${t('اسأل الدكتور أو الصيدلي قبل تغيير الدوا. البديل بنفس المادة مش بالضرورة بنفس الجرعة ولا مناسب لنفس الحالة.','Ask the doctor or pharmacist before switching. A same-substance alternative is not necessarily the same dose, and may not suit the same condition.')}</span></div>
@@ -3766,7 +3803,7 @@ function dtabPrice(db,m){
     <h2>${icon('info')} ${t('السعر','Price')}</h2>
     <div class="pricerow">
       <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
-      <div class="pricecol"><div class="pricemeta">${t('سعر استرشادي','Indicative price')}${m.chk?' · '+t('آخر تحديث: ','updated ')+esc(m.chk):''}</div></div>
+      <div class="pricecol"><div class="pricemeta">${t('سعر استرشادي','Indicative price')}${m.chk?' · '+chkLine(m.chk):''}</div></div>
     </div>
     ${pu?`<p class="sub" style="margin:8px 0 0">${t('سعر القرص: ','Price per tablet: ')}<b>${egp(pu)} ${cur()}</b></p>`:''}
     ${priced.length?`<div class="muted" style="font-weight:700;margin:14px 0 2px">${t('أسعار مسجّلة من صيدليات','Prices recorded from pharmacies')}</div>
@@ -3852,7 +3889,7 @@ function viewDetail(db){
       <div class="pricerow">
         <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
         <div class="pricecol">
-          <div class="pricemeta">${t('أرخص سعر مسجّل','Lowest recorded price')}${m.chk?' · '+t('آخر تحديث: ','updated ')+esc(m.chk):''}</div>
+          <div class="pricemeta">${t('أرخص سعر مسجّل','Lowest recorded price')}${m.chk?' · '+chkLine(m.chk):''}</div>
         </div>
       </div>
       <div class="dtools">
