@@ -1,15 +1,16 @@
 /* الدوا — قارئ علبة الدوا (OCR + مطابقة ضبابية)
    ==========================================
    بيشتغل جوّه المتصفح بالكامل: مفيش سيرفر، مفيش مفتاح API، ومفيش نت بعد أول تحميل.
-   - tesseract.js (wasm) بيقرا النص اللاتيني من صورة العلبة.
-   - مطابقة ضبابية (Levenshtein) على أسماء ٢٩٢٥ دوا + المواد العلمية في data.js.
-   - بيرجّع أحسن ٣ مرشّحين + النص اللي اتقري، والقرار النهائي للمستخدم (شاشة تأكيد).
+   - tesseract.js (wasm) بيقرا النص اللاتيني من صورة العلبة، على مرتين: الصورة كلها + شريط الاسم اللي فوق.
+   - مطابقة على أسماء ٢٩٢٥ دوا + المواد العلمية في data.js.
+   - القاعدة الأساسية: الاسم التجاري بس هو اللي بيفوز. المادة العلمية أو كلمة عامة ما ينفعش تكون هي الإجابة.
+     لو مفيش اسم تجاري واضح، القارئ بيرفض (refuse) بدل ما يخمّن دوا غلط.
 */
 window.EldawaOCR = (function () {
   var LIB = 'tesseract.min.js';
   var workerP = null, libP = null, IDX = null;
   /* إعدادات القراءة — بتتظبط من صفحة القياس، والتطبيق بيستخدم الافتراضي */
-  var OPTS = { psm: '11', whitelist: '', sharpen: true, minSide: 1400 };
+  var OPTS = { psm: '11', stripPsm: '6', whitelist: '', sharpen: true, minSide: 1400, strip: 0.45 };
   function configure(o) {
     var k; for (k in (o || {})) OPTS[k] = o[k];
     if (workerP) { workerP.then(function (w) { try { w.terminate(); } catch (e) {} }).catch(function () {}); workerP = null; }
@@ -51,21 +52,52 @@ window.EldawaOCR = (function () {
     return workerP;
   }
 
-  /* ---------- تجهيز الصورة: تصغير/تكبير + رمادي + شد التباين ---------- */
-  function prepImage(file, maxSide) {
+  /* ---------- تجهيز الصورة: قص الحواف + تصغير/تكبير + رمادي + شد التباين + شريط الاسم ---------- */
+  function prepAll(file, maxSide) {
     maxSide = maxSide || OPTS.minSide;
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function () {
-        var w = img.width, h = img.height, long = Math.max(w, h);
+        var w0 = img.width, h0 = img.height, i, x, y, g;
+        /* (١) قص الحواف الفاضية: العلبة عادةً في نص الصورة والباقي أرضية/فراغ */
+        var pw = Math.max(1, Math.min(w0, 400)), ph = Math.max(1, Math.round(h0 * pw / w0));
+        var probe = document.createElement('canvas');
+        probe.width = pw; probe.height = ph;
+        var pctx = probe.getContext('2d');
+        pctx.drawImage(img, 0, 0, pw, ph);
+        var pd = pctx.getImageData(0, 0, pw, ph).data;
+        function pg(k) { return (pd[k] * 0.299 + pd[k + 1] * 0.587 + pd[k + 2] * 0.114) | 0; }
+        var edge = [];
+        for (x = 0; x < pw; x += 2) { edge.push(pg((0 * pw + x) * 4)); edge.push(pg(((ph - 1) * pw + x) * 4)); }
+        for (y = 0; y < ph; y += 2) { edge.push(pg((y * pw) * 4)); edge.push(pg((y * pw + pw - 1) * 4)); }
+        edge.sort(function (a, b) { return a - b; });
+        var bgv = edge[edge.length >> 1];
+        var minx = pw, miny = ph, maxx = -1, maxy = -1;
+        for (y = 0; y < ph; y++) {
+          for (x = 0; x < pw; x++) {
+            if (Math.abs(pg((y * pw + x) * 4) - bgv) > 26) {
+              if (x < minx) minx = x; if (x > maxx) maxx = x;
+              if (y < miny) miny = y; if (y > maxy) maxy = y;
+            }
+          }
+        }
+        var sx = 0, sy = 0, sw = w0, sh = h0;
+        if (maxx > minx + 4 && maxy > miny + 4) {
+          var k = w0 / pw, pad = 0.02 * Math.max(maxx - minx, maxy - miny);
+          sx = Math.max(0, (minx - pad) * k); sy = Math.max(0, (miny - pad) * k);
+          sw = Math.min(w0 - sx, (maxx - minx + 2 * pad) * k);
+          sh = Math.min(h0 - sy, (maxy - miny + 2 * pad) * k);
+        }
+        /* (٢) الحجم + رمادي + تباين لطيف + sharpen */
+        var long = Math.max(sw, sh);
         var sc = long > maxSide ? maxSide / long : (long < maxSide ? Math.min(4, maxSide / long) : 1);
-        var cw = Math.round(w * sc), ch = Math.round(h * sc);
+        var cw = Math.max(1, Math.round(sw * sc)), ch = Math.max(1, Math.round(sh * sc));
         var c = document.createElement('canvas');
         c.width = cw; c.height = ch;
         var ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0, cw, ch);
-        var d = ctx.getImageData(0, 0, cw, ch), p = d.data, i, g;
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+        var d = ctx.getImageData(0, 0, cw, ch), p = d.data;
         var lo = 255, hi = 0;
         for (i = 0; i < p.length; i += 4) {
           g = (p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114) | 0;
@@ -82,8 +114,8 @@ window.EldawaOCR = (function () {
         if (OPTS.sharpen) {
           var src = new Uint8ClampedArray(cw * ch);
           for (i = 0; i < p.length; i += 4) src[i >> 2] = p[i];
-          for (var y = 1; y < ch - 1; y++) {
-            for (var x = 1; x < cw - 1; x++) {
+          for (y = 1; y < ch - 1; y++) {
+            for (x = 1; x < cw - 1; x++) {
               var o = y * cw + x;
               var val = 5 * src[o] - src[o - 1] - src[o + 1] - src[o - cw] - src[o + cw];
               var q = (y * cw + x) * 4;
@@ -93,13 +125,28 @@ window.EldawaOCR = (function () {
           }
         }
         ctx.putImageData(d, 0, 0);
-        var data = c.toDataURL('image/jpeg', 0.92);
+        var full = c.toDataURL('image/jpeg', 0.92);
+        /* (٣) شريط علوي مكبّر (اسم الدوا بيبقى فوق عادةً) — قراءة تانية */
+        var strip = null;
+        try {
+          var th = Math.max(1, Math.round(ch * (OPTS.strip || 0.45)));
+          var up = Math.min(2, 2200 / cw);
+          var s2 = document.createElement('canvas');
+          s2.width = Math.round(cw * up); s2.height = Math.round(th * up);
+          var c2 = s2.getContext('2d');
+          c2.imageSmoothingEnabled = true;
+          c2.drawImage(c, 0, 0, cw, th, 0, 0, s2.width, s2.height);
+          strip = s2.toDataURL('image/jpeg', 0.92);
+        } catch (e) {}
         URL.revokeObjectURL(url);
-        res(data);
+        res({ full: full, strip: strip });
       };
       img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('img')); };
       img.src = url;
     });
+  }
+  function prepImage(file, maxSide) {
+    return prepAll(file, maxSide).then(function (o) { return o.full; });
   }
 
   /* ---------- فهرس المطابقة ---------- */
@@ -111,14 +158,31 @@ window.EldawaOCR = (function () {
     extended:1, release:1, pediatric:1, paediatric:1, adult:1, children:1, kids:1, sugar:1, free:1,
     contains:1, each:1, every:1, uses:1, used:1, indications:1, dosage:1, store:1, keep:1, out:1,
     reach:1, child:1, expiry:1, batch:1, lot:1, made:1, egypt:1, eipico:1, amoun:1, memphis:1, nile:1,
-    pharco:1, eva:1, mina:1, sigma:1, medical:1, pharma:1, pharmaceuticals:1, industries:1, co:1 };
+    pharco:1, eva:1, mina:1, sigma:1, medical:1, pharma:1, pharmaceuticals:1, industries:1, co:1,
+    drowsy:1, common:1, pain:1, fever:1, relief:1 };
   var MIN = 5;
 
+  /* توكنز الاسم التجاري: نفصل الأرقام عن الحروف الأول (7tablets -> 7 tablets) عشان الأرقام ما تعملش أسماء وهمية */
+  function enTokens(s) {
+    return String(s || '').toLowerCase()
+      .replace(/(\d)([a-z])/g, '$1 $2').replace(/([a-z])(\d)/g, '$1 $2')
+      .replace(/[^a-z0-9 ]+/g, ' ')
+      .split(/\s+/)
+      .filter(function (t) { return t.length >= MIN; });
+  }
   function tokens(s) {
     return String(s || '').toLowerCase()
       .replace(/[^a-z0-9 ]+/g, ' ')
       .split(/\s+/)
       .filter(function (t) { return t.length >= MIN; });
+  }
+  function nums(s) {
+    var out = {}, m, re = /(\d+(?:[.,]\d+)?)/g, t = String(s || '').toLowerCase();
+    while ((m = re.exec(t))) {
+      var v = m[1].replace(',', '.').replace(/^0+(?=\d)/, '');
+      if (v.length <= 4) out[v] = 1;
+    }
+    return out;
   }
 
   function lev(a, b, max) {
@@ -142,17 +206,29 @@ window.EldawaOCR = (function () {
 
   function buildIndex() {
     if (IDX) return IDX;
-    var brand = {}, sub = {}, ids = {};
+    var brand = {}, sub = {}, ids = {}, ingred = {}, firstN = {};
+    /* الكلمة اللي بتظهر أكتر كـ"مادة علمية" منها كاسم دوا، ما تكونش اسم تجاري
+       (nifuroxazide, amoxicillin, ibuprofen...). لكن اسم زي voltaren بيظهر كاسم دوا كتير، فبيفضل اسم. */
+    MEDS.forEach(function (m) {
+      enTokens(m.sub).forEach(function (t) { if (!STOP[t]) ingred[t] = (ingred[t] || 0) + 1; });
+      var f = enTokens(m.en)[0];
+      if (f) firstN[f] = (firstN[f] || 0) + 1;
+    });
+    Object.keys(ingred).forEach(function (t) {
+      if (ingred[t] >= 2 && ingred[t] > (firstN[t] || 0)) ingred[t] = 1; else delete ingred[t];
+    });
     MEDS.forEach(function (m) {
       var card = [m.b, m.sub, m.str, m.pack].join('|');
       ids[card] = m;
-      var bt = tokens(m.en);
+      var bt = enTokens(m.en);
       bt.forEach(function (t, i) {
         if (STOP[t]) return;
-        if (i > 0 && t.length < 6) return;
-        (brand[t] = brand[t] || {})[card] = (i === 0 ? 2 : 1);
+        /* الاسم التجاري = أول كلمة في اسم الدوا، وبشرط ما تكونش مادة علمية */
+        var tier1 = (i === 0 && !ingred[t]);
+        if (!tier1 && t.length < 6) return;
+        (brand[t] = brand[t] || {})[card] = (tier1 ? 2 : 1);
       });
-      tokens(m.sub).forEach(function (t) {
+      enTokens(m.sub).forEach(function (t) {
         if (STOP[t]) return;
         (sub[t] = sub[t] || {})[card] = 1;
       });
@@ -163,7 +239,7 @@ window.EldawaOCR = (function () {
       Object.keys(dict).forEach(function (t) { (b[t.length] = b[t.length] || []).push(t); });
       return b;
     }
-    /* فهرس القطع: العلبة بتتقرا ناقصة كتير (SULTA بدل SULTAN) فبنطابق جزء الكلمة */
+    /* فهرس القطع: العلبة بتتقرا ناقصة كتير (RUFEN بدل BRUFEN) فبنطابق جزء الكلمة */
     var part = {};
     Object.keys(brand).forEach(function (t) {
       if (t.length < 5) return;
@@ -171,7 +247,7 @@ window.EldawaOCR = (function () {
         for (var i = 0; i + L <= t.length; i++) {
           var sub2 = t.substr(i, L);
           var slot = part[sub2] = part[sub2] || {};
-          var tt = slot[t] = slot[t] || {};
+          var tt = slot[t] = tt || {};
           Object.keys(brand[t]).forEach(function (card) { tt[card] = brand[t][card]; });
         }
       }
@@ -181,10 +257,20 @@ window.EldawaOCR = (function () {
   }
 
   /* ---------- المطابقة ---------- */
+  /* الترتيب: الاسم التجاري الأول، وبعده درجته، وبعده طول الاسم، وبعده قوة/عدد العبوة، وبعده عدد الكلمات المطابقة */
+  var SUB_CAP = 0.55;      /* المادة العلمية ما تسبقش اسم تجاري، وما تكونش إجابة */
+  var PART_CAP = 0.5;      /* قطعة من الاسم (RUFEN) — تتقبل كاسم بس بدرجة واطية */
+
   function match(text, limit) {
     var ix = buildIndex();
     var toks = tokens(text);
-    var scores = {};      /* card -> {s, why} */
+    var imgNums = nums(text);
+    var cards = {};
+    function slot(card) {
+      var r = cards[card];
+      if (!r) r = cards[card] = { b: 0, blen: 0, bn: 0, bwhy: '', bex: false, sub: 0, part: 0, partWhy: '' };
+      return r;
+    }
     var seen = {};
     toks.forEach(function (w) {
       if (seen[w]) return;
@@ -203,7 +289,7 @@ window.EldawaOCR = (function () {
           }
         }
       });
-      /* مطابقة جزئية: أي جزء من الكلمة اللي اتقرت يطابق جزء من اسم تجاري */
+      /* مطابقة جزئية: قطعة من الكلمة اللي اتقرت تطابق اسم تجاري — بتحل الحروف الضايعة في الأول/الآخر */
       if (w.length >= 4) {
         var tried = {};
         for (var Lp = 4; Lp <= Math.min(6, w.length); Lp++) {
@@ -211,17 +297,18 @@ window.EldawaOCR = (function () {
             var piece = w.substr(ip, Lp);
             if (tried[piece]) continue;
             tried[piece] = 1;
-            var slot = ix.part[piece];
-            if (!slot) continue;
-            Object.keys(slot).forEach(function (dt) {
+            var slotp = ix.part[piece];
+            if (!slotp) continue;
+            Object.keys(slotp).forEach(function (dt) {
               var cov = piece.length / dt.length;
-              if (cov < 0.6) return;
-              var sc0 = 0.45 * cov;
-              Object.keys(slot[dt]).forEach(function (card) {
-                var rec = scores[card];
-                if (!rec) rec = scores[card] = { best: 0, n: 0, why: dt, kind: 'part' };
-                if (sc0 > rec.best) { rec.best = sc0; rec.why = dt; rec.kind = 'part'; }
-                rec.n++;
+              if (cov < 0.8) return;
+              /* الاسم ينفع بس لو القطعة أول الاسم أو آخره (حرف ضايع من الحد) */
+              if (dt.indexOf(piece) !== 0 && dt.slice(-piece.length) !== piece) return;
+              if (piece.length < 5) return;
+              var sc0 = PART_CAP * cov;
+              Object.keys(slotp[dt]).forEach(function (card) {
+                var rec = slot(card);
+                if (sc0 > rec.part) { rec.part = sc0; rec.partWhy = dt; }
               });
             });
           }
@@ -230,47 +317,72 @@ window.EldawaOCR = (function () {
       cands.sort(function (a, b) { return a.d - b.d || b.t.length - a.t.length; });
       cands.slice(0, 6).forEach(function (c) {
         var dict = c.kind === 'brand' ? ix.brand : ix.sub;
-        var base = (c.d === 0 ? 1 : (c.d === 1 ? 0.82 : 0.66)) * (c.kind === 'brand' ? 1 : 0.9);
+        var base = (c.d === 0 ? 1 : (c.d === 1 ? 0.82 : 0.66));
         Object.keys(dict[c.t]).forEach(function (card) {
+          var rec = slot(card);
           var wgt = dict[c.t][card];
-          var sc = base * (c.kind === 'brand' ? (wgt > 1 ? 1 : 0.94) : 1);
-          var rec = scores[card];
-          if (!rec) rec = scores[card] = { best: 0, n: 0, why: c.t, kind: c.kind };
-          if (sc > rec.best) { rec.best = sc; rec.why = c.t; rec.kind = c.kind; }
-          rec.n++;
+          /* الدرجة الأولى للاسم التجاري بس (أول كلمة ومش مادة علمية). مفيش boost */
+          if (c.kind === 'brand' && wgt > 1) {
+            if (c.d === 0) rec.bex = true;
+            if (base > rec.b) { rec.b = base; rec.bwhy = c.t; }
+            rec.bn++;
+          } else {
+            if (base * 0.9 > rec.sub) rec.sub = base * 0.9;
+          }
         });
       });
     });
-    /* الدوا اللي اتطابق عليه أكتر من كلمة (اسم + مادة) بياخد دفعة صغيرة */
-    var out = Object.keys(scores).map(function (card) {
-      var r = scores[card];
-      /* كل كلمة زيادة بتطابق نفس الدوا بتزوّد الثقة شوية (اسم + مادة أحسن من اسم لوحده) */
-      var s = Math.min(1, r.best * (1 + 0.14 * Math.min(3, r.n - 1)));
-      return { m: ix.ids[card], s: s, why: r.why, kind: r.kind, card: card };
+    var out = [];
+    Object.keys(cards).forEach(function (card) {
+      var r = cards[card], m = ix.ids[card];
+      if (!m) return;
+      var variant = 0, cn = nums(m.en + ' ' + (m.str || '') + ' ' + (m.pack || '')), k;
+      for (k in cn) { if (imgNums[k]) variant++; }
+      var brand = r.b;
+      out.push({
+        m: m, card: card,
+        brand: brand, brandOnly: r.b,
+        s: brand > 0 ? Math.min(1, brand) : Math.min(SUB_CAP, Math.max(r.sub, r.part)),
+        eligible: r.b > 0,
+        why: r.b > 0 ? r.bwhy : (r.part > 0 ? r.partWhy : ''),
+        kind: r.b > 0 ? 'brand' : (r.part > 0 ? 'part' : 'sub'),
+        blen: r.b > 0 ? r.blen : 0, bn: r.bn, exact: !!r.bex, variant: Math.min(variant, 3)
+      });
     });
-    out.sort(function (a, b) { return b.s - a.s; });
+    out.sort(function (a, b) {
+      if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
+      if (b.s !== a.s) return b.s - a.s;
+      /* نفس الاسم: قوة/عدد العبوة اللي في الصورة هي اللي تفرّق بين التركيزات */
+      if (b.variant !== a.variant) return b.variant - a.variant;
+      if (b.bn !== a.bn) return b.bn - a.bn;
+      return a.card < b.card ? -1 : 1;
+    });
     /* نفس الدوا بتركيزات مختلفة: نخلي الأقوى بس لكل اسم تجاري */
     var seenName = {}, uniq = [];
     out.forEach(function (x) {
-      if (!x.m) return;
       var k = x.m.b + '|' + x.m.str;
       if (seenName[k]) return;
       seenName[k] = 1;
       uniq.push(x);
     });
-    return { raw: text, tokens: toks, top: uniq.slice(0, limit || 3) };
+    var top = uniq.slice(0, limit || 3);
+    return {
+      raw: text, tokens: toks, top: top,
+      refuse: !(top[0] && top[0].eligible)
+    };
   }
 
   /* ---------- الواجهة ---------- */
   function scan(file, onProgress) {
-    return prepImage(file).then(function (dataUrl) {
+    return prepAll(file).then(function (imgs) {
       return getWorker(onProgress).then(function (w) {
-        var passes = (OPTS.passes && OPTS.passes.length) ? OPTS.passes : [OPTS.psm];
+        var jobs = [{ img: imgs.full, psm: OPTS.psm }];
+        if (imgs.strip) jobs.push({ img: imgs.strip, psm: OPTS.stripPsm || '6' });
         var texts = [], chain = Promise.resolve();
-        passes.forEach(function (psm) {
+        jobs.forEach(function (j) {
           chain = chain.then(function () {
-            return w.setParameters({ tessedit_pageseg_mode: psm }).then(function () {
-              return w.recognize(dataUrl);
+            return w.setParameters({ tessedit_pageseg_mode: j.psm }).then(function () {
+              return w.recognize(j.img);
             });
           }).then(function (r) {
             texts.push((r && r.data && r.data.text) || '');
@@ -279,13 +391,13 @@ window.EldawaOCR = (function () {
         return chain.then(function () {
           var text = texts.join('\n');
           var res = match(text, 3);
-          res.image = dataUrl;
-          res.confident = !!(res.top[0] && res.top[0].s >= 0.74);
+          res.image = imgs.full;
+          res.confident = !!(res.top[0] && res.top[0].eligible && res.top[0].s >= 0.74 && res.top[0].exact);
           return res;
         });
       });
     });
   }
 
-  return { scan: scan, match: match, prep: prepImage, loadLib: loadLib, configure: configure, opts: function () { return OPTS; } };
+  return { scan: scan, match: match, prep: prepImage, prepAll: prepAll, loadLib: loadLib, configure: configure, opts: function () { return OPTS; } };
 })();

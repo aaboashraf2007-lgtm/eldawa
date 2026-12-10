@@ -2017,8 +2017,8 @@ function cleanOcr(raw){
 }
 function scanResults(db){
   var r=scanState.res; if(!r) return '';
-  var cands=(r.top||[]).slice(0,3);
-  /* أقرب ٣ احتمالات بتظهر دايمًا كأزرار — دوسة واحدة على الصح، ومفيش رفض على طول */
+  /* لو مفيش اسم تجاري واضح، بنرفض: مفيش تخمين */
+  var cands=(r.refuse?[]:(r.top||[])).slice(0,3);
   var strong=cands.filter(function(c){ return c.s>=0.62; });
   var chips=cands.length?`<div class="chiprow">
       <span class="chiplbl">${t('أقرب احتمالات — دوس على اللي يشبه علبتك','Closest possibilities — tap the one that matches your box')}</span>
@@ -2045,7 +2045,9 @@ function scanResults(db){
           <button class="btn sm primary" data-openmed="${m.id}">${t('دي علبتي','That is mine')}</button>
         </div>`;
       }).join('')
-      : `<div class="note" style="margin-top:10px">${t('القراءة مش مؤكدة، فمش بنختار لك دوا من عندنا. دوس على أقرب احتمال فوق، أو اكتب الاسم.','The read is not certain, so we will not pick a drug for you. Tap the closest possibility above, or type the name.')}</div>
+      : `<div class="note" style="margin-top:10px">${r.refuse
+          ? t('مش قادر أقرا اسم الدوا في الصورة دي. اكتب الاسم بإيدك ونطلع لك السعر والبديل الأرخص.','Could not read the medicine name in this photo. Type the name and we will show the price and the cheaper alternative.')
+          : t('القراءة مش مؤكدة، فمش بنختار لك دوا من عندنا. دوس على أقرب احتمال فوق، أو اكتب الاسم.','The read is not certain, so we will not pick a drug for you. Tap the closest possibility above, or type the name.')}</div>
          <button class="btn primary" data-go="search" style="margin-top:10px">${t('اكتب اسم الدوا','Type the medicine name')}</button>
          <button class="btn ghost" data-pick-photo="1" style="margin-top:8px">${t('جرّب صورة تانية','Try another photo')}</button>`}
     ${strong.length?`<button class="btn ghost" data-go="search" style="margin-top:10px">${t('مش دي؟ اكتب اسم الدوا','Not this? Type the medicine name')}</button>`:''}
