@@ -287,6 +287,10 @@ body{font-size:var(--fs-body);line-height:1.65}
 .geo .i{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
 .chipbtn{font:inherit;font-size:13.5px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;color:var(--muted);cursor:pointer;font-weight:700}
 .chipbtn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.progbar{height:6px;border-radius:999px;background:#e3ecf2;overflow:hidden;margin:8px 0 2px}
+.progbar i{display:block;height:100%;width:35%;border-radius:999px;background:var(--primary);animation:progmove 1.15s ease-in-out infinite}
+.progbar.det i{animation:none}
+@keyframes progmove{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
 .phbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .phbtns .btn{flex:0 0 auto}
 .fi{width:16px;height:16px;display:inline-block;vertical-align:-3px;color:var(--primary);opacity:.9;flex:0 0 auto}
@@ -963,16 +967,26 @@ function resultsHTML(db,query){
     ${res.length>RES_CAP?`<div class="note">${t('لو النتيجة كبيرة، اكتب حرفين كمان من الاسم.','If the list is long, type a couple more letters.')}</div>`:''}`;
 }
 /* ---------- قارئ علبة الدوا ---------- */
-function setProg(txt){ var el=document.getElementById('scanprog'); if(el) el.textContent=txt; }
+function setProg(txt, frac){
+  var el=document.getElementById('scanprog'); if(el) el.textContent=txt;
+  var bar=document.getElementById('scanbar'); if(!bar) return;
+  if(typeof frac==='number' && frac>0){
+    bar.className='progbar det';
+    var i=bar.firstElementChild; if(i){ i.style.width=Math.round(Math.min(0.98,frac)*100)+'%'; i.style.transform='none'; }
+  }
+}
 function runScan(file){
   if(!window.EldawaOCR){ scanState.err='ملف eldawa-ocr.js مش موجود'; render(); return; }
-  scanState.busy=true; scanState.err=''; scanState.res=null; scanState.prog='بنجهّز القارئ…';
+  scanState.busy=true; scanState.err=''; scanState.res=null;
+  scanState.prog = window.Tesseract
+    ? t('بنجهّز القارئ…','Starting the reader…')
+    : t('أول مرة بس: بنحمّل قارئ القراءة (حوالي ٣.٥ ميجا)، بعدها بيشتغل من غير نت','First time only: downloading the reader (about 3.5 MB). After that it works offline');
   render();
   EldawaOCR.scan(file, function(m){
     if(!m) return;
-    if(m.status==='recognizing text') setProg(t('بنقرا النص… ','Reading the text… ')+Math.round((m.progress||0)*100)+'٪');
-    else if(m.status==='loading language traineddata') setProg(t('بنحمّل بيانات القراءة…','Loading the reading model…'));
-    else if(m.status==='initializing api') setProg(t('بنجهّز القارئ…','Starting the reader…'));
+    if(m.status==='recognizing text') setProg(t('بنقرا النص… ','Reading the text… ')+Math.round((m.progress||0)*100)+'٪', m.progress||0);
+    else if(m.status==='loading language traineddata') setProg(t('بنحمّل بيانات القراءة…','Loading the reading model…'), (m.progress||0)*0.6);
+    else if(m.status==='initializing api') setProg(t('بنجهّز القارئ…','Starting the reader…'), 0.05);
   }).then(function(r){
     scanState.busy=false; scanState.res=r; render();
   }).catch(function(e){
@@ -1039,7 +1053,7 @@ function viewScan(db){
       <input type="file" id="boxfile2" accept="image/*" class="hideinp">
       <button class="btn primary" data-pick-photo="1" ${st.busy?'disabled':''}>${icon('cam')} ${st.busy?t('بنقرا العلبة…','Reading the box…'):t('افتح الكاميرا وصوّر','Open the camera')}</button>
       <button class="btn ghost" data-pick-file="1" ${st.busy?'disabled':''}>${icon('image')} ${t('اختار صورة من الجهاز','Choose a photo from this device')}</button>
-      ${st.busy?`<div class="note" id="scanprog">${esc(st.prog)}</div>`:''}
+      ${st.busy?`<div class="progbar" id="scanbar"><i></i></div><div class="note" id="scanprog">${esc(st.prog)}</div>`:''}
       ${st.err?`<div class="note" style="color:var(--bad);font-weight:700">${esc(st.err)}</div>`:''}
     </div>
     ${scanResults(db)}
