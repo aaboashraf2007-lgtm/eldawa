@@ -1787,6 +1787,12 @@ var scanState={busy:false, res:null, err:'', prog:'', halt:''};
 /* ---------- header & tabs ---------- */
 function qsSync(v){
   q=v||'';
+  if(qActive()){
+    var lr=liveResultsBox();
+    if(lr){ try{ lr.innerHTML=resultsHTML(store(), q); }catch(e){} }
+    return;
+  }
+  var lr0=document.getElementById('liveresults'); if(lr0) lr0.remove();
   var rb=document.getElementById('results');
   if(rb){ try{ rb.innerHTML=resultsHTML(store(), q); }catch(e){} }
 }
@@ -2292,6 +2298,21 @@ function viewBrowse(db){
     <div id="results" class="medicines-results" data-medicines-grid>${resultsHTML(db,'')}</div>
     ${foot()}</div>`;
 }
+function qActive(){ return String(q||'').trim().length>=2; }
+function liveResultsHTML(db){
+  if(!qActive()) return '';
+  return `<div class="card" id="liveresults" style="margin:10px 0 6px">${resultsHTML(db,q)}</div>`;
+}
+function liveResultsBox(){
+  var el=document.getElementById('liveresults');
+  if(el) return el;
+  var hero=document.querySelector('.home-hero');
+  if(!hero) return null;
+  el=document.createElement('div'); el.className='card'; el.id='liveresults';
+  el.style.margin='10px 0 6px';
+  hero.insertAdjacentElement('afterend', el);
+  return el;
+}
 function viewSearch(db){
   var cnt = clsCounts();
   var suggs = isEn() ? ['Panadol Cold & Flu','Concor','Augmentin','Omeprazole','Voltaren'] : ['بانادول كولد آند فلو','كونكور','أوجمنتين','أوميبرازول','فولتارين'];
@@ -2317,6 +2338,7 @@ function viewSearch(db){
         ${suggs.map(function(x){ return `<button class="chipbtn" data-sugg="${esc(x)}">${esc(x)}</button>`; }).join('')}
       </div>
     </section>
+    ${liveResultsHTML(db)}
     <div class="tiles">
       <button class="tile t7" data-go="browse"><span class="tic">${icon('pill')}</span>${t('الأدوية','Medicines')}</button>
       <button class="tile t6" data-go="nearby"><span class="tic">${icon('pin')}</span>${t('الصيدليات','Pharmacies')}</button>
@@ -2427,7 +2449,7 @@ function viewSearch(db){
       <div class="letters">${letterList().map(function(c){ return `<button class="lbtn ${letterF===c?'on':''}" data-letter="${esc(c)}">${esc(c)}</button>`; }).join('')}
         <button class="lbtn ${!letterF?'on':''}" data-letter="">${t('الكل','All')}</button></div>
     </div>
-    <div id="results">${resultsHTML(db,q)}</div>
+    <div id="results">${qActive()?'':resultsHTML(db,q)}</div>
     ${foot()}
   </div>`;
 }
@@ -4832,8 +4854,17 @@ document.addEventListener('input', function(ev){
     /* رقم باركود كامل في خانة البحث = بحث بالباركود، مش بحث بالاسم */
     var dg=String(q).replace(/\s+/g,'');
     if(/^[0-9]{8,14}$/.test(dg)){ bcHandle(dg); return; }
-    var box=document.getElementById('results');
-    if(box) box.innerHTML=resultsHTML(store(), q);
+    if(qActive()){
+      var lr=liveResultsBox();
+      if(lr){
+        try{ lr.innerHTML=resultsHTML(store(), q); }catch(e){}
+        if(!lr.__seen){ lr.__seen=1; lr.scrollIntoView({block:'start',behavior:'smooth'}); }
+      }
+    } else {
+      var lr0=document.getElementById('liveresults'); if(lr0) lr0.remove();
+      var box=document.getElementById('results');
+      if(box) box.innerHTML=resultsHTML(store(), q);
+    }
     return;
   }
   if(ev.target.id==='acc_phq'){
