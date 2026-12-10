@@ -3206,12 +3206,14 @@ function bcLoad(){
     BCDATA=map; return BCDATA;
   });
 }
+function bcNormEn(x){ return String(x||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
 function bcOpen(code,row){
   var rec={bc:row[0],ar:row[1],en:row[2],ing:row[3],mfr:row[4],price:row[5],units:row[6],uses:row[7]};
   var hit=null;
   try{
     var na=bcNormAr(rec.ar);
     if(na) hit=MEDS.filter(function(m){ return bcNormAr(medName(m))===na; })[0]||null;
+    if(!hit && rec.en){ var ne=bcNormEn(rec.en); if(ne) hit=MEDS.filter(function(m){ return bcNormEn(m.en)===ne; })[0]||null; }
   }catch(e){}
   var old=document.querySelector('.sheet'); if(old) old.remove();
   var el=document.createElement('div');
@@ -4821,7 +4823,7 @@ document.addEventListener('input', function(ev){
     q=ev.target.value;
     /* رقم باركود كامل في خانة البحث = بحث بالباركود، مش بحث بالاسم */
     var dg=String(q).replace(/\s+/g,'');
-    if(/^[0-9]{13}$/.test(dg) || /^[0-9]{8}$/.test(dg)){ bcHandle(dg); return; }
+    if(/^[0-9]{8,14}$/.test(dg)){ bcHandle(dg); return; }
     var box=document.getElementById('results');
     if(box) box.innerHTML=resultsHTML(store(), q);
     return;
