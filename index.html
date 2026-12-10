@@ -3251,13 +3251,15 @@ function liveCard(db,m){
           <div class="tx"><b>${esc(x.p.name)}</b>
             ${distLine(x.p)}
             <small>${esc(x.p.street)} • ${esc(areaName(x.p.area))}</small>
-            <span class="chips"><span class="chip ok">${icon('check')} ${t('موجود دلوقتي','In stock now')}</span>
+            <span class="chips">${x.p.demo
+                ? `<span class="chip warn">${icon('info')} ${t('صيدلية تجريبية للعرض — مفيش تأكيد توفر حقيقي','Demo pharmacy — no real availability confirmation')}</span>`
+                : `<span class="chip ok">${icon('check')} ${t('موجود دلوقتي','In stock now')}</span>
               ${priceAt(m,x.p)>0?`<span class="chip price">${egp(priceAt(m,x.p))} ${cur()}</span>`:''}
               ${fmtWhen(x.r.ts)?`<span class="chip gray">${icon('clock')} ${fmtWhen(x.r.ts)}</span>`:''}
-              ${x.r.q?`<span class="chip neutral">${t('حوالي','about')} ${x.r.q} ${t('علبة','packs')}</span>`:''}</span>
+              ${x.r.q?`<span class="chip neutral">${t('حوالي','about')} ${x.r.q} ${t('علبة','packs')}</span>`:''}`}</span>
           </div>
           ${x.p.demo?`<div class="phbtns"><span class="chip warn">${t('بيانات عرض','Sample data')}</span>
-              <button class="btn sm ghost" onclick="reserveAt('${esc(x.p.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية','Reserve at the pharmacy')}</button></div>`
+              <button class="btn sm ghost" onclick="reserveAt('${esc(x.p.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية (تجربة)','Reserve at the pharmacy (trial)')}</button></div>`
             :`<div class="phbtns"><a class="btn sm primary" href="tel:${telHref(x.p.phone)}">${icon('phone')} ${t('اتصال','Call')}</a></div>`}
         </div>`;
       }).join('')}
@@ -3393,13 +3395,14 @@ function viewDetail(db){
           if(db.gov){ var seen={}, pick=[]; all.forEach(function(p){ var c=seen[p.area]||0; if(c<2){ pick.push(p); seen[p.area]=c+1; } }); rows=pick.slice(0,8); }
           else rows=all.slice(0,8);
           var ch=cheapestOf(all,m,db);
-          var conf=0; rows.forEach(function(ph){ var r0=stockRec(db,m.id,ph.id); if(r0 && r0.s) conf++; });
-          var confNote = rows.length ? `<div class="note" style="margin:0 0 8px">${
+          var realRows=rows.filter(function(ph){ return !ph.demo; });
+          var conf=0; realRows.forEach(function(ph){ var r0=stockRec(db,m.id,ph.id); if(r0 && r0.s) conf++; });
+          var confNote = realRows.length ? `<div class="note" style="margin:0 0 8px">${
             t('اللي مكتوب جنبه «متوفر» أو «مش موجود» دي آخر حاجة صيدليها أكّدها، ومكتوب معاها من إمتى. ',
               'The rows marked «available» or «not available» show what that pharmacist last confirmed, with how long ago. ')+
             (conf
-              ? t(conf+' من '+rows.length+' صيدلية أكّدوا حالة الصنف ده، والباقي لسه ما أكّدش.',
-                  conf+' of '+rows.length+' pharmacies have confirmed this item; the rest have not.')
+              ? t(conf+' من '+realRows.length+' صيدلية أكّدوا حالة الصنف ده، والباقي لسه ما أكّدش.',
+                  conf+' of '+realRows.length+' pharmacies have confirmed this item; the rest have not.')
               : t('مفيش صيدلية أكّدت حالة الصنف ده لسه، فمفيش أي علامة توفر تحت.',
                   'No pharmacy has confirmed this item yet, so there is no availability mark below.'))}</div>` : '';
           return bestLine(db,all,m,ch)+confNote+rows.map(function(ph){ return phRow(db,ph,m,ch); }).join('');
@@ -3470,7 +3473,8 @@ function phAreas(db){
 }
 function phCounts(db){
   var m={};
-  phAll(db).forEach(function(p){ if(p.area) m[p.area]=(m[p.area]||0)+1; });
+  /* عدّاد الدليل بيعد الصيدليات الحقيقية بس — الديمو بتظهر في القايمة ومش بتتعد */
+  phAll(db).forEach(function(p){ if(p.area && !p.demo) m[p.area]=(m[p.area]||0)+1; });
   return m;
 }
 /* المركز المختار: لو مش موجود في الداتا نرجع «كل البحيرة» بدل صفحة فاضية */
@@ -3663,15 +3667,14 @@ function phRow(db,ph,med,cheapest){
         ${distLine(ph)}
         <small>${esc(areaName(ph.area))} · ${t('صيدلية تجريبية للعرض','Demo pharmacy for display')}</small>
         <div class="chips">
-          <span class="chip ok">${icon('check')} ${t('متوفر في صيدلية محمد','Available at Mohamed pharmacy')}</span>
+          <span class="chip warn">${icon('info')} ${t('صيدلية تجريبية للعرض — مفيش تأكيد توفر حقيقي','Demo pharmacy — no real availability confirmation')}</span>
           <span class="chip">${t('السعر عند الاتصال','Price on call')}</span>
-          <span class="chip warn">${t('صيدلية تجريبية للعرض','Demo pharmacy for display')}</span>
         </div>
       </div>
       <div class="phbtns">
         ${ph.phone?`<a class="btn sm primary" href="tel:${telHref(ph.phone)}">${icon('phone')} ${t('اتصل','Call')}</a>`:''}
         ${wa?`<a class="btn sm soft" href="${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}
-        <button class="btn sm ghost" onclick="reserveAt('${esc(ph.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية','Reserve at the pharmacy')}</button>
+        <button class="btn sm ghost" onclick="reserveAt('${esc(ph.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية (تجربة)','Reserve at the pharmacy (trial)')}</button>
       </div>
       ${RESV.note?`<div class="note" style="margin:8px 0 0;font-size:12.5px">${esc(RESV.note)}</div>`:''}
     </div>`;
@@ -3703,7 +3706,7 @@ function phListHTML(db){
 function nearFeedback(){
   var db=store();
   var a=nearArea(db);
-  var n=phList(db,{area:a, q:nearQ}).length;
+  var n=phList(db,{area:a, q:nearQ}).filter(function(p){ return !p.demo; }).length;
   var lbl=(a==='all'? t('كل المراكز','All centres') : areaName(a));
   toast(lbl+' — '+n+' '+t('صيدلية','pharmacies'));
   var card=document.getElementById('phcard');
