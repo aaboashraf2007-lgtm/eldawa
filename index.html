@@ -1833,16 +1833,25 @@ function chkDate(str){
   return isNaN(t)?null:t;
 }
 function relSince(str){
-  var t=chkDate(str); if(!t) return '';
-  var days=Math.floor((Date.now()-t)/86400000);
+  var ts=chkDate(str); if(!ts) return '';
+  var days=Math.floor((Date.now()-ts)/86400000);
   if(days<0) return '';
   if(days<1) return t('النهاردة','today');
   if(days<2) return t('امبارح','yesterday');
-  if(days<30) return t('من '+days+' يوم',''+days+' days ago');
+  if(days<30){
+    if(days===2) return t('من يومين','2 days ago');
+    return days<11 ? t('من '+days+' أيام',''+days+' days ago') : t('من '+days+' يوم',''+days+' days ago');
+  }
   var mo=Math.round(days/30);
-  if(days<365) return t('من '+mo+' شهر',''+mo+' months ago');
+  if(days<365){
+    if(mo<=1) return t('من شهر','a month ago');
+    if(mo===2) return t('من شهرين','2 months ago');
+    return mo<11 ? t('من '+mo+' شهور',''+mo+' months ago') : t('من '+mo+' شهر',''+mo+' months ago');
+  }
   var yr=Math.round(days/365);
-  return yr<2 ? t('من سنة','a year ago') : t('من '+yr+' سنة',''+yr+' years ago');
+  if(yr<=1) return t('من سنة','a year ago');
+  if(yr===2) return t('من سنتين','2 years ago');
+  return t('من '+yr+' سنة',''+yr+' years ago');
 }
 function chkLine(str){
   if(!str) return '';
