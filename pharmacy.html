@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14567a">
+<title>الدوا — لوحة الصيدلية</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f3f6f8;--card:#fff;--ink:#122c39;--muted:#6b8391;
+  --primary:#14567a;--primary-d:#0f4260;--primary-soft:#e3eef4;
+  --amber:#b8791c;--amber-soft:#fbf1de;--ok:#2c7a56;--ok-soft:#e5f3ec;
+  --bad:#a8443a;--bad-soft:#fbe9e7;--line:#e0e9ee;
+  --shadow:0 2px 12px rgba(18,44,57,.07);--r:16px;
+}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);
+  font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;padding-bottom:40px}
+.wrap{max-width:720px;margin:0 auto;padding:14px}
+.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.logo{width:50px;height:50px;border-radius:15px;background:var(--primary);color:#fff;display:grid;place-items:center;
+  font-size:24px;font-weight:800;flex:0 0 auto;box-shadow:var(--shadow)}
+.brand{flex:1 1 auto;min-width:0}
+.brand b{display:block;font-size:21px}
+.brand span{display:block;font-size:13.5px;color:var(--muted);margin-top:-2px}
+.pill{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid #cfe2eb;background:var(--primary-soft);
+  color:var(--primary-d);white-space:nowrap}
+.pill.live{background:var(--ok-soft);border-color:#bfe0ce;color:#1f6344}
+.pill.local{background:var(--amber-soft);border-color:#f0dcb8;color:#8a5a12}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:8px}
+.sub{margin:0 0 12px;font-size:14px;color:var(--muted)}
+input,select,button{font-family:inherit;font-size:16px}
+input[type=text],input[type=tel],select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;
+  background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--primary)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid transparent;border-radius:12px;
+  padding:13px 16px;font-weight:800;cursor:pointer;background:var(--primary-soft);color:var(--primary-d);width:100%}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--muted);font-weight:700}
+.btn:disabled{opacity:.5}
+.btn.sm{padding:9px 12px;font-size:14px;width:auto;border-radius:10px;white-space:nowrap;flex:0 0 auto}
+.row{display:flex;gap:10px}
+.row>*{flex:1 1 0;min-width:0}
+.list{margin-top:6px}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .tx{flex:1 1 auto;min-width:0}
+.item .tx b{display:block;font-size:16px;font-weight:800}
+.item .tx small{display:block;color:var(--muted);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:999px;
+  background:var(--primary-soft);color:var(--primary-d);border:1px solid #cfe2eb;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:#1f6344;border-color:#bfe0ce}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:#f0c9c4}
+.chip.warn{background:var(--amber-soft);color:#8a5a12;border-color:#f0dcb8}
+.chip.gray{background:#eef2f5;color:#61707c;border-color:#e2e8ed}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;max-width:340px;background:#122c39;color:#fff;
+  padding:12px 16px;border-radius:12px;font-size:14.5px;text-align:center;opacity:0;transform:translateY(10px);
+  transition:.22s;pointer-events:none;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.on{opacity:1;transform:none}
+.qty{display:flex;align-items:center;gap:8px}
+.qty input{width:80px;text-align:center;font-weight:800}
+
+/* ===== design pass: same language as the patient app ===== */
+:root{
+  --sp-1:6px;--sp-2:10px;--sp-3:14px;--sp-4:20px;--sp-5:28px;
+  --fs-cap:12.5px;--fs-sm:14px;--fs-body:16.5px;--fs-lead:18px;--fs-h2:20px;
+  --r-sm:12px;--r-md:16px;--r-lg:22px;
+  --shadow-2:0 10px 30px rgba(15,66,96,.10);
+}
+body{font-size:var(--fs-body);line-height:1.65}
+.wrap{max-width:720px;padding:var(--sp-3)}
+.ph-hero{
+  border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-3);color:#fff;
+  background:linear-gradient(160deg,#175d84 0%,#0f4260 58%,#0c3349 100%);box-shadow:var(--shadow-2)
+}
+.ph-hero b{display:block;font-size:22px;font-weight:800;letter-spacing:-.3px;line-height:1.3}
+.ph-hero small{display:block;font-size:var(--fs-sm);color:#d3e7f2;margin-top:4px;line-height:1.6}
+.ph-hero .pill{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.24);color:#eaf5fb;margin-top:var(--sp-2)}
+.card{border-radius:var(--r-md);padding:var(--sp-4);box-shadow:0 2px 10px rgba(18,44,57,.06)}
+.card h2{font-size:var(--fs-h2);letter-spacing:-.2px}
+.item{padding:12px 0}
+.item .tx b{font-size:16.5px;letter-spacing:-.2px}
+.btn{border-radius:var(--r-sm);letter-spacing:-.1px}
+.btn.primary{box-shadow:0 6px 16px rgba(20,86,122,.22)}
+input[type=text],input[type=tel],select{border-radius:var(--r-sm);font-size:16.5px}
+@media (min-width:720px){ .ph-hero{padding:30px} }
+.big{font-size:19px;font-weight:800}
+.hide{display:none!important}
+.offbar{background:#a8443a;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 14px;
+  font-size:13.5px;line-height:1.55;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+.offbar b{display:block;font-size:14.5px;margin-bottom:2px}
+.mono{font-variant-numeric:tabular-nums}
+
+/* ===== inner steps: same language ===== */
+.steps{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.steps .dots{display:flex;gap:6px}
+.sdot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;
+  background:#eef2f5;color:#8a9aa5;border:1px solid #e2e8ed}
+.sdot.on{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 4px 12px rgba(20,86,122,.24)}
+.sdot.done{background:var(--ok-soft);color:#1f6344;border-color:#bfe0ce}
+.steps small{font-size:var(--fs-cap);color:var(--muted);font-weight:700;letter-spacing:0}
+.pickrow{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--r-sm);
+  background:#fff;margin-top:8px}
+.pickrow .tx{flex:1 1 auto;min-width:0}
+.pickrow .tx b{display:block;font-size:16.5px;letter-spacing:-.2px;line-height:1.35}
+.pickrow .tx small{display:block;color:var(--muted);font-size:var(--fs-cap);line-height:1.45}
+.pinbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;border:1px dashed #cfe2eb;
+  border-radius:var(--r-md);background:#f8fbfd;margin:12px 0 4px}
+.pinbox label{font-size:var(--fs-cap);color:var(--muted);font-weight:700}
+.pinbox input{width:170px;text-align:center;letter-spacing:10px;font-size:24px;font-weight:800;padding:12px 6px}
+.errline{display:flex;gap:6px;align-items:center;color:var(--bad);font-weight:700;font-size:var(--fs-sm);margin-top:10px}
+.idcard{display:flex;align-items:center;gap:12px;padding:16px;border-radius:var(--r-md);
+  background:var(--primary-soft);border:1px solid #cfe2eb;margin-bottom:var(--sp-3)}
+.idcard .tx{flex:1 1 auto;min-width:0}
+.idcard b{display:block;font-size:18px;letter-spacing:-.2px;line-height:1.35}
+.idcard small{display:block;color:#3f6c84;font-size:var(--fs-cap);line-height:1.45}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">د</div>
+    <div class="brand"><b>لوحة الصيدلية</b><span>سجّل اللي عندك — المرضى بيشوفوه على طول</span></div>
+    <span class="pill" id="conn">بيتحمّل…</span>
+  </div>
+  <div class="ph-hero">
+    <b>سجّل اللي عندك في ثانية</b>
+    <small>المرضى بيشوفوا التوفر على طول. بلاغك بيظهر لكل اللي بيدوّر على الدوا في مركزك.</small>
+  </div>
+  <div id="app"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="eldawa-config.js"></script>
+<script src="eldawa-backend.js"></script>
+<script src="data.js"></script>
+<script>
+var B = window.EldawaBackend;
+var $ = function(id){ return document.getElementById(id); };
+var SAVE_KEY = 'eldawa_pharmacist_v1';
+
+var S = { ph:null, h:null, claimed:null, step:'pick', q:'', phq:'', area:'', med:null, qty:10,
+          reports:[], mine:[], busy:false, err:'', denied:false };
+
+/* ---------- أدوات ---------- */
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function norm(s){
+  return String(s||'').toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+    .replace(/[^\w\u0621-\u064A0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+}
+function phById(id){ for(var i=0;i<PHARMACIES.length;i++) if(PHARMACIES[i].id===id) return PHARMACIES[i]; return null; }
+function medById(id){ for(var i=0;i<MEDS.length;i++) if(MEDS[i].id===id) return MEDS[i]; return null; }
+function clock(ts){
+  try{ return new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
+}
+function ago(ts){
+  var m=Math.floor((Date.now()-ts)/60000);
+  if(m<1) return 'دلوقتي';
+  if(m<60) return 'من '+m+' دقيقة';
+  var h=Math.floor(m/60);
+  if(h<24) return 'من '+h+' ساعة';
+  var d=Math.floor(h/24);
+  return d===1?'امبارح':'من '+d+' يوم';
+}
+function toast(msg){
+  var t=$('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('on'); },2600);
+}
+var IDX=null;
+function buildIdx(){
+  IDX=MEDS.map(function(m){ return {m:m, k:norm(m.b+' '+(m.en||'')+' '+(m.sa||''))}; });
+}
+function searchMeds(q){
+  var n=norm(q); if(n.length<2) return [];
+  if(!IDX) buildIdx();
+  var out=[];
+  for(var i=0;i<IDX.length;i++){
+    if(IDX[i].k.indexOf(n)>-1){ out.push(IDX[i].m); if(out.length>40) break; }
+  }
+  return out;
+}
+function searchPh(q){
+  var n=norm(q), list=PHARMACIES.slice();
+  if(S.area) list=list.filter(function(p){ return p.area===S.area; });
+  if(n) list=list.filter(function(p){ return norm(p.name+' '+p.street+' '+p.area).indexOf(n)>-1; });
+  return list.slice(0,40);
+}
+
+/* ---------- ربط السيرفر ---------- */
+function connPill(){
+  var el=$('conn'); if(!el) return;
+  var st=B.status();
+  if(S.denied){ el.textContent='مش متفعل'; el.className='pill local'; return; }
+  if(B.mode!=='firebase'){ el.textContent='محلي'; el.className='pill local'; return; }
+  el.textContent = st.state==='online' ? 'متصل' : (st.state==='connecting' ? 'بيتحمّل…' : 'محلي');
+  el.className = 'pill ' + (st.state==='online' ? 'live' : 'local');
+}
+B.onStatus(function(){ connPill(); });
+var unsubs=[];
+function clearSubs(){ unsubs.forEach(function(u){ try{ u&&u(); }catch(e){} }); unsubs=[]; }
+
+/* شريط تحذير: بيختفي بس لما السيرفر يكون شغال فعلاً (Firestore) */
+function offBanner(){
+  var st=B.status();
+  var ok=(B.mode==='firebase') && st.state==='online' && !S.denied;
+  if(ok) return '';
+  return `<div class="offbar" role="alert">
+    <b>وضع محلي — التسجيل مش هيوصل لأي موبايل تاني</b>
+    التطبيق مش متوصل بقاعدة بيانات الصيدليات${S.denied?' (قواعد Firestore لسه مش متفعلة)':''}.
+    اللي بتسجله هنا بيتخزن على الجهاز ده بس، وصفحة المريض على موبايل تاني مش هتشوفه.
+  </div>`;
+}
+
+/* ---------- الخطوات ---------- */
+function saved(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({phId:S.ph.id, h:S.h})); }catch(e){} }
+
+function boot(){
+  B.ready.then(function(){
+    var s=saved();
+    if(s && phById(s.phId)){ S.ph=phById(s.phId); S.h=s.h; S.step='main'; openMain(); }
+    else { S.step='pick'; render(); }
+  });
+}
+
+/* الكود بيتأكد عند السيرفر نفسه: القواعد بترفض أي كتابة الهاش بتاعها مش مطابق */
+function verifyCode(h){
+  return B.checkCode(S.ph.id, h);
+}
+
+function pickPharmacy(ph){
+  S.ph=ph; S.err=''; S.busy=true; render();
+  B.pharmacyClaimed(ph.id).then(function(claimed){
+    S.claimed=claimed; S.step=claimed?'code':'setcode'; S.busy=false; render();
+  }).catch(function(){ S.claimed=false; S.step='setcode'; S.busy=false; render(); });
+}
+
+function doSetCode(pin){
+  if(!/^\d{4}$/.test(pin)){ S.err='الكود ٤ أرقام بالظبط'; render(); return; }
+  S.busy=true; S.err='';
+  B.hashPin(pin, S.ph.id).then(function(h){
+    return B.claimPharmacy(S.ph.id, S.ph.name, S.ph.area, h).then(function(){ S.h=h; S.step='main'; save(); openMain(); });
+  }).then(function(){ S.busy=false; toast('الصيدلية اتسجلت ✓'); })
+  .catch(function(e){
+    S.busy=false;
+    if(e && e.code==='already-claimed'){ S.claimed=true; S.step='code'; S.err='الصيدلية دي اتاخدت قبل كدا — اكتب كودها.'; }
+    else if(e && e.code==='permission-denied'){ S.denied=true; S.err='السيرفر رافض التسجيل — قواعد Firestore لسه مش متفعلة (خطوة واحدة في الـ console).'; }
+    else { S.err='مش عارف أسجّل الصيدلية دلوقتي ('+(e&&e.code||'?')+')'; }
+    render();
+  });
+}
+
+function doCode(pin){
+  if(!/^\d{4}$/.test(pin)){ S.err='الكود ٤ أرقام'; render(); return; }
+  S.busy=true; S.err='';
+  B.hashPin(pin, S.ph.id).then(function(h){
+    return verifyCode(h).then(function(){ S.h=h; S.step='main'; save(); openMain(); });
+  }).then(function(){ S.busy=false; toast('أهلاً بيك ✓'); })
+  .catch(function(e){
+    S.busy=false;
+    S.err = (e && e.code==='permission-denied') ? 'الكود مش مظبوط (أو السيرفر لسه مش متفعل)' : 'الكود مش مظبوط';
+    render();
+  });
+}
+
+function openMain(){
+  S.step='main'; render(); clearSubs();
+  unsubs.push(B.watchReportsForArea(S.ph.area, function(list){ S.reports=list||[]; render(); }));
+  unsubs.push(B.watchStockForPharmacy(S.ph.id, function(list){ S.mine=list||[]; render(); }));
+}
+
+function record(s, qty){
+  if(!S.med || S.busy) return;
+  S.busy=true;
+  var m=S.med;
+  B.setStock({phId:S.ph.id, medId:m.id, s:s, q:qty, h:S.h}).then(function(){
+    S.busy=false; S.med=null; S.q='';
+    toast(s==='in' ? '✓ '+m.b+' ظاهر «موجود دلوقتي» للمرضى' : '✓ '+m.b+' اتسجّل «خلص»');
+    render();
+  }).catch(function(e){
+    S.busy=false;
+    if(e && e.code==='permission-denied'){ S.err='الكود مش مظبوط — اكتب كود صيدليتك تاني.'; S.step='code'; S.h=null; }
+    else { toast('مش عارف أسجّل دلوقتي — جرّب تاني'); }
+    render();
+  });
+}
+
+/* ---------- الرسم ---------- */
+function phListHTML(list){
+  return `<div class="list" style="margin-top:12px">
+      ${list.length?list.map(function(p){ return `<div class="pickrow">
+        <div class="tx"><b>${esc(p.name)}</b><small>${esc(p.street)} • ${esc(p.area)}</small></div>
+        <button class="btn sm primary" data-pick="${p.id}">دي صيدليتي</button>
+      </div>`; }).join(''):'<div class="note">مفيش نتايج — جرّب تشيل فلتر المركز.</div>'}
+    </div>`;
+}
+function viewPick(){
+  var list=searchPh(S.phq);
+  return `<div class="card">
+    <div class="steps"><span class="sdot on">١</span><span class="sdot">٢</span><small>خطوة ١ من ٢ — صيدليتك</small></div>
+    <h2>اختار صيدليتك</h2>
+    <p class="sub">دوّر باسم الصيدلية أو الشارع، واختار مركزك الأول.</p>
+    <div class="row" style="margin-bottom:10px">
+      <select id="area">${['<option value="">كل المراكز</option>'].concat(AREAS.map(function(a){
+        return '<option value="'+esc(a)+'" '+(S.area===a?'selected':'')+'>'+esc(a)+'</option>'; })).join('')}</select>
+    </div>
+    <input type="text" id="phq" placeholder="اسم الصيدلية أو الشارع" value="${esc(S.phq)}">
+    <div id="phlist">${phListHTML(list)}</div>
+    <div class="note">الصيدليات في التطبيق أسماء تجريبية للعرض. لو صيدليتك مش موجودة، اختار أقرب واحدة ليها واستخدمها في العرض.</div>
+  </div>`;
+}
+
+function viewSetCode(){
+  return `<div class="card">
+    <div class="steps"><span class="sdot done">١</span><span class="sdot on">٢</span><small>خطوة ٢ من ٢ — كود الصيدلية</small></div>
+    <h2>اختار كود صيدليتك</h2>
+    <p class="sub"><b>${esc(S.ph.name)}</b> — ${esc(S.ph.area)}</p>
+    <p class="sub">٤ أرقام. الكود ده بيمنع أي حد تاني يغيّر مخزون صيدليتك، وبيتخزن مشفّر — إحنا نفسنا مش بنشوفه.</p>
+    <div class="pinbox">
+      <label>الكود (٤ أرقام)</label>
+      <input type="tel" id="pin" inputmode="numeric" maxlength="4" placeholder="••••">
+    </div>
+    ${S.err?`<div class="errline">${esc(S.err)}</div>`:''}
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="go" ${S.busy?'disabled':''}>احفظ الكود وابدأ</button>
+      <button class="btn ghost" data-back="1">رجوع</button>
+    </div>
+    <div class="note">الكود ده بتاعك انت — مش بيتحفظ عندنا. لو نسيته، هتحتاج تختار صيدلية تانية.</div>
+  </div>`;
+}
+
+function viewCode(){
+  return `<div class="card">
+    <div class="steps"><span class="sdot done">✓</span><small>صيدلية مسجّلة — ادخل بالكود</small></div>
+    <h2>كود صيدليتك</h2>
+    <p class="sub"><b>${esc(S.ph.name)}</b> — ${esc(S.ph.area)} مسجّلة قبل كدا. اكتب الكود اللي اخترته.</p>
+    <div class="pinbox">
+      <label>كود الصيدلية</label>
+      <input type="tel" id="pin" inputmode="numeric" maxlength="4" placeholder="••••">
+    </div>
+    ${S.err?`<div class="errline">${esc(S.err)}</div>`:''}
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="go" ${S.busy?'disabled':''}>دخول</button>
+      <button class="btn ghost" data-back="1">صيدلية تانية</button>
+    </div>
+  </div>`;
+}
+
+function medCard(){
+  var m=S.med; if(!m) return '';
+  return `<div class="card" style="border-color:var(--primary);background:#f8fbfd">
+    <h2>${esc(m.b)}</h2>
+    <p class="sub">${esc(m.sub||m.sa||'')} • ${esc(m.str||'')} • ${esc(m.pack||'')}</p>
+    <div class="qty" style="margin:6px 0 12px">
+      <span class="note" style="margin:0">العدد عندك:</span>
+      <input type="tel" id="qty" inputmode="numeric" value="${S.qty}" class="mono">
+    </div>
+    <div class="row">
+      <button class="btn ok" data-rec="in" ${S.busy?'disabled':''}>موجود عندي ✓</button>
+      <button class="btn danger" data-rec="out" ${S.busy?'disabled':''}>خلص من عندي</button>
+    </div>
+    <div class="note">دوسة واحدة وخلاص — بتظهر للمرضى على طول مع الساعة.</div>
+  </div>`;
+}
+
+function resHTML(res){
+  if(!S.q || S.med) return '';
+  return `<div class="list" style="margin-top:10px">
+      ${res.length?res.map(function(m){ return `<div class="item" data-med="${m.id}">
+        <div class="tx"><b>${esc(m.b)}</b><small>${esc(m.sub||m.sa||'')} • ${esc(m.str||'')} • ${esc(m.pack||'')}</small></div>
+        <span class="chip">اختار</span>
+      </div>`; }).join(''):'<div class="note">مفيش دوا بالاسم ده. جرّب أول حرفين من الاسم العلمي كمان.</div>'}
+    </div>`;
+}
+/* البلاغات متجمّعة بالدوا: كام واحد سأل عليه وآخر مرة إمتى */
+function repRows(){
+  var map={};
+  S.reports.forEach(function(r){
+    var o=map[r.medId]||(map[r.medId]={n:0,last:0});
+    o.n++; if(r.ts>o.last) o.last=r.ts;
+  });
+  return Object.keys(map).map(function(id){ return {id:id, n:map[id].n, last:map[id].last}; })
+    .filter(function(x){ return !!medById(x.id); })
+    .sort(function(a,b){ return b.last-a.last; });
+}
+function viewMain(){
+  var rep=S.reports;
+  var rrows=repRows();
+  var res=S.q?searchMeds(S.q):[];
+  var lastIn=S.mine.filter(function(r){ return r.s==='in'; }).length;
+  return `<div class="idcard">
+      <div class="tx">
+        <b>${esc(S.ph.name)} ${S.ph.demo?'<span class="chip warn">تجريبية</span>':''}</b>
+        <small>${esc(S.ph.area)} • ${esc(S.ph.street)}</small>
+      </div>
+      <button class="btn ghost sm" data-change="1">تغيير</button>
+  </div>
+  <div class="card" style="padding:14px 16px">
+    <div class="note" style="margin-top:0">
+      <span class="chip ok">${lastIn} دوا متسجل «موجود»</span>
+      <span class="chip ${rep.length?'bad':'gray'}" style="margin-inline-start:6px">${rep.length} بلاغ نقص في مركزك</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>دوّر على دوا وسجّله</h2>
+    <p class="sub">اكتب اسم الدوا، دوس عليه، وبعدها دوسة واحدة: «موجود» أو «خلص».</p>
+    <input type="text" id="q" placeholder="اسم الدوا… (مثال: كونكور)" value="${esc(S.q)}" autocomplete="off">
+    <div id="res">${resHTML(res)}</div>
+  </div>
+
+  ${medCard()}
+
+  <div class="card">
+    <h2>بلاغات المرضى — ${esc(S.ph.area)}</h2>
+    <p class="sub">حد دوّر على الدوا ده في مركزك ومالقاهوش. لو عندك منه، دوسة واحدة وهو يظهر للمرضى.</p>
+    <div class="list">
+      ${rrows.length?rrows.slice(0,12).map(function(r){
+        var m=medById(r.id); if(!m) return '';
+        return `<div class="item">
+          <div class="tx"><b>${esc(m.b)}</b><small>${r.n>1?r.n+' بلاغات':'بلاغ واحد'} • آخر واحد ${ago(r.last)} • ${clock(r.last)}</small></div>
+          <button class="btn sm ok" data-have="${m.id}">موجود عندي</button>
+        </div>`;
+      }).join(''):'<div class="note">مفيش بلاغات في مركزك دلوقتي. سيب الصفحة مفتوحة — بتتحدث لوحدها.</div>'}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>آخر اللي سجّلته</h2>
+    <div class="list">
+      ${S.mine.length?S.mine.slice(0,12).map(function(r){
+        var m=medById(r.medId); if(!m) return '';
+        var ok=r.s==='in';
+        return `<div class="item">
+          <div class="tx"><b>${esc(m.b)}</b><small>${ok?'موجود'+(r.q?' · '+r.q+' علبة':''):'خلص'} • ${clock(r.ts)} • ${ago(r.ts)}</small></div>
+          <span class="chip ${ok?'ok':'bad'}">${ok?'متوفر':'ناقص'}</span>
+        </div>`;
+      }).join(''):'<div class="note">لسه مسجلتش حاجة. ابدأ من فوق.</div>'}
+    </div>
+    <div class="note">كل دوسة بتتسجل باسم صيدليتك وبالساعة، والمريض بيشوف «موجود دلوقتي» + وقت آخر تحديث.</div>
+  </div>
+
+  <div class="card" style="background:#f8fbfd">
+    <h2>إزاي ده بيشتغل؟</h2>
+    <p class="sub" style="margin:0">الداتا بتروح لـ Firebase (Firestore) على طول، وصفحة المريض بتقراها لحظيًا. مفيش داتا تجريبية في الحكاية: كل سطر مخزون مكتوب باسم صيدلية وساعة.</p>
+  </div>`;
+}
+
+function render(){
+  var html = S.step==='pick' ? viewPick() : (S.step==='setcode' ? viewSetCode() : (S.step==='code' ? viewCode() : viewMain()));
+  $('app').innerHTML = offBanner() + html;
+  connPill();
+  var pin=$('pin'); if(pin) pin.focus();
+}
+
+/* ---------- الأحداث ---------- */
+document.addEventListener('click', function(ev){
+  var t=ev.target.closest ? ev.target.closest('[data-pick],[data-back],[data-med],[data-rec],[data-have],[data-change],#go') : null;
+  if(!t) return;
+  if(t.id==='go'){
+    var pin=$('pin'); var v=pin?pin.value.trim():'';
+    if(S.step==='setcode') doSetCode(v); else doCode(v);
+    return;
+  }
+  if(t.hasAttribute('data-pick')){ pickPharmacy(phById(t.getAttribute('data-pick'))); return; }
+  if(t.hasAttribute('data-back')){ S.step='pick'; S.err=''; S.ph=null; S.h=null; render(); return; }
+  if(t.hasAttribute('data-change')){ clearSubs(); S.step='pick'; S.ph=null; S.h=null; S.med=null; S.reports=[]; S.mine=[]; render(); return; }
+  if(t.hasAttribute('data-med')){
+    var m=medById(t.getAttribute('data-med'));
+    if(m){ S.med=m; S.qty=10; render(); window.scrollTo(0,0); }
+    return;
+  }
+  if(t.hasAttribute('data-rec')){
+    var qi=$('qty'); var n=qi?parseInt(qi.value,10):10;
+    if(isNaN(n)||n<0) n=0;
+    S.qty=n; record(t.getAttribute('data-rec'), n); return;
+  }
+  if(t.hasAttribute('data-have')){
+    var id=t.getAttribute('data-have'), mm=medById(id);
+    if(!mm) return;
+    S.med=mm; S.qty=10; record('in', 10);
+    return;
+  }
+});
+document.addEventListener('input', function(ev){
+  if(ev.target.id==='q'){
+    S.q=ev.target.value;
+    var r=$('res'); if(r) r.innerHTML=resHTML(searchMeds(S.q));
+    return;
+  }
+  if(ev.target.id==='phq'){
+    S.phq=ev.target.value;
+    var l=$('phlist'); if(l) l.innerHTML=phListHTML(searchPh(S.phq));
+    return;
+  }
+  if(ev.target.id==='qty'){ S.qty=parseInt(ev.target.value,10)||0; }
+});
+document.addEventListener('change', function(ev){
+  if(ev.target.id==='area'){ S.area=ev.target.value; render(); }
+});
+document.addEventListener('keydown', function(ev){
+  if(ev.key==='Enter' && ev.target.id==='pin'){ var b=$('go'); if(b) b.click(); }
+});
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+/* الدوا — خدمة العمل من غير نت
+   بتخزّن ملفات الموقع ومحرك القراءة (OCR) على الموبايل أول مرة، وبعد كدا بيشتغل أوفلاين.
+   لو حدّثت أي ملف، غيّر رقم النسخة تحت (v1 -> v2) عشان المتصفح ينزّل النسخة الجديدة. */
+var CACHE = 'eldawa-v3';
+var ASSETS = [
+  './',
+  './index.html',
+  './pharmacy.html',
+  './data.js',
+  './pack-photos.js',
+  './eldawa-config.js',
+  './eldawa-backend.js',
+  './eldawa-ocr.js',
+  './ocr/tesseract.min.js',
+  './ocr/worker.min.js',
+  './ocr/tesseract-core-simd-lstm.wasm.js',
+  './ocr/eng.traineddata.gz'
+];
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(CACHE).then(function (c) {
+      return c.addAll(ASSETS).catch(function () { /* لو ملف ناقص، منكملش التثبيت كله */ });
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+
+  /* صفحات HTML: من الشبكة الأول (عشان التحديثات)، ولو مفيش نت من الكاش */
+  if (req.mode === 'navigate' || /\.html?$/.test(url.pathname) || /\/$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req).then(function (r) {
+        if (r && r.ok) caches.open(CACHE).then(function (c) { c.put(req, r.clone()); });
+        return r;
+      }).catch(function () {
+        return caches.match(req).then(function (m) { return m || caches.match('./index.html'); });
+      })
+    );
+    return;
+  }
+
+  /* الباقي: من الكاش الأول */
+  e.respondWith(
+    caches.match(req).then(function (m) {
+      if (m) return m;
+      return fetch(req).then(function (r) {
+        if (r && r.ok) caches.open(CACHE).then(function (c) { c.put(req, r.clone()); });
+        return r;
+      });
+    })
+  );
+});
