@@ -1284,8 +1284,8 @@ var ART_CUE={
   paed:'<circle cx="50" cy="45" r="13" fill="#f7cdb0"/><path d="M37 44a13 13 0 0 1 26 0z" fill="#5b4636"/><circle cx="45" cy="47" r="1.8" fill="#203f41"/><circle cx="55" cy="47" r="1.8" fill="#203f41"/><circle cx="50" cy="57" r="4" fill="#fff" opacity="0.85"/><circle cx="50" cy="57" r="1.8" fill="#e0574a"/>',
   other:'<rect x="40" y="66" width="20" height="11" rx="5.5" fill="#fff" opacity="0.9"/><path d="M50 66v11" stroke="#006068" stroke-width="2.4"/>'
 };
-function artCls(id){
-  var key=ART_CUE[id]?id:'other', pal=ART_PAL[ART_TINT[key]||'blue'], cue=ART_CUE[key];
+function artCls(id,palName){
+  var key=ART_CUE[id]?id:'other', pal=ART_PAL[palName||ART_TINT[key]||'blue'], cue=ART_CUE[key];
   var hair = (key==='paed') ? '' : '<path d="M36.6 40.5a14.4 14.4 0 0 1 26.8 0z" fill="#203f41"/>';
   var eyes = (key==='paed') ? '' : '<circle cx="45" cy="47.5" r="1.7" fill="#203f41"/><circle cx="55" cy="47.5" r="1.7" fill="#203f41"/><path d="M47 53c2 1.6 4 1.6 6 0" stroke="#c98f6e" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
   return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">'
@@ -1317,9 +1317,31 @@ var ART_RULES=[
    بنجرّب اسم التصنيف نفسه الأول، وكل واحد ليه ملفه. */
 var ART_IDS={pain:1,abx:1,cold:1,allergy:1,vit:1,topical:1,bp:1,dm:1,gi:1,resp:1,nasal:1,paed:1,lipid:1,blood:1,throat:1,cough:1};
 function artFor(k){ var v=String(k||'').toLowerCase(); if(ART_IDS[v]) return v; for(var i=0;i<ART_RULES.length;i++){ if(ART_RULES[i][1].test(v)) return ART_RULES[i][0]; } return 'other'; }
+/* ملفات صور التصنيفات ١٨ ملف على ١٨٣ تصنيف، فكان تصنيف كتير بيورث نفس الصورة.
+   دلوقتي الصورة الحقيقية بتروح لتصنيف واحد بس (اللي عنده أكبر عدد أدوية)،
+   والباقي بياخد رسمة مسطّحة بلون مختلف لكل تصنيف — مفيش تصنيفين بنفس الصورة. */
+var ART_OWNER=null;
+function artOwner(){
+  if(ART_OWNER) return ART_OWNER;
+  var cnt={}, own={};
+  MEDS.forEach(function(m){ var c=m.cls||'other'; if(c&&c!=='other') cnt[c]=(cnt[c]||0)+1; });
+  Object.keys(cnt).forEach(function(c){ var a=artFor(c); if(a==='other') return; if(!own[a]||cnt[c]>cnt[own[a]]) own[a]=c; });
+  ART_OWNER=own; return own;
+}
+var ART_PALS=['blue','mint','peach','lilac','sun','rose'];
+function palFor(id){
+  var v=String(id||''), h=0;
+  for(var i=0;i<v.length;i++) h=(h*31+v.charCodeAt(i))%100003;
+  var base=ART_TINT[artFor(v)]||'blue', bi=ART_PALS.indexOf(base);
+  if(bi<0) bi=0;
+  return ART_PALS[(bi + (h%2? 1:2) + Math.floor(h/7))%ART_PALS.length];
+}
 function clsArt(id){
-  var k=artFor(id);
-  return '<span class="clsimg"><img src="'+artFile(k)+'" alt="" width="360" height="360" loading="lazy" decoding="async"></span>';
+  var k=artFor(id), own=artOwner();
+  if(k!=='other' && own[k]===id){
+    return '<span class="clsimg"><img src="'+artFile(k)+'" alt="" width="360" height="360" loading="lazy" decoding="async"></span>';
+  }
+  return '<span class="clsimg">'+artCls(k, palFor(id))+'</span>';
 }
 function clsCounts(){ var c={}; MEDS.forEach(function(m){ c[m.cls]=(c[m.cls]||0)+1; }); return c; }
 
