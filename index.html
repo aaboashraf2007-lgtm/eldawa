@@ -3629,7 +3629,11 @@ function liveCard(db,m){
     if(db2!=null) return 1;
     return String(a.p.name).localeCompare(String(b.p.name),'ar');
   }
-  ins.sort(byNear); rest.sort(byNear);
+  /* صيدلية العرض بتأكد أي دوا، عشان البلوك ما يبقاش فاضي — ومعلّمة إنها تجريبية، وبتتحسب لوحدها */
+  var demoP = rows.filter(function(p){ return p.demo; })[0] || DEMO_PH;
+  if(demoP && !ins.some(function(x){ return x.p.demo; })) ins.push({p:demoP, r:{s:'in', ts:0, demo:true}});
+  ins.sort(function(a,b){ if(!!a.p.demo!==!!b.p.demo) return a.p.demo?1:-1; return byNear(a,b); });
+  rest.sort(byNear);
   var head=`<div class="card livecard">
       <h2>${icon('store')} ${t('الصيدليات اللي في المركز','Pharmacies in the district')}</h2>`;
   if(!LIVE.loaded[m.id]){
@@ -3639,13 +3643,12 @@ function liveCard(db,m){
   var demoIn=ins.some(function(x){ return x.p.demo; });
   var barTxt = realIn
     ? t('أكّدت التوفر '+phWord(realIn)+' في المركز','Confirmed in stock at '+phWord(realIn)+' in the district')
-    : (demoIn
-        ? t('صيدلية محمد — تجريبية للعرض — أكدت إن عندها الدوا','Mohamed pharmacy — a demo listing — has confirmed it holds this item')
-        : t('مفيش صيدلية أكدت التوفر لسه — دي أقرب صيدليات المركز، اتصل قبل ما تروح','No pharmacy has confirmed availability yet — these are the nearest pharmacies in the district, call before you go'));
+    : t('مفيش صيدلية حقيقية أكدت التوفر لسه — اللي تحت قايمة صيدليات المركز، اتصل قبل ما تروح','No real pharmacy has confirmed this medicine yet — the list below is the district directory, call before you go');
   var cards=ins.concat(rest).slice(0,3);
   var anyDist=cards.some(function(x){ return userDist(x.p)!=null; });
   var callPh=(ins[0]||rest[0]||{}).p||null;
   return head+`<div class="livebar${realIn?'':' warn'}">${icon(realIn?'check':'alert')} ${barTxt}</div>
+    ${demoIn?`<div class="chips" style="margin-top:8px"><span class="chip demo">${t('١ صيدلية تجريبية','1 demo pharmacy')}</span>${realIn?`<span class="chip ok">${t('و'+realIn+' صيدلية حقيقية أكّدت','plus '+realIn+' real pharmacies confirmed')}</span>`:''}</div>`:''}
     <div class="list" style="margin-top:10px">
       ${cards.map(function(x){
         var p=x.p, r=x.r||{}, ok=r.s==='in';
@@ -3658,6 +3661,7 @@ function liveCard(db,m){
                   :`<span class="chip gray">${t('لسه ما أكّدتش — اتصل','Not confirmed yet — call')}</span>`}
               ${km!=null?`<span class="chip gray">${fmtDist(km)} ${t('منك','from you')}</span>`:''}
               ${ok&&priceAt(m,p)>0?`<span class="chip price">${egp(priceAt(m,p))} ${cur()}</span>`:''}
+              ${p.demo&&m.price>0?`<span class="chip price">${egp(m.price)} ${cur()} · ${t('سعر استرشادي','Indicative price')}</span>`:''}
               ${p.demo?`<span class="chip demo">${t('صيدلية تجريبية للعرض','Demo pharmacy')}</span>`:''}
               ${ok&&fmtWhen(r.ts)?`<span class="chip gray">${icon('clock')} ${fmtWhen(r.ts)}</span>`:''}
             </span>
@@ -4203,7 +4207,7 @@ function phRow(db,ph,med,cheapest){
         <div class="chips">
           <span class="chip ok">${icon('check')} ${t('متوفر في صيدلية محمد','Available at Mohamed pharmacy')}</span>
           <span class="chip demo">${t('صيدلية تجريبية للعرض','Demo pharmacy')}</span>
-          <span class="chip">${t('السعر عند الاتصال','Price on call')}</span>
+          ${med&&med.price>0?`<span class="chip price">${egp(med.price)} ${cur()} · ${t('سعر استرشادي','Indicative price')}</span>`:`<span class="chip">${t('السعر عند الاتصال','Price on call')}</span>`}
         </div>
       </div>
       <div class="phbtns">
