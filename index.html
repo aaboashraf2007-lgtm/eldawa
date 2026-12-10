@@ -363,6 +363,28 @@ html[data-theme="dark"] .pricealt{border-color:#1f4a3d}
 .geo .i{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
 .chipbtn{font:inherit;font-size:13.5px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;color:var(--muted);cursor:pointer;font-weight:700}
 .chipbtn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.drw{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.drwh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.drwh b{font-size:14.5px}
+.drws{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.dstars{position:relative;display:inline-block;direction:rtl;font-size:17px;line-height:1;letter-spacing:1px;color:#c9d4d6}
+.dstars .fill{position:absolute;top:0;right:0;overflow:hidden;white-space:nowrap;color:#f0b429;animation:drwGrow .9s ease-out both}
+.dstars .base{white-space:nowrap}
+@keyframes drwGrow{from{width:0}to{width:var(--w)}}
+@media (prefers-reduced-motion:reduce){.dstars .fill{animation:none}}
+.drwscore{font-size:15px}
+.drwlist{margin-top:10px;display:grid;gap:8px}
+.drwr{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);animation:drwIn .5s ease-out both}
+.drwr .h{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--primary-soft);color:var(--primary-d);display:grid;place-items:center;font-weight:800;font-size:11px}
+@keyframes drwIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+html[data-theme="dark"] .drw{border-top:1px solid #1d3133}
+html[data-theme="dark"] .dstars{color:#2b4145}
+html[data-theme="dark"] .drwr .h{background:#12343a;color:#8fd6de}
+.dtabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:2px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs .chipbtn{flex:0 0 auto;white-space:nowrap;padding:9px 15px;font-size:13.5px}
+html[data-theme="dark"] .dtabs .chipbtn{background:#10262a;border-color:#1d3133;color:#9fc4c7}
+html[data-theme="dark"] .dtabs .chipbtn.on{background:var(--primary);border-color:var(--primary);color:#fff}
 .brand .logo{flex:0 0 auto;margin-inline-end:9px;display:block}
 .brand{display:flex;align-items:center}
 .brand .btxt{min-width:0}
@@ -833,6 +855,11 @@ body{background:var(--bg);color:var(--ink)}
 .faq{padding:9px 0;border-bottom:1px solid #e8f3f4}
 .faq:last-child{border-bottom:0}
 .faq b{display:block;font-size:14px;color:#082023;margin-bottom:2px}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';color:var(--primary);font-weight:900;font-size:17px;line-height:1}
+.faq[open] summary::after{content:'−'}
+.faq[open] b{margin-bottom:6px}
 .faq p{margin:0;font-size:13px;color:#526b6d}
 </style>
 <style>
@@ -2926,7 +2953,7 @@ function medDataTable(m){
   }).join('')}</tbody></table></div>
   <div class="note">${t('اللي مش موجود في الكتالوج بنكتب مكانه «مش متسجل عندنا»، ومبنحطش بيانات تخمين.','Anything not in the catalogue reads "not recorded"; nothing is filled with a guess.')} ${t('قوائم الأدوية غير الوصفية من هيئة الدواء المصرية للرجوع — إحنا لسه مش بنطابق كل صنف عليها، فحالة الصرف بتفضل «مش مسجّلة» لحد ما يبقى عندنا مصدر بيقولها لكل صنف:','Egyptian Drug Authority non-prescription lists, for reference — we do not match every item against them yet, so the dispensing status stays "not recorded" until a source states it per item:')} <a href="https://edaegypt.gov.eg/media/3sahxlf0/%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9-%D8%BA%D9%8A%D8%B1-%D8%A7%D9%84%D9%88%D8%B5%D9%81%D9%8A%D8%A9-%D9%8A%D9%88%D9%86%D9%8A%D9%88-2026_.pdf" target="_blank" rel="noopener">${t('يونيو ٢٠٢٦','June 2026')}</a></div>`;
 }
-function medFaq(m, cheapestSame){
+function medFaq(m){
   var qs = [
     [t('كم سعر ','What is the price of ')+medName(m)+'؟', `${egp(m.price)} ${cur()} — ${t('سعر استرشادي — آخر تحديث: ','Indicative price — last update: ')}${m.chk?esc(m.chk):t('مش مسجّل عندنا','not recorded here')}${t('، والسعر النهائي في الصيدلية.','; the final price is set at the pharmacy.')}`],
     [t('إيه المادة الفعالة والتركيز؟','What is the active substance and strength?'), `${medSub(m)}${m.str? ' · '+m.str : ''}`],
@@ -2936,7 +2963,7 @@ function medFaq(m, cheapestSame){
   ];
   return `<div class="card">
     <h2>${icon('info')} ${t('أسئلة شائعة','Common questions')}</h2>
-    ${qs.map(function(x){ return `<div class="faq"><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`; }).join('')}
+    ${qs.map(function(x){ return `<details class="faq"><summary><b>${esc(x[0])}</b></summary><p>${esc(x[1])}</p></details>`; }).join('')}
   </div>`;
 }
 
@@ -3618,6 +3645,173 @@ function liveCard(db,m){
     <button class="btn ghost" data-report="1" style="margin-top:10px">${icon('flag')} ${t('الدوا مش موجود في صيدلية تانية؟ بلّغ','Not available elsewhere? Report it')}</button>
   </div>`;
 }
+/* ---------- تقييمات تجريبية للعرض: أرقامها ثابتة لكل صنف ومشتقة من الـid، وكل سطر معلّم «تجريبي» ---------- */
+function hash32(x){
+  var h=2166136261>>>0, i;
+  for(i=0;i<x.length;i++){ h^=x.charCodeAt(i); h=(h*16777619)>>>0; }
+  return h;
+}
+function demoRating(m){
+  var h=hash32(String(m.id||''));
+  var score=Math.round((3.6+((h>>>5)%14)/10)*10)/10;
+  if(score>4.9) score=4.9;
+  var count=12+((h>>>11)%229);
+  return {score:score, count:count, h:h};
+}
+function drwHTML(db,m){
+  var r=demoRating(m);
+  var pct=Math.max(0,Math.min(100,(r.score/5)*100));
+  var bb=altBuckets(db,m);
+  var cheapestAlt=altSortRows(bb.exact,'unit',m)[0]||null;
+  var conf=0;
+  if(LIVE.on){ try{ conf=phList(db,{area:db.gov?'all':db.area}).filter(function(p){ var x=stockRec(db,m.id,p.id); return x.s==='in'; }).length; }catch(e){ conf=0; } }
+  var pu=perUnit(m);
+  var rows=[
+    [t('أ.م.','A.M.'), cheapestAlt? t('أرخص بديل بنفس المادة الفعالة: ','Cheapest alternative with the same active substance: ')+esc(medName(cheapestAlt.m))+' — '+(perUnit(cheapestAlt.m)?egp(perUnit(cheapestAlt.m))+' '+cur()+' / '+t('قرص','tablet'):egp(cheapestAlt.m.price)+' '+cur()) : t('مفيش بديل مسجّل عندنا بنفس المادة الفعالة.','No recorded alternative with the same active substance.')],
+    [t('س.ح.','S.H.'), conf? t(conf+' صيدلية في المركز أكدت إن عندها الدوا.','Confirmed in stock at '+conf+' pharmacies in the district.') : t('لسه مفيش صيدلية أكدت التوفر.','No pharmacy has confirmed availability yet.')],
+    [t('ن.ص.','N.S.'), pu? t('سعر القرص '+egp(pu)+' '+cur()+'، والعلبة '+egp(m.price)+' '+cur()+'.','Price per tablet '+egp(pu)+' '+cur()+', the pack '+egp(m.price)+' '+cur()+'.') : t('العلبة '+egp(m.price)+' '+cur()+'.','The pack is '+egp(m.price)+' '+cur()+'.')]
+  ];
+  return `<div class="drw">
+    <div class="drwh"><b>${t('تقييمات','Ratings')}</b><span class="chip warn">${t('بيانات تجريبية للعرض','Sample data for display')}</span></div>
+    <div class="drws">
+      <span class="dstars" style="--w:${pct}%"><span class="fill" style="width:${pct}%">★★★★★</span><span class="base">★★★★★</span></span>
+      <b class="drwscore">${r.score}</b>
+      <small class="muted">${t('من ٥ · '+r.count+' تقييم تجريبي','of 5 · '+r.count+' sample ratings')}</small>
+    </div>
+    <div class="drwlist">
+      ${rows.map(function(x,i){ return `<div class="drwr" style="animation-delay:${(i*90)}ms"><span class="h">${x[0]}</span><span>${x[1]} <span class="chip warn" style="font-size:10px;padding:1px 6px">${t('تجريبي','Sample')}</span></span></div>`; }).join('')}
+    </div>
+    <div class="note" style="margin-top:8px">${t('التقييمات دي بيانات تجريبية للعرض مش تقييمات ناس حقيقية — الأرقام ثابتة لكل صنف ومحسوبة من كود الصنف.','These ratings are sample data for display, not reviews from real people — the numbers are fixed per item and derived from its code.')}</div>
+  </div>`;
+}
+/* ---------- تابات صفحة الدوا: البدائل / أسئلة شائعة / أين أشتريه / السعر / البيانات / الشركة ---------- */
+var dtab='alts';
+var prOpen=false;
+function dgo(k){ dtab=k; render(); setTimeout(function(){ var e=document.getElementById('dtabs'); if(e) e.scrollIntoView({block:'start'}); },40); }
+function dtabLeaf(db,m){
+  var ph=t('راجع النشرة اللي جوه العلبة — البيانات دي مش عندنا','Check the leaflet inside the pack — we do not hold this data');
+  var secs=[[t('دواعي الاستعمال','Uses')],[t('الجرعة','Dosage')],[t('التحذيرات','Warnings')],[t('الأعراض الجانبية','Side effects')],[t('الحمل والرضاعة','Pregnancy and breastfeeding')],[t('التداخلات الدوائية','Drug interactions')],[t('طريقة الحفظ','Storage')]];
+  return `<div class="card">
+    <h2>${icon('info')} ${t('النشرة','Leaflet')}</h2>
+    <p class="sub" style="margin:0 0 10px">${t('التاب ده بنيته كاملة زي الصفحة المرجعية، بس كل خانة فيها الحقيقة: مفيش عندنا مصدر رسمي للنشرة، فمش بنكتب جرعات ولا تحذيرات ولا أعراض جانبية من عندنا.','This tab has the full structure of the reference page, but every field holds the truth: we hold no official leaflet source, so we write no dosage, warnings or side effects of our own.')}</p>
+    <div class="facts">
+      ${secs.map(function(x){ return `<div class="fact"><span>${x[0]}</span><b style="font-size:12.5px;font-weight:600;color:var(--muted)">${ph}</b></div>`; }).join('')}
+    </div>
+    <div class="warnline">${icon('alert')} <span>${t('متاخدش دوا على كلام حد. الجرعة والتحذيرات بتتقرا من النشرة اللي جوه العلبة ومع الصيدلي أو الدكتور.','Do not take a medicine on hearsay. Read the dosage and warnings from the leaflet inside the pack, with the pharmacist or the doctor.')}</span></div>
+  </div>`;
+}
+function dtabBar(){
+  var items=[['alts',t('البدائل','Alternatives')],['faq',t('أسئلة شائعة','FAQ')],['where',t('أين أشتريه','Where to buy')],['price',t('السعر','Price')],['data',t('البيانات','Data')],['co',t('الشركة','Company')],['leaf',t('النشرة','Leaflet')]];
+  return '<div class="dtabs" id="dtabs">'+items.map(function(x){
+    return '<button class="chipbtn'+(dtab===x[0]?' on':'')+'" onclick="dgo(\''+x[0]+'\')">'+x[1]+'</button>';
+  }).join('')+'</div>';
+}
+function altRowTab(x,m){
+  var pu=perUnit(x), pc=(m.price>0&&x.price<m.price)?Math.round((m.price-x.price)/m.price*100):0;
+  return `<div class="alt" data-med="${esc(x.id)}">
+    <div class="tx"><b>${esc(medName(x))}</b><small>${medSmall(x)}</small></div>
+    <div class="pr"><b>${egp(x.price)} ${cur()}</b><small class="muted">${pu?egp(pu)+' '+cur()+' / '+t('قرص','tablet'):''}${pc?' · '+t('وفّر ','save ')+pc+'٪':''}</small></div>
+  </div>`;
+}
+function dtabAlts(db,m){
+  var bb=altBuckets(db,m);
+  var pool=altSortRows(bb.exact,'unit',m).concat(altSortRows(bb.variant,'unit',m));
+  var n=bb.exact.length+bb.variant.length;
+  var top=pool.slice(0,3);
+  return `<div class="card">
+    <h2>${icon('pill')} ${t('البدائل','Alternatives')} (${n})</h2>
+    <p class="sub">${t('الأرخص للقرص من اللي بنفس المادة العلمية أو نفس الاسم. سلة «نفس التصنيف» في شاشة كل البدائل.','Cheapest per tablet among the same active substance or the same name. The "same class" bucket lives on the all-alternatives screen.')}</p>
+    <div class="list">
+      <div class="alt" style="border-color:var(--primary)">
+        <div class="tx"><b>${esc(medName(m))}</b><small>${medSmall(m)}</small>
+          <span class="chips"><span class="chip neutral">${t('الأصلي','Original')}</span></span></div>
+        <div class="pr"><b>${egp(m.price)} ${cur()}</b><small class="muted">${perUnit(m)?egp(perUnit(m))+' '+cur()+' / '+t('قرص','tablet'):''}</small></div>
+      </div>
+      ${top.map(function(x){ return altRowTab(x,m); }).join('')}
+    </div>
+    ${n?`<button class="rlink" data-go="alts" style="margin-top:10px;color:var(--primary);font-size:13.5px;background:none;border:0;font:inherit;cursor:pointer">${t('كل البدائل (','All alternatives (')}${n}) ${icon('arrowleft')}</button>`:`<p class="sub" style="margin:10px 0 0">${t('مفيش بديل مسجّل عندنا بنفس المادة العلمية أو نفس الاسم.','We hold no alternative with the same active substance or the same name.')}</p>`}
+    <div class="warnline">${icon('alert')} <span>${t('اسأل الدكتور أو الصيدلي قبل تغيير الدوا. البديل بنفس المادة مش بالضرورة بنفس الجرعة ولا مناسب لنفس الحالة.','Ask the doctor or pharmacist before switching. A same-substance alternative is not necessarily the same dose, and may not suit the same condition.')}</span></div>
+  </div>`;
+}
+function dtabWhere(db,m,st,n,totalPh){
+  var shortCard = st==='short' ? `
+    <div class="card" style="border-color:#f2d3cf;background:#fdf8f7">
+      <h2 style="color:var(--bad)">${icon('alert')} ${t('الدوا ناقص قريب منك','This medicine is short near you')}</h2>
+      <p class="sub">${t('متبلَّغ إنه ناقص في','Reported short at')} <b>${n} ${t('من','of')} ${phWord(totalPh)}</b> ${t('في','in')} ${esc(areaName(db.area))}. ${t('لو دورت عليه ولقيته، بلّغ عشان غيرك يستفيد.','If you track it down, report it so others can find it too.')}</p>
+      <button class="btn danger" data-report="1">${icon('flag')} ${t('بلّغ إنه مش موجود','Report it as unavailable')}</button>
+    </div>` : '';
+  return `${LIVE.on?liveCard(db,m):''}${shortCard}
+    <div class="card">
+      <h2>${icon('info')} ${t('قبل ما تروح','Before you go')}</h2>
+      <p class="sub" style="margin:0 0 8px">${t('المخزون مش مسجّل لكل الصيدليات. اتصل أو ابعت واتساب الأول تتأكد إن الصنف موجود، وخد صورة الروشتة معاك، واسأل عن سعر القرص مش سعر العلبة بس.','Stock is not recorded for every pharmacy. Call or message first to check the item is in stock, take a photo of the prescription with you, and ask for the price per tablet, not just the pack price.')}</p>
+      <div class="btns" style="margin:0">
+        <button class="btn soft" data-go="pharmacy">${icon('store')} ${t('صيدليتي','My pharmacy')}</button>
+        <button class="btn ghost" data-go="nearby" data-nearmed="1">${icon('store')} ${t('كل الصيدليات','All pharmacies')}</button>
+      </div>
+    </div>`;
+}
+function priceReportGet(id){ try{ var o=JSON.parse(localStorage.getItem('eldawa-pricerep')||'{}'); return o[id]||null; }catch(e){ return null; } }
+function savePriceReport(id){
+  var el=document.getElementById('prInput'); if(!el) return;
+  var v=parseFloat(String(el.value).replace(/[^\d.]/g,''));
+  if(!(v>0)||v>100000){ toast(t('اكتب سعر صحيح','Enter a valid price')); return; }
+  try{ var o=JSON.parse(localStorage.getItem('eldawa-pricerep')||'{}'); o[id]={p:Math.round(v*100)/100,ts:Date.now()}; localStorage.setItem('eldawa-pricerep',JSON.stringify(o)); }catch(e){}
+  prOpen=false; render(); toast(t('اتسجّل على الجهاز بتاعك','Saved on your device'));
+}
+function dtabPrice(db,m){
+  var pu=perUnit(m);
+  var priced=phList(db,{area:db.gov?'all':db.area}).map(function(p){ return {p:p,v:priceAt(m,p)}; }).filter(function(x){ return x.v>0; }).sort(function(a,b){ return a.v-b.v; });
+  var mine=priceReportGet(m.id);
+  return `<div class="card">
+    <h2>${icon('info')} ${t('السعر','Price')}</h2>
+    <div class="pricerow">
+      <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
+      <div class="pricecol"><div class="pricemeta">${t('سعر استرشادي','Indicative price')}${m.chk?' · '+t('آخر تحديث: ','updated ')+esc(m.chk):''}</div></div>
+    </div>
+    ${pu?`<p class="sub" style="margin:8px 0 0">${t('سعر القرص: ','Price per tablet: ')}<b>${egp(pu)} ${cur()}</b></p>`:''}
+    ${priced.length?`<div class="muted" style="font-weight:700;margin:14px 0 2px">${t('أسعار مسجّلة من صيدليات','Prices recorded from pharmacies')}</div>
+      <div class="list">${priced.slice(0,8).map(function(x){
+        return `<div class="ph"><div class="tx"><b>${esc(x.p.name)}</b><small>${esc(x.p.street)} • ${esc(areaName(x.p.area))}</small></div><div class="pr"><b>${egp(x.v)} ${cur()}</b></div></div>`;
+      }).join('')}</div>`:''}
+    <div class="note">${t('مفيش عندنا سجل تغيّرات سعر لسه — عندنا قراءة واحدة لكل صنف، فمش بنعرض «كان كذا وبقى كذا».','We hold no price-change log yet — one reading per item, so we do not show "was X, now Y".')}</div>
+    <button class="btn soft" onclick="prOpen=true;render()" style="width:100%">${icon('flag')} ${t('اشتريته بسعر مختلف؟','Bought it at a different price?')}</button>
+    ${mine?`<div class="note">${t('انت قلت إنك اشتريته بـ','You said you paid ')}<b>${egp(mine.p)} ${cur()}</b>${t(' — ده محفوظ على الجهاز بتاعك بس، ومش سعر رسمي ولا بيظهر لحد تاني.',' — kept on your device only; it is not an official price and nobody else sees it.')}</div>`:''}
+    ${prOpen?`<div class="card" style="margin-top:10px;border-color:var(--primary)">
+      <b>${t('السعر اللي دفعته','The price you paid')}</b>
+      <p class="sub" style="margin:6px 0 8px">${t('اكتب السعر الفعلي. بيتسجل على الجهاز بتاعك بس، ومش بنعرضه كسعر رسمي ولا بنبعته لأي حد.','Enter what you actually paid. It is saved on your device only; we never show it as an official price and never send it anywhere.')}</p>
+      <input id="prInput" type="number" inputmode="decimal" placeholder="${m.price?egp(m.price):'46'}" style="width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit">
+      <div class="btns" style="margin-top:10px">
+        <button class="btn primary" onclick="savePriceReport('${esc(m.id)}')">${t('سجّل السعر','Save the price')}</button>
+        <button class="btn ghost" onclick="prOpen=false;render()">${t('إلغاء','Cancel')}</button>
+      </div>
+    </div>`:''}
+  </div>`;
+}
+function dtabData(db,m){
+  return `<div class="card">
+    <h2>${icon('info')} ${t('البيانات','Data')}</h2>
+    ${medDataTable(m)}
+  </div>${bcAltsCard(m)}`;
+}
+function dtabCo(db,m){
+  var co=(m.mfr||'').trim();
+  if(!co){
+    return `<div class="card"><h2>${icon('store')} ${t('الشركة','Company')}</h2>
+      <p class="sub" style="margin:0">${t('الشركة المصنّعة مش مسجّلة عندنا للصنف ده.','The manufacturer is not recorded for this item.')}</p>
+      <div class="note">${mfrNote()}</div></div>`;
+  }
+  var list=MEDS.filter(function(x){ return (x.mfr||'').trim()===co; }).sort(function(a,b){ return a.price-b.price; });
+  var others=list.filter(function(x){ return x.id!==m.id; }).slice(0,6);
+  return `<div class="card">
+    <h2>${icon('store')} ${t('الشركة','Company')}</h2>
+    <div class="facts"><div class="fact"><span>${t('الشركة المصنّعة','Manufacturer')}</span><b>${esc(co)}</b></div>
+      <div class="fact"><span>${t('عدد الأصناف عندنا','Items we hold')}</span><b>${list.length}</b></div>
+      <div class="fact"><span>${t('أرخص صنف عندنا منها','Cheapest item from it')}</span><b>${esc(medName(list[0]))} — ${egp(list[0].price)} ${cur()}</b></div></div>
+    ${others.length?`<div class="muted" style="font-weight:700;margin:14px 0 2px">${t('أصناف تانية من نفس الشركة','Other items from the same company')}</div>
+      <div class="list">${others.map(function(x){ return `<div class="alt" data-med="${esc(x.id)}"><div class="tx"><b>${esc(medName(x))}</b><small>${medSmall(x)}</small></div><div class="pr"><b>${egp(x.price)} ${cur()}</b></div></div>`; }).join('')}</div>`:''}
+    <div class="note">${mfrNote()}</div>
+  </div>`;
+}
 function viewDetail(db){
   var m=medById(medId);
   if(!m){ return viewSearch(db); }
@@ -3667,65 +3861,21 @@ function viewDetail(db){
         <button class="dtool" data-note="${esc(m.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>${t('ملاحظة','Note')}</button>
       </div>
       <div class="rate">
-        <b>${t('تقييم الدوا','Rating')}</b>
+        <b>${t('تقييمك انت','Your rating')}</b>
         <span class="st">${[1,2,3,4,5].map(function(n){ return `<button data-rate="${n}" data-medid="${esc(m.id)}" class="${(rateGet(m.id)||0)>=n?'on':''}" aria-label="${n}">★</button>`; }).join('')}</span>
-        <small>${rateGet(m.id)?t('تقييمك على الجهاز ده: '+rateGet(m.id)+' من ٥','Your rating on this device: '+rateGet(m.id)+' of 5'):t('لسه مفيش تقييم — قيّم أول واحد','No ratings yet — be the first to rate')}</small>
+        <small>${rateGet(m.id)?t('تقييمك على الجهاز ده: '+rateGet(m.id)+' من ٥','Your rating on this device: '+rateGet(m.id)+' of 5'):t('لسه مقيّمتوش — قيّمه من هنا','Not rated yet — rate it here')}</small>
       </div>
-      <div class="facts">
-        <div class="fact"><span>${t('الشكل','Form')}</span><b>${formIcon(m.form)} ${esc(formName(m.form))}</b></div>
-        ${nameHasStr(m)?'':`<div class="fact"><span>${t('التركيز','Strength')}</span><b>${esc(strTxt(m.str)||'—')}</b></div>`}
-        ${packTxt(m.pack)?`<div class="fact"><span>${t('العلبة','Pack')}</span><b>${esc(packTxt(m.pack))}</b></div>`:''}
-        <div class="fact"><span>${t('المادة العلمية','Active substance')}</span><b>${esc(medSub(m))}</b></div>
-      </div>
+      ${drwHTML(db,m)}
     </div>
 
-    ${LIVE.on?liveCard(db,m):''}
-
-    <div class="card">
-      <h2>${icon('pill')} ${t('البديل الأرخص','The cheapest alternative')}</h2>
-      ${heroAlt?`<button class="pricealt" data-med="${esc(heroAlt.m.id)}" style="width:100%;justify-content:flex-start">${icon('check')} <span style="flex:1 1 auto;text-align:start">${t('بديل أرخص بنفس المادة الفعالة','A cheaper alternative with the same active substance')}: <b>${esc(medName(heroAlt.m))}</b> ${egp(heroAlt.m.price)} ${cur()}${(function(){var pu=perUnit(heroAlt.m);var pc=m.price>0?Math.round((m.price-heroAlt.m.price)/m.price*100):0;return (pu?` · ${egp(pu)} ${cur()} / ${t('قرص','tablet')}`:'')+(pc>0?` · ${t('وفّر ','save ')}${pc}٪`:'');})()}</span> ${icon('arrowleft')}</button>`
-        :`<p class="sub" style="margin:0">${t('مفيش بديل مسجّل بنفس المادة العلمية والتركيز.','No registered alternative with the same active substance and strength.')}</p>`}
-      <button class="rlink" data-go="alts" style="margin-top:10px;color:var(--primary);font-size:13.5px;background:none;border:0;font:inherit;cursor:pointer">${t('كل البدائل (','All alternatives (')}${(function(){var bb=altBuckets(db,m);return bb.exact.length+bb.variant.length;})()}) ${icon('arrowleft')}</button>
-    </div>
-
-    ${bcAltsCard(m)}
-
-    <div class="card altcard" id="alts">
-      <h2>${icon('pill')} ${t('البديل — وفر كام؟','Alternative — how much you save')}</h2>
-      ${heroAlt?`<p class="sub">${heroTxt}${heroTail}</p>`:''}
-      <div class="list">
-        <div class="alt" style="border-color:var(--primary)">
-          <div class="tx">
-            <b>${esc(medName(m))}</b>
-            <small>${medSmall(m)}</small>
-            <span class="chips"><span class="chip neutral">${t('الأصلي','Original')}</span></span>
-          </div>
-          <div class="pr"><b>${egp(m.price)} ${cur()}</b><small class="muted">${st==='short'?t('ناقص','Short'):''}</small></div>
-        </div>
-        ${sameAlts.length?`<div class="muted" style="font-weight:700;margin:14px 0 2px">${t('بنفس المادة العلمية — بديل مباشر','Same active substance — a direct substitute')}</div>`:''}
-        ${sameAlts.map(function(a){ return altRow(a,m,cheapestSame); }).join('')}
-        ${clsAlts.length?`<div class="muted" style="font-weight:700;margin:14px 0 2px">${t('من نفس العائلة — مش بديل مباشر، اسأل الصيدلي','Same class — not a direct substitute, ask the pharmacist')}</div>`:''}
-        ${clsAlts.map(function(a){ return altRow(a,m,cheapestSame); }).join('')}
-      </div>
-      <div class="warnline">${icon('alert')} <span>${t('اسأل الدكتور أو الصيدلي قبل تغيير الدوا. البديل بنفس المادة مش بالضرورة بنفس الجرعة ولا مناسب لنفس الحالة.','Ask the doctor or pharmacist before switching. A same-substance alternative is not necessarily the same dose, and may not suit the same condition.')}</span></div>
-    </div>
-
-    <div class="card">
-      <h2>${icon('info')} ${t('بيانات الدوا','Medicine data')}</h2>
-      ${medDataTable(m)}
-      <div class="btns" style="margin-top:10px">
-        <button class="btn soft" data-go="pricegaps">${icon('flag')} ${t('اشتريته بسعر مختلف؟','Bought it at a different price?')}</button>
-        <button class="btn soft" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('أقرب صيدلية ليّا','Nearest pharmacy to me')}</button>
-      </div>
-    </div>
-    ${medFaq(m, cheapestSame)}
-
-    ${st==='short'?`
-    <div class="card" style="border-color:#f2d3cf;background:#fdf8f7">
-      <h2 style="color:var(--bad)">${icon('alert')} ${t('الدوا ناقص قريب منك','This medicine is short near you')}</h2>
-      <p class="sub">${t('متبلَّغ إنه ناقص في','Reported short at')} <b>${n} ${t('من','of')} ${phWord(totalPh)}</b> ${t('في','in')} ${esc(areaName(db.area))}. ${t('لو دورت عليه ولقيته، بلّغ عشان غيرك يستفيد.','If you track it down, report it so others can find it too.')}</p>
-      <button class="btn danger" data-report="1">${icon('flag')} ${t('بلّغ إنه مش موجود','Report it as unavailable')}</button>
-    </div>`:''}
+    ${dtabBar()}
+    ${dtab==='alts'?dtabAlts(db,m):''}
+    ${dtab==='faq'?medFaq(m):''}
+    ${dtab==='where'?dtabWhere(db,m,st,n,totalPh):''}
+    ${dtab==='price'?dtabPrice(db,m):''}
+    ${dtab==='data'?dtabData(db,m):''}
+    ${dtab==='co'?dtabCo(db,m):''}
+    ${dtab==='leaf'?dtabLeaf(db,m):''}
 
     ${reportOpen?`
     <div class="card">
@@ -3743,14 +3893,6 @@ function viewDetail(db){
       <div class="note">${t('مفيش بيانات شخصية بتتبعت — المركز واسم الدوا بس.','No personal data is sent — only the district and the medicine.')}</div>
     </div>`:''}
 
-    <div class="card">
-      <h2>${icon('info')} ${t('قبل ما تروح','Before you go')}</h2>
-      <p class="sub" style="margin:0 0 8px">${t('المخزون مش مسجّل لكل الصيدليات. اتصل أو ابعت واتساب الأول تتأكد إن الصنف موجود، وخد صورة الروشتة معاك، واسأل عن سعر القرص مش سعر العلبة بس.','Stock is not recorded for every pharmacy. Call or message first to check the item is in stock, take a photo of the prescription with you, and ask for the price per tablet, not just the pack price.')}</p>
-      <div class="btns" style="margin:0">
-        <button class="btn soft" data-go="pharmacy">${icon('store')} ${t('صيدليتي','My pharmacy')}</button>
-        <button class="btn ghost" data-go="nearby" data-nearmed="1">${icon('store')} ${t('كل الصيدليات','All pharmacies')}</button>
-      </div>
-    </div>
     ${foot()}
   </div>`;
 }
