@@ -593,14 +593,18 @@ window.EldawaOCR = (function () {
     function arNorm(t) {
       return String(t || '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[\u0640\u064B-\u0652]/g, '');
     }
+    /* بصمة الشركة/النسخة: اللي فاضل من الاسم الإنجليزي بعد شيل البراند والجرعة والوحدة،
+       وبعد شيل أي كلمة ظهرت فعلًا في الصورة (لو الكلمة مقروءة يبقى الصف مش متبهدل بصف تاني). */
+    var imgToks = {};
+    toks.forEach(function (w) { imgToks[w] = 1; });
     function makerSig(m, why) {
       var seen = {}, w = String(why || '').toLowerCase();
-      var txt = String((m && m.en) || '') + ' ' + arNorm((m && m.b) || '');
-      txt.toLowerCase().split(/[^0-9a-z\u0621-\u064A%]+/).forEach(function (t) {
+      String((m && m.en) || '').toLowerCase().split(/[^0-9a-z%]+/).forEach(function (t) {
         if (!t || t.length < 2) return;
         if (/\d/.test(t)) return;
         if (UNITW[t]) return;
         if (t === w) return;
+        if (imgToks[t]) return;   /* الكلمة دي اتقرات من العلبة، فهي دليل مش لبس */
         seen[t] = 1;
       });
       return Object.keys(seen).sort().join('+');
