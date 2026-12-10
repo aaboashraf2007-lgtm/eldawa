@@ -1,7 +1,7 @@
 /* الدوا — خدمة العمل من غير نت
    بتخزّن ملفات الموقع ومحرك القراءة (OCR) على الموبايل أول مرة، وبعد كدا بيشتغل أوفلاين.
    لو حدّثت أي ملف، غيّر رقم النسخة تحت (v1 -> v2) عشان المتصفح ينزّل النسخة الجديدة. */
-var CACHE = 'eldawa-v46';
+var CACHE = 'eldawa-v48';
 var FLAT = [];
 var ASSETS = [
   './fonts/plex-arabic-400.woff2',
@@ -17,7 +17,7 @@ var ASSETS = [
   './index.html',
   './pharmacy.html',
   './data.js',
-  './pack-photos.js',
+  './data/catalogue.json',
   './eldawa-config.js',
   './eldawa-backend.js',
   './eldawa-ocr.js',
@@ -77,7 +77,7 @@ self.addEventListener('fetch', function (e) {
   if (req.mode === 'navigate' || /\.html?$/.test(url.pathname) || /\/$/.test(url.pathname)) {
     e.respondWith(
       fetch(req).then(function (r) {
-        if (r && r.ok) caches.open(CACHE).then(function (c) { c.put(req, r.clone()); });
+        if (r && r.ok) { var copy = r.clone(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); })); }
         return r;
       }).catch(function () {
         return caches.match(req).then(function (m) { return m || caches.match('./index.html'); });
@@ -91,7 +91,7 @@ self.addEventListener('fetch', function (e) {
     caches.match(req).then(function (m) {
       if (m) return m;
       return fetch(req).then(function (r) {
-        if (r && r.ok) caches.open(CACHE).then(function (c) { c.put(req, r.clone()); });
+        if (r && r.ok) { var copy = r.clone(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); })); }
         return r;
       });
     })
