@@ -1360,7 +1360,7 @@ function medRow(db,m){
                           : t('بديل (نفس المادة): ','Alt, same substance: ')+esc(medName(ch.m))+' '+egp(ch.m.price)+' '+cur()) : '';
   var pic=PHOTOS[m.id];
   return `<div class="med${pic?'':' noimg'}" data-med="${m.id}" role="button" tabindex="0">
-    ${pic?'<span class="ic hasph"><img src="'+pic+'" alt="" loading="lazy" decoding="async" onerror="photoFail(this)"></span>':''}
+    ${pic?'<span class="ic hasph"><img src="'+pic+'" data-fb="photos/'+m.id+'.webp" alt="" loading="lazy" decoding="async" onerror="photoFail(this)"></span>':''}
     <span class="tx">
       <b>${esc(medName(m))}</b>
       <small>${medCardMeta(m)}</small>
