@@ -1843,7 +1843,8 @@ function medRow(db,m){
     <span class="tx">
       <b>${esc(medName(m))}</b>
       <small>${medCardMeta(m)}</small>
-      <span class="pline">${rxChip(m)}${statusChip(db,m)}<b class="price">${egp(m.price)} ${cur()}</b></span>
+      <span class="pline">${rxChip(m)}${statusChip(db,m)}<b class="price">${egp(m.price)} ${cur()}</b>${m.grpN>1?`<span class="chip gray" style="font-size:11px">${t('أرخص سعر مسجّل','Lowest recorded price')}</span>`:''}</span>
+      ${m.grpN>1&&m.chk?`<span class="muted" style="font-size:11.5px">${t('آخر تحديث في السجل: ','Last updated in the record: ')}${esc(m.chk)}</span>`:''}
       ${altTxt?'<span class="altline">'+altTxt+'</span>':''}
       <span class="rrow"><button class="rlink" data-quick="${m.id}">${icon('flag')} ${t('مش لاقيه في مركزك؟','Can\'t find it in your district?')}</button></span>
     </span>
@@ -1984,10 +1985,64 @@ function addedRecently(n){
   return out;
 }
 
+/* ---------- تجميع التكرار: نفس الدوا في صف واحد بأرخص سعر ----------
+   الشرط: الاسم الإنجليزي + التركيز + الشكل متطابقين، والاسم العربي متطابق بعد شيل أرقام
+   العبوة وتوحيد كلمة الشكل. أي اختلاف تاني في الاسم العربي (كلمة، جرعة، شكل، اسم مادة)
+   = صفوف منفصلة. الصفوف اللي مالهاش اسم إنجليزي بتفضل لوحدها. */
+var ARFORM={اقراص:'tab',قرص:'tab',اقراص:'tab',كبسولات:'cap',كبسوله:'cap',كبسولة:'cap',امبول:'amp',امبولات:'amp',امبوله:'amp',
+  فيال:'vial',فيالات:'vial',شراب:'syr',معلق:'susp',محلول:'sol',قطره:'drop',نقط:'drop',مرهم:'oint',كريم:'cream',
+  جل:'gel',لبوس:'supp',اكياس:'sach',كيس:'sach',بخاخ:'spray',قلم:'pen',اقلام:'pen',مركب:'comp',فوار:'eff'};
+var ARUNIT={مجم:1,ملجم:1,مل:1,ملل:1,جم:1,جرام:1,ميكروجرام:1,ميكرو:1,وحده:1,دوليه:1,وحدة:1,دولية:1,'%':1,مج:1};
+function arShape(m){
+  var t=norm(m.b||'').replace(/[\u0660-\u0669]/g,' ').replace(/[0-9]+/g,' ');
+  var out=t.split(' ').filter(function(w){ return w && !ARUNIT[w]; })
+             .map(function(w){ return ARFORM[w]||w; });
+  return out.join(' ');
+}
+function packNums(m){
+  function nums(x){
+    var t=String(x==null?'':x).replace(/[\u0660-\u0669]/g,function(d){ return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); });
+    return t.match(/\d+(?:\.\d+)?/g)||[];
+  }
+  var st={}, i;
+  nums(m.str).forEach(function(n){ st[n]=1; });
+  var out=[];
+  nums(m.b).forEach(function(n){ if(!st[n]) out.push(n); });
+  return out.sort().join(',');
+}
+function dedupKey(m){
+  var en=norm(m.en||'');
+  if(!en) return '\u0001'+m.id;
+  return en+'|'+norm(m.str||'').replace(/\s+/g,'')+'|'+norm(m.form||'')+'|'+packNums(m)+'|'+arShape(m);
+}
+function dkDate(x){ var p=String(x||'').split('/'); return p.length===3? (+p[2])*10000+(+p[1])*100+(+p[0]) : 0; }
+function groupedMeds(list){
+  var at={}, out=[], i, k;
+  for(i=0;i<list.length;i++){
+    var m=list[i]; k=dedupKey(m);
+    if(!at[k]){ at[k]={i:out.length, rows:[m]}; out.push(m); }
+    else{
+      var G=at[k], cur=out[G.i];
+      G.rows.push(m);
+      var pm=(m.price>0?m.price:Infinity), pc=(cur.price>0?cur.price:Infinity);
+      if(pm<pc) out[G.i]=m;            /* أرخص صف في المجموعة هو اللي بيتعرض */
+    }
+  }
+  for(k in at){
+    var G2=at[k]; if(G2.rows.length<2) continue;
+    var rep=out[G2.i], newest='';
+    G2.rows.forEach(function(r){ if(dkDate(r.chk)>dkDate(newest)) newest=r.chk||''; });
+    var cp={}; for(var f in rep) cp[f]=rep[f];
+    cp.grpN=G2.rows.length;            /* عدد الصفوف المتجمّعة */
+    if(newest) cp.chk=newest;          /* تاريخ التحديث الأحدث في المجموعة */
+    out[G2.i]=cp;
+  }
+  return out;
+}
 function resultsHTML(db,query){
   if(!norm(query)){
     var all=MEDS.filter(function(m){ return (!letterF || String(medName(m)).trim().charAt(0)===letterF) && (!catF || m.cls===catF); });
-    var list=sortMeds(all);
+    var list=sortMeds(groupedMeds(all));
     var shown=list.slice(0,RES_CAP);
     return `<div class="medgrid">${shown.map(function(m){ return medRow(db,m); }).join('')}</div>
       ${list.length>RES_CAP?`<div class="morewrap"><button class="morebtn" data-morelist="1">${t('اعرض المزيد','Show more')}</button></div>`:''}`;
@@ -2005,7 +2060,7 @@ function resultsHTML(db,query){
       <p class="muted" style="margin:10px 0 0;font-size:12.5px">${t('أو اكتب جزء من الاسم (بانادول)، أو المادة العلمية (باراسيتامول / paracetamol).','Or type part of the name (panadol), or the active substance (paracetamol).')}</p>
     </div>`;
   }
-  res=cardList(res);
+  res=cardList(groupedMeds(res));
   var shown=res.slice(0,RES_CAP);
   return `${syms.length?symCard(db,syms,false):''}<div class="medgrid">${shown.map(function(m){ return medRow(db,m); }).join('')}</div>
     ${res.length>RES_CAP?`<div class="morewrap"><button class="morebtn" data-morelist="1">${t('اعرض المزيد','Show more')}</button></div>`:''}`;
@@ -3312,7 +3367,11 @@ function liveCard(db,m){
     </div>`;
   }
   var anyRealIns=ins.some(function(x){ return !x.p.demo; });
-  var barTxt = t('موجود دلوقتي في '+phWord(ins.length)+' قريبة منك','In stock right now at '+phWord(ins.length)+' near you');
+  /* الخلاصة متبنِش على صيدلية الديمو: لو مفيش صيدلية حقيقية قالت «موجود»، منقولش «قريبة منك» */
+  var realIn=ins.filter(function(x){ return !x.p.demo; }).length;
+  var barTxt = realIn
+    ? t('موجود دلوقتي في '+phWord(realIn)+' قريبة منك','In stock right now at '+phWord(realIn)+' near you')
+    : t('التوفر متسجّل من صيدلية تجريبية للعرض — مفيش صيدلية حقيقية أكدت التوفر لسه','Availability is recorded by a demo pharmacy — no real pharmacy has confirmed it yet');
   return head+`<div class="livebar">${icon('check')} ${barTxt}</div>
     <div class="list">
       ${ins.slice(0,4).map(function(x){
