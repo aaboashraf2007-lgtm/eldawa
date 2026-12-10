@@ -12,7 +12,7 @@ window.EldawaOCR = (function () {
   var LIB = BASE + 'tesseract.min.js' + VER;
   var workerP = null, libP = null, IDX = null;
   /* إعدادات القراءة — بتتظبط من صفحة القياس، والتطبيق بيستخدم الافتراضي */
-  var OPTS = { psm: '11', whitelist: '', sharpen: true, minSide: 1400 };
+  var OPTS = { psm: '11', whitelist: '', sharpen: true, minSide: 1400, passes: ['11','6'] };
   function configure(o) {
     var k; for (k in (o || {})) OPTS[k] = o[k];
     if (workerP) { workerP.then(function (w) { try { w.terminate(); } catch (e) {} }).catch(function () {}); workerP = null; }
@@ -121,7 +121,7 @@ window.EldawaOCR = (function () {
     contains:1, each:1, every:1, uses:1, used:1, indications:1, dosage:1, store:1, keep:1, out:1,
     reach:1, child:1, expiry:1, batch:1, lot:1, made:1, egypt:1, eipico:1, amoun:1, memphis:1, nile:1,
     pharco:1, eva:1, mina:1, sigma:1, medical:1, pharma:1, pharmaceuticals:1, industries:1, co:1 };
-  var MIN = 5;
+  var MIN = 4;
 
   function tokens(s) {
     return String(s || '').toLowerCase()
