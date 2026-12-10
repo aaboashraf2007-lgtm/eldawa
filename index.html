@@ -3659,7 +3659,7 @@ function liveCard(db,m){
             <span class="chips">
               ${ok?`<span class="chip ok">${icon('check')} ${t('أكّدت التوفر','Confirmed in stock')}</span>`
                   :`<span class="chip gray">${t('لسه ما أكّدتش — اتصل','Not confirmed yet — call')}</span>`}
-              ${km!=null?`<span class="chip gray">${fmtDist(km)} ${t('منك','from you')}</span>`:''}
+              ${km!=null?`<span class="chip gray">${distTxt(km)} ${t('منك','from you')}</span>`:''}
               ${ok&&priceAt(m,p)>0?`<span class="chip price">${egp(priceAt(m,p))} ${cur()}</span>`:''}
               ${p.demo&&m.price>0?`<span class="chip price">${egp(m.price)} ${cur()} · ${t('سعر استرشادي','Indicative price')}</span>`:''}
               ${p.demo?`<span class="chip demo">${t('صيدلية تجريبية للعرض','Demo pharmacy')}</span>`:''}
@@ -3980,7 +3980,7 @@ function distOf(ph){
 function fmtDist(km){
   if(km==null||isNaN(km)) return '';
   if(km<1) return Math.round(km*1000)+t(' متر',' m');
-  return (Math.round(km*10)/10).toFixed(1)+t(' كم',' km');
+  return Math.round(km)+t(' كم',' km');
 }
 /* المسافة من موقع المريض نفسه — بتحسب بس بعد ما يدوس «استخدم موقعي»،
    وبس للصيدليات اللي ليها إحداثيات مسجّلة. مفيش رقم مخترع. */
@@ -3989,10 +3989,25 @@ function userDist(ph){
   if(!geo || geo.state!=='ok' || geo.lat==null || geo.lng==null) return null;
   return haversine(geo.lat,geo.lng,ph.lat,ph.lng);
 }
+/* وقت الوصول تقديري: مشي 4.5 كم/س للقريب (أقل من 2 كم)، وعربية 30 كم/س جوّه البلد بعد كده.
+   مكتوب عليه «تقدير» عشان ما حدش يقراه كوقت حقيقي من الزحمة. */
+function travelMins(km){
+  if(km==null||isNaN(km)||km<0) return null;
+  var h = km<2 ? (km/4.5) : (km/30);
+  var mins=Math.max(1,Math.round(h*60));
+  return {mins:mins, walk:km<2};
+}
+function distTxt(km){
+  if(km==null) return '';
+  var tr=travelMins(km);
+  if(!tr) return fmtDist(km);
+  return t(fmtDist(km)+' · حوالي '+tr.mins+' دقايق (تقدير)',
+           fmtDist(km)+' · about '+tr.mins+' min (estimate)');
+}
 function distLine(ph){
   var km=userDist(ph);
   if(km==null) return '';
-  return `<small class="distline chip gray">${fmtDist(km)} ${t('منك','from you')}</small>`;
+  return `<small class="distline chip gray">${distTxt(km)} ${t('منك','from you')}</small>`;
 }
 /* ---------- المراكز بتتبني من السجلات نفسها ----------
    عشان عدد أي مركز ما يختلفش أبداً عن الداتا اللي بيعدّها، والمركز الفاضي ما يظهرش */
