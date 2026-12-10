@@ -378,6 +378,7 @@ var PATHS={
   x:'<path d="M6.5 6.5l11 11"/><path d="M17.5 6.5l-11 11"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
   rx:'<path d="M4 20V6.5A2.5 2.5 0 0 1 6.5 4H11a4 4 0 0 1 0 8H4"/><path d="M12.5 12l7 8"/><path d="M19.5 12l-7 8"/>',
+  image:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l5-5 4 4 2-2 5 5"/>',
   cam:'<path d="M3 8.5h3.2L8.4 5.6h7.2l2.2 2.9H21V19H3z"/><circle cx="12" cy="13.2" r="3.6"/>'
 };
 function icon(n,cls){ return '<svg class="i '+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PATHS[n]||PATHS.info)+'</svg>'; }
@@ -1035,7 +1036,9 @@ function viewScan(db){
       <h2>${icon('cam')} ${t('صوّر علبة الدوا','Photograph the medicine box')}</h2>
       <p class="sub">${t('صوّر وش العلبة. التطبيق بيقرا الاسم منها على الموبايل نفسه، ويجيب السعر والبديل الأرخص ومين عنده الدوا دلوقتي. الصورة مش بتطلع على أي سيرفر.','Photograph the front of the box. The app reads the name on the phone itself, then shows the price, the cheaper alternative and which pharmacy has it now. The photo never leaves the device.')}</p>
       <input type="file" id="boxfile" accept="image/*" capture="environment" class="hideinp">
+      <input type="file" id="boxfile2" accept="image/*" class="hideinp">
       <button class="btn primary" data-pick-photo="1" ${st.busy?'disabled':''}>${icon('cam')} ${st.busy?t('بنقرا العلبة…','Reading the box…'):t('افتح الكاميرا وصوّر','Open the camera')}</button>
+      <button class="btn ghost" data-pick-file="1" ${st.busy?'disabled':''}>${icon('image')} ${t('اختار صورة من الجهاز','Choose a photo from this device')}</button>
       ${st.busy?`<div class="note" id="scanprog">${esc(st.prog)}</div>`:''}
       ${st.err?`<div class="note" style="color:var(--bad);font-weight:700">${esc(st.err)}</div>`:''}
     </div>
@@ -1651,12 +1654,13 @@ function render(){
   else window.scrollTo(0,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-openmed]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
   if(d.lang){ db.lang = (d.lang==='en'?'en':'ar'); save(); render(); return; }
   if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
+  if(d.pickFile){ var fi2=document.getElementById('boxfile2'); if(fi2) fi2.click(); return; }
   if(d.openmed){ medId=d.openmed; view='detail'; reportOpen=false; scanState.res=scanState.res; render(); window.scrollTo(0,0); return; }
   if(d.zone){ boardArea = (d.zone==='all'?'all':d.zone); view='board'; render(); return; }
   if(d.geo){ useMyLocation(); return; }
@@ -1738,7 +1742,7 @@ document.addEventListener('input', function(ev){
 });
 document.addEventListener('change', function(ev){
   var db=store();
-  if(ev.target.id==='boxfile'){
+  if(ev.target.id==='boxfile'||ev.target.id==='boxfile2'){
     var f=ev.target.files && ev.target.files[0];
     if(f) runScan(f);
     try{ ev.target.value=''; }catch(e){}

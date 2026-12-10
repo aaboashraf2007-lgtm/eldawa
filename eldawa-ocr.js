@@ -340,42 +340,42 @@ window.EldawaOCR = (function () {
       .then(function (r) { return (r && r.data && r.data.text) || ''; });
   }
 
+  /* المسار السريع: نسخة التباين بوضعين للتقسيم. لو النتيجة ضعيفة بنوسّع
+     لكل النسخ المعالجة وبنطابق النص المتجمّع كله — أقوى من اختيار نسخة واحدة */
   function scan(file, onProgress) {
     return prepVariants(file).then(function (vars) {
       return getWorker(onProgress).then(function (w) {
-        var best = null, texts = [], tried = 0, chain = Promise.resolve();
-        vars.forEach(function (v, idx) {
-          chain = chain.then(function () {
-            if (onProgress) onProgress({ status: 'recognizing text', progress: idx / (vars.length * 2) });
-            return recognize(w, v.data, '6');
-          }).then(function (txt) {
-            tried++; texts.push(txt);
-            var res = match(txt, 3);
-            res.variant = v.name; res.psm = '6'; res.image = v.data;
-            if (!best || (res.top[0] ? res.top[0].s : -1) > (best.top[0] ? best.top[0].s : -1)) best = res;
-          });
-        });
-        return chain.then(function () {
-          if (best && best.top[0] && best.top[0].s >= 0.8) return best;
-          var chain2 = Promise.resolve();
-          vars.forEach(function (v) {
-            chain2 = chain2.then(function () {
-              return recognize(w, v.data, '11');
-            }).then(function (txt) {
-              tried++; texts.push(txt);
-              var res = match(txt, 3);
-              res.variant = v.name; res.psm = '11'; res.image = v.data;
-              if (!best || (res.top[0] ? res.top[0].s : -1) > (best.top[0] ? best.top[0].s : -1)) best = res;
+        var texts = [], per = [], tried = 0;
+
+        function readAll(list) {
+          var chain = Promise.resolve();
+          list.forEach(function (v) {
+            ['11', '6'].forEach(function (psm) {
+              chain = chain.then(function () {
+                if (onProgress) onProgress({ status: 'recognizing text', progress: Math.min(0.95, tried / 6) });
+                return recognize(w, v.data, psm);
+              }).then(function (txt) {
+                tried++; texts.push(txt);
+                var r = match(txt, 3);
+                per.push({ variant: v.name, psm: psm, top: r.top.map(function (c) { return { b: c.m && c.m.b, s: Math.round(c.s * 100) / 100 }; }) });
+              });
             });
           });
-          return chain2.then(function () { return best; });
-        }).then(function (res) {
-          res = res || { raw: texts.join('\n'), top: [] };
+          return chain;
+        }
+
+        function finish(variantName) {
+          var res = match(texts.join('\n'), 3);
           res.raw = texts.join('\n');
+          res.image = vars[0].data;
+          res.variant = variantName;
           res.passes = tried;
+          res.perVariant = per;
           res.confident = !!(res.top[0] && res.top[0].s >= 0.74);
           return res;
-        });
+        }
+
+        return readAll(vars).then(function () { return finish('merged'); });
       });
     });
   }
