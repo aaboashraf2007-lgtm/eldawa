@@ -1278,6 +1278,10 @@ function qtokens(q){
   var t=norm(q).split(' ').filter(function(w){ return w && !STOP[w]; });
   return t;
 }
+/* المصدر بيرجّع أسماء فيها &amp; جاهزة — بنفكها مرة واحدة عند التحميل عشان ما تتضاعفش عند العرض */
+function deent(x){
+  return String(x==null?'':x).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#0*39;|&apos;/g,"'").replace(/&nbsp;/g,' ');
+}
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 /* ---------- اللغة ---------- */
@@ -1762,6 +1766,77 @@ function alternatives(db,med){
   return same.map(function(m){ return {m:m,kind:'same'}; })
              .concat(cls.map(function(m){ return {m:m,kind:'class'}; })).slice(0,3);
 }
+/* كل البدائل مقسومة ٣ سلال: مطابق (نفس المادة + التركيز + الشكل)، تركيز أو شكل مختلف،
+   ونفس التصنيف. الأرقام دي محسوبة من الكتالوج، مش مزوّرة. */
+function altBuckets(db,med){
+  var exact=[], variant=[], cls=[], seen={};
+  function take(arr,m){ if(m.id===med.id||seen[m.id]) return; if(!(m.price>0)) return; seen[m.id]=1; arr.push(m); }
+  MEDS.forEach(function(m){
+    if(m.id===med.id||seen[m.id]) return;
+    if(altOk(m,med)) { take(exact,m); return; }
+    var sameSub = med.sub && m.sub && m.sub===med.sub;
+    var sameName = med.b && m.b && norm(m.b)===norm(med.b);
+    if(sameSub||sameName) { take(variant,m); return; }
+    if(clsGroup(m.cls)===clsGroup(med.cls)) take(cls,m);
+  });
+  exact.sort(function(a,b){ return a.price-b.price; });
+  variant.sort(function(a,b){ return a.price-b.price; });
+  cls.sort(function(a,b){ return a.price-b.price; });
+  return {exact:exact, variant:variant, cls:cls};
+}
+/* سعر القرص: بنقسم على عدد الأقراص لو الرقم ده متسجل في العبوة، وإلا مفيش رقم. */
+function unitsOf(m){
+  var p=m&&m.pack;
+  if(p!=null && p!==''){
+    var n=+String(p).replace(/[^0-9.]/g,'');
+    if(n>0) return n;
+  }
+  var mt=String((m&&(m.b||m.en))||'').match(/(\d{1,4})\s*(?:f\.?c\.?\s*)?(?:tabs?|tablets?|قرص|اقراص|أقراص|cap|caps|capsules?|كبسول)/i);
+  if(mt && +mt[1]>0) return +mt[1];
+  return 0;
+}
+function perUnit(m){ var n=unitsOf(m); return (n>0 && m.price>0) ? Math.round(m.price/n*100)/100 : 0; }
+function altSortRows(list,mode,med){
+  var rows=list.slice();
+  if(mode==='unit') rows.sort(function(a,b){ var pa=perUnit(a)||1e9, pb=perUnit(b)||1e9; return pa-pb; });
+  else if(mode==='pack') rows.sort(function(a,b){ return a.price-b.price; });
+  else rows.sort(function(a,b){ return (b.grpN||1)-(a.grpN||1) || a.price-b.price; });
+  return rows;
+}
+function viewAlts(db){
+  var m=medById(medId); if(!m) return viewSearch(db);
+  var b=altBuckets(db,m);
+  var rows = altBucket==='exact'?b.exact : (altBucket==='variant'?b.variant : b.cls);
+  var sorted=altSortRows(rows, altSort, m);
+  var tabsRow=`<div class="chips" style="margin:0 0 8px">
+      <button class="chipbtn ${altBucket==='exact'?'on':''}" data-altb="exact">${t('مطابق','Exact')} (${b.exact.length})</button>
+      <button class="chipbtn ${altBucket==='variant'?'on':''}" data-altb="variant">${t('تركيز أو شكل مختلف','Other strength or form')} (${b.variant.length})</button>
+      <button class="chipbtn ${altBucket==='cls'?'on':''}" data-altb="cls">${t('نفس التصنيف','Same class')} (${b.cls.length})</button>
+    </div>`;
+  var sortRow=`<label class="sortsel">${t('ترتيب','Sort')}
+      <select id="altSortSel">
+        <option value="unit" ${altSort==='unit'?'selected':''}>${t('الأرخص للقرص','Cheapest per tablet')}</option>
+        <option value="pack" ${altSort==='pack'?'selected':''}>${t('الأرخص للعبوة','Cheapest per pack')}</option>
+        <option value="pop" ${altSort==='pop'?'selected':''}>${t('الأشهر','Most common')}</option>
+      </select></label>`;
+  var body = sorted.length ? sorted.slice(0,60).map(function(x){
+      var pu=perUnit(x);
+      return `<div class="alt" data-med="${esc(x.id)}">
+        <div class="tx"><b>${esc(medName(x))}</b><small>${medSmall(x)}</small>
+          <span class="chips">${x.grpN>1?`<span class="chip gray">${t('أرخص سعر مسجّل','Lowest recorded price')}</span>`:''}</span></div>
+        <div class="pr"><b>${egp(x.price)} ${cur()}</b><small class="muted">${pu?egp(pu)+' '+cur()+' / '+t('قرص','tablet'):''}</small></div>
+      </div>`;
+    }).join('') : `<div class="note">${t('مفيش بدائل في السلة دي.','No alternatives in this bucket.')}</div>`;
+  return `<div class="wrap">${head(db)}${backBtn()}
+    <div class="card">
+      <h2>${icon('pill')} ${t('كل البدائل','All alternatives')}</h2>
+      <p class="sub">${t('البدائل محسوبة من الكتالوج: مطابق = نفس المادة والتركيز والشكل، والباقي أوضحنا فيه الفرق.','Alternatives come from the catalogue: exact means the same substance, strength and form; the rest state how they differ.')}</p>
+      ${tabsRow}${sortRow}
+      <div class="list">${body}</div>
+      <div class="warnline">${icon('alert')} <span>${t('اسأل الدكتور أو الصيدلي قبل تغيير الدوا.','Ask the doctor or pharmacist before switching.')}</span></div>
+    </div>
+    ${foot()}</div>`;
+}
 function countReports(db,medId,area){
   return db.reports.filter(function(r){ return r.medId===medId && (!area||area==='all'||r.area===area); }).length;
 }
@@ -1895,7 +1970,7 @@ function statusChip(db,m){
   var st=medStatus(db,m);
   if(st==='unknown'){
     if(view!=='detail') return '';
-    return `<span class="chip gray">${icon('clock')} ${t('مفيش تحديث من الصيدليات لسه','No pharmacy update yet')}</span>`;
+    return `<span class="chip gray">${icon('clock')} ${t('مفيش تحديث سعر من الصيدليات لسه','No pharmacy price update yet')}</span>`;
   }
   if(st==='short'){
     var n=outCount(db,m);
@@ -3501,8 +3576,7 @@ function liveCard(db,m){
         ? t('صيدلية محمد — تجريبية للعرض — أكدت إن عندها الدوا','Mohamed pharmacy — a demo listing — has confirmed it holds this item')
         : t('مفيش صيدلية أكدت التوفر لسه — اطلبه وأول ما حد يأكد هيظهر هنا','No pharmacy has confirmed availability yet — order it, and the first confirmation appears here'));
   var nearCall = realIn ? null : (phList(db,{area:db.gov?'all':db.area}).filter(function(p){ return !p.demo && phWaNum(p); })[0]||null);
-  return head+`<button class="btn primary" style="width:100%" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>
-    <div class="livebar${realIn?'':' warn'}" style="margin-top:10px">${icon(realIn?'check':'alert')} ${barTxt}</div>
+  return head+`<div class="livebar${realIn?'':' warn'}">${icon(realIn?'check':'alert')} ${barTxt}</div>
     ${realIn?'':(nearCall?`<a class="btn primary" style="width:100%;margin-top:10px" href="tel:${telHref(nearCall.phone)}">${icon('phone')} ${t('اتصل واسأل: ','Call and ask: ')}${esc(nearCall.name)}</a>`:'')}
     ${realIn?'':`<div class="note" style="margin-top:8px">${t('اللي تحت ده سجل صيدلية تجريبية للعرض — مش تأكيد من صيدلية حقيقية.','The row below is a demo pharmacy record — not a confirmation from a real pharmacy.')}</div>`}
     <div class="list">
@@ -3521,6 +3595,9 @@ function liveCard(db,m){
             :`<div class="phbtns"><a class="btn sm primary" href="tel:${telHref(x.p.phone)}">${icon('phone')} ${t('اتصال','Call')}</a></div>`}
         </div>`;
       }).join('')}
+    </div>
+    <button class="btn primary" style="width:100%;margin-top:10px" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>
+    <div class="list" style="margin-top:10px">
       ${(function(){
         var have={}; ins.forEach(function(x){ have[x.p.id]=1; });
         var rest=rows.filter(function(p){ return !have[p.id]; }).slice(0,Math.max(0,8-ins.slice(0,6).length));
@@ -3610,7 +3687,7 @@ function viewDetail(db){
       <h2>${icon('pill')} ${t('البديل الأرخص','The cheapest alternative')}</h2>
       ${heroAlt?`<button class="pricealt" data-med="${esc(heroAlt.m.id)}" style="width:100%;justify-content:flex-start">${icon('check')} <span style="flex:1 1 auto;text-align:start">${t('بديل أرخص بنفس المادة الفعالة','A cheaper alternative with the same active substance')}: <b>${esc(medName(heroAlt.m))}</b> ${egp(heroAlt.m.price)} ${cur()}${saveAmt>0?` · ${t('وفّر ','save ')}${egp(saveAmt)} ${cur()}`:''}</span> ${icon('arrowleft')}</button>`
         :`<p class="sub" style="margin:0">${t('مفيش بديل مسجّل بنفس المادة العلمية والتركيز.','No registered alternative with the same active substance and strength.')}</p>`}
-      <a href="#alts" style="display:inline-block;margin-top:10px;color:var(--primary);font-size:13.5px">${t('شوف البدائل كلها','See all alternatives')}</a>
+      <button class="rlink" data-go="alts" style="margin-top:10px;color:var(--primary);font-size:13.5px;background:none;border:0;font:inherit;cursor:pointer">${t('كل البدائل (','All alternatives (')}${(function(){var bb=altBuckets(db,m);return bb.exact.length+bb.variant.length+bb.cls.length;})()}) ${icon('arrowleft')}</button>
     </div>
 
     ${bcAltsCard(m)}
@@ -4690,6 +4767,7 @@ function initTyping(){
   typeTimer=setTimeout(step,400);
 }
 
+var altBucket='exact', altSort='unit';
 var navStack=[], lastView=null, suppressPush=false;
 var _stuck=false;
 function stickWatch(){
@@ -4731,6 +4809,7 @@ function render(){
   else if(view==='pricelist') html=viewPriceList(db);
   else if(view==='pricegaps') html=viewPriceGaps(db);
   else if(view==='about'||view==='medicalnotice'||view==='devicestorage') html=viewFooterNotice(db,view);
+  else if(view==='alts') html=viewAlts(db);
   else if(view==='tools') html=viewTools(db);
   else if(view==='tool') html=viewToolPage(db);
   else html=viewSearch(db);
@@ -4747,7 +4826,7 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-cancel-scan],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph],[data-accnewrole],[data-share],[data-copylink],[data-copyprice],[data-note],[data-rate]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-cancel-scan],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph],[data-accnewrole],[data-share],[data-copylink],[data-copyprice],[data-note],[data-rate],[data-altb]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
@@ -4839,7 +4918,8 @@ document.addEventListener('click', function(ev){
     if(footerSearch) footerSearch.focus({preventScroll:true});
     return;
   }
-  if(d.go){ if(d.go==='nearby') nearMed = d.nearmed==='1'?medId:null; view=d.go; reportOpen=false; render(); return; }
+  if(d.go){ if(d.go==='nearby') nearMed = d.nearmed==='1'?medId:null; if(d.go==='alts'){ altBucket='exact'; altSort='unit'; } view=d.go; reportOpen=false; render(); return; }
+  if(d.altb){ altBucket=d.altb; render(); return; }
   if(d.close){ closeSheet(); return; }
   if(d.sheetgo){
     var sid=sheetMed;
@@ -5024,8 +5104,8 @@ function mfrClean(x){
       var a=rows[i], o={};
       for(var k=0;k<keys.length;k++) o[keys[k]]=a[k];
       var ig=(o.ing&&/^\s*coming soon/i.test(String(o.ing)))?'':(o.ing||'');
-      meds[i]={id:o.id,b:o.ar,en:o.en||'',sa:ig,sub:ig,cls:o.cls||'other',
-               form:o.form||'',str:o.str||'',pack:'',price:o.price,chk:o.chk||'',u:o.u||'',mfr:mfrClean(o.mfr)};
+      meds[i]={id:o.id,b:deent(o.ar),en:deent(o.en||''),sa:deent(ig),sub:deent(ig),cls:o.cls||'other',
+               form:deent(o.form||''),str:deent(o.str||''),pack:'',price:o.price,chk:o.chk||'',u:o.u||'',mfr:mfrClean(o.mfr)};
       if(o.ph) PHOTOS[o.id]=o.ph;
       else if(o.img) PHOTOS[o.id]='photos/'+String(o.img).replace(/\.[A-Za-z0-9]+$/,'')+'.webp';
       if(o.chk && (!best || dk(o.chk)>dk(best))) best=o.chk;
