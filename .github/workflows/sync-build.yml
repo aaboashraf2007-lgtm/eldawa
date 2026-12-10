@@ -10,9 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: pull the live build
         run: |
-          set -e
           for f in index.html data.js pack-photos.js eldawa-config.js eldawa-backend.js eldawa-ocr.js sw.js README.md tesseract.min.js worker.min.js tesseract-core-simd-lstm.wasm.js eng.traineddata.gz; do
-            curl -fsSL "https://eldawa.netlify.app/$f" -o "$f"
+            code=$(curl -sSL -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" -o "$f" -w "%{http_code}" "https://eldawa.netlify.app/$f" || echo "curl-err")
+            echo "$f -> $code $(wc -c < "$f" 2>/dev/null || echo 0) bytes"
           done
       - name: newest pharmacist page
         run: |
@@ -366,9 +366,13 @@ jobs:
           bmVyKCdrZXlkb3duJywgZnVuY3Rpb24oZXYpewogIGlmKGV2LmtleT09PSdFbnRlcicgJiYgZXYudGFyZ2V0LmlkPT09J3Bpbicp
           eyB2YXIgYj0kKCdnbycpOyBpZihiKSBiLmNsaWNrKCk7IH0KfSk7CmJvb3QoKTsKPC9zY3JpcHQ+CjwvYm9keT4KPC9odG1sPgo=
           B64
-      - name: commit
+      - name: check and commit
         run: |
           set -e
+          for f in index.html data.js pack-photos.js eldawa-config.js eldawa-backend.js eldawa-ocr.js sw.js README.md tesseract.min.js worker.min.js tesseract-core-simd-lstm.wasm.js eng.traineddata.gz; do
+            s=$(wc -c < "$f")
+            if [ "$s" -lt 100 ]; then echo "too small: $f ($s)"; exit 1; fi
+          done
           rm -f ping.txt
           git config user.name "eldawa sync"
           git config user.email "aaboashraf2007-lgtm@users.noreply.github.com"
