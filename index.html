@@ -1177,7 +1177,7 @@ if(LB){
         LIVE.real=true;
         var d=store();
         d.reports = (list||[]).map(function(r,i){ return {id:'live'+i, medId:r.medId, area:r.area, ts:r.ts, mine:false}; });
-        if(view==='board') rerenderLive();
+        if(view==='board' || view==='search') rerenderLive();
       });
     }
     render();
@@ -2174,7 +2174,7 @@ function viewSearch(db){
         </button>`;
       }).join('');
     })()}</div>
-    <div class="note">${t('البلاغات دي متسجلة على الجهاز ده من اللي بيدوسوا «مش لاقيه». لما التطبيق يتوصل بقاعدة بيانات، نفس البلاغات بتتجمع من كل المستخدمين.','These reports are the ones recorded on this device by people tapping «not found». Once the app is connected to a database, the same reports are collected from every user.')}</div>
+    <div class="note">${t('البلاغات دي بتتجمع من كل الناس اللي بيدوسوا «مش لاقيه»، فكل واحد بيشوف نفس الأرقام.','These reports are gathered from everyone tapping «not found», so every visitor sees the same numbers.')}</div>
     <div class="section-label"><span>${t('آخر تحديث للبيانات','Recently updated')}</span></div>
     <div class="minigrid">${(function(){var D=function(s){var p=String(s||'').split('/');return p.length===3?((+p[2])*10000+(+p[1])*100+(+p[0])):0;};var a=MEDS_P.map(function(m){return {m:m,d:D(m.chk)?-D(m.chk):1e9};}).sort(function(x,y){return x.d-y.d;});var w=a,o=[],nm={};w.forEach(function(x){var k=norm(medName(x.m));if(o.length<10&&!nm[k]){nm[k]=1;o.push(x);}});return o;})().map(function(x){
       var pic=PHOTOS[x.m.id];
@@ -4184,10 +4184,15 @@ document.addEventListener('click', function(ev){
       return;
     }
     db.reports.push({id:uid(), medId:qid, area:qa, ts:Date.now(), mine:true});
-    if(LB) LB.addReport({medId:qid, area:qa}).catch(function(){});
+    var sentQ = LB ? LB.addReport({medId:qid, area:qa}) : null;
     if(fromSheet){ sheetMed=null; try{ history.replaceState({},''); }catch(e){} }
     save(); render();
-    toast(t('تم. البلاغ اتسجل في '+areaName(qa)+'.','Done. Report saved in '+areaName(qa)+'.'));
+    /* الرقم على اللوحة رقم مشترك، فلازم نقول الحقيقة لو البلاغ مااترفعش للسيرفر */
+    if(sentQ) sentQ.then(function(){
+      toast(t('تم. البلاغ اتسجل وظهر على لوحة '+areaName(qa)+' لكل الناس.','Done. The report is saved and shows on the '+areaName(qa)+' board for everyone.'));
+    }).catch(function(){
+      toast(t('البلاغ اتسجل على جهازك بس — مفيش اتصال بالسيرفر دلوقتي، فمش داخل في رقم اللوحة.','Saved on your device only — no server connection right now, so it is not counted on the board.'));
+    }); else toast(t('البلاغ اتسجل على جهازك بس — مفيش سيرفر متوصل، فمش داخل في رقم اللوحة.','Saved on your device only — no server is connected, so it is not counted on the board.'));
     return;
   }
   if(d.report){ reportOpen=true; render(); return; }
@@ -4196,10 +4201,14 @@ document.addEventListener('click', function(ev){
     var sel=document.getElementById('reparea');
     var area=sel?sel.value:db.area;
     db.reports.push({id:uid(), medId:medId, area:area, ts:Date.now(), mine:true});
-    if(LB) LB.addReport({medId:medId, area:area}).catch(function(){});
+    var sentR = LB ? LB.addReport({medId:medId, area:area}) : null;
     if(!db.stock[medId]) db.stock[medId]={};
     save(); reportOpen=false; render();
-    toast(t('تم البلاغ ✓ ظهر في لوحة '+area,'Report sent ✓ It is now on the '+areaName(area)+' board'));
+    if(sentR) sentR.then(function(){
+      toast(t('تم البلاغ ✓ ظهر في لوحة '+area,'Report sent ✓ It is now on the '+areaName(area)+' board'));
+    }).catch(function(){
+      toast(t('البلاغ اتسجل على جهازك بس — مفيش اتصال بالسيرفر، فمش داخل في رقم اللوحة.','Saved on your device only — no server connection, so it is not counted on the board.'));
+    }); else toast(t('البلاغ اتسجل على جهازك بس — مفيش سيرفر متوصل، فمش داخل في رقم اللوحة.','Saved on your device only — no server is connected, so it is not counted on the board.'));
     return;
   }
   if(d.phsearch){ phQ=(document.getElementById('phq')||{}).value||''; render(); return; }
