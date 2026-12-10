@@ -184,8 +184,17 @@ window.EldawaOCR = (function () {
           c3.drawImage(c, 0, 0, cw, ch, 0, 0, s3.width, s3.height);
           full2 = s3.toDataURL('image/jpeg', 0.92);
         } catch (e) {}
+        /* (٥) الصورة كلها من غير قص — خطة احتياطية لو القص اختار المكان الغلط */
+        var frame = null;
+        try {
+          var fsc = Math.min(1, maxSide / Math.max(w0, h0));
+          var cf = document.createElement('canvas');
+          cf.width = Math.max(1, Math.round(w0 * fsc)); cf.height = Math.max(1, Math.round(h0 * fsc));
+          cf.getContext('2d').drawImage(img, 0, 0, cf.width, cf.height);
+          frame = cf.toDataURL('image/jpeg', 0.92);
+        } catch (e) {}
         URL.revokeObjectURL(url);
-        res({ full: full, strip: strip, full2: full2 });
+        res({ full: full, strip: strip, full2: full2, frame: frame });
       };
       img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('img')); };
       img.src = url;
@@ -209,7 +218,10 @@ window.EldawaOCR = (function () {
     growth:1, formula:1, immunity:1, immune:1, supplement:1, supplements:1, dietary:1, bone:1, bones:1,
     iron:1, zinc:1, calcium:1, vitamin:1, vitamins:1, probiotic:1, probiotics:1, collagen:1, energy:1,
     sleep:1, hair:1, skin:1, nails:1, weight:1, muscle:1, defense:1, defence:1, complex:1, senior:1,
-    junior:1, women:1, men:1, infants:1, toddler:1, nutrition:1, nutritional:1, health:1, healthy:1 };
+    junior:1, women:1, men:1, infants:1, toddler:1, nutrition:1, nutritional:1, health:1, healthy:1,
+    sterile:1, solvent:1, water:1, irrigation:1, saline:1, sodium:1, chloride:1, dextrose:1,
+    distilled:1, normal:1, vial:1, vials:1, ampoule:1, ampoules:1, injections:1, infusion:1,
+    intravenous:1, intramuscular:1, reconstituted:1, diluent:1, grade:1, ph:1 };
   var MIN = 5;
 
   /* توكنز الاسم التجاري: نفصل الأرقام عن الحروف الأول (7tablets -> 7 tablets) عشان الأرقام ما تعملش أسماء وهمية */
@@ -399,11 +411,11 @@ window.EldawaOCR = (function () {
     var cards = {};
     function slot(card) {
       var r = cards[card];
-      if (!r) r = cards[card] = { b: 0, blen: 0, bn: 0, bwhy: '', bex: false, sub: 0, part: 0, partWhy: '', bw: {}, sw: {} };
+      if (!r) r = cards[card] = { b: 0, blen: 0, bn: 0, bwhy: '', bex: false, sub: 0, part: 0, partWhy: '', bw: {}, sw: {}, chars: 0, pos: undefined };
       return r;
     }
     var seen = {};
-    toks.forEach(function (w) {
+    toks.forEach(function (w, wi) {
       if (seen[w]) return;
       seen[w] = 1;
       var maxd = w.length >= 9 ? 2 : (w.length >= 7 ? 1 : 0);
@@ -457,6 +469,8 @@ window.EldawaOCR = (function () {
             if (c.d === 0) rec.bex = true;
             if (base > rec.b) { rec.b = base; rec.bwhy = c.t; }
             rec.bw[w] = 1; rec.bn++;
+            if (c.t.length > rec.chars) rec.chars = c.t.length;
+            if (rec.pos === undefined || wi < rec.pos) rec.pos = wi;
           } else {
             rec.sw[w] = 1;
             if (base * 0.9 > rec.sub) rec.sub = base * 0.9;
@@ -466,7 +480,7 @@ window.EldawaOCR = (function () {
     });
     /* ---------- كلمات عربية (نفس القواعد: الاسم التجاري بس هو اللي يفوز) ---------- */
     var seenA = {};
-    arTokens(text).forEach(function (w) {
+    arTokens(text).forEach(function (w, wi) {
       if (seenA[w]) return;
       seenA[w] = 1;
       var maxd = w.length >= 8 ? 2 : (w.length >= 5 ? 1 : 0);
@@ -496,6 +510,8 @@ window.EldawaOCR = (function () {
             if (c.d === 0) rec.bex = true;
             if (base > rec.b) { rec.b = base; rec.bwhy = c.t; }
             rec.bw[w] = 1; rec.bn++;
+            if (c.t.length > rec.chars) rec.chars = c.t.length;
+            if (rec.pos === undefined || wi < rec.pos) rec.pos = wi;
           } else {
             rec.sw[w] = 1;
             if (base * 0.9 > rec.sub) rec.sub = base * 0.9;
@@ -533,16 +549,22 @@ window.EldawaOCR = (function () {
         eligible: r.b > 0,
         why: r.b > 0 ? r.bwhy : (r.part > 0 ? r.partWhy : ''),
         kind: r.b > 0 ? 'brand' : (r.part > 0 ? 'part' : 'sub'),
-        blen: r.b > 0 ? r.blen : 0, bn: bwords, exact: !!r.bex, variant: Math.min(variant, 3)
+        blen: r.b > 0 ? r.blen : 0, bn: bwords, exact: !!r.bex, variant: Math.min(variant, 3),
+        chars: r.chars || 0, pos: (r.pos === undefined ? 999 : r.pos)
       });
     });
     out.sort(function (a, b) {
       if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
       if (b.s !== a.s) return b.s - a.s;
       if ((b.evid >= 2 ? 1 : 0) !== (a.evid >= 2 ? 1 : 0)) return b.evid >= 2 ? 1 : -1;
+      /* تعادل في الدرجة: الأدلة الأكتر بتفوز — عدد الكلمات المختلفة اللي طابقت الاسم،
+         وبعدها الاسم اللي ظهر أول في الصورة، وبعدها اللي اتطابق من اسمه حروف أكتر.
+         مش الترتيب الأبجدي. */
+      if (b.bn !== a.bn) return b.bn - a.bn;
+      if (a.pos !== b.pos) return a.pos - b.pos;
+      if (b.chars !== a.chars) return b.chars - a.chars;
       /* نفس الاسم: قوة/عدد العبوة اللي في الصورة هي اللي تفرّق بين التركيزات */
       if (b.variant !== a.variant) return b.variant - a.variant;
-      if (b.bn !== a.bn) return b.bn - a.bn;
       return a.card < b.card ? -1 : 1;
     });
     /* نفس الصنف مكرر في الكتالوج: سجل واحد بس، أرخص سعر (أو الأحدث فحصاً) هو اللي بيتعرض.
@@ -560,9 +582,53 @@ window.EldawaOCR = (function () {
       uniq.push(x);
     });
     var top = uniq.slice(0, limit || 3);
+    /* اسمين تجاريين مختلفين بنفس الدليل بالظبط = مفيش إجابة، بنرفض بدل ما نختار بالأبجدية.
+       ونفس الاسم بتركيز وشكل واحد بس شركة مصنعة مختلفة (سيفوتاكس فيه أكتر من شركة) = مش واثقين. */
+    var UNITW = {mg:1,g:1,gm:1,gr:1,ml:1,l:1,iu:1,mcg:1,tab:1,tabs:1,tablet:1,tablets:1,cap:1,caps:1,capsule:1,capsules:1,
+      susp:1,suspension:1,syrup:1,syr:1,vial:1,vials:1,amp:1,ampoule:1,ampoules:1,oint:1,ointment:1,cream:1,gel:1,emulgel:1,
+      drops:1,drop:1,supp:1,supps:1,sachet:1,sachets:1,pwd:1,powder:1,oral:1,iv:1,im:1,fc:1,xr:1,sr:1,mr:1,ds:1,forte:1,
+      bottle:1,pack:1,strip:1,strips:1,ea:1,each:1,
+      'مجم':1,'جم':1,'مل':1,'قرص':1,'اقراص':1,'كبسول':1,'كبسوله':1,'كبسولات':1,'شراب':1,'فيال':1,'امبول':1,'مرهم':1,'كريم':1,
+      'جل':1,'نقط':1,'لبوس':1,'اكياس':1,'معلق':1,'بودره':1,'فموي':1,'عضل':1,'وريد':1,'وريدي':1};
+    function arNorm(t) {
+      return String(t || '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[\u0640\u064B-\u0652]/g, '');
+    }
+    function makerSig(m, why) {
+      var seen = {}, w = String(why || '').toLowerCase();
+      var txt = String((m && m.en) || '') + ' ' + arNorm((m && m.b) || '');
+      txt.toLowerCase().split(/[^0-9a-z\u0621-\u064A%]+/).forEach(function (t) {
+        if (!t || t.length < 2) return;
+        if (/\d/.test(t)) return;
+        if (UNITW[t]) return;
+        if (t === w) return;
+        seen[t] = 1;
+      });
+      return Object.keys(seen).sort().join('+');
+    }
+    function samePack(a, b) {
+      var fa = arNorm(String((a.m && a.m.str) || '')).replace(/\s+/g, ' ').trim();
+      var fb = arNorm(String((b.m && b.m.str) || '')).replace(/\s+/g, ' ').trim();
+      if (fa !== fb) return false;
+      var ga = arNorm(String((a.m && a.m.form) || '')).replace(/\s+/g, ' ').trim();
+      var gb = arNorm(String((b.m && b.m.form) || '')).replace(/\s+/g, ' ').trim();
+      return ga === gb;
+    }
+    var ambiguous = false, tie = false;
+    if (top.length > 1 && top[0].eligible && top[1].eligible) {
+      var A0 = top[0], B0 = top[1];
+      if (String(A0.why || '') !== String(B0.why || '')) {
+        if (A0.s === B0.s && (A0.evid >= 2 ? 1 : 0) === (B0.evid >= 2 ? 1 : 0) &&
+            A0.bn === B0.bn && A0.pos === B0.pos && A0.chars === B0.chars) ambiguous = true;
+      } else if (A0.s === B0.s && samePack(A0, B0) && makerSig(A0.m, A0.why) !== makerSig(B0.m, B0.why)) {
+        tie = true;   /* نفس الاسم والتركيز والشكل، شركة مختلفة: مينفعش نأكد */
+      }
+    }
+    /* الواجهة بتقرا conf لكل مرشح، فلازم قرار التعادل/الغموض يوصلها كمان */
+    if ((ambiguous || tie) && top.length) top.forEach(function (x) { x.conf = false; });
     return {
       raw: text, tokens: toks, top: top,
-      refuse: !(top[0] && top[0].eligible)
+      ambiguous: ambiguous, tie: tie,
+      refuse: !(top[0] && top[0].eligible) || ambiguous
     };
   }
 
@@ -574,6 +640,9 @@ window.EldawaOCR = (function () {
       return getWorker(onProgress).then(function (w) {
         var jobs = [{ img: imgs.full, psm: OPTS.psm }];
         if (imgs.strip) jobs.push({ img: imgs.strip, psm: OPTS.stripPsm || '6' });
+        /* لو القص التلقائي اختار المنطقة الغلط (خلفية بيضا وملصق سعر على جنب) النص بيطلع قليل،
+           فبنعيد القراءة على الصورة كلها من غير قص. */
+        if (imgs.frame && OPTS.retryFrame !== false) jobs.push({ img: imgs.frame, psm: OPTS.psm, retry: true });
         var texts = [], chain = Promise.resolve();
         jobs.forEach(function (j) {
           chain = chain.then(function () {
@@ -581,7 +650,12 @@ window.EldawaOCR = (function () {
               return w.recognize(j.img);
             });
           }).then(function (r) {
-            texts.push((r && r.data && r.data.text) || '');
+            var tx = (r && r.data && r.data.text) || '';
+            if (j.retry) {
+              var haveLetters = (texts.join(' ').match(/[A-Za-z\u0621-\u064A]/g) || []).length;
+              if (haveLetters >= 14) return;   /* القص نجح، مش محتاجين الصورة كلها */
+            }
+            texts.push(tx);
           });
         });
         var arChain = Promise.resolve();
@@ -613,7 +687,7 @@ window.EldawaOCR = (function () {
           var text = texts.join('\n');
           var res = match(text, 3);
           res.image = imgs.full;
-          res.confident = !!(res.top[0] && res.top[0].conf);
+          res.confident = !!(res.top[0] && res.top[0].conf) && !res.ambiguous && !res.tie && !res.refuse;
           return res;
         });
       });
