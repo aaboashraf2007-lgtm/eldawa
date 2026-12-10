@@ -1918,6 +1918,10 @@ function resultsHTML(db,query){
       ${list.length>RES_CAP?`<div class="morewrap"><button class="morebtn" data-morelist="1">${t('اعرض المزيد','Show more')}</button></div>`:''}`;
   }
   var res=searchMeds(query);
+  var syms=symMatch(query);
+  if(!res.length && syms.length){
+    return symCard(db,syms,true)+`<div class="note">${t('مفيش دوا اسمه فيه «'+esc(query)+'»، فدي الخيارات اللي الموقع حاططها للعرض ده.','No medicine name contains «'+esc(query)+'», so these are the options the site lists for that use.')}</div>`;
+  }
   if(!res.length){
     var near=closestNames(query);
     return `<div class="card">
@@ -1928,7 +1932,7 @@ function resultsHTML(db,query){
   }
   res=cardList(res);
   var shown=res.slice(0,RES_CAP);
-  return `<div class="medgrid">${shown.map(function(m){ return medRow(db,m); }).join('')}</div>
+  return `${syms.length?symCard(db,syms,false):''}<div class="medgrid">${shown.map(function(m){ return medRow(db,m); }).join('')}</div>
     ${res.length>RES_CAP?`<div class="morewrap"><button class="morebtn" data-morelist="1">${t('اعرض المزيد','Show more')}</button></div>`:''}`;
 }
 /* ---------- قارئ علبة الدوا ---------- */
@@ -3492,6 +3496,53 @@ var SYMPTOMS=[
   noteAr:'الجرعة حسب الوزن مش العمر. الطفل أقل من ٣ شهور بسخونية → طوارئ على طول.', noteEn:'The dose follows weight, not age. A baby under 3 months with a fever is an emergency.',
   meds:['cetal-100-mg-ml-15-ml', 'brufen-100-mg-5-ml-150-ml', 'ors-10-sac', 'zinc-sedico-pd-for-sol-10-mg-5-ml']}
 ];
+/* الكلمات اللي الناس بتكتبها وهي بتدور على الاستخدام، مش أسماء أدوية.
+   كل كلمة مربوطة بعَرَض موجود في القايمة اللي فوق — مفيش أي دوا بيتضاف من هنا. */
+var SYM_WORDS={
+  cold:['برد','زكام','رشح','نزلة برد'],
+  coughdry:['كحة جافة','كحة ناشفة','كحه'],
+  coughchesty:['كحة','بلغم','كحة بالبلغم','كحه ببلغم'],
+  fever:['سخونية','حرارة','حمى','سخونه'],
+  headache:['صداع','صداع نصفي','شقيقة','وجع راس','ألم راس','صداع عادي'],
+  allergy:['حساسية','عطس','حكة','حساسيه'],
+  throat:['التهاب حلق','زور','ألم عند البلع','حلق','التهاب الحلق','التهاب زور'],
+  stomach:['مغص','انتفاخ','غازات','وجع بطن','ألم بطن','قولون'],
+  heartburn:['حموضة','حرقان','حرقان معدة','حموضه'],
+  diarr:['إسهال','اسهال','نزلة معوية'],
+  constip:['إمساك','امساك','قبض'],
+  ache:['ألم','الم','وجع عضلي','شد عضلي','ألم عضلي'],
+  period:['مغص الدورة','دورة','دوره','مغص شهري'],
+  kids:['سخونية أطفال','أطفال','رضع']
+};
+function symWords(x){ return (SYM_WORDS[x.id]||[]).concat([x.ar,x.arSub,x.en,x.enSub]); }
+function symMatch(query){
+  var q=norm(query); if(!q || q.length<3) return [];
+  var hits=[];
+  SYMPTOMS.forEach(function(x){
+    var sc=0;
+    symWords(x).forEach(function(w){
+      var n=norm(w); if(!n) return;
+      if(n===q) sc=Math.max(sc,3);
+      else if(n.indexOf(q)===0 || q.indexOf(n)===0) sc=Math.max(sc,2);
+      else if(n.indexOf(q)>-1) sc=Math.max(sc,1);
+    });
+    if(sc) hits.push({x:x,s:sc});
+  });
+  hits.sort(function(a,b){ return b.s-a.s; });
+  return hits.slice(0,3).map(function(h){ return h.x; });
+}
+function symCard(db,syms,withMeds){
+  if(!syms.length) return '';
+  var body=syms.map(function(x){
+    var ms=cardList(x.meds.map(medById).filter(Boolean));
+    return `<div class="card" style="margin:0 0 8px">
+      <h2 style="font-size:15px">${icon('pill')} ${esc(t(x.ar,x.en))}</h2>
+      <p class="sub" style="margin:0 0 8px">${esc(t(x.noteAr,x.noteEn))}</p>
+      <button class="btn sm primary" data-sym="${esc(x.id)}">${t('شوف الخيارات ('+ms.length+')','See the options ('+ms.length+')')}</button>
+    </div>`;
+  }).join('');
+  return `<div class="section-label"><span>${t('بالحاجة اللي عندك','By what you have')}</span></div>${body}`;
+}
 function viewSymptoms(db){
   var cur=null;
   SYMPTOMS.forEach(function(x){ if(x.id===symId) cur=x; });
@@ -3499,13 +3550,15 @@ function viewSymptoms(db){
   if(!cur){
     body=`<div class="card">
       <h2>${icon('pill')} ${t('عندك إيه؟','What do you have?')}</h2>
-      <p class="sub">${t('اختار العَرَض، وهنوريك أدوية الـOTC المناسبة بسعرها وبدايلها.','Pick a symptom and we show the suitable OTC options with prices and alternatives.')}</p>
+      <p class="sub">${t('اختار العَرَض، وهنوريك الأدوية المرشّحة للعرض ده بسعرها وبدايلها. الاختيار من قايمة الموقع، مش تشخيص — اسأل الصيدلي.','Pick a symptom and we show the options listed for it with prices and alternatives. The list is ours, not a diagnosis — ask the pharmacist.')}</p>
       <div class="mapgrid">${SYMPTOMS.map(function(x){
         return `<button class="zone lo" data-sym="${x.id}"><span class="zn">${esc(t(x.ar,x.en))}</span><span class="zt">${esc(t(x.arSub,x.enSub))}</span></button>`;
       }).join('')}</div>
     </div>`;
   } else {
-    var meds=cur.meds.map(medById).filter(function(m){ return m && m.rx===false; });
+    /* كان فيه فلتر rx===false هنا، ومفيش ولا صنف في الكتالوج عنده rx،
+       فكان بيرجّع صفر لكل عَرَض. القايمة دي هي اختيار الموقع لكل عَرَض. */
+    var meds=cur.meds.map(medById).filter(function(m){ return !!m; });
     meds = cardList(meds);
     var rest=meds.slice(4);
     var shownMeds = symMore ? meds : meds.slice(0,4);
