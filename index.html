@@ -1832,6 +1832,27 @@ function statusChip(db,m){
   }
   return '';
 }
+/* سعر غير موثوق: رقم بايظ جاي من المصدر، مش سعر سوق.
+   الشرط: أعلى من ١٠٠× وسيط سعر نفس المادة العلمية (٣ أصناف على الأقل بنفس المادة) وكمان فوق
+   ٥٠,٠٠٠ جنيه، أو أعلى من مليون جنيه. الحدود دي بتحمي الأغلى الحقيقي (أوزورديكس ١٨٣٥٣،
+   فيزانويد ١٩٩٥٠) من إنه يتعلم لمجرد إن عنده صنف رخيص بنفس المادة. */
+function markBadPrices(list){
+  var by={}, med={}, i, m, k;
+  for(i=0;i<list.length;i++){
+    m=list[i]; if(!(m.price>0)) continue;
+    k=norm(m.sa||m.sub||''); if(!k) continue;
+    (by[k]=by[k]||[]).push(m.price);
+  }
+  for(k in by){ var a=by[k]; if(a.length<3) continue; a.sort(function(x,y){return x-y;}); med[k]=a[Math.floor(a.length/2)]; }
+  for(i=0;i<list.length;i++){
+    m=list[i]; if(!(m.price>0)) continue;
+    k=norm(m.sa||m.sub||''); var mm=med[k]||0;
+    if(m.price>1000000 || (mm>0 && m.price>100*mm && m.price>50000)) m.badPrice=1;
+  }
+}
+function priceTxt(m){
+  return (m && m.badPrice) ? t('سعر غير موثوق','Price not verified') : (egp(m.price)+' '+cur());
+}
 function medRow(db,m){
   var alts=alternatives(db,m).filter(function(a){ return a.kind==='same'; }).sort(function(a,b){ return a.m.price-b.m.price; });
   var ch=alts[0], diff=ch?Math.round((m.price-ch.m.price)*10)/10:0;
@@ -1843,7 +1864,7 @@ function medRow(db,m){
     <span class="tx">
       <b>${esc(medName(m))}</b>
       <small>${medCardMeta(m)}</small>
-      <span class="pline">${rxChip(m)}${statusChip(db,m)}<b class="price">${egp(m.price)} ${cur()}</b>${m.grpN>1?`<span class="chip gray" style="font-size:11px">${t('أرخص سعر مسجّل','Lowest recorded price')}</span>`:''}</span>
+      <span class="pline">${rxChip(m)}${statusChip(db,m)}<b class="price"${m.badPrice?' style="color:var(--muted);font-size:13px"':''}>${priceTxt(m)}</b>${m.grpN>1?`<span class="chip gray" style="font-size:11px">${t('أرخص سعر مسجّل','Lowest recorded price')}</span>`:''}</span>
       ${m.grpN>1&&m.chk?`<span class="muted" style="font-size:11.5px">${t('آخر تحديث في السجل: ','Last updated in the record: ')}${esc(m.chk)}</span>`:''}
       ${altTxt?'<span class="altline">'+altTxt+'</span>':''}
       <span class="rrow"><button class="rlink" data-quick="${m.id}">${icon('flag')} ${t('مش لاقيه في مركزك؟','Can\'t find it in your district?')}</button></span>
@@ -2024,7 +2045,7 @@ function groupedMeds(list){
     else{
       var G=at[k], cur=out[G.i];
       G.rows.push(m);
-      var pm=(m.price>0?m.price:Infinity), pc=(cur.price>0?cur.price:Infinity);
+      var pm=(m.price>0&&!m.badPrice?m.price:Infinity), pc=(cur.price>0&&!cur.badPrice?cur.price:Infinity);
       if(pm<pc) out[G.i]=m;            /* أرخص صف في المجموعة هو اللي بيتعرض */
     }
   }
@@ -2872,7 +2893,7 @@ function viewActives(db){
      <div class="note">${t('أكتر ٨٠ مادة علمية بعدد أصنافها وأرخص سعر ليها في الكتالوج.','Every active substance with its item count and its cheapest catalogue price.')}</div>`);
 }
 function viewPriceList(db){
-  var ps=MEDS.map(function(m){ return m.price; }).sort(function(a,b){ return a-b; });
+  var ps=MEDS.filter(function(m){ return !m.badPrice; }).map(function(m){ return m.price; }).sort(function(a,b){ return a-b; });
   /* القائمة فيها صفوف بأسعار شاذة في الطرفين (٠٫٢٢ جنيه و٥٫٥ مليون)، فبنعرض شرائح مئوية مش أقل وأغلى قيمة */
   var pct=function(q){ return ps[Math.min(ps.length-1,Math.max(0,Math.floor(ps.length*q)))]; };
   var mid=pct(0.5), low=pct(0.10), high=pct(0.90);
@@ -3434,7 +3455,7 @@ function viewDetail(db){
         </div>
       </div>
       <div class="pricerow">
-        <div class="big-price">${egp(m.price)} ${cur()}</div>
+        <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
         <div class="pricecol">
           <div class="pricemeta">${t('أرخص سعر مسجّل','Lowest recorded price')}${m.chk?' · '+t('آخر تحديث: ','updated ')+esc(m.chk):''}</div>
           ${(heroAlt&&saveAmt>0)?`<button class="pricealt" data-med="${esc(heroAlt.m.id)}">${icon('check')} ${t('بديل أرخص: ','Cheaper: ')}<b>${esc(medName(heroAlt.m))}</b> ${egp(heroAlt.m.price)} ${cur()} · ${t('توفر ','save ')}${egp(saveAmt)} ${cur()}</button>`:''}
@@ -4867,6 +4888,7 @@ function mfrClean(x){
       if(o.chk && (!best || dk(o.chk)>dk(best))) best=o.chk;
     }
     if(d.cls) for(var ck in d.cls){ if(!CLS[ck]) CLS[ck]=d.cls[ck]; if(!CLS_EN[ck]) CLS_EN[ck]=ck; }
+    markBadPrices(meds);
     MEDS=meds; MEDS_P=MEDS; indexMeds(MEDS); st.loading=false; st.date=best;
     fetch('data/rx.json').then(function(r){ return r.ok?r.json():null; }).then(function(x){
       if(!x||!x.otc) return; var s={}, i3, n=0;
