@@ -1099,6 +1099,7 @@ function head(db){
   <div style="margin:6px 0 0;padding:7px 10px;border-radius:10px;background:#f1f8f4;border:1px solid #cfe6d8;color:#2c6b4a;font-size:11.5px;line-height:1.5">${t('الأسعار من قائمة أسعار الأدوية المصرية المنشورة — آخر تحديث للقائمة: يونيو 2026.','Prices from the published Egyptian drug price list — list last updated June 2026.')}</div>`;
 }
 function tabs(){
+  if(view!=='search') return '';   /* inner pages: only the back control, per the user's instruction */
   var tabs=[['search','search',t('بحث','Search')],['symptoms','pill',t('الأعراض','Symptoms')],['nearby','pin',t('صيدليات','Pharmacies')]];
   return '<div class="tabs">'+tabs.map(function(x){
     return `<button class="tab ${view===x[0]?'on':''}" data-go="${x[0]}">${icon(x[1])} <span>${x[2]}</span></button>`;
@@ -2165,6 +2166,11 @@ function viewNearby(db){
       </div>
       <div class="chips" style="margin:10px 0 4px">
         ${AREAS.map(function(a){ var n=phList(db,{area:a}).length; return `<button class="chipbtn ${(!db.gov&&db.area===a)?'on':''}" data-pickarea="${esc(a)}">${esc(areaName(a))} (${n})</button>`; }).join('')}
+      </div>
+      <div class="card" style="margin-top:10px;display:flex;align-items:center;gap:10px;justify-content:space-between;background:#f2f7ff;border:1px solid #dbe7f7">
+        <div style="text-align:start"><b style="font-size:14px">${icon('store')} ${t('صيدليتي','My pharmacy')}</b>
+          <div class="sub" style="margin:2px 0 0">${t('لو انت صيدلي: سجّل اللي عندك بالكود، والعملاء يشوفوا التوفر','If you are a pharmacist: record your stock with the code so customers see availability')}</div></div>
+        <button class="btn primary" style="width:auto;white-space:nowrap" data-go="pharmacy">${t('ادخل','Open')}</button>
       </div>
       <div class="btns" style="margin-top:10px">
         <button class="btn primary" data-nearest="1">${icon('pin')} ${t('أقرب صيدلية ليّا','Nearest pharmacy to me')}</button>
