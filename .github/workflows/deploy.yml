@@ -14,7 +14,7 @@ jobs:
         run: |
           set -e
           UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
-          for f in data.js pack-photos.js eldawa-config.js eldawa-backend.js README.md eldawa-ocr.js; do
+          for f in pack-photos.js eldawa-config.js eldawa-backend.js README.md eldawa-ocr.js; do
             curl -fsSL -A "$UA" -o "$f" "https://eldawa.netlify.app/$f"
           done
           for f in tesseract.min.js worker.min.js tesseract-core-simd-lstm.wasm.js eng.traineddata.gz; do
