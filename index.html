@@ -3546,7 +3546,9 @@ function phList(db,o){
   if(o.q){ var n=norm(o.q); list=list.filter(function(p){ return norm(p.name+' '+p.street+' '+p.area).indexOf(n)>-1; }); }
   list.sort(function(a,b){ return distOf(a)-distOf(b); });
   /* صيدلية العرض فوق الكل، في مركزها أو في «كل المراكز» */
-  var showDemo=(!o.area || o.area==='all' || o.area===DEMO_PH.area);
+  /* صيدلية العرض بتظهر في أي مركز: هي معلّمة «بيانات عرض»، ولازم المسار كله
+     (الدوا ← الصيدلية ← الحجز) يشتغل من أي مركز المريض يفتح منه. */
+  var showDemo=true;
   if(showDemo && !(o.q && norm(DEMO_PH.name+' '+DEMO_PH.area).indexOf(norm(o.q))<0)) list.unshift(DEMO_PH);
   return o.limit ? list.slice(0,o.limit) : list;
 }
