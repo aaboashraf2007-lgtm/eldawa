@@ -41,6 +41,8 @@ body{
 .wrap{max-width:780px;margin:0 auto;padding:14px}
 .i{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:0 0 auto}
 .stick{position:sticky;top:var(--demoh,0px);z-index:59;background:#f3f2f7;padding:6px 0 0;transition:box-shadow .18s ease}
+.stick>*{max-width:780px;margin-left:auto;margin-right:auto}
+.stick .sticksearch{padding:0 2px}
 .stick.stuck{box-shadow:0 4px 14px rgba(15,27,61,.10)}
 .sticksearch{display:none;align-items:center;gap:6px;flex:1;min-width:0}
 .stick.stuck .sticksearch{display:flex}
@@ -55,7 +57,7 @@ body{
 .stick.stuck .sticksearch .hfbtn{width:34px;height:34px}
 .sticksearch input{flex:1;min-width:0;font:inherit;font-size:14px;padding:9px 12px;border-radius:12px;border:1px solid #dbe7f7;background:#fff}
 .sticksearch .hfbtn{width:38px;height:38px;flex:0 0 auto}
-.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px;max-width:780px;margin:0 auto}
 .logo{
   width:50px;height:50px;border-radius:15px;background:var(--primary);color:#fff;
   display:grid;place-items:center;font-size:26px;font-weight:800;flex:0 0 auto;box-shadow:var(--shadow);
@@ -153,7 +155,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
   border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 0 10px}
 .livebar.warn{background:var(--amber-soft);border-color:#f0dcb8;color:#8a5a12}
 .livebar .i{width:17px;height:17px;flex:0 0 auto}
-.demobar{position:sticky;top:0;z-index:60;background:#a8443a;color:#fff;padding:10px 14px;
+.demobar{position:sticky;top:0;z-index:60;justify-content:center;background:#a8443a;color:#fff;padding:10px 14px;
   display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.5;
   box-shadow:0 3px 12px rgba(0,0,0,.18)}
 .demobar b{display:block;font-size:14.5px;margin-bottom:1px}
@@ -574,7 +576,7 @@ body{background:var(--bg);color:var(--ink)}
 .rowline .rch.down{color:#12703f}
 .rowline .rd{font-size:11.5px;color:#5d6779}
 .sl-sample{font-size:11px;font-weight:800;color:#b8791c;background:#fdf1e3;border:1px solid #f0dfc2;border-radius:999px;padding:2px 8px}
-.toolsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.toolsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-width:780px;margin-left:auto;margin-right:auto}
 @media(min-width:760px){.toolsgrid{grid-template-columns:repeat(4,1fr)}}
 .toolcard{background:#fff;border:0;border-radius:14px;padding:12px;text-align:start;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05)}
 .toolcard .tic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:8px}
@@ -1604,6 +1606,11 @@ function viewSearch(db){
       <button class="toolcard" data-go="tools"><span class="tic t4">${icon('clock')}</span><b>${t('حاسبة العمر','Age calculator')}</b><small>${t('من تاريخ الميلاد','from a birth date')}</small></button>
       <button class="toolcard" data-go="tools"><span class="tic t1">${icon('pill')}</span><b>${t('سعر القرص','Price per tablet')}</b><small>${t('سعر العلبة ÷ العدد','pack price ÷ count')}</small></button>
       <button class="toolcard" data-go="tools"><span class="tic t5">${icon('chart')}</span><b>${t('فرق السعر %','Price difference %')}</b><small>${t('بين سعرين','between two prices')}</small></button>
+      <button class="toolcard" data-go="tools"><span class="tic t2">${icon('clock')}</span><b>${t('حاسبة الحمل','Pregnancy calculator')}</b><small>${t('تاريخ الولادة المتوقع','expected due date')}</small></button>
+      <button class="toolcard" data-go="tools"><span class="tic t6">${icon('clock')}</span><b>${t('حاسبة التبويض','Ovulation calculator')}</b><small>${t('أيام التبويض المتوقعة','likely ovulation days')}</small></button>
+      <button class="toolcard" data-go="tools"><span class="tic t7">${icon('clock')}</span><b>${t('حاسبة الدورة الشهرية','Period calculator')}</b><small>${t('الدورات الجاية','the next cycles')}</small></button>
+      <button class="toolcard" data-go="tools"><span class="tic t3">${icon('chart')}</span><b>${t('حاسبة السعرات','Calories calculator')}</b><small>${t('احتياجك اليومي','your daily need')}</small></button>
+      <button class="toolcard" data-info="growth"><span class="tic t1">${icon('rx')}</span><b>${t('حاسبة نمو الطفل','Child growth')}</b><small>${t('قيد الإعداد','under preparation')}</small></button>
     </div>
     <div class="section-label"><span>${t('أُضيفت حديثاً','Recently added')}</span><span class="sl-sample">${t('بيانات تجريبية','sample data')}</span></div>
     <div class="list mini">${addedRecently(4).map(function(x){
