@@ -6,7 +6,9 @@
    - بيرجّع أحسن ٣ مرشّحين + النص اللي اتقري، والقرار النهائي للمستخدم (شاشة تأكيد).
 */
 window.EldawaOCR = (function () {
-  var LIB = 'ocr/tesseract.min.js';
+  /* المسار بيتغيّر تلقائيًا: مجلد ocr/ لو موجود، وإلا جنب الملف نفسه */
+  var BASE = 'ocr/';
+  var LIB = BASE + 'tesseract.min.js';
   var workerP = null, libP = null, IDX = null;
   /* إعدادات القراءة — بتتظبط من صفحة القياس، والتطبيق بيستخدم الافتراضي */
   var OPTS = { psm: '11', whitelist: '', sharpen: true, minSide: 1400 };
@@ -21,11 +23,17 @@ window.EldawaOCR = (function () {
     if (window.Tesseract) return Promise.resolve();
     if (libP) return libP;
     libP = new Promise(function (res, rej) {
-      var s = document.createElement('script');
-      s.src = LIB; s.async = true;
-      s.onload = function () { res(); };
-      s.onerror = function () { libP = null; rej(new Error('lib')); };
-      document.head.appendChild(s);
+      function attempt(src, isRetry) {
+        var s = document.createElement('script');
+        s.src = src; s.async = true;
+        s.onload = function () { res(); };
+        s.onerror = function () {
+          if (!isRetry) { BASE = ''; LIB = 'tesseract.min.js'; attempt(LIB, true); return; }
+          libP = null; rej(new Error('lib'));
+        };
+        document.head.appendChild(s);
+      }
+      attempt(LIB, false);
     });
     return libP;
   }
@@ -34,9 +42,9 @@ window.EldawaOCR = (function () {
     if (workerP) return workerP;
     workerP = loadLib().then(function () {
       return Tesseract.createWorker('eng', 1, {
-        workerPath: 'ocr/worker.min.js',
-        corePath: 'ocr/tesseract-core-simd-lstm.wasm.js',
-        langPath: 'ocr/',
+        workerPath: BASE + 'worker.min.js',
+        corePath: BASE + 'tesseract-core-simd-lstm.wasm.js',
+        langPath: BASE || './',
         logger: function (m) { if (onProgress) onProgress(m); },
         errorHandler: function () {}
       });

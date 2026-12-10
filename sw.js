@@ -2,6 +2,7 @@
    بتخزّن ملفات الموقع ومحرك القراءة (OCR) على الموبايل أول مرة، وبعد كدا بيشتغل أوفلاين.
    لو حدّثت أي ملف، غيّر رقم النسخة تحت (v1 -> v2) عشان المتصفح ينزّل النسخة الجديدة. */
 var CACHE = 'eldawa-v3';
+var FLAT = ['./tesseract.min.js', './worker.min.js', './tesseract-core-simd-lstm.wasm.js', './eng.traineddata.gz'];
 var ASSETS = [
   './',
   './index.html',
@@ -20,7 +21,10 @@ var ASSETS = [
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE).then(function (c) {
-      return c.addAll(ASSETS).catch(function () { /* لو ملف ناقص، منكملش التثبيت كله */ });
+      /* بنجرّب كل ملف لوحده: المسارات بتختلف بين نسخة فيها مجلد ocr ونسخة مسطّحة */
+      return Promise.all(ASSETS.concat(FLAT).map(function (u) {
+        return c.add(u).catch(function () {});
+      }));
     }).then(function () { return self.skipWaiting(); })
   );
 });
