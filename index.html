@@ -2146,12 +2146,12 @@ function viewSearch(db){
       <button class="tcard" data-toolopen="diff" style="--c:#13b3c2;--c2:#14daeb"><span class="tci">${icon('chart')}</span><span class="tct"><b>${t('فرق السعر %','Price difference %')}</b><small>${t('الفرق بين سعرين','between two prices')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
       <button class="tcard twide" data-toolopen="age"><span class="tci">${icon('cake')}</span><span class="tct"><b>${t('حاسبة العمر','Age calculator')}</b><small>${t('بالهجري والميلادي','Hijri and Gregorian')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
     </div>
-    <div class="section-label"><span>${t('خريطة النقص','Shortage map')}</span><a class="sl-link" data-go="board" href="#">${t('الخريطة كاملة','Full map')}</a><span class="sl-sample">${t('بيانات تجريبية','sample data')}</span></div>
+    <div class="section-label"><span>${t('خريطة النقص','Shortage map')}</span><a class="sl-link" data-go="board" href="#">${t('الخريطة كاملة','Full map')}</a></div>
     <div class="card">
       <h2>${icon('chart')} ${t('الدوا الناقص في كل مركز','What is missing, district by district')}</h2>
       <p class="sub" style="margin:0 0 10px">${t('حد بيدور على دوا مش لاقيه فيدوس «مش لاقيه» ويقول هو في أنهي مركز. البلاغات بتتجمع هنا وتوريك الدوا ناقص فين قبل ما تلف عليه.','Someone who cannot find a medicine taps «not found» and says which district they are in. The reports gather here and show you where the medicine is missing before you go looking.')}</p>
       <div class="stat-row two">
-        <div class="stat"><b>${reportTotal(db)}</b><span>${t('بلاغ في المراكز','reports total')}</span></div>
+        <div class="stat"><b>${reportTotal(db)}</b><span>${t('بلاغ مسجّل','reports on record')}</span></div>
         <div class="stat"><b>${shortMedCount(db,'all')}</b><span>${shortStatLabel()}</span></div>
       </div>
       <button class="btn primary" data-go="board" style="margin-top:10px">${icon('chart')} ${t('شوف الخريطة كاملة','Open the full map')}</button>
@@ -3504,7 +3504,8 @@ function viewSymptoms(db){
 /* شاشة خريطة النقص — بتتفتح من اللينك الصغير اللي تحت الصفحة */
 function viewBoard(db){
   var rows=boardRows(db,boardArea);
-  var total=rows.reduce(function(s2,r){ return s2+r.n; },0);
+  /* نفس الرقم ونفس المصدر ونفس الكلام اللي في الرئيسية: db.reports */
+  var total = boardArea==='all' ? reportTotal(db) : areaTotal(db,boardArea);
   var max=rows.length?rows[0].n:1;
   var shorts=shortMedCount(db,boardArea);
   var topM=rows.length?medById(rows[0].id):null;
@@ -3515,7 +3516,7 @@ function viewBoard(db){
       <p class="sub">${t('كل بلاغ من الناس بيحط نقطة على مركزه — شوف النقص فين قبل ما تلف.','Every report from people puts a dot on its district — see where the shortage is before you go looking.')}</p>
       <p class="sub" style="margin-top:-4px">${t('بلاغ = حد قال إن الدوا مش موجود في مركزه.','A report = someone saying the medicine is not available in their district.')}</p>
       <div class="stat-row two">
-        <div class="stat"><b>${total}</b><span>${boardArea==='all'?t('بلاغ مسجّل في المراكز','reports on record'):t('بلاغ في ','reports in ')+esc(areaName(boardArea))}</span></div>
+        <div class="stat"><b>${total}</b><span>${boardArea==='all'?t('بلاغ مسجّل','reports on record'):t('بلاغ مسجّل في ','reports on record in ')+esc(areaName(boardArea))}</span></div>
         <div class="stat"><b>${shorts}</b><span>${shortStatLabel()}</span></div>
       </div>
       ${(total>0&&shorts===0)?`<p class="sub" style="margin:6px 0 0">${t('البلاغات دي على أصناف مش في الكتالوج الحالي، عشان كده مش داخلة في عدد الأدوية الناقصة.','These reports are on items that are not in the current catalogue, so they are not counted in the number of missing medicines.')}</p>`:''}
@@ -3530,7 +3531,7 @@ function viewBoard(db){
           var lvl = n>=20 ? 'hi' : (n>=8 ? 'mid' : 'lo');
           return `<button class="zone ${lvl} ${boardArea===a?'sel':''}" data-zone="${esc(a)}">
             <span class="zn">${esc(areaName(a))}</span>
-            <span class="zc">${n}<small>${t('بلاغ','reports')}</small></span>
+            ${n>0?`<span class="zc">${n}<small>${t('بلاغ','reports')}</small></span>`:''}
             <span class="zt">${tm?esc(medName(tm)):(n>0?t('أصناف مش في الكتالوج','items not in the catalogue'):t('مفيش بلاغات','No reports'))}</span>
           </button>`;
         }).join('')}
@@ -3557,7 +3558,7 @@ function viewBoard(db){
           </div>`;
         }).join('')}
       </div>
-      <div class="note">${t('الأرقام دي بيانات تجريبية — بتبدأ من بلاغات فعلية على الأرض.','These numbers are demo data — they start from real reports on the ground.')}</div>
+      <div class="note">${t('مفيش أرقام مزوّدة: كل بلاغ هنا من حد دوس «مش لاقيه»، ومفيش أي رقم بيتحسب مرتين.','Nothing is padded: every report here is someone tapping «not found», and no report is counted twice.')}</div>
       <div class="note">${t('البلاغات دي بتحوّل الشكوى الفردية لخريطة: الصيدلية تعرف تنقذ إيه، والموزّع يعرف يوزّع فين، والمسؤول يشوف رقم مش حكاية.','Each report turns a personal complaint into a map: a pharmacy knows what to stock, a distributor knows where to send it, and an official sees a number instead of an anecdote.')}</div>
     </div>
     ${foot()}
