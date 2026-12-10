@@ -3287,7 +3287,9 @@ function phCounts(db){
 }
 /* المركز المختار: لو مش موجود في الداتا نرجع «كل البحيرة» بدل صفحة فاضية */
 function nearArea(db){
-  if(db.gov || nearScope!=='area') return 'all';
+  /* المركز المختار هو اللي يحكم. قبل كده كان فيه متغير تاني (nearScope) ممكن يفضل
+     على «كل المراكز» بعد ما تختار مركز من الهيدر، فالصفحة كانت بتعرض كل البحيرة. */
+  if(db.gov) return 'all';
   return phAreas(db).indexOf(db.area)>-1 ? db.area : 'all';
 }
 /* المسافة بتتكتب بس لو فيه مسافة فعلاً — مفيش «• ≈» معلّقة */
@@ -4201,7 +4203,16 @@ document.addEventListener('click', function(ev){
   if(d.openco){ coKey=d.openco; view='company'; render(); window.scrollTo(0,0); return; }
   if(d.openact){ actKey=d.openact; view='active'; render(); window.scrollTo(0,0); return; }
   if(d.openph){ phKey=d.openph; view='pharm'; render(); window.scrollTo(0,0); return; }
-  if(d.zone){ boardArea = (d.zone==='all'?'all':d.zone); view='board'; render(); return; }
+  if(d.zone){
+    boardArea = (d.zone==='all'?'all':d.zone);
+    /* نخلي المركز المختار في الهيدر هو نفسه اللي الخريطة بتعرضه،
+       عشان مايبقاش فوق «دمنهور» وتحت «الدلنجات» في نفس الشاشة */
+    if(boardArea==='all'){ db.gov=true; nearScope='gov'; }
+    else { db.gov=false; db.area=boardArea; nearScope='area'; }
+    save();
+    if(AU&&AU.isCustomer()&&!db.gov) AU.saveArea(db.area);
+    view='board'; render(); return;
+  }
   if(d.geo){ useMyLocation(); return; }
   if(d.scope){ db.gov=(d.scope==='gov'); save(); nearScope=d.scope; render(); nearFeedback(); return; }
   if(d.more!==undefined){ symMore=!symMore; render(); return; }
@@ -4342,10 +4353,12 @@ document.addEventListener('change', function(ev){
   }
   if(ev.target.id==='acc_pharea'){ AUTH.pharea=ev.target.value; render(); return; }
   if(ev.target.id==='areaSel'||ev.target.id==='neararea'){
-    if(ev.target.value==='__all'){ db.gov=true; }
-    else { db.gov=false; db.area=ev.target.value; }
+    if(ev.target.value==='__all'){ db.gov=true; nearScope='gov'; }
+    else { db.gov=false; db.area=ev.target.value; nearScope='area'; }
     save();
-    if(AU&&AU.isCustomer()&&!db.gov) AU.saveArea(db.area); render();
+    if(AU&&AU.isCustomer()&&!db.gov) AU.saveArea(db.area);
+    /* render() كان جوه شرط العميل بس، فالزائر العادي كان يختار مركز وما الصفحة تتغيّرش */
+    render();
     if(view==='nearby') nearFeedback();
     else { var _d=store(); toast((_d.gov? t('كل المراكز','All centres') : areaName(_d.area))+' — '+phList(_d,{area: _d.gov?'all':_d.area}).length+' '+t('صيدلية','pharmacies')); }
     return;
