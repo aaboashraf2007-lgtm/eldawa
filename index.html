@@ -421,9 +421,10 @@ body{font-size:var(--fs-body);line-height:1.5}
 .toolblock h2{font-size:15.5px;margin:0 0 8px}
 .fnav{background:#fff;border-top:1px solid #e5e5ea;padding:34px 12px 14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 10px;text-align:center}
 .fnav .fcol{min-width:0;text-align:center}
-.fnav .fcol h3{margin:0 0 14px;font-size:15px;font-weight:700;color:#0f1b3d}
+.fnav .fcol h3{margin:0 0 14px;font-size:16px;font-weight:700;color:#000}
 .fnav .fcol .fg{display:block}
-.fnav .fg a{display:block;padding:6px 0;font-size:13.5px;line-height:1.6;color:#0b5cad;text-decoration:none;overflow-wrap:anywhere;text-align:center}
+.fnav .fg a{display:block;padding:6px 0;font-size:14px;line-height:1.6;color:#000;text-decoration:none;overflow-wrap:anywhere;text-align:center}
+.fnav .fg a:hover{color:#0052b5}
 .fnav .fg a:active{opacity:.6}
 @media(min-width:760px){.fnav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0 12px;padding:40px 24px 18px}}
 .fbot{background:#fff;border-top:1px solid #e5e5ea;padding:16px 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -1559,13 +1560,13 @@ function viewSearch(db){
       </div>
     </section>
     <div class="tiles">
-      <button class="tile t1" data-go="cats"><span class="tic">${icon('store')}</span>${t('التصنيفات','Categories')}</button>
-      <button class="tile t2" data-go="companies"><span class="tic">${icon('flag')}</span>${t('الشركات','Companies')}</button>
-      <button class="tile t3" data-go="actives"><span class="tic">${icon('rx')}</span>${t('المواد الفعالة','Active ingredients')}</button>
-      <button class="tile t4" data-go="pricelist"><span class="tic">${icon('clock')}</span>${t('سجل الأسعار','Price list')}</button>
-      <button class="tile t5" data-go="pricegaps"><span class="tic">${icon('chart')}</span>${t('تغيّرات الأسعار','Price differences')}</button>
-      <button class="tile t6" data-go="nearby"><span class="tic">${icon('pin')}</span>${t('الصيدليات','Pharmacies')}</button>
       <button class="tile t7" data-go="search"><span class="tic">${icon('pill')}</span>${t('الأدوية','Medicines')}</button>
+      <button class="tile t6" data-go="nearby"><span class="tic">${icon('pin')}</span>${t('الصيدليات','Pharmacies')}</button>
+      <button class="tile t5" data-go="pricegaps"><span class="tic">${icon('chart')}</span>${t('تغيّرات الأسعار','Price differences')}</button>
+      <button class="tile t4" data-go="pricelist"><span class="tic">${icon('clock')}</span>${t('سجل الأسعار','Price list')}</button>
+      <button class="tile t3" data-go="actives"><span class="tic">${icon('rx')}</span>${t('المواد الفعالة','Active ingredients')}</button>
+      <button class="tile t2" data-go="companies"><span class="tic">${icon('flag')}</span>${t('الشركات','Companies')}</button>
+      <button class="tile t1" data-go="cats"><span class="tic">${icon('store')}</span>${t('التصنيفات','Categories')}</button>
     </div>
     </div>
     <div class="twocol">
