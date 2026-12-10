@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="اقرا علبة الدوا بالكاميرا، شوف سعره وتاريخ تحديثه، والبديل الأرخص، وصيدلية قريبة منك في مراكز البحيرة.">
 <meta name="theme-color" content="#0052b5">
+<script>/* الوضع الليلي: بنقرا الاختيار قبل ما الصفحة تترسم عشان مفيش فلاش أبيض */
+(function(){try{var t=localStorage.getItem("eldawa-theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);}
+if(t==="dark"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0c1017");}}catch(e){}})();</script>
 <link rel="canonical" href="https://aaboashraf2007-lgtm.github.io/eldawa/">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -60,7 +63,7 @@ body{
 .stick.stuck{box-shadow:0 4px 14px rgba(15,27,61,.10)}
 .sticksearch{display:none;align-items:center;gap:6px;flex:1;min-width:0}
 .stick.stuck .sticksearch{display:flex}
-.stick.stuck .hdrctl{display:none}
+.stick.stuck .hdrctl .areapick,.stick.stuck .hdrctl .icobtn[data-account]{display:none}
 .stick.stuck .btxt span{display:none}
 .stick.stuck .top{padding:4px 2px 8px}
 .stick.stuck .brand{gap:6px;flex:0 0 auto;max-width:42%}
@@ -632,7 +635,8 @@ body{background:var(--bg);color:var(--ink)}
 .tiles::-webkit-scrollbar{display:none}
 .tiles .tile{flex:0 0 108px;scroll-snap-align:start}
 @media(min-width:700px){.tiles{display:grid;grid-template-columns:repeat(7,1fr);overflow:visible;padding-bottom:0}
-  .tiles .tile{flex:none}}
+  .tiles .tile{flex:none}
+  .tiles{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;background:#fff;border:0;border-radius:14px;
   padding:12px 6px 10px;font:inherit;font-size:12.5px;font-weight:800;color:#0f1b3d;cursor:pointer;
   box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05)}
@@ -776,8 +780,278 @@ body{background:var(--bg);color:var(--ink)}
 .faq b{display:block;font-size:14px;color:#0f1b3d;margin-bottom:2px}
 .faq p{margin:0;font-size:13px;color:#5d6779}
 </style>
+<style>
+/* ================= الأيقونات: شكل أوضح وحجم أكبر شوية ================= */
+.i{width:22px;height:22px}
+.tab .i{width:20px;height:20px}
+.tile .tic{width:46px;height:46px}
+.tile .tic .i{width:22px;height:22px}
+.tcard .tci{width:48px;height:48px;flex:0 0 48px}
+.tcard .tci .i{width:25px;height:25px}
+.tcard.twide .tci{width:56px;height:56px;flex:0 0 56px}
+.tcard.twide .tci .i{width:27px;height:27px}
+.card h2 .i{width:23px;height:23px}
+.area-pill .i{width:16px;height:16px}
+.seclink button .i{width:16px;height:16px}
+.boardlink button .i{width:14px;height:14px}
+.backbtn svg{width:18px;height:18px}
+.soc svg{width:18px;height:18px}
+.coav svg{width:21px;height:21px}
+.thero-ico .i{width:29px;height:29px}
+.fi{width:17px;height:17px;vertical-align:-3px}
+.med .tx small .fi{width:16px;height:16px}
+
+/* ================= أزرار الهيدر: الوضع الليلي والحساب ================= */
+.hdrbtns{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.icobtn{width:38px;height:38px;border-radius:12px;border:1px solid #dbe7f7;background:#fff;color:#0052b5;
+  display:grid;place-items:center;padding:0;cursor:pointer;font:inherit;flex:0 0 auto;
+  transition:background .16s ease,border-color .16s ease,color .16s ease}
+.icobtn:hover{background:#eef4fe}
+.icobtn:active{transform:scale(.97)}
+.icobtn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.icobtn .i{width:21px;height:21px}
+@media(max-width:430px){
+  .icobtn{width:34px;height:34px;border-radius:10px}
+  .icobtn .i{width:19px;height:19px}
+  .hdrctl .areapick{max-width:112px}
+  .herofield .hfgo{padding:0 12px}
+  .herofield .hfgo span{display:none}
+  .herofield{gap:4px;padding:5px}
+  .herofield .hfbtn{width:34px;height:34px;border-radius:9px}
+  .herofield input{font-size:14px;padding:8px 2px}
+}
+
+/* الشيت لازم يغطي الشاشة كلها — كان #app>* بيقصّره على ١١٤٠ بكسل */
+#app > .sheet{max-width:none;margin:0}
+
+/* الهيدر: اختيار المركز ما يتعصرش جوه الشريط */
+.hdrctl .areapick{max-width:none}
+.areapick select{width:auto;max-width:112px;padding:0;border:0;background:transparent;font-size:13px;font-weight:700;color:inherit;appearance:none;-webkit-appearance:none;cursor:pointer}
+@media(max-width:430px){.hdrctl .areapick{max-width:132px}.areapick select{max-width:84px}}
+
+/* المواد الفعالة: عمودين على الشاشة الكبيرة بدل قايمة طويلة في كارت فاضي */
+@media(min-width:760px){.actlist{display:grid;grid-template-columns:1fr 1fr;column-gap:8px}}
+.actlist .med{margin:0}
+
+/* ================= صفحة الحساب ================= */
+.accbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 18px}
+.accav{width:64px;height:64px;border-radius:50%;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center}
+.accav .i{width:30px;height:30px}
+.accbox .shname{margin:0}
+.accbox .btn{max-width:320px}
+.accbox .btn[disabled]{opacity:.55;cursor:not-allowed}
+.soonchip{font-size:12px;font-weight:800;color:var(--amber);background:var(--amber-soft);border:1px solid #f0dfc2;border-radius:999px;padding:3px 10px}
+
+/* ================= حركة خلفية هادية ================= */
+.bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bgfx i{position:absolute;display:block;border-radius:50%;opacity:.55;will-change:transform}
+.bgfx i:nth-child(1){width:46vw;height:46vw;min-width:320px;min-height:320px;top:-12vw;inset-inline-start:-10vw;
+  background:radial-gradient(circle,rgba(0,82,181,.30),rgba(0,82,181,0) 70%);animation:bgdrift1 34s ease-in-out infinite alternate}
+.bgfx i:nth-child(2){width:40vw;height:40vw;min-width:280px;min-height:280px;top:30vh;inset-inline-end:-12vw;
+  background:radial-gradient(circle,rgba(52,199,89,.20),rgba(52,199,89,0) 70%);animation:bgdrift2 44s ease-in-out infinite alternate}
+.bgfx i:nth-child(3){width:38vw;height:38vw;min-width:260px;min-height:260px;bottom:-14vw;inset-inline-start:20vw;
+  background:radial-gradient(circle,rgba(255,149,0,.16),rgba(255,149,0,0) 70%);animation:bgdrift3 38s ease-in-out infinite alternate}
+@keyframes bgdrift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(6vw,4vh,0) scale(1.12)}}
+@keyframes bgdrift2{from{transform:translate3d(0,0,0) scale(1.06)}to{transform:translate3d(-7vw,-5vh,0) scale(1)}}
+@keyframes bgdrift3{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-5vw,-6vh,0) scale(1.1)}}
+@media (prefers-reduced-motion: reduce){.bgfx i{animation:none}}
+
+/* ================= كارت بلاغ قديم على صنف مش في الكتالوج ================= */
+.shortcard.old{border-style:dashed;background:transparent;cursor:default}
+.shortcard.old .sct{color:var(--muted);background:#eef2f5;border:1px solid var(--line)}
+.shortcard.old b{color:var(--muted);font-size:14px}
+
+/* ================= الوضع الليلي ================= */
+
+html[data-theme="dark"] .stick{background:#0c1017}
+html[data-theme="dark"] .sticksearch input{border:1px solid #26405e;background:#141a26}
+html[data-theme="dark"] .area-pill{border:1px solid #26405e}
+html[data-theme="dark"] .langsw{background:#141a26}
+html[data-theme="dark"] .boardlink button{color:#9aa7bd}
+html[data-theme="dark"] .seclink button{background:#141a26;border:1px solid #2b3448;color:#9aa7bd}
+html[data-theme="dark"] .card{border:1px solid #2b3448}
+html[data-theme="dark"] input[type=search],html[data-theme="dark"] input[type=text],html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#1a2130}
+html[data-theme="dark"] input:focus,html[data-theme="dark"] select:focus,html[data-theme="dark"] textarea:focus{background:#141a26}
+html[data-theme="dark"] .sugg button{background:#141a26}
+html[data-theme="dark"] .med{background:#1a2130}
+html[data-theme="dark"] .med .ic.hasph{background:#141a26}
+html[data-theme="dark"] .med .altline{color:#e0b063}
+html[data-theme="dark"] .med .rlink{color:#9aa7bd}
+html[data-theme="dark"] .chip{border:1px solid #1f4a3d}
+html[data-theme="dark"] .chip.bad{border-color:#57302c}
+html[data-theme="dark"] .chip.warn{border-color:#4a3a16}
+html[data-theme="dark"] .chip.neutral{background:#1a2130}
+html[data-theme="dark"] .chip.gray{background:#1a2130;color:#9aa7bd}
+html[data-theme="dark"] .chip.ok{border-color:#1f4a3d}
+html[data-theme="dark"] .livebar{border:1px solid #1f4a3d;color:#7fd0a8}
+html[data-theme="dark"] .livebar.warn{border-color:#4a3a16;color:#e0b063}
+html[data-theme="dark"] .ocrtxt{background:#1a2130}
+html[data-theme="dark"] .scancard img{background:#1a2130}
+html[data-theme="dark"] .chip.rx{background:#2c1f36;color:#cfa2e2;border-color:#443055}
+html[data-theme="dark"] .chip.price{background:#152a44;color:#a8d3f0;border-color:#26405e}
+html[data-theme="dark"] .chip.price.off{background:#1a2130;color:#9aa7bd}
+html[data-theme="dark"] .chip.best{background:#13302a;color:#7fd0a8;border-color:#1f4a3d}
+html[data-theme="dark"] .chip.diff{background:#33280f;color:#e0b063;border-color:#4a3a16}
+html[data-theme="dark"] .sh-cta{background:#141a26}
+html[data-theme="dark"] .sh-cta-tx small{color:#9aa7bd}
+html[data-theme="dark"] .sh-cta-go{color:#7b8794}
+html[data-theme="dark"] .scancard{background:#1a2130}
+html[data-theme="dark"] .chipbtn{background:#141a26;border:1.5px solid #26405e}
+html[data-theme="dark"] .fact{background:#1a2130}
+html[data-theme="dark"] .btn{background:#141a26}
+html[data-theme="dark"] 
+.alt{background:#1a2130}
+html[data-theme="dark"] .warnline{border:1px solid #4a3a16;color:#e0b063}
+html[data-theme="dark"] 
+.ph{border:1px solid #2b3448;background:#141a26}
+html[data-theme="dark"] .stat.wide{background:#1a2130}
+html[data-theme="dark"] .stat{background:#1a2130}
+html[data-theme="dark"] .bar-row .bw{background:#1a2130}
+html[data-theme="dark"] .areapick{border:1px solid #26405e}
+html[data-theme="dark"] .geo{background:#1a2130}
+html[data-theme="dark"] .geo.ok{border-color:#1f4a3d}
+html[data-theme="dark"] .geo.warn{border-color:#4a3a16;color:#e0b063}
+html[data-theme="dark"] .chipbtn{background:#141a26}
+html[data-theme="dark"] .phcard{background:#141a26}
+html[data-theme="dark"] .phcard .phname{color:#e9eef7}
+html[data-theme="dark"] .phcard .phstate{color:#e0b063;background:#33280f;border:1px solid #4a3a16}
+html[data-theme="dark"] .phbtn{background:#1b2436;color:#9aa7bd}
+html[data-theme="dark"] .addph{border:1px solid #26405e}
+html[data-theme="dark"] .addph b{color:#e9eef7}
+html[data-theme="dark"] .addphform .fld input,html[data-theme="dark"] .addphform .fld select{background:#141a26}
+html[data-theme="dark"] .grptile{background:#141a26;border:1px solid #2b3448}
+html[data-theme="dark"] .grptile b{color:#e9eef7}
+html[data-theme="dark"] .grptile small{color:#9aa7bd}
+html[data-theme="dark"] .medgrid .med .ic.clsph{background:#1a2130;color:#9aa7bd}
+html[data-theme="dark"] .clscard{background:#141a26}
+html[data-theme="dark"] .clsimg img{background:#1a2130}
+html[data-theme="dark"] .clscard b{color:#e9eef7}
+html[data-theme="dark"] .vcard{background:#141a26}
+html[data-theme="dark"] .vcard .vic{background:#152a44}
+html[data-theme="dark"] .vcard b{color:#e9eef7}
+html[data-theme="dark"] .herofield{background:#141a26}
+html[data-theme="dark"] .herofield input{color:#e9eef7}
+html[data-theme="dark"] .hfbtn{background:#1b2436;color:#7db4f5}
+html[data-theme="dark"] .progbar{background:#1e2a3a}
+html[data-theme="dark"] .zone{background:#1a2130}
+html[data-theme="dark"] .zone.hi{border-color:#57302c}
+html[data-theme="dark"] .zone.mid{border-color:#4a3a16}
+html[data-theme="dark"] .toolblock{border-top:1px solid #2b3448}
+html[data-theme="dark"] .minicard{background:#141a26;border:1px solid #2b3448;color:#e9eef7}
+html[data-theme="dark"] .minicard .mcic{background:#1a2130;color:#6b7484}
+html[data-theme="dark"] .shortcard{background:#141a26;border:1px solid #2b3448;color:#e9eef7}
+html[data-theme="dark"] .shortcard .sct{color:#f0938a;background:#3a1e1c}
+html[data-theme="dark"] .shortcard small{color:#9aa7bd}
+html[data-theme="dark"] .shortcard .sbar{background:#1a2130}
+html[data-theme="dark"] .minicard small{color:#9aa7bd}
+html[data-theme="dark"] .medgrid .med{border:1px solid #2b3448;background:#141a26}
+html[data-theme="dark"] .medgrid .med .ic{background:#1a2130}
+html[data-theme="dark"] .medgrid .med .tx small{color:#9aa7bd}
+html[data-theme="dark"] .medgrid .med .ic.noph{color:#6b7484}
+html[data-theme="dark"] .fnav{background:#141a26;border-top:1px solid #2b3448}
+html[data-theme="dark"] .fnav .fcol h3{color:#e9eef7}
+html[data-theme="dark"] .fnav .fg a{color:#e9eef7}
+html[data-theme="dark"] .fnav .fg a:hover{color:#7db4f5}
+html[data-theme="dark"] .fbot{background:#141a26;border-top:1px solid #2b3448}
+html[data-theme="dark"] .fbot .fsoc a{color:#e9eef7;border:1px solid #2b3448;background:#1a2130}
+html[data-theme="dark"] .fbot .fsoc a:hover{color:#7db4f5}
+html[data-theme="dark"] .fbot .fright{color:#e9eef7}
+html[data-theme="dark"] .fprint{background:#141a26;color:#9aa7bd}
+html[data-theme="dark"] .shrx.on{color:#cfa2e2}
+html[data-theme="dark"] .sheet{background:#141a26}
+html[data-theme="dark"] .sheet .shbar{background:#141a26}
+html[data-theme="dark"] .sheet .xbtn{background:#1a2130}
+html[data-theme="dark"] .sheet .shalt{color:#e0b063}
+html[data-theme="dark"] .foot.credit a{color:#9aa7bd}
+html[data-theme="dark"] .card{background:#141a26;border:1px solid #2b3448}
+html[data-theme="dark"] .hfbtn{background:#1b2436;color:#7db4f5}
+html[data-theme="dark"] .home-hero .chips:not(.usechips) .chipbtn{background:#141a26;color:#7db4f5}
+html[data-theme="dark"] .section-label{color:#e9eef7}
+html[data-theme="dark"] .clscard,html[data-theme="dark"] .vcard,html[data-theme="dark"] .phcard{background:#141a26}
+html[data-theme="dark"] .vcard .vic{background:#152a44;color:#7db4f5}
+html[data-theme="dark"] .chipbtn{background:#141a26;border:1px solid #26405e;color:#7db4f5}
+html[data-theme="dark"] .addph{background:#152a44;border:1px solid #26405e}
+html[data-theme="dark"] 
+.section-label{color:#e9eef7}
+html[data-theme="dark"] .phcard .phav{background:#152a44;color:#7db4f5}
+html[data-theme="dark"] .sl-link{color:#7db4f5}
+html[data-theme="dark"] .sl-count{color:#9aa7bd}
+html[data-theme="dark"] .herofield .hfbtn.cam{background:#152a44;color:#7db4f5}
+html[data-theme="dark"] .tile{background:#141a26;color:#e9eef7}
+html[data-theme="dark"] .herofield .hfbtn.bar{background:#152a44;color:#7db4f5}
+html[data-theme="dark"] .kv div{background:#1a2130}
+html[data-theme="dark"] .kv span{color:#9aa7bd}
+html[data-theme="dark"] .kv b{color:#e9eef7}
+html[data-theme="dark"] .sortsel{color:#e9eef7;background:#141a26}
+html[data-theme="dark"] .sortsel select{color:#7db4f5}
+html[data-theme="dark"] .lbtn{border:1px solid #26405e;background:#141a26;color:#7db4f5}
+html[data-theme="dark"] .stat{background:#141a26}
+html[data-theme="dark"] .stat b{color:#7db4f5}
+html[data-theme="dark"] .stat span{color:#9aa7bd}
+html[data-theme="dark"] .list.mini{background:#141a26;border:1px solid #2b3448}
+html[data-theme="dark"] .rowline{border-bottom:1px solid #2b3448;color:#e9eef7}
+html[data-theme="dark"] .rowline .rp{color:#e9eef7}
+html[data-theme="dark"] .rowline .rch.up{color:#f0938a}
+html[data-theme="dark"] .rowline .rch.down{color:#7fd0a8}
+html[data-theme="dark"] .rowline .rd{color:#9aa7bd}
+html[data-theme="dark"] .sl-sample{color:#e0b063;background:#33280f;border:1px solid #4a3a16}
+html[data-theme="dark"] 
+.tcard{background:#141a26;color:#e9eef7}
+html[data-theme="dark"] .tcard .tct b{color:#e9eef7}
+html[data-theme="dark"] .tcard .tct small{color:#9aa7bd}
+html[data-theme="dark"] .tcard .tgo2{color:#6b7484}
+html[data-theme="dark"] .toolcard{background:#141a26}
+html[data-theme="dark"] .toolcard b{color:#e9eef7}
+html[data-theme="dark"] .toolcard small{color:#9aa7bd}
+html[data-theme="dark"] .toolform label{color:#9aa7bd}
+html[data-theme="dark"] .toolform input,html[data-theme="dark"] .toolform select{border:1px solid #26405e;background:#141a26}
+html[data-theme="dark"] .toolout{background:#152a44;border:1px solid #26405e}
+html[data-theme="dark"] .toolout b{color:#7db4f5}
+html[data-theme="dark"] .toolout span{color:#c3cddd}
+html[data-theme="dark"] .toolout em{color:#9aa7bd}
+html[data-theme="dark"] .toolout .grow .gt{color:#9aa7bd}
+html[data-theme="dark"] .toolout .grow .zl{color:#c3cddd}
+html[data-theme="dark"] .toolout .gsrc{color:#9aa7bd}
+html[data-theme="dark"] .toolcard-solo{background:#141a26}
+html[data-theme="dark"] .coav{background:#152a44;color:#7db4f5}
+html[data-theme="dark"] .ptable .sub{color:#9aa7bd}
+html[data-theme="dark"] .crumb{color:#9aa7bd}
+html[data-theme="dark"] .backbtn{background:#141a26}
+html[data-theme="dark"] .foot.disc{color:#9aa7bd;background:#141a26}
+html[data-theme="dark"] .soc{background:#1a2130;color:#9aa7bd}
+html[data-theme="dark"] .morebtn{background:#141a26}
+html[data-theme="dark"] .tablewrap{background:#141a26}
+html[data-theme="dark"] .ptable th,html[data-theme="dark"] .ptable td{border-bottom:1px solid #252e40}
+html[data-theme="dark"] .ptable thead th{color:#9aa7bd;background:#1a2130}
+html[data-theme="dark"] .faq{border-bottom:1px solid #252e40}
+html[data-theme="dark"] .faq b{color:#e9eef7}
+html[data-theme="dark"] .faq p{color:#9aa7bd}
+
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#0c1017;--card:#141a26;--ink:#e9eef7;--muted:#9aa7bd;--line:#2b3448;
+  --primary:#2f7fe0;--primary-d:#9fc7f5;--primary-soft:#152a44;
+  --amber:#e0b063;--amber-soft:#33280f;--ok:#7fd0a8;--ok-soft:#13302a;--bad:#f0938a;--bad-soft:#3a1e1c;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 22px rgba(0,0,0,.35)}
+html[data-theme="dark"] body{background:#0c1017;color:#e9eef7}
+html[data-theme="dark"] .home-hero{background:linear-gradient(180deg,#0b3f86,#07254f)}
+html[data-theme="dark"] .herofield{background:#0e1622}
+html[data-theme="dark"] .herofield input{color:#e9eef7}
+html[data-theme="dark"] .stick.stuck{box-shadow:0 6px 18px rgba(0,0,0,.55)}
+html[data-theme="dark"] .icobtn{background:#141a26;border-color:#26405e;color:#9fc7f5}
+html[data-theme="dark"] .icobtn:hover{background:#1b2436}
+html[data-theme="dark"] .toast{background:#e9eef7;color:#0c1017}
+html[data-theme="dark"] .med:hover{border-color:#3a4f70}
+html[data-theme="dark"] .soonchip{background:#33280f;color:#e0b063;border-color:#4a3a16}
+html[data-theme="dark"] .shortcard.old{border-color:#2b3448}
+html[data-theme="dark"] .shortcard.old .sct{background:#1a2130;border-color:#2b3448;color:#9aa7bd}
+html[data-theme="dark"] .bgfx i{opacity:.42}
+html[data-theme="dark"] .sheet .xbtn{color:#9aa7bd}
+html[data-theme="dark"] .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+html[data-theme="dark"] .btn.primary:active{background:#2568bd}
+</style>
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"><i></i><i></i><i></i></div>
 <div id="app"></div>
 <div class="toast" id="toast"></div>
 <script src="eldawa-config.js"></script>
@@ -789,35 +1063,37 @@ body{background:var(--bg);color:var(--ink)}
 /* ===== الدوا — دور على دواك واعرف بديله (نموذج أولي) ===== */
 /* ---------- أيقونات ---------- */
 var PATHS={
-  mic:'<path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/>',
-  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
-  pill:'<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>',
-  fb:'<path d="M14 8h2V5h-2a3 3 0 0 0-3 3v2H9v3h2v6h3v-6h2l1-3h-3V8.5A.5.5 0 0 1 14 8z"/>',
-  ig:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.4" r="0.9" fill="currentColor" stroke="none"/>',
-  pin:'<path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.6"/>',
-  phone:'<path d="M6.5 3h3l1.5 4-2 1.5a12 12 0 0 0 6 6L16.5 12l4 1.5v3a2.5 2.5 0 0 1-2.7 2.5C10.3 18.4 5.6 13.7 4 6.2A2.5 2.5 0 0 1 6.5 3z"/>',
-  alert:'<path d="M12 4.2l9 16H3z"/><path d="M12 10v4"/><path d="M12 17.2h.01"/>',
-  chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
-  store:'<path d="M4 9h16v11H4z"/><path d="M3 9l2-5h14l2 5"/><path d="M9 20v-6h6v6"/>',
-  check:'<path d="M4 12.5l5 5L20 6.5"/>',
-  flag:'<path d="M5 21V4"/><path d="M5 5h11l-1.5 4L16 13H5"/>',
-  back:'<path d="M9 6l6 6-6 6"/>',
-  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
-  x:'<path d="M6.5 6.5l11 11"/><path d="M17.5 6.5l-11 11"/>',
-  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
-  bar:'<path d="M4 5v14"/><path d="M7.5 5v14"/><path d="M11 5v14"/><path d="M15 5v14"/><path d="M18 5v14"/><path d="M20.5 5v14"/>',
-  rx:'<path d="M4 20V6.5A2.5 2.5 0 0 1 6.5 4H11a4 4 0 0 1 0 8H4"/><path d="M12.5 12l7 8"/><path d="M19.5 12l-7 8"/>',
-  image:'<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l5-5 4 4 2-2 5 5"/>',
-  cam:'<path d="M3 8.5h3.2L8.4 5.6h7.2l2.2 2.9H21V19H3z"/><circle cx="12" cy="13.2" r="3.6"/>',
-  kit:'<rect x="3" y="6.5" width="18" height="13" rx="3"/><path d="M9 6.5V5.2A1.7 1.7 0 0 1 10.7 3.5h2.6A1.7 1.7 0 0 1 15 5.2v1.3"/><path d="M12 10.5v5"/><path d="M9.5 13h5"/>',
-  cake:'<path d="M4 20.5h16"/><path d="M5.5 20.5v-6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6"/><path d="M12 12.5V9"/><path d="M12 6.5v.01"/><path d="M8.5 12.5V9"/><path d="M15.5 12.5V9"/>',
-  baby:'<circle cx="12" cy="8" r="4"/><path d="M4.8 20.5c0-3.6 3.2-6.2 7.2-6.2s7.2 2.6 7.2 6.2"/><path d="M10.6 7.6h.01"/><path d="M13.4 7.6h.01"/>',
-  heart:'<path d="M12 20.2s-7.2-4.4-7.2-9.5A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7.2 2.7c0 5.1-7.2 9.5-7.2 9.5z"/>',
-  moon:'<path d="M20.2 14.6A8.6 8.6 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/>',
-  flame:'<path d="M12 3.2s5.2 4.6 5.2 9.1a5.2 5.2 0 0 1-10.4 0c0-2 1-3.6 2.1-4.6 0 2 1 3.1 2 3.1 0-3.1 1.1-5.2 1.1-7.6z"/>',
-  scale:'<path d="M5 20h14"/><path d="M12 20V7"/><path d="M6 7h12"/><path d="M6 7l-2.2 5.2a3.1 3.1 0 0 0 6.2 0z"/><path d="M18 7l2.2 5.2a3.1 3.1 0 0 1-6.2 0z"/>',
-  calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/>',
-  arrowleft:'<path d="M19.5 12H5"/><path d="M11 6l-6 6 6 6"/>'
+  mic:'<rect x="9" y="2.6" width="6" height="11.2" rx="3"/><path d="M5.4 11.4a6.6 6.6 0 0 0 13.2 0"/><path d="M12 18v3.4"/><path d="M8.6 21.4h6.8"/>',
+  search:'<circle cx="10.9" cy="10.9" r="7.1"/><path d="M16.2 16.2 21 21"/>',
+  pill:'<path d="M10.6 4.4 4.4 10.6a4.4 4.4 0 0 0 6.2 6.2l6.2-6.2a4.4 4.4 0 0 0-6.2-6.2Z"/><path d="M7.5 7.5 16.5 16.5"/>',
+  fb:'<path d="M14.2 21v-7.6h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.5a20 20 0 0 0-2.3-.1c-2.3 0-3.9 1.4-3.9 4v2h-2.6v3h2.6V21"/>',
+  ig:'<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="5"/><circle cx="12" cy="12" r="3.7"/><circle cx="16.7" cy="7.3" r=".95" fill="currentColor" stroke="none"/>',
+  pin:'<path d="M12 21.6c4.3-4.8 6.6-8.2 6.6-11.3a6.6 6.6 0 1 0-13.2 0c0 3.1 2.3 6.5 6.6 11.3Z"/><circle cx="12" cy="10.1" r="2.5"/>',
+  phone:'<path d="M8.3 3.4H5.7A2.2 2.2 0 0 0 3.5 5.9c.4 7.7 6.1 13.4 13.8 13.8a2.2 2.2 0 0 0 2.4-2.2v-2.6a1.5 1.5 0 0 0-1.2-1.5l-3-.6a1.5 1.5 0 0 0-1.5.6l-.9 1.2a12.6 12.6 0 0 1-5.2-5.2l1.2-.9a1.5 1.5 0 0 0 .6-1.5l-.6-3a1.5 1.5 0 0 0-1.5-1.2Z"/>',
+  alert:'<path d="M12 4.3 21 19.5a1.5 1.5 0 0 1-1.3 2.2H4.3A1.5 1.5 0 0 1 3 19.5Z"/><path d="M12 9.9v4.4"/><path d="M12 17.6h.01"/>',
+  chart:'<path d="M4.2 20.2V9.6"/><path d="M10 20.2V4"/><path d="M15.8 20.2v-6.6"/><path d="M21 20.2H3"/>',
+  store:'<path d="M4.3 9.7h15.4v10.1H4.3z"/><path d="M2.9 9.7 4.7 4.4h14.6l1.8 5.3"/><path d="M9.3 19.8v-5.6h5.4v5.6"/>',
+  check:'<path d="M4.6 12.6 9.6 17.6 19.8 6.6"/>',
+  flag:'<path d="M5.2 21V3.6"/><path d="M5.2 4.7h9.4l-1.2 3.5 1.2 3.5H5.2"/>',
+  back:'<path d="M9 5.4 15.6 12 9 18.6"/>',
+  clock:'<circle cx="12" cy="12" r="8.6"/><path d="M12 7.3V12l3.2 1.9"/>',
+  x:'<path d="M6.3 6.3 17.7 17.7"/><path d="M17.7 6.3 6.3 17.7"/>',
+  info:'<circle cx="12" cy="12" r="8.6"/><path d="M12 11.2v5.2"/><path d="M12 7.8h.01"/>',
+  bar:'<path d="M4 5.4v13.2"/><path d="M7.4 5.4v13.2"/><path d="M10.9 5.4v13.2"/><path d="M14.6 5.4v13.2"/><path d="M18 5.4v13.2"/><path d="M20.4 5.4v13.2"/>',
+  rx:'<path d="M4.6 19.6V7.3a2.8 2.8 0 0 1 2.8-2.8h3.4a4 4 0 0 1 0 8H4.6"/><path d="M12.6 12.5 19.6 20"/><path d="M19.6 12.5 12.6 20"/>',
+  image:'<rect x="3.1" y="4.6" width="17.8" height="14.8" rx="2.9"/><circle cx="8.4" cy="9.7" r="1.6"/><path d="M3.8 17.4 9 12.2l3.5 3.5 2.4-2.4 4.7 4.7"/>',
+  cam:'<path d="M4 8.6h2.7l1.6-2.4a1.7 1.7 0 0 1 1.4-.7h4.6a1.7 1.7 0 0 1 1.4.7l1.6 2.4H20a1.7 1.7 0 0 1 1.7 1.7v7.9a1.7 1.7 0 0 1-1.7 1.7H4a1.7 1.7 0 0 1-1.7-1.7v-7.9A1.7 1.7 0 0 1 4 8.6Z"/><circle cx="12" cy="14.1" r="3.4"/>',
+  kit:'<rect x="2.9" y="6.9" width="18.2" height="13" rx="3"/><path d="M9 6.9V5.5a1.7 1.7 0 0 1 1.7-1.7h2.6A1.7 1.7 0 0 1 15 5.5v1.4"/><path d="M12 10.5v5.4"/><path d="M9.3 13.2h5.4"/>',
+  cake:'<path d="M3.7 20.9h16.6"/><path d="M5.3 20.9v-6.5a2 2 0 0 1 2-2h9.4a2 2 0 0 1 2 2v6.5"/><path d="M12 12.4V9.7"/><path d="M12 7.3v.01"/><path d="M8.5 12.4V9.7"/><path d="M15.5 12.4V9.7"/>',
+  baby:'<circle cx="12" cy="8.1" r="4.2"/><path d="M4.7 20.9c0-3.8 3.3-6.7 7.3-6.7s7.3 2.9 7.3 6.7"/><path d="M10.3 7.7h.01"/><path d="M13.7 7.7h.01"/>',
+  heart:'<path d="M12 20.5c-1.2-.9-8-5.3-8-10.3a4.4 4.4 0 0 1 8-2.4 4.4 4.4 0 0 1 8 2.4c0 5-6.8 9.4-8 10.3Z"/>',
+  moon:'<path d="M20.5 15A8.9 8.9 0 0 1 9.1 3.5a8.9 8.9 0 1 0 11.4 11.5Z"/>',
+  sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.7v2.1"/><path d="M12 19.2v2.1"/><path d="M2.7 12h2.1"/><path d="M19.2 12h2.1"/><path d="M5.4 5.4 6.9 6.9"/><path d="M17.1 17.1l1.5 1.5"/><path d="M18.6 5.4 17.1 6.9"/><path d="M6.9 17.1 5.4 18.6"/>',
+  user:'<circle cx="12" cy="8.1" r="4"/><path d="M4.8 20.7c0-3.8 3.2-6.5 7.2-6.5s7.2 2.7 7.2 6.5"/>',
+  flame:'<path d="M12 2.9s5.5 4.9 5.5 9.5a5.5 5.5 0 0 1-11 0c0-2.1 1-3.9 2.2-5 0 2.1 1.1 3.3 2.1 3.3 0-3.3 1.2-5.5 1.2-7.8Z"/>',
+  scale:'<path d="M4.6 20.7h14.8"/><path d="M12 20.7V6.4"/><path d="M6.2 6.4h11.6"/><path d="M6.2 6.4 4 11.5a2.6 2.6 0 0 0 5.2 0Z"/><path d="M17.8 6.4 20 11.5a2.6 2.6 0 0 1-5.2 0Z"/>',
+  calendar:'<rect x="3.2" y="5" width="17.6" height="15.4" rx="2.9"/><path d="M3.2 10.2h17.6"/><path d="M8 2.9v4"/><path d="M16 2.9v4"/>',
+  arrowleft:'<path d="M19.4 12H4.9"/><path d="M11.2 5.7 4.9 12l6.3 6.3"/>'
 };
 function icon(n,cls){ return '<svg class="i '+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PATHS[n]||PATHS.info)+'</svg>'; }
 /* علامة صيدليات البحيرة: علبة دوا + دبوس مكان، مسطّحة وواضحة من ١٦ بكسل */
@@ -1316,7 +1592,21 @@ function countReports(db,medId,area){
   return db.reports.filter(function(r){ return r.medId===medId && (!area||area==='all'||r.area===area); }).length;
 }
 function reportTotal(db){ return (db.reports||[]).length; }
-function shortCount(db){ var o={}; (db.reports||[]).forEach(function(r){ o[r.medId]=1; }); return Object.keys(o).length; }
+/* عدد الأدوية اللي الناس بلغت إنها مش موجودة.
+   نفس الدالة ونفس الكلام في الرئيسية وفي خريطة النقص، عشان الرقم ما يختلفش بين الصفحتين.
+   البلاغ على صنف مش في الكتالوج الحالي ما بيدخلش في الرقم ده (بيتعرض لوحده في كارت منفصل). */
+function shortMedCount(db,area){
+  var seen={};
+  (db.reports||[]).forEach(function(r){
+    if(!r) return;
+    if(area && area!=='all' && r.area!==area) return;
+    if(!medById(r.medId)) return;
+    seen[r.medId]=1;
+  });
+  return Object.keys(seen).length;
+}
+function shortStatLabel(){ return t('دوا بلغوا إنه مش موجود','medicines reported missing'); }
+function shortCount(db){ return shortMedCount(db,'all'); }
 function boardRows(db,area){
   var map={};
   db.reports.forEach(function(r){
@@ -1345,15 +1635,33 @@ function closeSheet(){
   sheetMed=null; render();
 }
 window.addEventListener('popstate', function(){ if(sheetMed){ sheetMed=null; render(); } });
-document.addEventListener('keydown', function(e){ if(e.key==='Escape' && sheetMed) closeSheet(); });
+document.addEventListener('keydown', function(e){ if(e.key!=='Escape') return; if(sheetMed){ closeSheet(); return; } if(accountOpen){ accountOpen=false; render(); } });
 function toast(msg){
   var el=document.getElementById('toast');
   el.textContent=msg; el.classList.add('show');
   clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },2600);
 }
 
+/* ---------- الوضع الليلي ---------- */
+function themeIsDark(){ return document.documentElement.getAttribute('data-theme')==='dark'; }
+function setTheme(v,announce){
+  var dark = (v==='dark');
+  document.documentElement.setAttribute('data-theme', dark?'dark':'light');
+  try{ localStorage.setItem('eldawa-theme', dark?'dark':'light'); }catch(e){}
+  var mt=document.querySelector('meta[name="theme-color"]');
+  if(mt) mt.setAttribute('content', dark?'#0c1017':'#0052b5');
+  var b=document.querySelector('[data-theme-toggle]');
+  if(b){
+    b.innerHTML=icon(dark?'sun':'moon');
+    b.setAttribute('aria-pressed', dark?'true':'false');
+    b.setAttribute('aria-label', dark?t('الوضع النهاري','Light mode'):t('الوضع الليلي','Dark mode'));
+  }
+  if(announce) toast(dark?t('الوضع الليلي','Dark mode'):t('الوضع النهاري','Light mode'));
+}
+function toggleTheme(){ setTheme(themeIsDark()?'light':'dark', true); }
+
 /* ---------- state ---------- */
-var view='search', q='', medId=null, addPhOpen=false, addPhMsg='', reportOpen=false, boardArea='all', symId=null, symMore=false, sheetMed=null;
+var view='search', q='', medId=null, addPhOpen=false, addPhMsg='', reportOpen=false, boardArea='all', symId=null, symMore=false, sheetMed=null, accountOpen=false;
 var scanState={busy:false, res:null, err:'', prog:''};
 
 /* ---------- header & tabs ---------- */
@@ -1376,8 +1684,12 @@ function head(db){
           <option value="__all" ${db.gov?'selected':''}>${t('كل المراكز','All centres')}</option>
           ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${(!db.gov&&a===db.area)?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
         </select>
-        <span style="font-size:11px;opacity:.75">▾</span>
+        <span style="font-size:12px;opacity:.7;line-height:1">▾</span>
       </label>
+      <div class="hdrbtns">
+        <button class="icobtn" type="button" data-theme-toggle="1" aria-pressed="${themeIsDark()?'true':'false'}" aria-label="${themeIsDark()?t('الوضع النهاري','Light mode'):t('الوضع الليلي','Dark mode')}" title="${t('الوضع الليلي','Dark mode')}">${icon(themeIsDark()?'sun':'moon')}</button>
+        <button class="icobtn" type="button" data-account="1" aria-label="${t('الحساب','Account')}" title="${t('الحساب','Account')}">${icon('user')}</button>
+      </div>
     </div>
     ${stickySearch}
   </div></div>
@@ -1728,11 +2040,11 @@ function viewSearch(db){
       <h1>${t('اعرف سعر دوائك والبديل الأرخص','Find your medicine\'s price and the cheaper alternative')}</h1>
       <p>${t('ابحث باسم الدوا أو الباركود','Search by medicine name or barcode')}</p>
       <div class="herofield">
-        <input id="q" type="search" value="${esc(q)}" placeholder="${t('اكتب اسم الدوا…','Medicine name…')}" autocomplete="off">
+        <input id="q" type="search" value="${esc(q)}" placeholder="${t('اسم الدوا…','Medicine name…')}" autocomplete="off">
         <button class="hfbtn" type="button" id="micbtn" data-mic="1" aria-label="${t('ابحث بالصوت','Search by voice')}">${icon('mic')}</button>
         <button class="hfbtn cam" type="button" data-go="scan" aria-label="${t('اقرا علبة الدوا بالكاميرا','Read the box with the camera')}">${icon('cam')}</button>
         <button class="hfbtn bar" type="button" data-barcode="1" aria-label="${t('امسح الباركود','Scan the barcode')}">${icon('bar')}</button>
-        <button class="hfgo" type="button" data-dosearch="1">${icon('search')} <span>${t('بحث','Search')}</span></button>
+        <button class="hfgo" type="button" data-dosearch="1" aria-label="${t('بحث','Search')}">${icon('search')} <span>${t('بحث','Search')}</span></button>
       </div>
       <div class="chips usechips">
         <span class="chiplbl">${t('أو ابحث حسب الاستخدام:','Or search by use:')}</span>
@@ -1800,7 +2112,7 @@ function viewSearch(db){
       <p class="sub" style="margin:0 0 10px">${t('حد بيدور على دوا مش لاقيه فيدوس «مش لاقيه» ويقول هو في أنهي مركز. البلاغات بتتجمع هنا وتوريك الدوا ناقص فين قبل ما تلف عليه.','Someone who cannot find a medicine taps «not found» and says which district they are in. The reports gather here and show you where the medicine is missing before you go looking.')}</p>
       <div class="stat-row two">
         <div class="stat"><b>${reportTotal(db)}</b><span>${t('بلاغ في المراكز','reports total')}</span></div>
-        <div class="stat"><b>${shortCount(db)}</b><span>${t('دوا ناقص في الصيدليات','medicines short in pharmacies')}</span></div>
+        <div class="stat"><b>${shortMedCount(db,'all')}</b><span>${shortStatLabel()}</span></div>
       </div>
       <button class="btn primary" data-go="board" style="margin-top:10px">${icon('chart')} ${t('شوف الخريطة كاملة','Open the full map')}</button>
     </div>
@@ -1809,11 +2121,10 @@ function viewSearch(db){
       return rows.map(function(r){
         var m=medById(r.id);
         var ta=topArea(db,r.id);
-        if(!m) return `<div class="shortcard">
-          <span class="sct">${icon('alert')} ${r.n} ${t('بلاغ','reports')}</span>
-          <b>${t('دوا مش في الكتالوج الحالي','Not in the current catalogue')}</b>
-          <small>${t('بلاغ من نسخة قديمة من الكتالوج · أكتر بلاغات في ','report from an older catalogue · most reports in ')}${esc(areaName(ta||db.area))}</small>
-          <span class="sbar"><i style="width:${Math.max(8,Math.round(r.n/mx*100))}%"></i></span>
+        if(!m) return `<div class="shortcard old">
+          <span class="sct">${icon('info')} ${r.n} ${t('بلاغ قديم','old reports')}</span>
+          <b>${t('صنف مش في الكتالوج الحالي','Item not in the current catalogue')}</b>
+          <small>${t('بلاغات قديمة على صنف مش في الكتالوج الحالي — مش محسوبة في رقم النقص فوق.','Old reports on an item that is not in the current catalogue — not counted in the number above.')}</small>
         </div>`;
         return `<button class="shortcard" data-openmed="${m.id}">
           <span class="sct">${icon('alert')} ${r.n} ${t('بلاغ','reports')}</span>
@@ -2321,12 +2632,14 @@ function viewActives(db){
   return pageWrap(db, t('المواد الفعالة','Active ingredients'),
     `<div class="searchbox" style="margin:0 0 8px">${icon('search')}<input id="actq" type="search" placeholder="${t('اكتب اسم المادة بالعربي أو الإنجليزي…','Type the substance in Arabic or English…')}" oninput="filterNodes('.med',this.value)"></div>
      <div class="letters" style="margin:0 0 10px">${letterRow}<button class="lbtn on" data-actletter="">${t('الكل','All')}</button></div>
-     <div class="card" style="padding:6px">${rows}</div>
+     <div class="card actlist" style="padding:6px">${rows}</div>
      <div class="note">${t('أكتر ٨٠ مادة علمية بعدد أصنافها وأرخص سعر ليها في الكتالوج.','Every active substance with its item count and its cheapest catalogue price.')}</div>`);
 }
 function viewPriceList(db){
-  var ps=MEDS.map(function(m){ return m.price; });
-  var mn=Math.min.apply(null,ps), mx=Math.max.apply(null,ps);
+  var ps=MEDS.map(function(m){ return m.price; }).sort(function(a,b){ return a-b; });
+  /* القائمة فيها صفوف بأسعار شاذة في الطرفين (٠٫٢٢ جنيه و٥٫٥ مليون)، فبنعرض شرائح مئوية مش أقل وأغلى قيمة */
+  var pct=function(q){ return ps[Math.min(ps.length-1,Math.max(0,Math.floor(ps.length*q)))]; };
+  var mid=pct(0.5), low=pct(0.10), high=pct(0.90);
   var rows=MEDS.slice(0,40).map(function(m){
     return `<tr><td>${esc(medName(m))}<br><span class="sub">${esc(medSub(m))}</span></td><td class="num">${egp(m.price)}</td><td class="num">${esc(m.chk||'—')}</td></tr>`;
   }).join('');
@@ -2336,9 +2649,9 @@ function viewPriceList(db){
       <p class="sub">${t('الأسعار كلها من قائمة أسعار الأدوية المصرية المنشورة، نسخة يونيو ٢٠٢٦. مفيش عندنا أسعار قديمة نقارن بيها، فالصفحة دي بتعرض اللقطة الحالية بس.','All prices come from the published Egyptian drug price list, June 2026 snapshot. We hold no older prices to compare against, so this page shows the current snapshot only.')}</p>
       <div class="kv">
         <div><span>${t('عدد الأصناف','Items')}</span><b>${MEDS.length}</b></div>
-        <div><span>${t('أرخص سعر','Lowest')}</span><b>${egp(mn)}</b></div>
-        <div><span>${t('أغلى سعر','Highest')}</span><b>${egp(mx)}</b></div>
-        <div><span>${t('تاريخ القائمة','List date')}</span><b>${t('يونيو ٢٠٢٦','June 2026')}</b></div>
+        <div><span>${t('وسيط السعر','Median')}</span><b>${egp(mid)}</b></div>
+        <div><span>${t('أقل ١٠٪ من الأسعار','Lowest 10%')}</span><b>${egp(low)}</b></div>
+        <div><span>${t('أعلى ١٠٪ من الأسعار','Highest 10%')}</span><b>${egp(high)}</b></div>
       </div>
     </div>
     <div class="section-label"><span>${t('أول ٤٠ صنف في الكتالوج','First 40 items in the catalogue')}</span></div>
@@ -2348,7 +2661,7 @@ function viewPriceList(db){
         <tbody>${rows}</tbody>
       </table>
     </div>
-    <div class="note">${t('عمود التاريخ ده آخر تحديث مسجّل لبيانات الصنف نفسه، مش تاريخ سعر. السجل الكامل لتغيّرات الأسعار في صفحة «تغيّرات الأسعار».','The date column is the last recorded update of that item\'s data, not a price date. The full record of price changes is on the price-changes page.')}</div>
+    <div class="note">${t('الأرقام فوق شرائح مئوية من القائمة نفسها، مش أقل وأغلى سعر: القائمة فيها صفوف قليلة بأسعار شاذة في الطرفين. عمود التاريخ ده آخر تحديث مسجّل لبيانات الصنف نفسه، مش تاريخ سعر.','The figures above are percentiles of the price list itself, not the cheapest and dearest rows: a few rows carry extreme prices at both ends. The date column is the last recorded update of that item\'s data, not a price date.')}</div>
     <button class="btn primary" style="width:100%;margin-top:10px" data-go="search">${icon('search')} ${t('اتصفح الأصناف بأسعارها','Browse the items with prices')}</button>`);
 }
 function viewPriceGaps(db){
@@ -2401,7 +2714,7 @@ function viewCompany(db, co){
     <div class="card">
       <h2>${icon('store')} ${esc(co)}</h2>
       <p class="sub">${list.length} ${t('صنف في الكتالوج','items in the catalogue')} — ${t('أرخص سعر','cheapest')} ${egp(min)} ${cur()}</p>
-      <div class="note">${t('توزيع الشركات هنا تجريبي لعرض الشكل بس — الكتالوج مش فيه اسم الشركة المصنّعة. الأسعار من قائمة الأسعار المنشورة.','The company distribution is sample data to show the shape: the catalogue holds no manufacturer field. Prices come from the published price list.')}</div>
+      <div class="note">${mfrNote()}</div>
     </div>
     ${medListGrid(db,list,60)}
     ${foot()}</div>`;
@@ -2463,6 +2776,14 @@ function viewPharm(db, id){
     ${body}
     ${foot()}</div>`;
 }
+/* الكتالوج فيه اسم الشركة المصنّعة لبعض الأصناف بس، والتجميع في صفحة الشركات تجريبي.
+   الكلام ده بيتحسب من البيانات نفسها عشان ما يبقاش قديم لو الأرقام اتغيرت. */
+function mfrNote(){
+  var all=MEDS.length, have=MEDS.filter(function(m){ return !!m.mfr; }).length;
+  var pct=all?Math.round(have/all*100):0;
+  return t('التجميع في الصفحة دي تجريبي لعرض الشكل، مش على اسم الشركة المصنّعة. الكتالوج بقى فيه اسم الشركة المصنّعة لـ'+have+' صنف من '+all+' ('+pct+'%)، وبيظهر في صفحة الصنف. الأسعار من قائمة الأسعار المنشورة.',
+           'The grouping on this page is sample data to show the shape, not the real manufacturer. The catalogue now records a manufacturer for '+have+' of '+all+' items ('+pct+'%), and the drug page shows it. Prices come from the published price list.');
+}
 function viewCompanies(db){
   var map=companyMap();
   var keys=Object.keys(map).sort(function(a,b){ return map[b].n-map[a].n; });
@@ -2476,7 +2797,7 @@ function viewCompanies(db){
   return pageWrap(db, t('شركات الأدوية','Drug companies'),
     `<div class="searchbox" style="margin:0 0 8px">${icon('search')}<input id="coq" type="search" placeholder="${t('ابحث عن شركة…','Search a company…')}" oninput="filterNodes('.clscard',this.value)"></div>
      <div class="classgrid">${cards}</div>
-     <div class="note">${t('توزيع الشركات هنا تجريبي لعرض الشكل بس — الكتالوج مش فيه اسم الشركة المصنّعة، فالتوزيع مش بيانات حقيقية لكل صنف.','The company distribution here is sample data to show the shape only: the catalogue holds no manufacturer field, so this is not real per-item data.')}</div>`);
+     <div class="note">${mfrNote()}</div>`);
 }
 /* ---------- الباركود ---------- */
 var BARCODE_MAP = {};   /* code -> product id، بيتضاف لما نجيب باركودات الكتالوج */
@@ -3135,7 +3456,7 @@ function viewBoard(db){
   var rows=boardRows(db,boardArea);
   var total=rows.reduce(function(s2,r){ return s2+r.n; },0);
   var max=rows.length?rows[0].n:1;
-  var shorts=MEDS.filter(function(m){ return medStatus(db,m)==='short'; }).length;
+  var shorts=shortMedCount(db,boardArea);
   var topM=rows.length?medById(rows[0].id):null;
   return `<div class="wrap">
     ${head(db)}${tabs()}${backBtn()}
@@ -3145,7 +3466,7 @@ function viewBoard(db){
       <p class="sub" style="margin-top:-4px">${t('بلاغ = حد قال إن الدوا مش موجود في مركزه.','A report = someone saying the medicine is not available in their district.')}</p>
       <div class="stat-row two">
         <div class="stat"><b>${total}</b><span>${boardArea==='all'?t('بلاغ في المراكز','reports total'):t('بلاغ في ','reports in ')+esc(areaName(boardArea))}</span></div>
-        <div class="stat"><b>${shorts}</b><span>${t('أدوية ناقصة في الصيدليات','medicines short in pharmacies')}</span></div>
+        <div class="stat"><b>${shorts}</b><span>${shortStatLabel()}</span></div>
       </div>
       <div class="stat wide"><b>${topM?esc(medName(topM)):'—'}</b><span>${t('أكتر دوا الناس بتدور عليه ومش لاقياه','Most sought and missing')}</span></div>
     </div>
@@ -3291,6 +3612,23 @@ function rxInfo(m){
       ${info&&info.w?`<div class="shwarn">${icon('alert')} ${esc(t(info.w.ar,info.w.en))}</div>`:''}
       <div class="shdisc">${t('استشر الصيدلي قبل الاستخدام.','Ask the pharmacist before use.')}</div>
     </div>`;
+}
+function accountSheet(){
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${t('الحساب','Account')}">
+    <div class="shbar">
+      <b>${t('الحساب','Account')}</b>
+      <button class="xbtn" data-account-close="1" aria-label="${t('قفل','Close')}">${icon('x')}</button>
+    </div>
+    <div class="shbody">
+      <div class="accbox">
+        <span class="accav">${icon('user')}</span>
+        <h2 class="shname">${t('خانة الحساب','Your account')}</h2>
+        <p class="muted" style="margin:0">${t('تسجيل الدخول للحساب هيتفتح في التحديث الجاي.','Signing in to your account opens in the next update.')}</p>
+        <span class="soonchip">${t('قريباً','Coming soon')}</span>
+        <button class="btn primary" type="button" disabled>${icon('user')} ${t('تسجيل الدخول','Sign in')}</button>
+      </div>
+    </div>
+  </div>`;
 }
 function sheetHTML(db){
   var m=medById(sheetMed); if(!m) return '';
@@ -3452,6 +3790,7 @@ function render(){
   else if(view==='tool') html=viewToolPage(db);
   else html=viewSearch(db);
   if(sheetMed) html += sheetHTML(db);
+  if(accountOpen) html += accountSheet();
   if(view==='nearby' && nearMed) liveWatch(nearMed);
   app.innerHTML=demoBanner()+html;
   micSupport();
@@ -3463,10 +3802,13 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
-  var d=el.dataset, db=store();  if(d.morelist){ RES_CAP+=40; render(); return; }  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
+  var d=el.dataset, db=store();
+  if(d.themeToggle){ toggleTheme(); return; }
+  if(d.account){ accountOpen=true; render(); return; }
+  if(d.accountClose){ accountOpen=false; render(); return; }  if(d.morelist){ RES_CAP+=40; render(); return; }  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
   if(d.pickFile){ var fi2=document.getElementById('boxfile2'); if(fi2) fi2.click(); return; }
   if(d.clear){ q=''; render(); var qc=document.getElementById('q'); if(qc) qc.focus(); return; }
   if(d.dosearch){ var qs=document.getElementById('q'); if(qs) q=qs.value;
