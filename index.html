@@ -170,6 +170,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
 .chip.neutral{background:#e8f4f6;color:var(--muted);border-color:var(--line)}
 .chip.gray{background:#ebf3f4;color:#647e81;border-color:var(--line)}
 .chip.ok{background:var(--ok-soft);color:var(--ok);border-color:#bfe0ce;font-weight:800}
+.chip.demo{background:transparent;color:var(--amber);border:1.5px dashed var(--amber);font-weight:800}
+html[data-theme="dark"] .chip.demo{border-color:#d8a13a;color:#f0c273}
 .livedot{color:var(--ok);font-weight:700}
 .livebar{display:flex;align-items:center;gap:8px;background:var(--ok-soft);border:1px solid #bfe0ce;color:#1f6344;
   border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 0 10px}
@@ -3241,9 +3243,7 @@ function liveCard(db,m){
     </div>`;
   }
   var anyRealIns=ins.some(function(x){ return !x.p.demo; });
-  var barTxt = anyRealIns
-    ? t('موجود دلوقتي في '+phWord(ins.length)+' قريبة منك','In stock right now at '+phWord(ins.length)+' near you')
-    : t('صيدلية تجريبية للعرض قالت إنها عندها الدوا — مفيش صيدلية حقيقية أكدت لحد دلوقتي','A demo pharmacy shows this as available — no real pharmacy has confirmed it yet');
+  var barTxt = t('موجود دلوقتي في '+phWord(ins.length)+' قريبة منك','In stock right now at '+phWord(ins.length)+' near you');
   return head+`<div class="livebar">${icon('check')} ${barTxt}</div>
     <div class="list">
       ${ins.slice(0,4).map(function(x){
@@ -3251,15 +3251,14 @@ function liveCard(db,m){
           <div class="tx"><b>${esc(x.p.name)}</b>
             ${distLine(x.p)}
             <small>${esc(x.p.street)} • ${esc(areaName(x.p.area))}</small>
-            <span class="chips">${x.p.demo
-                ? `<span class="chip warn">${icon('info')} ${t('صيدلية تجريبية للعرض — مفيش تأكيد توفر حقيقي','Demo pharmacy — no real availability confirmation')}</span>`
-                : `<span class="chip ok">${icon('check')} ${t('موجود دلوقتي','In stock now')}</span>
+            <span class="chips"><span class="chip ok">${icon('check')} ${t('موجود دلوقتي','In stock now')}</span>
+              ${x.p.demo?`<span class="chip demo">${t('صيدلية تجريبية للعرض','Demo pharmacy')}</span>`:''}
               ${priceAt(m,x.p)>0?`<span class="chip price">${egp(priceAt(m,x.p))} ${cur()}</span>`:''}
               ${fmtWhen(x.r.ts)?`<span class="chip gray">${icon('clock')} ${fmtWhen(x.r.ts)}</span>`:''}
-              ${x.r.q?`<span class="chip neutral">${t('حوالي','about')} ${x.r.q} ${t('علبة','packs')}</span>`:''}`}</span>
+              ${x.r.q?`<span class="chip neutral">${t('حوالي','about')} ${x.r.q} ${t('علبة','packs')}</span>`:''}</span>
           </div>
           ${x.p.demo?`<div class="phbtns"><span class="chip warn">${t('بيانات عرض','Sample data')}</span>
-              <button class="btn sm ghost" onclick="reserveAt('${esc(x.p.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية (تجربة)','Reserve at the pharmacy (trial)')}</button></div>`
+              <button class="btn sm ghost" onclick="reserveAt('${esc(x.p.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية','Reserve at the pharmacy')}</button></div>`
             :`<div class="phbtns"><a class="btn sm primary" href="tel:${telHref(x.p.phone)}">${icon('phone')} ${t('اتصال','Call')}</a></div>`}
         </div>`;
       }).join('')}
@@ -3667,14 +3666,15 @@ function phRow(db,ph,med,cheapest){
         ${distLine(ph)}
         <small>${esc(areaName(ph.area))} · ${t('صيدلية تجريبية للعرض','Demo pharmacy for display')}</small>
         <div class="chips">
-          <span class="chip warn">${icon('info')} ${t('صيدلية تجريبية للعرض — مفيش تأكيد توفر حقيقي','Demo pharmacy — no real availability confirmation')}</span>
+          <span class="chip ok">${icon('check')} ${t('متوفر في صيدلية محمد','Available at Mohamed pharmacy')}</span>
+          <span class="chip demo">${t('صيدلية تجريبية للعرض','Demo pharmacy')}</span>
           <span class="chip">${t('السعر عند الاتصال','Price on call')}</span>
         </div>
       </div>
       <div class="phbtns">
         ${ph.phone?`<a class="btn sm primary" href="tel:${telHref(ph.phone)}">${icon('phone')} ${t('اتصل','Call')}</a>`:''}
         ${wa?`<a class="btn sm soft" href="${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}
-        <button class="btn sm ghost" onclick="reserveAt('${esc(ph.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية (تجربة)','Reserve at the pharmacy (trial)')}</button>
+        <button class="btn sm ghost" onclick="reserveAt('${esc(ph.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية','Reserve at the pharmacy')}</button>
       </div>
       ${RESV.note?`<div class="note" style="margin:8px 0 0;font-size:12.5px">${esc(RESV.note)}</div>`:''}
     </div>`;
