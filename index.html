@@ -3240,7 +3240,11 @@ function liveCard(db,m){
       <button class="btn danger" data-report="1" style="margin-top:10px">${icon('flag')} ${t('مش لاقيه؟ بلّغ','Can\'t find it? Report')}</button>
     </div>`;
   }
-  return head+`<div class="livebar">${icon('check')} ${t('موجود دلوقتي في '+phWord(ins.length)+' قريبة منك','In stock right now at '+phWord(ins.length)+' near you')}</div>
+  var anyRealIns=ins.some(function(x){ return !x.p.demo; });
+  var barTxt = anyRealIns
+    ? t('موجود دلوقتي في '+phWord(ins.length)+' قريبة منك','In stock right now at '+phWord(ins.length)+' near you')
+    : t('صيدلية تجريبية للعرض قالت إنها عندها الدوا — مفيش صيدلية حقيقية أكدت لحد دلوقتي','A demo pharmacy shows this as available — no real pharmacy has confirmed it yet');
+  return head+`<div class="livebar">${icon('check')} ${barTxt}</div>
     <div class="list">
       ${ins.slice(0,4).map(function(x){
         return `<div class="ph">
