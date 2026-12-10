@@ -3184,7 +3184,7 @@ function viewDetail(db){
       ${geoLine(db)}
       <div class="card" style="margin-top:10px;background:#f4fbfc;box-shadow:none;border:1px solid #d3f0f3">
         <h2 style="font-size:15px">${icon('info')} ${t('قبل ما تروح','Before you go')}</h2>
-        <p class="sub" style="margin:0">${t('المخزون مش متسجل. ','Stock is not recorded. ')}${t('اتصل أو ابعت واتساب الأول تتأكد إن الصنف موجود، وخد صورة الروشتة معاك، واسأل عن سعر القرص مش سعر العلبة بس.','Call or message first to check the item is in stock, take a photo of the prescription with you, and ask for the price per tablet, not just the pack price.')}</p>
+        <p class="sub" style="margin:0">${t('المخزون مش مسجّل لكل الصيدليات. ','Stock is not recorded for every pharmacy. ')}${t('اتصل أو ابعت واتساب الأول تتأكد إن الصنف موجود، وخد صورة الروشتة معاك، واسأل عن سعر القرص مش سعر العلبة بس.','Call or message first to check the item is in stock, take a photo of the prescription with you, and ask for the price per tablet, not just the pack price.')}</p>
       </div>
       <div class="list" style="margin-top:10px">
         ${(function(){
@@ -3193,12 +3193,21 @@ function viewDetail(db){
           if(db.gov){ var seen={}, pick=[]; all.forEach(function(p){ var c=seen[p.area]||0; if(c<2){ pick.push(p); seen[p.area]=c+1; } }); rows=pick.slice(0,8); }
           else rows=all.slice(0,8);
           var ch=cheapestOf(all,m,db);
-          return bestLine(db,all,m,ch)+rows.map(function(ph){ return phRow(db,ph,m,ch); }).join('');
+          var conf=0; rows.forEach(function(ph){ var r0=stockRec(db,m.id,ph.id); if(r0 && r0.s) conf++; });
+          var confNote = rows.length ? `<div class="note" style="margin:0 0 8px">${
+            t('اللي مكتوب جنبه «متوفر» أو «مش موجود» دي آخر حاجة صيدليها أكّدها، ومكتوب معاها من إمتى. ',
+              'The rows marked «available» or «not available» show what that pharmacist last confirmed, with how long ago. ')+
+            (conf
+              ? t(conf+' من '+rows.length+' صيدلية أكّدوا حالة الصنف ده، والباقي لسه ما أكّدش.',
+                  conf+' of '+rows.length+' pharmacies have confirmed this item; the rest have not.')
+              : t('مفيش صيدلية أكّدت حالة الصنف ده لسه، فمفيش أي علامة توفر تحت.',
+                  'No pharmacy has confirmed this item yet, so there is no availability mark below.'))}</div>` : '';
+          return bestLine(db,all,m,ch)+confNote+rows.map(function(ph){ return phRow(db,ph,m,ch); }).join('');
         })()}
       </div>
       ${totalPh>8?`<div class="note">${t('فيه '+phWord(totalPh-8)+' كمان '+(db.gov?'في كل المراكز':'في '+esc(db.area))+' — ',' '+phWord(totalPh-8)+' more '+(db.gov?'across all centres':'in '+esc(areaName(db.area)))+' — ')}<a href="#" data-go="nearby" data-nearmed="1" style="color:var(--primary)">${t('شوفهم كلهم','see them all')}</a></div>`:''}
       <div class="note">${t('الأسعار اللي جنب كل صيدلية لـ '+esc(m.b)+' استرشادية وبتختلف من صيدلية لصيدلية.','The price next to each pharmacy is for '+esc(medName(m))+'; it is indicative and varies between pharmacies.')}</div>
-      <div class="note">${t('المواعيد والمخزون والمسافات مش مسجّلة.','Opening hours, stock and distances are not recorded.')}</div>
+      <div class="note">${t('المواعيد والمسافات مش مسجّلة.','Opening hours and distances are not recorded.')}</div>
     </div>
     ${foot()}
   </div>`;
@@ -3328,10 +3337,11 @@ function phRow(db,ph,med,cheapest){
   var has = rec ? (rec.s==='in') : null;
   var price = med ? priceAt(med,ph) : null;
   var priceChip = price==null ? '' : `<span class="chip price${(has===false)?' off':''}">${egp(price)} ${cur()}</span>`;
-  var statusChip = rec===null ? '' : (
-      rec.s===null ? `<span class="chip gray">${icon('clock')} ${t('مفيش تحديث','No update')}</span>`
-    : (rec.s==='in' ? `<span class="chip ok">${icon('check')} ${t('موجود دلوقتي','In stock now')}</span>`
-                    : `<span class="chip bad">${icon('alert')} ${t('خلص','Out of stock')}</span>`));
+  /* الحالة دي آخر حاجة الصيدلي نفسه أكّدها، ومعاها وقتها. الصيدلية اللي ما أكّدتش
+     حاجة مبنحطلهاش شيب خالص — بنقولها مرة واحدة في سطر فوق القايمة. */
+  var statusChip = (!rec || rec.s===null) ? '' : (
+      rec.s==='in' ? `<span class="chip ok">${icon('check')} ${t('متوفر','Available')}${rec.ts?' · '+fmtWhen(rec.ts):''}</span>`
+                   : `<span class="chip bad">${icon('alert')} ${t('مش موجود','Not available')}${rec.ts?' · '+fmtWhen(rec.ts):''}</span>`);
   var bestChip = '';
   if(price!=null && has && cheapest!=null){
     if(price<=cheapest+0.001) bestChip=`<span class="chip best">${icon('check')} ${t('الأرخص','Cheapest')}</span>`;
@@ -3342,7 +3352,7 @@ function phRow(db,ph,med,cheapest){
   return `<div class="ph">
     <div class="tx">
       <b>${esc(ph.name)}</b>
-      <small>${esc(ph.street)} • ${esc(areaName(ph.area))}${distSuffix(ph,km)}${rec&&rec.ts?' · '+t('آخر تحديث ','updated ')+clockOf(rec.ts):''}</small>
+      <small>${esc(ph.street)} • ${esc(areaName(ph.area))}${distSuffix(ph,km)}</small>
       ${chips}
     </div>
     <div class="phbtns">
