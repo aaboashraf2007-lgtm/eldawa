@@ -841,8 +841,34 @@ body{background:var(--bg);color:var(--ink)}
 .accav .i{width:30px;height:30px}
 .accbox .shname{margin:0}
 .accbox .btn{max-width:320px}
+.accsheet .shbody{max-width:480px;margin:0 auto;width:100%}
+.accbox .accnote{width:100%;max-width:320px}
 .accbox .btn[disabled]{opacity:.55;cursor:not-allowed}
 .soonchip{font-size:12px;font-weight:800;color:var(--amber);background:var(--amber-soft);border:1px solid #f0dfc2;border-radius:999px;padding:3px 10px}
+/* --- الحساب: دخول وتسجيل --- */
+.acctabs{display:flex;gap:4px;background:#eef2f5;border-radius:12px;padding:4px;margin-bottom:14px}
+.acctabs button{flex:1;border:0;background:none;font:inherit;font-weight:800;font-size:14px;padding:9px;border-radius:9px;cursor:pointer;color:var(--muted)}
+.acctabs button.on{background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(16,32,60,.10)}
+.accform{display:flex;flex-direction:column;gap:10px;text-align:start}
+.accform label{font-size:13px;font-weight:700;color:var(--muted)}
+.accform input{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:#fff;color:inherit}
+.accroles{display:flex;gap:8px}
+.accroles button{flex:1;padding:11px 8px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:inherit}
+.accroles button.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.accerr{background:#fdecea;border:1px solid #f5c6c0;color:#8a1c10;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700;text-align:start}
+.accnote{background:var(--primary-soft);border:1px solid #cfe0f7;color:var(--primary);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700;text-align:start}
+.acclink{background:none;border:0;color:var(--primary);font:inherit;font-size:13px;font-weight:800;cursor:pointer;text-decoration:underline;padding:2px}
+.accphlist{max-height:250px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin-top:8px;width:100%}
+.accphrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:#fff}
+.accphrow .tx{flex:1;min-width:0;text-align:start}
+.accphrow b{display:block;font-size:14px;line-height:1.4}
+.accphrow small{color:var(--muted);font-size:12px}
+.accphrow.taken{opacity:.55}
+html[data-theme="dark"] .acctabs{background:#141a26}
+html[data-theme="dark"] .acctabs button.on{background:#1a2130;box-shadow:none}
+html[data-theme="dark"] .accform input,html[data-theme="dark"] .accroles button,html[data-theme="dark"] .accphrow{background:#1a2130;border-color:#2b3448}
+html[data-theme="dark"] .accerr{background:#3a1a16;border-color:#57302c;color:#f0b3a8}
+html[data-theme="dark"] .accnote{background:#152a44;border-color:#26405e;color:#a8d3f0}
 
 /* ================= حركة خلفية هادية ================= */
 .bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
@@ -1058,6 +1084,7 @@ html[data-theme="dark"] .btn.primary:active{background:#15737c}
 <div class="toast" id="toast"></div>
 <script src="eldawa-config.js"></script>
 <script src="eldawa-backend.js"></script>
+<script src="eldawa-auth.js"></script>
 <script src="data.js?v=20261210c"></script>
 <script>var PHOTOS={};var GTIN={};var MEDS_P=MEDS.filter(function(m){return !!PHOTOS[m.id];});</script>
 <script src="eldawa-ocr.js"></script>
@@ -3621,22 +3648,175 @@ function rxInfo(m){
       <div class="shdisc">${t('استشر الصيدلي قبل الاستخدام.','Ask the pharmacist before use.')}</div>
     </div>`;
 }
+/* ---------- الحساب: عميل أو صيدلي (Firebase Auth) ---------- */
+var AUTH={mode:'signin', role:'customer', busy:false, err:'', note:'', phq:'', pharea:'', taken:{}, on:false, pharmacyName:''};
+var AU=window.EldawaAuth;
+function accErr(e){
+  var c=(e&&e.code)||'';
+  if(c==='offline') return t('الحساب محتاج إنترنت.','Accounts need a connection.');
+  if(c==='auth/invalid-email') return t('الإيميل مش مظبوط.','That email does not look right.');
+  if(c==='auth/email-already-in-use') return t('الإيميل ده متسجل قبل كدا — ادخل بيه.','That email already has an account — sign in.');
+  if(c==='auth/weak-password') return t('الباسورد لازم ٦ حروف على الأقل.','Password must be at least 6 characters.');
+  if(c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/invalid-login-credentials'||c==='auth/user-not-found') return t('الإيميل أو الباسورد مش مظبوط.','Email or password is wrong.');
+  if(c==='auth/too-many-requests') return t('محاولات كتير — استنى دقيقة وجرّب تاني.','Too many tries — wait a minute.');
+  if(c==='auth/network-request-failed') return t('النت قطع — جرّب تاني.','Network failed — try again.');
+  if(c==='pharmacy-taken') return t('الصيدلية دي اتاخدت قبل كدا. اختار صيدلية تانية، ولو هي صيدليتك كلّمنا.','That pharmacy is already claimed. Pick another, or contact us if it is yours.');
+  if(c==='permission-denied') return t('السيرفر رفض العملية.','The server refused that.');
+  if(c==='auth') return t('لازم تدخل بحساب الأول.','Sign in first.');
+  return t('حصلت مشكلة: ','Something went wrong: ')+c;
+}
+function accPhSearch(){
+  var q=(AUTH.phq||'').trim().toLowerCase(), area=AUTH.pharea||'';
+  return PHARMACIES.filter(function(p){
+    if(area && p.area!==area) return false;
+    if(!q) return true;
+    return String(p.name||'').toLowerCase().indexOf(q)>-1 || String(p.street||'').toLowerCase().indexOf(q)>-1;
+  }).slice(0,60);
+}
+function accPhHTML(){
+  var list=accPhSearch();
+  if(!list.length) return `<div class="muted" style="font-size:13px">${t('مفيش نتايج — جرّب اسم تاني.','No matches — try another name.')}</div>`;
+  return list.map(function(p){
+    var taken=!!AUTH.taken[p.id];
+    return `<div class="accphrow${taken?' taken':''}">
+      <div class="tx"><b>${esc(p.name)}</b><small>${esc(p.street||'')} • ${esc(areaName(p.area))}</small></div>
+      ${taken?`<span class="chip gray">${t('متاخدة','Taken')}</span>`
+             :`<button class="btn sm primary" type="button" data-accph="${esc(p.id)}" ${AUTH.busy?'disabled':''}>${t('دي صيدليتي','This is mine')}</button>`}
+    </div>`;
+  }).join('');
+}
 function accountSheet(){
-  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${t('الحساب','Account')}">
-    <div class="shbar">
+  var s=(AU?AU.state():{user:null,profile:null}), u=s.user, pr=s.profile;
+  var head=`<div class="shbar">
       <b>${t('الحساب','Account')}</b>
       <button class="xbtn" data-account-close="1" aria-label="${t('قفل','Close')}">${icon('x')}</button>
-    </div>
-    <div class="shbody">
-      <div class="accbox">
+    </div>`;
+  var body='';
+  if(!AU || AU.mode==='local'){
+    body=`<div class="accbox">
+      <span class="accav">${icon('user')}</span>
+      <h2 class="shname">${t('الحساب محتاج نت','Accounts need a connection')}</h2>
+      <p class="muted" style="margin:0">${t('انت فاتح التطبيق من غير سيرفر، فالحساب مش شغال دلوقتي. التطبيق نفسه شغال عادي.','You are on the offline copy, so accounts are off right now. The app itself still works.')}</p>
+    </div>`;
+  } else if(!u){
+    var tabs=`<div class="acctabs">
+      <button type="button" class="${AUTH.mode==='signin'?'on':''}" data-accmode="signin">${t('دخول','Sign in')}</button>
+      <button type="button" class="${AUTH.mode==='signup'?'on':''}" data-accmode="signup">${t('حساب جديد','Create account')}</button>
+    </div>`;
+    var rolePick = AUTH.mode==='signup' ? `<div class="accroles" style="margin-bottom:12px">
+        <button type="button" class="${AUTH.role==='customer'?'on':''}" data-accrole="customer">${icon('user')} ${t('عميل','Customer')}</button>
+        <button type="button" class="${AUTH.role==='pharmacist'?'on':''}" data-accrole="pharmacist">${icon('store')} ${t('صيدلي','Pharmacist')}</button>
+      </div>` : '';
+    body=`<div class="shbody">
+      <div class="accbox" style="padding-bottom:6px">
         <span class="accav">${icon('user')}</span>
-        <h2 class="shname">${t('خانة الحساب','Your account')}</h2>
-        <p class="muted" style="margin:0">${t('تسجيل الدخول للحساب هيتفتح في التحديث الجاي.','Signing in to your account opens in the next update.')}</p>
-        <span class="soonchip">${t('قريباً','Coming soon')}</span>
-        <button class="btn primary" type="button" disabled>${icon('user')} ${t('تسجيل الدخول','Sign in')}</button>
+        <h2 class="shname">${AUTH.mode==='signin'?t('ادخل على حسابك','Sign in'):t('اعمل حسابك','Create your account')}</h2>
+        <p class="muted" style="margin:0">${AUTH.mode==='signin'
+          ? t('حسابك بيحفظ مركزك، وبلاغاتك بتفضل مربوطة بيك.','Your account keeps your district, and your reports stay yours.')
+          : t('حساب العميل بيحفظ مركزك. حساب الصيدلي بيربطك بصيدليتك، ومحدش يشوف غيرها.','A customer account keeps your district. A pharmacist account links you to your pharmacy, and nobody else sees it.')}</p>
       </div>
-    </div>
-  </div>`;
+      ${tabs}${rolePick}
+      <div class="accform">
+        <label for="acc_email">${t('الإيميل','Email')}</label>
+        <input id="acc_email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
+        <label for="acc_pass">${t('الباسورد','Password')}</label>
+        <input id="acc_pass" type="password" autocomplete="${AUTH.mode==='signin'?'current-password':'new-password'}" placeholder="••••••••">
+        ${AUTH.err?`<div class="accerr">${esc(AUTH.err)}</div>`:''}
+        ${AUTH.note?`<div class="accnote">${esc(AUTH.note)}</div>`:''}
+        <button class="btn primary" type="button" data-accdo="${AUTH.mode}" ${AUTH.busy?'disabled':''}>${AUTH.mode==='signin'?t('دخول','Sign in'):t('اعمل الحساب','Create account')}</button>
+        ${AUTH.mode==='signin'?`<button class="acclink" type="button" data-accdo="reset">${t('نسيت الباسورد؟','Forgot your password?')}</button>`:''}
+      </div>
+      <p class="muted" style="font-size:12px;margin-top:14px">${t('الحساب على Firebase، والباسورد مش بيتخزن عندنا.','Accounts live on Firebase; we never store your password.')}</p>
+    </div>`;
+  } else if(AU.isPharmacist() && !AU.pharmacyId()){
+    body=`<div class="shbody">
+      <div class="accbox" style="padding-bottom:4px">
+        <span class="accav">${icon('store')}</span>
+        <h2 class="shname">${t('اختار صيدليتك','Pick your pharmacy')}</h2>
+        <p class="muted" style="margin:0">${t('مرة واحدة بس: الصيدلية بتبقى مربوطة بحسابك، وبعدها محدش يقدر يشوف بياناتها غيرك.','Once only: the pharmacy gets tied to your account, and after that nobody else can see its data.')}</p>
+      </div>
+      <div class="accform">
+        <label for="acc_pharea">${t('المركز','District')}</label>
+        <select id="acc_pharea" style="padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:inherit">
+          <option value="">${t('كل المراكز','All districts')}</option>
+          ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${AUTH.pharea===a?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
+        </select>
+        <label for="acc_phq">${t('اسم الصيدلية أو الشارع','Pharmacy name or street')}</label>
+        <input id="acc_phq" type="text" value="${esc(AUTH.phq)}" placeholder="${t('اكتب اسم صيدليتك','Type your pharmacy name')}" autocomplete="off">
+        ${AUTH.err?`<div class="accerr">${esc(AUTH.err)}</div>`:''}
+        <div class="accphlist" id="acc_phlist">${accPhHTML()}</div>
+        <button class="acclink" type="button" data-accdo="out">${t('خروج من الحساب','Sign out')}</button>
+      </div>
+    </div>`;
+  } else {
+    body=`<div class="shbody">
+      <div class="accbox">
+        <span class="accav">${icon(AU.isPharmacist()?'store':'user')}</span>
+        <h2 class="shname">${esc(AU.isPharmacist()?t('حساب صيدلي','Pharmacist account'):t('حساب عميل','Customer account'))}</h2>
+        <p class="muted" style="margin:0">${esc(u.email||'')}</p>
+        ${AU.isPharmacist()?`<div class="accnote" style="width:100%">${t('صيدليتك: ','Your pharmacy: ')}<b>${esc(AUTH.pharmacyName||AU.pharmacyId())}</b></div>`:''}
+        ${AU.isPharmacist()?`<a class="btn primary" href="pharmacy.html">${icon('store')} ${t('افتح لوحة صيدليتي','Open my pharmacy panel')}</a>`:''}
+        ${!AU.isPharmacist()&&pr&&pr.area?`<div class="accnote" style="width:100%">${t('مركزك: ','Your district: ')}<b>${esc(areaName(pr.area))}</b></div>`:''}
+        <button class="btn ghost" type="button" data-accdo="out">${t('خروج','Sign out')}</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="sheet accsheet" role="dialog" aria-modal="true" aria-label="${t('الحساب','Account')}">${head}${body}</div>`;
+}
+/* عمليات الحساب */
+function accRefreshTaken(){
+  if(!AU) return;
+  AU.takenPharmacies().then(function(map){ AUTH.taken=map||{}; var l=document.getElementById('acc_phlist'); if(l) l.innerHTML=accPhHTML(); });
+}
+function accLoadPharmacyName(){
+  if(!AU||!AU.isPharmacist()||!AU.pharmacyId()) return;
+  AU.myPharmacy().then(function(p){ AUTH.pharmacyName=p?p.name:''; if(accountOpen) render(); });
+}
+function accDo(what){
+  if(!AU||AUTH.busy) return;
+  var emailEl=document.getElementById('acc_email'), passEl=document.getElementById('acc_pass');
+  var email=emailEl?emailEl.value.trim():'', pass=passEl?passEl.value:'';
+  AUTH.err=''; AUTH.note='';
+  if(what==='out'){ AUTH.busy=true; AU.signOut().then(function(){ AUTH.busy=false; AUTH.pharmacyName=''; render(); }); return; }
+  if(what==='reset'){
+    if(!email){ AUTH.err=accErr({code:'auth/invalid-email'}); render(); return; }
+    AUTH.busy=true; render();
+    AU.resetPassword(email).then(function(){ AUTH.busy=false; AUTH.note=t('بعتنالك لينك تغيير الباسورد على الإيميل.','Password reset link sent to your email.'); render(); })
+      .catch(function(e){ AUTH.busy=false; AUTH.err=accErr(e); render(); });
+    return;
+  }
+  if(!email){ AUTH.err=accErr({code:'auth/invalid-email'}); render(); return; }
+  if(!pass){ AUTH.err=accErr({code:'auth/weak-password'}); render(); return; }
+  AUTH.busy=true; render();
+  var p = what==='signup'
+    ? AU.signUp({email:email, pass:pass, role:AUTH.role, area:(function(){ var d=store(); return d.gov?'':d.area; })()})
+    : AU.signIn(email, pass);
+  p.then(function(){
+    AUTH.busy=false; AUTH.err=''; AUTH.note='';
+    if(AU.isPharmacist() && !AU.pharmacyId()){ accRefreshTaken(); accLoadPharmacyName(); }
+    else accLoadPharmacyName();
+    render();
+    toast(AU.isPharmacist()?t('أهلاً بيك يا دكتور','Welcome back'):t('أهلاً بيك','Welcome'));
+  }).catch(function(e){ AUTH.busy=false; AUTH.err=accErr(e); render(); });
+}
+function accClaim(phId){
+  if(!AU||AUTH.busy) return;
+  var ph=null;
+  for(var i=0;i<PHARMACIES.length;i++){ if(PHARMACIES[i].id===phId){ ph=PHARMACIES[i]; break; } }
+  if(!ph) return;
+  AUTH.busy=true; AUTH.err=''; render();
+  AU.claimPharmacy({phId:ph.id, phName:ph.name, phArea:ph.area}).then(function(){
+    AUTH.busy=false; AUTH.pharmacyName=ph.name;
+    toast(t('صيدليتك اتسجلت ✓','Your pharmacy is linked ✓'));
+    render();
+  }).catch(function(e){ AUTH.busy=false; AUTH.err=accErr(e); accRefreshTaken(); render(); });
+}
+if(AU){
+  AU.onChange(function(){
+    if(!AUTH.on){ AUTH.on=true; return; }
+    if(AU.isPharmacist() && !AUTH.pharmacyName) accLoadPharmacyName();
+    if(accountOpen) render();
+  });
 }
 function sheetHTML(db){
   var m=medById(sheetMed); if(!m) return '';
@@ -3810,13 +3990,18 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
   if(d.themeToggle){ toggleTheme(); return; }
   if(d.account){ accountOpen=true; render(); return; }
-  if(d.accountClose){ accountOpen=false; render(); return; }  if(d.morelist){ RES_CAP+=40; render(); return; }  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
+  if(d.accountClose){ accountOpen=false; render(); return; }
+  if(d.accmode){ AUTH.mode=d.accmode; AUTH.err=''; AUTH.note=''; render(); return; }
+  if(d.accrole){ AUTH.role=d.accrole; AUTH.err=''; render(); return; }
+  if(d.accdo){ accDo(d.accdo); return; }
+  if(d.accph){ accClaim(d.accph); return; }
+  if(d.morelist){ RES_CAP+=40; render(); return; }  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
   if(d.pickFile){ var fi2=document.getElementById('boxfile2'); if(fi2) fi2.click(); return; }
   if(d.clear){ q=''; render(); var qc=document.getElementById('q'); if(qc) qc.focus(); return; }
   if(d.dosearch){ var qs=document.getElementById('q'); if(qs) q=qs.value;
@@ -3967,6 +4152,13 @@ document.addEventListener('input', function(ev){
     q=ev.target.value;
     var box=document.getElementById('results');
     if(box) box.innerHTML=resultsHTML(store(), q);
+    return;
+  }
+  if(ev.target.id==='acc_phq'){
+    AUTH.phq=ev.target.value;
+    var pl=document.getElementById('acc_phlist');
+    if(pl) pl.innerHTML=accPhHTML();
+    return;
   }
 });
 document.addEventListener('change', function(ev){
@@ -3977,10 +4169,12 @@ document.addEventListener('change', function(ev){
     try{ ev.target.value=''; }catch(e){}
     return;
   }
+  if(ev.target.id==='acc_pharea'){ AUTH.pharea=ev.target.value; render(); return; }
   if(ev.target.id==='areaSel'||ev.target.id==='neararea'){
     if(ev.target.value==='__all'){ db.gov=true; }
     else { db.gov=false; db.area=ev.target.value; }
-    save(); render();
+    save();
+    if(AU&&AU.isCustomer()&&!db.gov) AU.saveArea(db.area); render();
     if(view==='nearby') nearFeedback();
     else { var _d=store(); toast((_d.gov? t('كل المراكز','All centres') : areaName(_d.area))+' — '+phList(_d,{area: _d.gov?'all':_d.area}).length+' '+t('صيدلية','pharmacies')); }
     return;

@@ -1,0 +1,209 @@
+/* الدوا — الحسابات
+   ==================
+   حساب عميل : إيميل + باسورد، والمركز اللي اختاره بيتحفظ في حسابه على السيرفر.
+   حساب صيدلي: مربوط بصيدلية واحدة بس.
+
+   الحماية الحقيقية مش هنا — هنا الواجهة بس. الحماية في firestore.rules:
+   أي صيدلي يقدر يقرا ويكتب صيدليته هو بس، ومحدش (ولا حتى لو عدّل الجافاسكريبت
+   في المتصفح) يقدر يقرا أو يعدّل بيانات صيدلية تانية.
+
+   الملف بيشتغل مع Firebase Auth + Firestore (compat SDK، نفس نسخة eldawa-backend.js). */
+(function () {
+  var cfg = window.ELDAWA_CONFIG || {};
+  var MODE = cfg.projectId ? 'firebase' : 'local';
+  var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  var app = null, auth = null, db = null;
+  var user = null, profile = null;
+  var listeners = [], claimsCache = null;
+  var st = { mode: MODE, state: MODE === 'local' ? 'local' : 'idle', error: '' };
+
+  function notify() {
+    listeners.forEach(function (cb) { try { cb(API.state()); } catch (e) {} });
+  }
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = res;
+      s.onerror = function () { rej(new Error('sdk-failed')); };
+      document.head.appendChild(s);
+    });
+  }
+  /* تحميل الـ SDK مرة واحدة بس: بنستنى eldawa-backend.js يخلص (هو اللي بيعمل
+     initializeApp ويحمّل firestore)، وبعدها بنكمّل auth لو لسه مش محمّل. */
+  function ensureSdk() {
+    var pre = (window.EldawaBackend && window.EldawaBackend.ready) ? window.EldawaBackend.ready : Promise.resolve();
+    return pre.catch(function () {}).then(function () {
+      if (window.firebase) return;
+      return loadScript(SDK + 'firebase-app-compat.js');
+    }).then(function () {
+      var chain = Promise.resolve();
+      if (!(window.firebase && window.firebase.auth)) chain = chain.then(function () { return loadScript(SDK + 'firebase-auth-compat.js'); });
+      if (!(window.firebase && window.firebase.firestore)) chain = chain.then(function () { return loadScript(SDK + 'firebase-firestore-compat.js'); });
+      return chain;
+    });
+  }
+  function init() {
+    var existing = null;
+    try { existing = firebase.app('eldawa'); } catch (e) {}
+    app = existing || firebase.initializeApp({
+      apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId, appId: cfg.appId
+    }, 'eldawa');
+    auth = app.auth();
+    db = app.firestore();
+    if (cfg.emu) {
+      try { auth.useEmulator('http://127.0.0.1:9099'); } catch (e) {}
+      try { db.useEmulator('127.0.0.1', 8181); } catch (e) {}
+    }
+    st.state = 'online';
+  }
+  function loadProfile() {
+    if (!user) { profile = null; return Promise.resolve(null); }
+    return db.collection('users').doc(user.uid).get().then(function (d) {
+      profile = d.exists ? d.data() : null;
+      return profile;
+    }, function () { profile = null; return null; });
+  }
+
+  var API = {
+    mode: MODE,
+    ready: null,
+    state: function () {
+      return { mode: st.mode, state: st.state, error: st.error, user: user ? { uid: user.uid, email: user.email } : null, profile: profile };
+    },
+    onChange: function (cb) {
+      listeners.push(cb);
+      try { cb(API.state()); } catch (e) {}
+      return function () { var i = listeners.indexOf(cb); if (i > -1) listeners.splice(i, 1); };
+    },
+    signedIn: function () { return !!user; },
+    uid: function () { return user ? user.uid : ''; },
+    email: function () { return user ? (user.email || '') : ''; },
+    role: function () { return profile ? profile.role : ''; },
+    isPharmacist: function () { return !!(profile && profile.role === 'pharmacist'); },
+    isCustomer: function () { return !!(profile && profile.role === 'customer'); },
+    pharmacyId: function () { return profile ? (profile.pharmacyId || '') : ''; },
+    area: function () { return profile ? (profile.area || '') : ''; },
+    name: function () { return profile ? (profile.name || '') : ''; },
+
+    /* ---------- دخول وخروج ---------- */
+    signIn: function (email, pass) {
+      if (MODE !== 'firebase') return Promise.reject({ code: 'offline' });
+      if (!auth) return API.ready.then(function () { return API.signIn(email, pass); });
+      return auth.signInWithEmailAndPassword(String(email || '').trim(), String(pass || '')).then(function (c) {
+        user = c.user;
+        return loadProfile().then(function () { notify(); return API.state(); });
+      });
+    },
+    signUp: function (o) {
+      if (MODE !== 'firebase') return Promise.reject({ code: 'offline' });
+      if (!auth) return API.ready.then(function () { return API.signUp(o); });
+      o = o || {};
+      var role = o.role === 'pharmacist' ? 'pharmacist' : 'customer';
+      return auth.createUserWithEmailAndPassword(String(o.email || '').trim(), String(o.pass || '')).then(function (cred) {
+        var uid = cred.user.uid;
+        var rec = {
+          role: role,
+          email: String(o.email || '').trim(),
+          name: String(o.name || '').slice(0, 60),
+          area: String(o.area || '').slice(0, 60),
+          pharmacyId: (role === 'pharmacist' && o.phId) ? String(o.phId) : null,
+          createdAt: Date.now()
+        };
+        var batch = db.batch();
+        batch.set(db.collection('users').doc(uid), rec);
+        if (rec.pharmacyId) {
+          batch.set(db.collection('pharmacies').doc(rec.pharmacyId), {
+            phId: rec.pharmacyId, name: String(o.phName || '').slice(0, 120),
+            area: String(o.phArea || '').slice(0, 60), ownerUid: uid, claimedAt: Date.now()
+          });
+          batch.set(db.collection('claims').doc(rec.pharmacyId), { phId: rec.pharmacyId, claimedAt: Date.now() });
+        }
+        return batch.commit().then(function () {
+          user = cred.user; claimsCache = null;
+          return loadProfile().then(function () { notify(); return API.state(); });
+        }).catch(function (e) {
+          /* مفيش حساب من غير ملف — لو الصيدلية اتاخدت قبل كدا، بنمسح الحساب اللي لسه اتولد */
+          return cred.user.delete().catch(function () {}).then(function () {
+            throw (e && e.code === 'permission-denied') ? { code: 'pharmacy-taken' } : e;
+          });
+        });
+      });
+    },
+    signOut: function () {
+      if (MODE !== 'firebase') return Promise.resolve();
+      if (!auth) return API.ready.then(function () { return API.signOut(); });
+      return auth.signOut().then(function () {
+        user = null; profile = null; notify();
+      });
+    },
+    resetPassword: function (email) {
+      if (MODE !== 'firebase') return Promise.reject({ code: 'offline' });
+      if (!auth) return API.ready.then(function () { return API.resetPassword(email); });
+      return auth.sendPasswordResetEmail(String(email || '').trim());
+    },
+
+    /* ---------- الصيدلية ---------- */
+    /* اللي اتاخد من الصيدليات — أسماء بس، من غير صاحب ولا بيانات */
+    takenPharmacies: function () {
+      if (MODE !== 'firebase') return Promise.resolve({});
+      if (claimsCache) return Promise.resolve(claimsCache);
+      return db.collection('claims').get().then(function (snap) {
+        var map = {};
+        snap.forEach(function (d) { map[d.id] = true; });
+        claimsCache = map;
+        return map;
+      }, function () { return {}; });
+    },
+    claimPharmacy: function (o) {
+      if (MODE !== 'firebase') return Promise.reject({ code: 'offline' });
+      if (!auth || !user) return API.ready.then(function () { return API.claimPharmacy(o); });
+      var uid = user.uid;
+      var batch = db.batch();
+      batch.set(db.collection('pharmacies').doc(String(o.phId)), {
+        phId: String(o.phId), name: String(o.phName || '').slice(0, 120),
+        area: String(o.phArea || '').slice(0, 60), ownerUid: uid, claimedAt: Date.now()
+      });
+      batch.set(db.collection('claims').doc(String(o.phId)), { phId: String(o.phId), claimedAt: Date.now() });
+      batch.update(db.collection('users').doc(uid), { pharmacyId: String(o.phId), updatedAt: Date.now() });
+      return batch.commit().then(function () {
+        claimsCache = null;
+        return loadProfile().then(function () { notify(); return API.state(); });
+      }).catch(function (e) {
+        throw (e && e.code === 'permission-denied') ? { code: 'pharmacy-taken' } : e;
+      });
+    },
+    myPharmacy: function () {
+      var phId = API.pharmacyId();
+      if (MODE !== 'firebase' || !phId) return Promise.resolve(null);
+      return db.collection('pharmacies').doc(phId).get().then(function (d) {
+        return d.exists ? d.data() : null;
+      }, function () { return null; });
+    },
+    saveArea: function (area) {
+      if (MODE !== 'firebase' || !user || !profile || profile.role !== 'customer') return Promise.resolve();
+      var a = String(area || '').slice(0, 60);
+      profile.area = a;
+      return db.collection('users').doc(user.uid).update({ area: a, updatedAt: Date.now() }).catch(function () {});
+    },
+    refresh: function () { return loadProfile().then(function () { notify(); }); }
+  };
+
+  API.ready = (MODE === 'local')
+    ? Promise.resolve(API)
+    : ensureSdk().then(function () {
+        init();
+        return new Promise(function (res) {
+          auth.onAuthStateChanged(function (u) {
+            user = u || null;
+            profile = null;
+            loadProfile().then(function () { notify(); res(API); }, function () { notify(); res(API); });
+          });
+        });
+      }).catch(function (e) {
+        st.state = 'error'; st.error = 'init-failed:' + String((e && (e.code || e.message)) || e);
+        notify();
+        return API;
+      });
+
+  window.EldawaAuth = API;
+})();

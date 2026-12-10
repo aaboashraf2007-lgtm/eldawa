@@ -3,20 +3,22 @@
    المسؤولية: مخزون الصيدليات (الصيدلي بيدوس → المريض بيشوف) وبلاغات «مش موجود».
    وضعان:
      firebase : Firestore حقيقي، أي موبايل في الدنيا بيشوف نفس البيانات لحظيًا.
-     local    : بدون سيرفر (localStorage + BroadcastChannel) — نفس الواجهة، بيانات على الجهاز بس.
+     local    : بدون سيرفر (localStorage) — نفس الواجهة، بيانات على الجهاز بس.
 
-   شكل البيانات في Firestore:
-     eldawa_stock/{phId}__{medId}  { phId, medId, s:'in'|'out', q:عدد, ts:ملي ثانية, h:هاش كود الصيدلية }
-     eldawa_pharmacy/{phId}        { name, area, at }            ← عام: الصيدلية اتاخدت ولا لأ
-     eldawa_secret/{phId}          { h, at }                     ← مقفول: بيقراه السيرفر بس (قواعد Firestore)
-     eldawa_reports/{autoId}       { medId, area, phId, ts, dev } ← بلاغ مريض
-*/
+   شكل البيانات في Firestore (القواعد في firestore.rules هي اللي بتحميها):
+     stock/{phId}__{medId}      { phId, medId, s:'in'|'out', ts, ownerUid }  ← قراءة عامة، كتابة لصاحب الصيدلية
+     stock_qty/{phId}__{medId}  { phId, medId, q, ts, ownerUid }             ← صاحب الصيدلية بس
+     reports/{autoId}           { medId, area, phId, ts, uid? }              ← لوحة النقص، قراءة عامة
+     pharmacies/{phId}          { phId, name, area, ownerUid, claimedAt }    ← صاحبها بس
+     claims/{phId}              { phId, claimedAt }                          ← أسماء الصيدليات المتاخدة
+
+   مفيش كود سري ولا هاش: الصيدلي بيتعرف بحسابه (Firebase Auth)، والقواعد بتقارن
+   ownerUid بالحساب اللي بيكتب. */
 (function () {
   var cfg = window.ELDAWA_CONFIG || {};
   var EMU = !!cfg.emu;
   var MODE = cfg.projectId ? 'firebase' : 'local';
-  var C_STOCK = 'eldawa_stock', C_REPORTS = 'eldawa_reports',
-      C_SECRET = 'eldawa_secret', C_META = 'eldawa_pharmacy', C_CHECK = 'eldawa_check';
+  var C_STOCK = 'stock', C_QTY = 'stock_qty', C_REPORTS = 'reports';
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var LKEY = 'eldawa_live_v1';
 
@@ -28,36 +30,10 @@
     st.state = state; st.msg = msg || '';
     statusCbs.forEach(function (cb) { try { cb(st); } catch (e) {} });
   }
-
-  /* ---------- أدوات ---------- */
-  function hex(buf) {
-    return Array.prototype.map.call(new Uint8Array(buf), function (x) {
-      return ('0' + x.toString(16)).slice(-2);
-    }).join('');
+  function uid() {
+    try { return (window.EldawaAuth && window.EldawaAuth.uid()) || ''; } catch (e) { return ''; }
   }
-  /* هاش الكود: مش بنخزّن الكود نفسه في أي مكان، ولا بنبعته — الهاش بس */
-  function hashPin(pin, phId) {
-    var s = String(pin) + '|eldawa|' + phId;
-    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
-      return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(hex);
-    }
-    /* احتياطي لو المتصفح قديم (http مش localhost) */
-    var h1 = 0x811c9dc5, h2 = 0x1000193;
-    for (var i = 0; i < s.length; i++) {
-      h1 = (h1 ^ s.charCodeAt(i)) * 16777619 >>> 0;
-      h2 = (h2 + s.charCodeAt(i) * (i + 7)) >>> 0;
-    }
-    var out = '';
-    for (var k = 0; k < 4; k++) {
-      h1 = (h1 * 16777619 + h2) >>> 0; h2 = (h2 * 2654435761 + h1) >>> 0;
-      out += ('0000000' + h1.toString(16)).slice(-8);
-    }
-    return Promise.resolve(out);
-  }
-  function errCode(e) {
-    if (!e) return 'unknown';
-    return e.code || e.name || 'unknown';
-  }
+  function errCode(e) { return e && (e.code || e.name) || 'unknown'; }
   function loadScript(src) {
     return new Promise(function (res, rej) {
       var s = document.createElement('script');
@@ -74,7 +50,8 @@
         var appCfg = EMU
           ? { apiKey: 'emu', projectId: 'demo-eldawa', appId: 'emu' }
           : { apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId, appId: cfg.appId };
-        var app = firebase.initializeApp(appCfg, 'eldawa');
+        var app;
+        try { app = firebase.app('eldawa'); } catch (e) { app = firebase.initializeApp(appCfg, 'eldawa'); }
         db = app.firestore();
         if (EMU) db.useEmulator('127.0.0.1', 8181);
         setStatus('online', EMU ? 'محاكي محلي' : 'متصل بـ Firebase');
@@ -129,61 +106,27 @@
     mode: MODE,
     status: function () { return st; },
     onStatus: function (cb) { statusCbs.push(cb); cb(st); },
-    hashPin: hashPin,
 
-    /* هل الصيدلية دي اتاخدت قبل كدا؟ */
-    pharmacyClaimed: function (phId) {
-      if (MODE === 'local') return Promise.resolve(!!((lread().meta || {})[phId]));
-      return db.collection(C_META).doc(phId).get().then(function (d) { return d.exists; });
-    },
-
-    /* أول مرة: الصيدلية بتحجز كودها. بعد كدا الكود ده هو اللي بيسمح بالكتابة. */
-    claimPharmacy: function (phId, name, area, h) {
-      if (MODE === 'local') {
-        var o = lread(); o.secret = o.secret || {}; o.meta = o.meta || {};
-        if (o.secret[phId]) return Promise.reject({ code: 'already-claimed' });
-        o.secret[phId] = h; o.meta[phId] = { name: name, area: area, at: Date.now() };
-        lwrite(o);
-        return Promise.resolve(true);
-      }
-      var batch = db.batch();
-      batch.set(db.collection(C_SECRET).doc(phId), { h: h, at: Date.now() });
-      batch.set(db.collection(C_META).doc(phId), { name: name, area: area, at: Date.now() });
-      return batch.commit().then(function () { return true; });
-    },
-
-    /* تأكيد كود الصيدلية: بنكتب مستند صغير، والقواعد بترفضه لو الهاش مش مطابق.
-       مفيش أي حاجة بتتكتب في المخزون هنا. */
-    checkCode: function (phId, h) {
-      if (MODE === 'local') {
-        var cur = lread();
-        if (cur.secret && cur.secret[phId] && cur.secret[phId] !== h) return Promise.reject({ code: 'permission-denied' });
-        cur.check = cur.check || {}; cur.check[phId] = Date.now();
-        lwrite(cur);
-        return Promise.resolve(true);
-      }
-      return db.collection(C_CHECK).doc(phId).set({ h: h, at: Date.now() }).then(function () { return true; });
-    },
-
-    /* تسجيل حالة دوا: s = 'in' | 'out' */
+    /* تسجيل حالة دوا: s = 'in' | 'out'. الكمية بتروح لمستند مقفول على صاحب الصيدلية. */
     setStock: function (o) {
       var docId = o.phId + '__' + o.medId;
-      var rec = {
-        phId: o.phId, medId: o.medId, s: o.s,
-        q: Math.max(0, Math.min(9999, Math.round(o.q || 0))),
-        ts: Date.now(), h: o.h
-      };
+      var ts = Date.now();
+      var q = Math.max(0, Math.min(9999, Math.round(o.q || 0)));
       if (MODE === 'local') {
-        var cur = lread(); cur.stock = cur.stock || {}; cur.secret = cur.secret || {};
-        if (cur.secret[o.phId] && cur.secret[o.phId] !== o.h) return Promise.reject({ code: 'permission-denied' });
-        cur.stock[docId] = rec;
+        var cur = lread(); cur.stock = cur.stock || {};
+        cur.stock[docId] = { phId: o.phId, medId: o.medId, s: o.s, q: q, ts: ts };
         lwrite(cur);
-        return Promise.resolve(rec);
+        return Promise.resolve(cur.stock[docId]);
       }
-      return db.collection(C_STOCK).doc(docId).set(rec).then(function () { return rec; });
+      var u = uid();
+      if (!u) return Promise.reject({ code: 'auth' });
+      var batch = db.batch();
+      batch.set(db.collection(C_STOCK).doc(docId), { phId: o.phId, medId: o.medId, s: o.s, ts: ts, ownerUid: u });
+      batch.set(db.collection(C_QTY).doc(docId), { phId: o.phId, medId: o.medId, q: q, ts: ts, ownerUid: u });
+      return batch.commit().then(function () { return { phId: o.phId, medId: o.medId, s: o.s, q: q, ts: ts }; });
     },
 
-    /* مخزون دوا معيّن في كل الصيدليات — بيتحدّث لحظيًا */
+    /* مخزون دوا معيّن في كل الصيدليات — بيتحدّث لحظيًا (قراءة عامة) */
     watchStockForMed: function (medId, cb) {
       if (MODE === 'local') {
         var run = function () { cb(localStockMap(medId)); };
@@ -194,11 +137,12 @@
         var map = {};
         snap.forEach(function (d) { var v = d.data(); if (v && v.phId) map[v.phId] = v; });
         cb(map);
-      }, function (e) { cb(null); });
+      }, function () { cb(null); });
     },
 
-    /* كل اللي سجّلته صيدلية واحدة */
+    /* كل اللي سجّلته صيدليتي أنا — بالحساب، مش بالكود. القواعد بتمنع أي صيدلية تانية. */
     watchStockForPharmacy: function (phId, cb) {
+      var u = uid();
       if (MODE === 'local') {
         var run = function () {
           var all = lread().stock || {}, list = [];
@@ -209,12 +153,30 @@
         watchers.push(run); run();
         return function () { var i = watchers.indexOf(run); if (i > -1) watchers.splice(i, 1); };
       }
-      return db.collection(C_STOCK).where('phId', '==', phId).onSnapshot(function (snap) {
-        var list = [];
-        snap.forEach(function (d) { list.push(d.data()); });
+      if (!u) { cb([]); return function () {}; }
+      var qty = {};
+      var off1 = db.collection(C_QTY).where('ownerUid', '==', u).onSnapshot(function (snap) {
+        qty = {};
+        snap.forEach(function (d) { var v = d.data(); if (v && v.medId) qty[v.phId + '__' + v.medId] = v.q; });
+        push();
+      }, function () {});
+      var rows = [];
+      function push() {
+        var list = rows.map(function (r) {
+          var o = { phId: r.phId, medId: r.medId, s: r.s, ts: r.ts };
+          var qv = qty[r.phId + '__' + r.medId];
+          if (typeof qv === 'number') o.q = qv;
+          return o;
+        });
         list.sort(function (a, b) { return b.ts - a.ts; });
         cb(list);
-      }, function (e) { cb(null); });
+      }
+      var off2 = db.collection(C_STOCK).where('ownerUid', '==', u).onSnapshot(function (snap) {
+        rows = [];
+        snap.forEach(function (d) { rows.push(d.data()); });
+        push();
+      }, function () { cb(null); });
+      return function () { try { off1(); } catch (e) {} try { off2(); } catch (e) {} };
     },
 
     /* بلاغات المرضى في مركز معيّن (شاشة الصيدلي) */
@@ -251,12 +213,14 @@
         var list = [];
         snap.forEach(function (d) { list.push(d.data()); });
         cb(list);
-      }, function (e) { cb(null); });
+      }, function () { cb(null); });
     },
 
-    /* المريض بيبلّغ إن الدوا مش موجود */
+    /* المريض بيبلّغ إن الدوا مش موجود. لو داخل بحساب، البلاغ بيتربط بحسابه. */
     addReport: function (o) {
-      var rec = { medId: o.medId, area: o.area, phId: o.phId || '', ts: Date.now(), dev: o.dev || '' };
+      var rec = { medId: o.medId, area: o.area, phId: o.phId || '', ts: Date.now() };
+      var u = uid();
+      if (u) rec.uid = u;
       if (MODE === 'local') {
         var cur = lread(); cur.reports = cur.reports || []; cur.reports.push(rec); lwrite(cur);
         return Promise.resolve(rec);

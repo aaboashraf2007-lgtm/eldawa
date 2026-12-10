@@ -1,14 +1,17 @@
 /* الدوا — إعدادات الربط بالسيرفر (Firebase)
    =========================================
-   - سيبها زي ما هي لو هتشتغل على Firebase (المشروع اللي فيه مشروع الحضور).
+   مشروع Firebase بتاع الدوا لوحده، منفصل خالص عن مشروع الحضور.
    - لو مسحت projectId (خليته "") التطبيق بيشتغل "محلي": البيانات بتتخزن في المتصفح
      على نفس الجهاز بس — مناسبة للتجربة السريعة، مش لعرض على موبايلين.
+   - الحسابات (تسجيل الدخول) بتحتاج السيرفر، فمش شغالة في الوضع المحلي.
    - ?emu=1 على localhost بيوصّل بمحاكي Firebase المحلي (للتجربة بدون إنترنت). */
 window.ELDAWA_CONFIG = {
-  apiKey: "AIzaSyC3Z__GSRpsWpjCnq4bi3CtEx7CoO0S9zk",
-  authDomain: "attendance-test-d1df0.firebaseapp.com",
-  projectId: "attendance-test-d1df0",
-  appId: "1:760128691196:web:2e8eae1ff33b6c5d9f7079",
+  apiKey: "AIzaSyCQL6OpRcL91WsYTpq8NKoFQBAfqVZ8_L0",
+  authDomain: "eldawa-a8967.firebaseapp.com",
+  projectId: "eldawa-a8967",
+  storageBucket: "eldawa-a8967.firebasestorage.app",
+  messagingSenderId: "238761580868",
+  appId: "1:238761580868:web:5d0b0dac208431fd22df11",
   emu: false
 };
 /* ?local=1 يخلّي التطبيق يشتغل من غير Firebase خالص */

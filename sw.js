@@ -25,6 +25,7 @@ var ASSETS = [
   './data/pharmacies-phones.json',
   './eldawa-config.js',
   './eldawa-backend.js',
+  './eldawa-auth.js',
   './eldawa-ocr.js',
   './art/abx.jpg',
   './art/allergy.jpg',

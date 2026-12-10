@@ -139,221 +139,124 @@ input[type=text],input[type=tel],select{border-radius:var(--r-sm);font-size:16.5
 
 <script src="eldawa-config.js"></script>
 <script src="eldawa-backend.js"></script>
-<script src="data.js?v=20261210b"></script>
+<script src="eldawa-auth.js"></script>
+<script src="data.js?v=20261210c"></script>
 <script>
 var B = window.EldawaBackend;
+
+var A = window.EldawaAuth;
 var $ = function(id){ return document.getElementById(id); };
-var SAVE_KEY = 'eldawa_pharmacist_v1';
-
-var S = { ph:null, h:null, claimed:null, step:'pick', q:'', phq:'', area:'', med:null, qty:10,
-          reports:[], mine:[], busy:false, err:'', denied:false };
-
-/* ---------- أدوات ---------- */
+var unsubs=[];
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function norm(s){
-  return String(s||'').toLowerCase()
-    .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
-    .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
-    .replace(/[^\w\u0621-\u064A0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-}
+function norm(s){ return String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u064B-\u0652]/g,'').replace(/\s+/g,' ').trim(); }
 function phById(id){ for(var i=0;i<PHARMACIES.length;i++) if(PHARMACIES[i].id===id) return PHARMACIES[i]; return null; }
 function medById(id){ for(var i=0;i<MEDS.length;i++) if(MEDS[i].id===id) return MEDS[i]; return null; }
-function clock(ts){
-  try{ return new Date(ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; }
-}
-function ago(ts){
-  var m=Math.floor((Date.now()-ts)/60000);
-  if(m<1) return 'دلوقتي';
-  if(m<60) return 'من '+m+' دقيقة';
-  var h=Math.floor(m/60);
-  if(h<24) return 'من '+h+' ساعة';
-  var d=Math.floor(h/24);
-  return d===1?'امبارح':'من '+d+' يوم';
-}
-function toast(msg){
-  var t=$('toast'); t.textContent=msg; t.classList.add('on');
-  clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('on'); },2600);
-}
-var IDX=null;
-function buildIdx(){
-  IDX=MEDS.map(function(m){ return {m:m, k:norm(m.b+' '+(m.en||'')+' '+(m.sa||''))}; });
-}
+function clock(ts){ try{ var d=new Date(ts); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }catch(e){ return ''; } }
+function ago(ts){ var m=Math.round((Date.now()-ts)/60000); if(m<1) return 'دلوقتي'; if(m<60) return 'من '+m+' دقيقة'; var h=Math.round(m/60); if(h<24) return 'من '+h+' ساعة'; return 'من '+Math.round(h/24)+' يوم'; }
+function toast(msg){ var el=$('toast'); if(!el) return; el.textContent=msg; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },2600); }
+var MIDX=null;
+function buildIdx(){ if(MIDX) return MIDX; MIDX=MEDS.map(function(m){ return {m:m, k:norm(m.b+' '+(m.en||'')+' '+(m.sub||m.sa||''))}; }); return MIDX; }
 function searchMeds(q){
-  var n=norm(q); if(n.length<2) return [];
-  if(!IDX) buildIdx();
-  var out=[];
-  for(var i=0;i<IDX.length;i++){
-    if(IDX[i].k.indexOf(n)>-1){ out.push(IDX[i].m); if(out.length>40) break; }
-  }
+  var nq=norm(q); if(!nq) return [];
+  var out=[], idx=buildIdx();
+  for(var i=0;i<idx.length;i++){ if(idx[i].k.indexOf(nq)>-1){ out.push(idx[i].m); if(out.length>=40) break; } }
   return out;
 }
 function searchPh(q){
-  var n=norm(q), list=PHARMACIES.slice();
-  if(S.area) list=list.filter(function(p){ return p.area===S.area; });
-  if(n) list=list.filter(function(p){ return norm(p.name+' '+p.street+' '+p.area).indexOf(n)>-1; });
-  return list.slice(0,40);
+  var nq=norm(q), area=S.area||'';
+  return PHARMACIES.filter(function(p){
+    if(area && p.area!==area) return false;
+    if(!nq) return true;
+    return norm(p.name+' '+(p.street||'')).indexOf(nq)>-1;
+  }).slice(0,80);
 }
-
-/* ---------- ربط السيرفر ---------- */
 function connPill(){
   var el=$('conn'); if(!el) return;
+  if(!B){ el.textContent='—'; el.className='pill local'; return; }
   var st=B.status();
-  if(S.denied){ el.textContent='مش متفعل'; el.className='pill local'; return; }
   if(B.mode!=='firebase'){ el.textContent='محلي'; el.className='pill local'; return; }
   el.textContent = st.state==='online' ? 'متصل' : (st.state==='connecting' ? 'بيتحمّل…' : 'محلي');
   el.className = 'pill ' + (st.state==='online' ? 'live' : 'local');
 }
-B.onStatus(function(){ connPill(); });
-var unsubs=[];
 function clearSubs(){ unsubs.forEach(function(u){ try{ u&&u(); }catch(e){} }); unsubs=[]; }
-
-/* شريط تحذير: بيختفي بس لما السيرفر يكون شغال فعلاً (Firestore) */
 function offBanner(){
+  if(!B) return '';
   var st=B.status();
-  var ok=(B.mode==='firebase') && st.state==='online' && !S.denied;
-  if(ok) return '';
-  return `<div class="offbar" role="alert">
-    <b>وضع محلي — التسجيل مش هيوصل لأي موبايل تاني</b>
-    التطبيق مش متوصل بقاعدة بيانات الصيدليات${S.denied?' (قواعد Firestore لسه مش متفعلة)':''}.
-    اللي بتسجله هنا بيتخزن على الجهاز ده بس، وصفحة المريض على موبايل تاني مش هتشوفه.
-  </div>`;
+  if(B.mode==='firebase' && st.state==='online') return '';
+  return `<div class="offbar" role="alert"><b>مش متصل بالسيرفر</b> التسجيل دلوقتي مش هيوصل لأي موبايل تاني.</div>`;
 }
+if(B) B.onStatus(connPill);
+var $ = function(id){ return document.getElementById(id); };
+var SAVE_KEY = 'eldawa_pharmacist_v1';
+
+
+/* ===== حالة الصفحة =====
+   الصفحة دي مالهاش كود سري ولا اختيار صيدلية حر: الصيدلي بيدخل بحسابه،
+   والصفحة بتفتح على صيدليته هو بس. القواعد على السيرفر هي اللي بتمنع أي حد تاني. */
+var S = { ph:null, q:'', phq:'', area:'', med:null, qty:10, reports:[], mine:[],
+          busy:false, err:'', step:'loading', taken:{}, email:'', pass:'' };
 
 /* ---------- الخطوات ---------- */
-function saved(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); }catch(e){ return null; } }
-function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify({phId:S.ph.id, h:S.h})); }catch(e){} }
-
-function boot(){
-  B.ready.then(function(){
-    var s=saved();
-    if(s && phById(s.phId)){ S.ph=phById(s.phId); S.h=s.h; S.step='main'; openMain(); }
-    else { S.step='pick'; render(); }
-  });
-}
-
-/* الكود بيتأكد عند السيرفر نفسه: القواعد بترفض أي كتابة الهاش بتاعها مش مطابق */
-function verifyCode(h){
-  return B.checkCode(S.ph.id, h);
-}
-
-function pickPharmacy(ph){
-  S.ph=ph; S.err=''; S.busy=true; render();
-  B.pharmacyClaimed(ph.id).then(function(claimed){
-    S.claimed=claimed; S.step=claimed?'code':'setcode'; S.busy=false; render();
-  }).catch(function(){ S.claimed=false; S.step='setcode'; S.busy=false; render(); });
-}
-
-function doSetCode(pin){
-  if(!/^\d{4}$/.test(pin)){ S.err='الكود ٤ أرقام بالظبط'; render(); return; }
-  S.busy=true; S.err='';
-  B.hashPin(pin, S.ph.id).then(function(h){
-    return B.claimPharmacy(S.ph.id, S.ph.name, S.ph.area, h).then(function(){ S.h=h; S.step='main'; save(); openMain(); });
-  }).then(function(){ S.busy=false; toast('الصيدلية اتسجلت ✓'); })
-  .catch(function(e){
-    S.busy=false;
-    if(e && e.code==='already-claimed'){ S.claimed=true; S.step='code'; S.err='الصيدلية دي اتاخدت قبل كدا — اكتب كودها.'; }
-    else if(e && e.code==='permission-denied'){ S.denied=true; S.err='السيرفر رافض التسجيل — قواعد Firestore لسه مش متفعلة (خطوة واحدة في الـ console).'; }
-    else { S.err='مش عارف أسجّل الصيدلية دلوقتي ('+(e&&e.code||'?')+')'; }
-    render();
-  });
-}
-
-function doCode(pin){
-  if(!/^\d{4}$/.test(pin)){ S.err='الكود ٤ أرقام'; render(); return; }
-  S.busy=true; S.err='';
-  B.hashPin(pin, S.ph.id).then(function(h){
-    return verifyCode(h).then(function(){ S.h=h; S.step='main'; save(); openMain(); });
-  }).then(function(){ S.busy=false; toast('أهلاً بيك ✓'); })
-  .catch(function(e){
-    S.busy=false;
-    S.err = (e && e.code==='permission-denied') ? 'الكود مش مظبوط (أو السيرفر لسه مش متفعل)' : 'الكود مش مظبوط';
-    render();
-  });
-}
-
-function openMain(){
-  S.step='main'; render(); clearSubs();
-  unsubs.push(B.watchReportsForArea(S.ph.area, function(list){ S.reports=list||[]; render(); }));
-  unsubs.push(B.watchStockForPharmacy(S.ph.id, function(list){ S.mine=list||[]; render(); }));
-}
-
-function record(s, qty){
-  if(!S.med || S.busy) return;
-  S.busy=true;
-  var m=S.med;
-  B.setStock({phId:S.ph.id, medId:m.id, s:s, q:qty, h:S.h}).then(function(){
-    S.busy=false; S.med=null; S.q='';
-    toast(s==='in' ? '✓ '+m.b+' ظاهر «موجود دلوقتي» للمرضى' : '✓ '+m.b+' اتسجّل «خلص»');
-    render();
-  }).catch(function(e){
-    S.busy=false;
-    if(e && e.code==='permission-denied'){ S.err='الكود مش مظبوط — اكتب كود صيدليتك تاني.'; S.step='code'; S.h=null; }
-    else { toast('مش عارف أسجّل دلوقتي — جرّب تاني'); }
-    render();
-  });
-}
-
-/* ---------- الرسم ---------- */
-function phListHTML(list){
-  return `<div class="list" style="margin-top:12px">
-      ${list.length?list.map(function(p){ return `<div class="pickrow">
-        <div class="tx"><b>${esc(p.name)}</b><small>${esc(p.street)} • ${esc(p.area)}</small></div>
-        <button class="btn sm primary" data-pick="${p.id}">دي صيدليتي</button>
-      </div>`; }).join(''):'<div class="note">مفيش نتايج — جرّب تشيل فلتر المركز.</div>'}
-    </div>`;
-}
-function viewPick(){
-  var list=searchPh(S.phq);
+function viewSignin(){
   return `<div class="card">
-    <div class="steps"><span class="sdot on">١</span><span class="sdot">٢</span><small>خطوة ١ من ٢ — صيدليتك</small></div>
+    <div class="steps"><span class="sdot on">١</span><small>دخول الصيدلي</small></div>
+    <h2>ادخل بحسابك</h2>
+    <p class="sub">لوحة الصيدلية مفتوحة للصيدلي بس، وكل صيدلي بيشوف صيدليته هو — مفيش اختيار صيدلية ولا كود.</p>
+    <div class="row" style="flex-direction:column;align-items:stretch;gap:8px">
+      <input type="email" id="li_email" placeholder="الإيميل" autocomplete="email">
+      <input type="password" id="li_pass" placeholder="الباسورد" autocomplete="current-password">
+    </div>
+    ${S.err?`<div class="errline">${esc(S.err)}</div>`:''}
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="li_go" ${S.busy?'disabled':''}>دخول</button>
+      <a class="btn ghost" href="index.html">رجوع للتطبيق</a>
+    </div>
+    <div class="note">معندكش حساب؟ اعمل حساب «صيدلي» من زرار الحساب في التطبيق، وبعدها ارجع هنا واختار صيدليتك مرة واحدة.</div>
+  </div>`;
+}
+function viewNotPharm(){
+  return `<div class="card">
+    <div class="steps"><span class="sdot done">✓</span><small>الحساب مش حساب صيدلي</small></div>
+    <h2>الحساب ده حساب عميل</h2>
+    <p class="sub">لوحة الصيدلية للمستخدم اللي حسابه «صيدلي». حسابك الحالي بيستخدم التطبيق كعميل.</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" data-out="1">خروج</button>
+      <a class="btn ghost" href="index.html">رجوع للتطبيق</a>
+    </div>
+  </div>`;
+}
+function viewClaim(){
+  var list=searchPh(S.phq).filter(function(p){ return !S.taken[p.id]; });
+  return `<div class="card">
+    <div class="steps"><span class="sdot done">✓</span><span class="sdot on">٢</span><small>خطوة أخيرة — صيدليتك</small></div>
     <h2>اختار صيدليتك</h2>
-    <p class="sub">دوّر باسم الصيدلية أو الشارع، واختار مركزك الأول.</p>
+    <p class="sub">مرة واحدة بس. بعد كدا الصيدلية مربوطة بحسابك، ومحدش غيرك يقدر يفتح بياناتها.</p>
     <div class="row" style="margin-bottom:10px">
       <select id="area">${['<option value="">كل المراكز</option>'].concat(AREAS.map(function(a){
         return '<option value="'+esc(a)+'" '+(S.area===a?'selected':'')+'>'+esc(a)+'</option>'; })).join('')}</select>
     </div>
     <input type="text" id="phq" placeholder="اسم الصيدلية أو الشارع" value="${esc(S.phq)}">
     <div id="phlist">${phListHTML(list)}</div>
-    <div class="note">الصيدليات في التطبيق أسماء تجريبية للعرض. لو صيدليتك مش موجودة، اختار أقرب واحدة ليها واستخدمها في العرض.</div>
-  </div>`;
-}
-
-function viewSetCode(){
-  return `<div class="card">
-    <div class="steps"><span class="sdot done">١</span><span class="sdot on">٢</span><small>خطوة ٢ من ٢ — كود الصيدلية</small></div>
-    <h2>اختار كود صيدليتك</h2>
-    <p class="sub"><b>${esc(S.ph.name)}</b> — ${esc(S.ph.area)}</p>
-    <p class="sub">٤ أرقام. الكود ده بيمنع أي حد تاني يغيّر مخزون صيدليتك، وبيتخزن مشفّر — إحنا نفسنا مش بنشوفه.</p>
-    <div class="pinbox">
-      <label>الكود (٤ أرقام)</label>
-      <input type="tel" id="pin" inputmode="numeric" maxlength="4" placeholder="••••">
-    </div>
     ${S.err?`<div class="errline">${esc(S.err)}</div>`:''}
-    <div class="row" style="margin-top:12px">
-      <button class="btn primary" id="go" ${S.busy?'disabled':''}>احفظ الكود وابدأ</button>
-      <button class="btn ghost" data-back="1">رجوع</button>
-    </div>
-    <div class="note">الكود ده بتاعك انت — مش بيتحفظ عندنا. لو نسيته، هتحتاج تختار صيدلية تانية.</div>
+    <div class="note">الصيدليات المتاخدة مش بتظهر في القايمة. لو صيدليتك مش موجودة، كلّمنا نضيفها.</div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" data-out="1">خروج</button></div>
   </div>`;
 }
-
-function viewCode(){
+function viewOffline(){
   return `<div class="card">
-    <div class="steps"><span class="sdot done">✓</span><small>صيدلية مسجّلة — ادخل بالكود</small></div>
-    <h2>كود صيدليتك</h2>
-    <p class="sub"><b>${esc(S.ph.name)}</b> — ${esc(S.ph.area)} مسجّلة قبل كدا. اكتب الكود اللي اخترته.</p>
-    <div class="pinbox">
-      <label>كود الصيدلية</label>
-      <input type="tel" id="pin" inputmode="numeric" maxlength="4" placeholder="••••">
-    </div>
-    ${S.err?`<div class="errline">${esc(S.err)}</div>`:''}
-    <div class="row" style="margin-top:12px">
-      <button class="btn primary" id="go" ${S.busy?'disabled':''}>دخول</button>
-      <button class="btn ghost" data-back="1">صيدلية تانية</button>
-    </div>
+    <h2>الصفحة محتاجة نت</h2>
+    <p class="sub">لوحة الصيدلية بتحتاج اتصال بالسيرفر عشان تعرف مين الصيدلي. جرّب تفتحها تاني والنت شغال.</p>
+    <a class="btn primary" href="index.html">رجوع للتطبيق</a>
   </div>`;
 }
-
+function phListHTML(list){
+  return `<div class="list" style="margin-top:12px">
+      ${list.length?list.map(function(p){ return `<div class="pickrow">
+        <div class="tx"><b>${esc(p.name)}</b><small>${esc(p.street)} • ${esc(p.area)}</small></div>
+        <button class="btn sm primary" data-pick="${p.id}" ${S.busy?'disabled':''}>دي صيدليتي</button>
+      </div>`; }).join(''):'<div class="note">مفيش صيدليات متاحة بالاسم ده — جرّب تشيل فلتر المركز أو اسم تاني.</div>'}
+    </div>`;
+}
 function medCard(){
   var m=S.med; if(!m) return '';
   return `<div class="card" style="border-color:var(--primary);background:#f8fbfd">
@@ -370,7 +273,6 @@ function medCard(){
     <div class="note">دوسة واحدة وخلاص — بتظهر للمرضى على طول مع الساعة.</div>
   </div>`;
 }
-
 function resHTML(res){
   if(!S.q || S.med) return '';
   return `<div class="list" style="margin-top:10px">
@@ -380,7 +282,6 @@ function resHTML(res){
       </div>`; }).join(''):'<div class="note">مفيش دوا بالاسم ده. جرّب أول حرفين من الاسم العلمي كمان.</div>'}
     </div>`;
 }
-/* البلاغات متجمّعة بالدوا: كام واحد سأل عليه وآخر مرة إمتى */
 function repRows(){
   var map={};
   S.reports.forEach(function(r){
@@ -392,22 +293,21 @@ function repRows(){
     .sort(function(a,b){ return b.last-a.last; });
 }
 function viewMain(){
-  var rep=S.reports;
-  var rrows=repRows();
-  var res=S.q?searchMeds(S.q):[];
+  var rep=S.reports, rrows=repRows(), res=S.q?searchMeds(S.q):[];
   var lastIn=S.mine.filter(function(r){ return r.s==='in'; }).length;
   return `<div class="idcard">
       <div class="tx">
-        <b>${esc(S.ph.name)} ${S.ph.demo?'<span class="chip warn">تجريبية</span>':''}</b>
-        <small>${esc(S.ph.area)} • ${esc(S.ph.street)}</small>
+        <b>${esc(S.ph.name)}</b>
+        <small>${esc(S.ph.area||'')}${S.ph.street?' • '+esc(S.ph.street):''}</small>
       </div>
-      <button class="btn ghost sm" data-change="1">تغيير</button>
+      <button class="btn ghost sm" data-out="1">خروج</button>
   </div>
   <div class="card" style="padding:14px 16px">
     <div class="note" style="margin-top:0">
       <span class="chip ok">${lastIn} دوا متسجل «موجود»</span>
       <span class="chip ${rep.length?'bad':'gray'}" style="margin-inline-start:6px">${rep.length} بلاغ نقص في مركزك</span>
     </div>
+    <div class="note" style="margin:8px 0 0">انت شايف صيدليتك انت بس. مفيش أي صيدلية تانية بتظهر هنا، والسيرفر بيرفض أي محاولة تقرا بياناتها.</div>
   </div>
 
   <div class="card">
@@ -420,7 +320,7 @@ function viewMain(){
   ${medCard()}
 
   <div class="card">
-    <h2>بلاغات المرضى — ${esc(S.ph.area)}</h2>
+    <h2>بلاغات المرضى — ${esc(S.ph.area||'')}</h2>
     <p class="sub">حد دوّر على الدوا ده في مركزك ومالقاهوش. لو عندك منه، دوسة واحدة وهو يظهر للمرضى.</p>
     <div class="list">
       ${rrows.length?rrows.slice(0,12).map(function(r){
@@ -445,34 +345,103 @@ function viewMain(){
         </div>`;
       }).join(''):'<div class="note">لسه مسجلتش حاجة. ابدأ من فوق.</div>'}
     </div>
-    <div class="note">كل دوسة بتتسجل باسم صيدليتك وبالساعة، والمريض بيشوف «موجود دلوقتي» + وقت آخر تحديث.</div>
-  </div>
-
-  <div class="card" style="background:#f8fbfd">
-    <h2>إزاي ده بيشتغل؟</h2>
-    <p class="sub" style="margin:0">الداتا بتروح لـ Firebase (Firestore) على طول، وصفحة المريض بتقراها لحظيًا. مفيش داتا تجريبية في الحكاية: كل سطر مخزون مكتوب باسم صيدلية وساعة.</p>
+    <div class="note">كل دوسة بتتسجل باسم صيدليتك وبالساعة، والمريض بيشوف «موجود دلوقتي» + وقت آخر تحديث. الكمية بتتخزن في مستند مقفول عليك انت بس.</div>
   </div>`;
 }
 
 function render(){
-  var html = S.step==='pick' ? viewPick() : (S.step==='setcode' ? viewSetCode() : (S.step==='code' ? viewCode() : viewMain()));
+  var html =
+    S.step==='signin' ? viewSignin() :
+    S.step==='notpharm' ? viewNotPharm() :
+    S.step==='claim' ? viewClaim() :
+    S.step==='offline' ? viewOffline() :
+    S.step==='main' ? viewMain() :
+    `<div class="card"><h2>بيتحمّل…</h2><p class="sub">بنتأكد من حسابك.</p></div>`;
   $('app').innerHTML = offBanner() + html;
   connPill();
-  var pin=$('pin'); if(pin) pin.focus();
+  var em=$('li_email'); if(em && S.email) em.value=S.email;
+}
+
+/* ---------- الحالة ---------- */
+function applyAuth(){
+  if(!A || A.mode==='local'){ S.step='offline'; clearSubs(); render(); return; }
+  if(!A.signedIn()){ S.step='signin'; clearSubs(); render(); return; }
+  if(!A.isPharmacist()){ S.step='notpharm'; clearSubs(); render(); return; }
+  if(!A.pharmacyId()){
+    if(S.step!=='claim'){
+      S.step='claim'; clearSubs(); render();
+      A.takenPharmacies().then(function(m){ S.taken=m||{}; render(); });
+    }
+    return;
+  }
+  if(S.step!=='main') openMain(); else render();
+}
+function openMain(){
+  var phId=A.pharmacyId(), cur=S.ph||{};
+  S.step='main'; S.ph={id:phId, name:cur.name||'صيدليتي', area:cur.area||''};
+  render(); clearSubs();
+  A.myPharmacy().then(function(p){
+    if(!p) return;
+    S.ph={id:p.phId, name:p.name, area:p.area||''};
+    unsubs.push(B.watchReportsForArea(p.area, function(list){ S.reports=list||[]; render(); }));
+    render();
+  });
+  unsubs.push(B.watchStockForPharmacy(phId, function(list){ S.mine=list||[]; render(); }));
+}
+function record(s, qty){
+  if(!S.med || S.busy || !S.ph) return;
+  S.busy=true;
+  var m=S.med;
+  B.setStock({phId:S.ph.id, medId:m.id, s:s, q:qty}).then(function(){
+    S.busy=false; S.med=null;
+    toast(s==='in' ? '✓ '+m.b+' ظاهر «موجود دلوقتي» للمرضى' : '✓ '+m.b+' اتسجّل «خلص»');
+    render();
+  }).catch(function(e){
+    S.busy=false;
+    var c=e&&e.code||'';
+    if(c==='auth'||c==='permission-denied'){ toast('مش مسموح — تأكد إنك داخل بحساب صيدلي صيدليته متسجلة'); }
+    else { toast('مش عارف أسجّل دلوقتي — جرّب تاني'); }
+    render();
+  });
+}
+function doSignIn(){
+  if(!A || S.busy) return;
+  var e=$('li_email'), p=$('li_pass');
+  S.email=e?e.value.trim():''; S.pass=p?p.value:'';
+  if(!S.email || !S.pass){ S.err='اكتب الإيميل والباسورد'; render(); return; }
+  S.busy=true; S.err=''; render();
+  A.signIn(S.email, S.pass).then(function(){ S.busy=false; S.err=''; applyAuth(); })
+    .catch(function(err){
+      S.busy=false;
+      var c=err&&err.code||'';
+      S.err = (c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials')
+        ? 'الإيميل أو الباسورد مش مظبوط' : ('مش عارف أدخّلك ('+c+')');
+      render();
+    });
+}
+function claim(ph){
+  if(!ph || S.busy) return;
+  S.busy=true; S.err=''; render();
+  A.claimPharmacy({phId:ph.id, phName:ph.name, phArea:ph.area}).then(function(){
+    S.busy=false; S.ph={id:ph.id, name:ph.name, area:ph.area}; openMain();
+    toast('صيدليتك اتسجلت ✓');
+  }).catch(function(e){
+    S.busy=false;
+    S.err = (e&&e.code==='pharmacy-taken') ? 'الصيدلية دي اتاخدت قبل كدا' : 'مش عارف أسجّل الصيدلية ('+(e&&e.code||'?')+')';
+    A.takenPharmacies().then(function(m){ S.taken=m||{}; render(); });
+    render();
+  });
 }
 
 /* ---------- الأحداث ---------- */
 document.addEventListener('click', function(ev){
-  var t=ev.target.closest ? ev.target.closest('[data-pick],[data-back],[data-med],[data-rec],[data-have],[data-change],#go') : null;
+  var t=ev.target.closest ? ev.target.closest('[data-pick],[data-med],[data-rec],[data-have],[data-out],#li_go') : null;
   if(!t) return;
-  if(t.id==='go'){
-    var pin=$('pin'); var v=pin?pin.value.trim():'';
-    if(S.step==='setcode') doSetCode(v); else doCode(v);
-    return;
+  if(t.id==='li_go'){ doSignIn(); return; }
+  if(t.hasAttribute('data-out')){ clearSubs(); S.step='signin'; S.ph=null; S.med=null; S.reports=[]; S.mine=[]; S.err=''; if(A) A.signOut(); render(); return; }
+  if(t.hasAttribute('data-pick')){
+    var ph=phById(t.getAttribute('data-pick')); if(ph) claim(ph); return;
   }
-  if(t.hasAttribute('data-pick')){ pickPharmacy(phById(t.getAttribute('data-pick'))); return; }
-  if(t.hasAttribute('data-back')){ S.step='pick'; S.err=''; S.ph=null; S.h=null; render(); return; }
-  if(t.hasAttribute('data-change')){ clearSubs(); S.step='pick'; S.ph=null; S.h=null; S.med=null; S.reports=[]; S.mine=[]; render(); return; }
   if(t.hasAttribute('data-med')){
     var m=medById(t.getAttribute('data-med'));
     if(m){ S.med=m; S.qty=10; render(); window.scrollTo(0,0); }
@@ -498,7 +467,8 @@ document.addEventListener('input', function(ev){
   }
   if(ev.target.id==='phq'){
     S.phq=ev.target.value;
-    var l=$('phlist'); if(l) l.innerHTML=phListHTML(searchPh(S.phq));
+    var l=$('phlist');
+    if(l) l.innerHTML=phListHTML(searchPh(S.phq).filter(function(p){ return !S.taken[p.id]; }));
     return;
   }
   if(ev.target.id==='qty'){ S.qty=parseInt(ev.target.value,10)||0; }
@@ -507,9 +477,15 @@ document.addEventListener('change', function(ev){
   if(ev.target.id==='area'){ S.area=ev.target.value; render(); }
 });
 document.addEventListener('keydown', function(ev){
-  if(ev.key==='Enter' && ev.target.id==='pin'){ var b=$('go'); if(b) b.click(); }
+  if(ev.key==='Enter' && (ev.target.id==='li_email'||ev.target.id==='li_pass')){ doSignIn(); }
 });
-boot();
+/* ---------- التشغيل ---------- */
+if(A){
+  A.onChange(function(){ applyAuth(); });
+  A.ready.then(function(){ applyAuth(); });
+} else {
+  S.step='offline'; render();
+}
 </script>
 </body>
 </html>

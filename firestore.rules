@@ -1,0 +1,116 @@
+rules_version = '2';
+/* الدوا — قواعد Firestore
+   ========================
+   اللي بيحكم هنا مش الواجهة: القواعد دي بتتنفّذ على سيرفر Firebase مع كل قراءة وكتابة.
+
+   - كل مستخدم بيقرا ويكتب ملفه هو بس (users/{uid}).
+   - كل صيدلية ليها مالك واحد (pharmacies/{phId}.ownerUid)، والملف بيتقري لصاحبه وبس.
+   - صيدلي واحد بس يقدر ياخد صيدلية واحدة، ومحدش يقدر ياخد صيدلية متاخدة.
+   - المخزون: القراءة عامة (المريض لازم يشوف «موجود»)، والكتابة لصاحب الصيدلية وبس.
+   - كمية المخزون (stock_qty) مقفولة على صاحب الصيدلية — مش بتظهر لحد تاني.
+   - بلاغات المرضى: قراءة وكتابة عامة (لوحة النقص عامة)، بحدود على شكل البيانات.
+*/
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function userDoc(uid) { return /databases/$(database)/documents/users/$(uid); }
+    function phDoc(phId) { return /databases/$(database)/documents/pharmacies/$(phId); }
+    function myProfile() { return get(userDoc(me())).data; }
+    function isPharmacist() { return signedIn() && exists(userDoc(me())) && myProfile().role == 'pharmacist'; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(me())); }
+    function ownsPharmacy(phId) { return isPharmacist() && myProfile().pharmacyId == phId; }
+
+    /* ---------- ملف المستخدم ---------- */
+    match /users/{uid} {
+      allow read: if signedIn() && (me() == uid || isAdmin());
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.role in ['customer', 'pharmacist']
+        && request.resource.data.keys().hasOnly(['role','email','name','area','pharmacyId','createdAt'])
+        && (request.resource.data.role == 'pharmacist'
+              ? (request.resource.data.pharmacyId == null
+                 || getAfter(phDoc(request.resource.data.pharmacyId)).data.ownerUid == me())
+              : request.resource.data.pharmacyId == null);
+      /* الدور والصيدلية مش بيتغيروش بعد كدا — بس الاسم والمركز */
+      allow update: if signedIn() && me() == uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','area','pharmacyId','updatedAt'])
+        && (request.resource.data.pharmacyId == resource.data.pharmacyId
+            || (resource.data.pharmacyId == null
+                && request.resource.data.pharmacyId is string
+                && getAfter(phDoc(request.resource.data.pharmacyId)).data.ownerUid == me()));
+      allow delete: if false;
+    }
+
+    /* ---------- سجل الصيدلية (مين صاحبها) ---------- */
+    match /pharmacies/{phId} {
+      allow read: if signedIn() && (ownsPharmacy(phId) || isAdmin());
+      allow create: if isPharmacist()
+        && request.resource.data.ownerUid == me()
+        && request.resource.data.phId == phId
+        && request.resource.data.keys().hasOnly(['phId','name','area','ownerUid','claimedAt'])
+        && getAfter(userDoc(me())).data.pharmacyId == phId;
+      allow update: if signedIn() && ownsPharmacy(phId)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.phId == resource.data.phId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','area','updatedAt']);
+      allow delete: if false;
+    }
+
+    /* ---------- الصيدليات المتاخدة (أسماء بس، من غير صاحب) ---------- */
+    match /claims/{phId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.phId == phId
+        && request.resource.data.keys().hasOnly(['phId','claimedAt'])
+        && getAfter(phDoc(phId)).data.ownerUid == me();
+      allow update, delete: if false;
+    }
+
+    /* ---------- المخزون العام: المريض بيقرا، صاحب الصيدلية بس بيكتب ---------- */
+    match /stock/{docId} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.resource.data.ownerUid == me()
+        && ownsPharmacy(request.resource.data.phId)
+        && request.resource.data.medId is string
+        && request.resource.data.medId.size() <= 40
+        && request.resource.data.s in ['in', 'out']
+        && request.resource.data.keys().hasOnly(['phId','medId','s','ts','ownerUid']);
+      allow delete: if false;
+    }
+
+    /* ---------- الكمية: لصاحب الصيدلية وبس ---------- */
+    match /stock_qty/{docId} {
+      allow read: if signedIn() && resource.data.ownerUid == me();
+      allow create, update: if signedIn()
+        && request.resource.data.ownerUid == me()
+        && ownsPharmacy(request.resource.data.phId)
+        && request.resource.data.keys().hasOnly(['phId','medId','q','ts','ownerUid']);
+      allow delete: if false;
+    }
+
+    /* ---------- بلاغات المرضى: لوحة عامة ---------- */
+    match /reports/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.medId is string
+        && request.resource.data.medId.size() <= 40
+        && request.resource.data.area is string
+        && request.resource.data.area.size() <= 60
+        && request.resource.data.ts is number
+        && request.resource.data.keys().hasOnly(['medId','area','phId','ts','uid','dev'])
+        && (!('uid' in request.resource.data) || (signedIn() && request.resource.data.uid == me()));
+      allow update, delete: if isAdmin();
+    }
+
+    /* ---------- المشرفين: بيتضافوا من الـ console بس ---------- */
+    match /admins/{uid} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
