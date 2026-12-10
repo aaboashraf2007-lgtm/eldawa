@@ -64,6 +64,33 @@
     }, function () { profile = null; return null; });
   }
 
+  /* ---------- جوجل ----------
+     الصيدلي يقدر يدخل بحساب جوجل بدل الباسورد. أول مرة بنديله ملف صيدلي
+     من غير صيدلية، وبعدها بيختار صيدليته. الحساب اللي عنده صيدلية بيرجع لها
+     على طول. الحماية زي ما هي في firestore.rules. */
+  var googleEnsure = null;
+  function hasGoogle(u) {
+    var pd = (u && u.providerData) || [];
+    for (var i = 0; i < pd.length; i++) { if (pd[i].providerId === 'google.com') return true; }
+    return false;
+  }
+  function ensureProfileFromGoogle(u) {
+    if (!u) return Promise.resolve(null);
+    if (googleEnsure) return googleEnsure;
+    googleEnsure = db.collection('users').doc(u.uid).get().then(function (d) {
+      if (d.exists) return null;
+      return db.collection('users').doc(u.uid).set({
+        role: 'pharmacist',
+        email: String(u.email || ''),
+        name: String(u.displayName || '').slice(0, 60),
+        area: '',
+        pharmacyId: null,
+        createdAt: Date.now()
+      });
+    }).catch(function () { googleEnsure = null; return null; });
+    return googleEnsure;
+  }
+
   var API = {
     mode: MODE,
     ready: null,
@@ -92,6 +119,26 @@
       return auth.signInWithEmailAndPassword(String(email || '').trim(), String(pass || '')).then(function (c) {
         user = c.user;
         return loadProfile().then(function () { notify(); return API.state(); });
+      });
+    },
+    /* دخول/تسجيل بحساب جوجل — للصيادلة. نفس الحساب بيرجع لنفس الصيدلية. */
+    signInGoogle: function () {
+      if (MODE !== 'firebase') return Promise.reject({ code: 'offline' });
+      if (!auth) return API.ready.then(function () { return API.signInGoogle(); });
+      var provider = new firebase.auth.GoogleAuthProvider();
+      try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
+      return auth.signInWithPopup(provider).then(function (cred) {
+        user = cred.user; claimsCache = null; googleEnsure = null;
+        return ensureProfileFromGoogle(cred.user).then(loadProfile).then(function () {
+          notify(); return API.state();
+        });
+      }, function (e) {
+        var c = e && e.code;
+        /* النافذة اتمنعت أو المتصفح مش بيدعمها — بنكمّل بالتحويل بدلها */
+        if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') {
+          return auth.signInWithRedirect(provider).then(function () { return API.state(); });
+        }
+        throw e;
       });
     },
     signUp: function (o) {
@@ -133,7 +180,7 @@
       if (MODE !== 'firebase') return Promise.resolve();
       if (!auth) return API.ready.then(function () { return API.signOut(); });
       return auth.signOut().then(function () {
-        user = null; profile = null; notify();
+        user = null; profile = null; claimsCache = null; googleEnsure = null; notify();
       });
     },
     resetPassword: function (email) {
@@ -196,7 +243,9 @@
           auth.onAuthStateChanged(function (u) {
             user = u || null;
             profile = null;
-            loadProfile().then(function () { notify(); res(API); }, function () { notify(); res(API); });
+            /* رجوع من تحويل جوجل: الحساب ممكن يكون جديد من غير ملف */
+            var pre = (user && hasGoogle(user)) ? ensureProfileFromGoogle(user) : Promise.resolve(null);
+            pre.then(loadProfile).then(function () { notify(); res(API); }, function () { notify(); res(API); });
           });
         });
       }).catch(function (e) {
