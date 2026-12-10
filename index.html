@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14567a">
-<title>الدوا — دور على دواك واعرف بديله</title>
+<title>صيدليات البحيرة — دور على دواك واعرف بديله</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -287,6 +287,20 @@ body{font-size:var(--fs-body);line-height:1.65}
 .geo .i{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
 .chipbtn{font:inherit;font-size:13.5px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;color:var(--muted);cursor:pointer;font-weight:700}
 .chipbtn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.brand .logo{flex:0 0 auto;margin-inline-end:9px;display:block}
+.brand{display:flex;align-items:center}
+.brand .btxt{min-width:0}
+.hdrctl{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.hdrctl .areapick{max-width:150px}
+.topbar:empty{display:none}
+.brand b{white-space:nowrap}
+@media (max-width:470px){
+  .brand .btxt span{display:none}
+  .brand b{font-size:16.5px}
+  .brand .logo{width:30px;height:30px;margin-inline-end:7px}
+  .hdrctl .areapick{max-width:136px}
+  .hdrctl{gap:5px}
+}
 .progbar{height:6px;border-radius:999px;background:#e3ecf2;overflow:hidden;margin:8px 0 2px}
 .progbar i{display:block;height:100%;width:35%;border-radius:999px;background:var(--primary);animation:progmove 1.15s ease-in-out infinite}
 .progbar.det i{animation:none}
@@ -386,6 +400,19 @@ var PATHS={
   cam:'<path d="M3 8.5h3.2L8.4 5.6h7.2l2.2 2.9H21V19H3z"/><circle cx="12" cy="13.2" r="3.6"/>'
 };
 function icon(n,cls){ return '<svg class="i '+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(PATHS[n]||PATHS.info)+'</svg>'; }
+/* علامة صيدليات البحيرة: علبة دوا + دبوس مكان، مسطّحة وواضحة من ١٦ بكسل */
+function logoMark(px){
+  return '<svg class="logo" viewBox="0 0 48 48" width="'+px+'" height="'+px+'" aria-hidden="true">'
+   + '<rect x="4" y="12" width="28" height="22" rx="5" fill="#14567a"/>'
+   + '<rect x="4" y="19" width="28" height="4.5" fill="#ffffff" opacity="0.92"/>'
+   + '<rect x="10" y="27" width="9" height="3.4" rx="1.7" fill="#8fc4de"/>'
+   + '<path d="M35 8c-5 0-9 4-9 9 0 6.6 9 15 9 15s9-8.4 9-15c0-5-4-9-9-9z" fill="#e0574a"/>'
+   + '<circle cx="35" cy="17" r="3.4" fill="#ffffff"/>'
+   + '</svg>';
+}
+var LOGO_URI = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="4" y="12" width="28" height="22" rx="5" fill="#14567a"/><rect x="4" y="19" width="28" height="4.5" fill="#ffffff"/><rect x="10" y="27" width="9" height="3.4" rx="1.7" fill="#8fc4de"/><path d="M35 8c-5 0-9 4-9 9 0 6.6 9 15 9 15s9-8.4 9-15c0-5-4-9-9-9z" fill="#e0574a"/><circle cx="35" cy="17" r="3.4" fill="#ffffff"/></svg>');
+(function(){ var l=document.createElement('link'); l.rel='icon'; l.type='image/svg+xml'; l.href=LOGO_URI; document.head.appendChild(l); })();
 
 /* ---------- تخزين ---------- */
 var mem=null;
@@ -571,7 +598,7 @@ function applyDir(){
   var h=document.documentElement;
   h.setAttribute('dir', isEn()?'ltr':'rtl');
   h.setAttribute('lang', isEn()?'en':'ar');
-  document.title = t('الدوا — دور على دواك واعرف بديله','El-Dawa — find your medicine and its alternative');
+  document.title = t('صيدليات البحيرة — دور على دواك واعرف بديله','Beheira Pharmacies — find your medicine and its alternative');
 }
 function langSwitch(){
   return `<div class="langsw" role="group" aria-label="${t('اللغة','Language')}">
@@ -583,7 +610,7 @@ function foot(){
   var mapLink = view==='board' ? '' : `<div class="boardlink"><button data-go="board">${icon('chart')} ${t('خريطة النقص','Shortage map')}</button></div>`;
   var phLink = `<div class="seclink"><a class="btn soft" style="text-decoration:none;width:auto" href="pharmacy.html">${icon('store')} ${t('لوحة الصيدلية — سجّل اللي عندك','Pharmacist panel — record your stock')}</a></div>`;
   var credit = `<div class="foot credit">${t('صور علب الأدوية من','Pack photos from')} <a href="https://egyptdwa.com" target="_blank" rel="noopener">egyptdwa.com</a></div>`;
-  return `${phLink}${mapLink}<div class="foot">${t('الدوا · أسعار استرشادية','El-Dawa · indicative prices')}</div>${credit}`;
+  return `${phLink}${mapLink}<div class="foot">${t('صيدليات البحيرة · أسعار استرشادية','Beheira Pharmacies · indicative prices')}</div>${credit}`;
 }
 
 function phWord(n){ return isEn() ? (n===1?'1 pharmacy':n+' pharmacies') : (n===1?'صيدلية واحدة':(n===2?'صيدليتين':n+' صيدليات')); }
@@ -815,19 +842,19 @@ var scanState={busy:false, res:null, err:'', prog:''};
 /* ---------- header & tabs ---------- */
 function head(db){
   return `<div class="top">
-    <div class="logo">${t('د','D')}</div>
-    <div class="brand"><b>${t('الدوا','El-Dawa')}</b><span>${t('بديل دواك بأرخص سعر، وخريطة نقص لكل مركز في البحيرة','Cheaper alternatives for your medicine, and a shortage map for every district in Beheira')}</span></div>
+    <div class="brand">${logoMark(34)}<div class="btxt"><b>${t('صيدليات البحيرة','Beheira Pharmacies')}</b><span>${t('بديل دواك بأرخص سعر، وخريطة نقص لكل مركز في البحيرة','Cheaper alternatives for your medicine, and a shortage map for every district in Beheira')}</span></div></div>
+    <div class="hdrctl">
+      <label class="areapick">${icon('pin')}
+        <select id="areaSel" aria-label="${t('اختر المركز','Choose centre')}">
+          <option value="__all" ${db.gov?'selected':''}>${t('كل المراكز','All centres')}</option>
+          ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${(!db.gov&&a===db.area)?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
+        </select>
+        <span style="font-size:11px;opacity:.75">▾</span>
+      </label>
+      ${langSwitch()}
+    </div>
   </div>
-  <div class="topbar">
-    <label class="areapick">${icon('pin')}
-      <select id="areaSel" aria-label="${t('اختر المركز','Choose district')}">
-        <option value="__all" ${db.gov?'selected':''}>${t('كل البحيرة','All Beheira')}</option>
-        ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${(!db.gov&&a===db.area)?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
-      </select>
-      <span style="font-size:11px;opacity:.75">▾</span>
-    </label>
-    ${langSwitch()}
-  </div>
+  <div class="topbar"></div>
   <div style="margin:6px 0 0;padding:7px 10px;border-radius:10px;background:#f1f8f4;border:1px solid #cfe6d8;color:#2c6b4a;font-size:11.5px;line-height:1.5">${t('الأسعار من قائمة أسعار الأدوية المصرية المنشورة — آخر تحديث للقائمة: يونيو 2026.','Prices from the published Egyptian drug price list — list last updated June 2026.')}</div>`;
 }
 function tabs(){
@@ -1264,7 +1291,7 @@ function viewDetail(db){
           return bestLine(db,all,m,ch)+rows.map(function(ph){ return phRow(db,ph,m,ch); }).join('');
         })()}
       </div>
-      ${totalPh>8?`<div class="note">${t('فيه '+phWord(totalPh-8)+' كمان '+(db.gov?'في المحافظة':'في '+esc(db.area))+' — ',' '+phWord(totalPh-8)+' more '+(db.gov?'across the governorate':'in '+esc(areaName(db.area)))+' — ')}<a href="#" data-go="nearby" data-nearmed="1" style="color:var(--primary)">${t('شوفهم كلهم','see them all')}</a></div>`:''}
+      ${totalPh>8?`<div class="note">${t('فيه '+phWord(totalPh-8)+' كمان '+(db.gov?'في كل المراكز':'في '+esc(db.area))+' — ',' '+phWord(totalPh-8)+' more '+(db.gov?'across all centres':'in '+esc(areaName(db.area)))+' — ')}<a href="#" data-go="nearby" data-nearmed="1" style="color:var(--primary)">${t('شوفهم كلهم','see them all')}</a></div>`:''}
       <div class="note">${t('الأسعار اللي جنب كل صيدلية لـ '+esc(m.b)+' استرشادية وبتختلف من صيدلية لصيدلية.','The price next to each pharmacy is for '+esc(medName(m))+'; it is indicative and varies between pharmacies.')}</div>
       <div class="note">${t('أسماء الصيدليات والشوارع والأرقام والإحداثيات بيانات تجريبية للعرض.','Pharmacy names, streets, numbers and coordinates are demo data.')}</div>
     </div>
@@ -1284,7 +1311,7 @@ var CENTERS={'دمنهور':[31.0341,30.4682],'كفر الدوار':[31.1339,30.
 var ORIGIN=null;
 function originPoint(db){
   if(geo.state==='ok' && geo.lat!=null) return [geo.lat,geo.lng];
-  if(db&&db.gov) return CENTERS['دمنهور'];  /* عاصمة المحافظة */
+  if(db&&db.gov) return CENTERS['دمنهور'];  /* أكبر مركز */
   var c=CENTERS[db&&db.area]; return c||null;
 }
 function haversine(a,b,c,d){
@@ -1321,7 +1348,7 @@ function geoLine(db){
   if(geo.state==='ok') return `<div class="geo ok">${icon('pin')} ${t('المسافات محسوبة من موقعك الحالي. إحداثيات الصيدليات نفسها تجريبية.','Distances are measured from your current location. The pharmacy coordinates themselves are demo data.')}</div>`;
   if(geo.state==='asking') return `<div class="geo">${icon('clock')} ${t('بنسأل المتصفح عن موقعك…','Asking the browser for your location…')}</div>`;
   if(geo.state==='fail') return `<div class="geo warn">${icon('alert')} ${esc(geo.msg)}</div>`;
-  if(db.gov) return `<div class="geo">${icon('info')} ${t('المسافات من مركز دمنهور (عاصمة المحافظة) تقريبية. دوس «استخدم موقعي» تحسب المسافة الحقيقية.','Distances are from Damanhour, the governorate capital, and are approximate. Tap "Use my location" for real distances.')}</div>`;
+  if(db.gov) return `<div class="geo">${icon('info')} ${t('المسافات من مركز دمنهور (أكبر مركز) تقريبية. دوس «استخدم موقعي» تحسب المسافة الحقيقية.','Distances are from Damanhour, the largest centre, and are approximate. Tap "Use my location" for real distances.')}</div>`;
   return `<div class="geo">${icon('info')} ${t('المسافات من مركز '+esc(db.area)+' تقريبية. دوس «استخدم موقعي» تحسب المسافة الحقيقية.','Distances are from the centre of '+esc(areaName(db.area))+', approximate. Tap "Use my location" for real distances.')}</div>`;
 }
 function phList(db,o){
@@ -1378,7 +1405,7 @@ function trustedStrip(){
 var PH_CAP=60;
 function phListHTML(db){
   var list=phList(db,{area: nearScope==='area'?db.area:'all', q:nearQ, deliveryOnly:nearDeliver});
-  if(!list.length) return '<div class="muted">'+t('مفيش نتايج — جرّب تشيل فلتر «اللي بيوصل بس» أو تختار «كل المحافظة».','No results — try removing the "Delivery only" filter, or pick "Whole governorate".')+'</div>';
+  if(!list.length) return '<div class="muted">'+t('مفيش نتايج — جرّب تشيل فلتر «اللي بيوصل بس» أو تختار «كل المراكز».','No results — try removing the "Delivery only" filter, or pick "All centres".')+'</div>';
   var shown=list.slice(0,PH_CAP);
   var med = nearMed ? medById(nearMed) : null;
   var ch = cheapestOf(shown, med, db);
@@ -1410,7 +1437,7 @@ function viewNearby(db){
       ${nearMed&&medById(nearMed)?`<div class="note">${t('الأسعار المعروضة لـ','Prices shown for')} <b>${esc(medName(medById(nearMed)))}</b> ${t('استرشادية وبتختلف من صيدلية لصيدلية — ','are indicative and vary between pharmacies — ')}<a href="#" data-nearmed="0" style="color:var(--primary)">${t('شيل الأسعار','hide prices')}</a></div>`:''}
       <div class="chips">
         <button class="chipbtn ${nearScope==='area'?'on':''}" data-scope="area">${t('المركز الحالي','This district')}</button>
-        <button class="chipbtn ${nearScope==='gov'?'on':''}" data-scope="gov">${t('كل المحافظة','Whole governorate')}</button>
+        <button class="chipbtn ${nearScope==='gov'?'on':''}" data-scope="gov">${t('كل المراكز','All centres')}</button>
         <button class="chipbtn ${nearDeliver?'on':''}" data-del="1">${t('اللي بيوصل بس','Delivery only')}</button>
       </div>
     </div>
@@ -1509,11 +1536,11 @@ function viewBoard(db){
   return `<div class="wrap">
     ${head(db)}${tabs()}
     <div class="card">
-      <h2>${icon('chart')} ${t('خريطة النقص — محافظة البحيرة','Shortage map — Beheira governorate')}</h2>
+      <h2>${icon('chart')} ${t('خريطة النقص — مراكز البحيرة','Shortage map — Beheira centres')}</h2>
       <p class="sub">${t('كل بلاغ من الناس بيحط نقطة على مركزه — شوف النقص فين قبل ما تلف.','Every report from people puts a dot on its district — see where the shortage is before you go looking.')}</p>
       <p class="sub" style="margin-top:-4px">${t('بلاغ = حد قال إن الدوا مش موجود في مركزه.','A report = someone saying the medicine is not available in their district.')}</p>
       <div class="stat-row two">
-        <div class="stat"><b>${total}</b><span>${boardArea==='all'?t('بلاغ في المحافظة','reports total'):t('بلاغ في ','reports in ')+esc(areaName(boardArea))}</span></div>
+        <div class="stat"><b>${total}</b><span>${boardArea==='all'?t('بلاغ في المراكز','reports total'):t('بلاغ في ','reports in ')+esc(areaName(boardArea))}</span></div>
         <div class="stat"><b>${shorts}</b><span>${t('أدوية معلّمة ناقصة','medicines flagged short')}</span></div>
       </div>
       <div class="stat wide"><b>${topM?esc(medName(topM)):'—'}</b><span>${t('أكتر دوا الناس بتدور عليه ومش لاقياه','Most sought and missing')}</span></div>
@@ -1537,7 +1564,7 @@ function viewBoard(db){
         <span class="chip warn">${t('متوسط (8+)','Moderate (8+)')}</span>
         <span class="chip">${t('خفيف','Low')}</span>
       </div>
-      ${boardArea!=='all'?`<div class="btns"><button class="btn ghost" data-zone="all">${t('شوف المحافظة كلها','Show the whole governorate')}</button></div>`:''}
+      ${boardArea!=='all'?`<div class="btns"><button class="btn ghost" data-zone="all">${t('شوف المراكز كلها','Show all centres')}</button></div>`:''}
     </div>
 
     <div class="card">
