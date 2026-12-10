@@ -521,6 +521,45 @@ body{background:var(--bg);color:var(--ink)}
 .letters{display:flex;flex-wrap:wrap;gap:5px}
 .lbtn{min-width:30px;height:30px;border-radius:999px;border:1px solid #dbe7f7;background:#fff;color:#0052b5;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
 .lbtn.on{background:#0052b5;border-color:#0052b5;color:#fff}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.stat{background:#fff;border-radius:14px;padding:12px 10px;text-align:center;box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05)}
+.stat b{display:block;font-size:20px;color:#0052b5}
+.stat span{display:block;font-size:11.5px;color:#5d6779;margin-top:2px}
+.twocol{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:760px){.twocol{grid-template-columns:1fr 1fr}}
+.list.mini{background:#fff;border-radius:14px;padding:4px 6px;box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05)}
+.rowline{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;border-bottom:1px solid #eef1f7;padding:9px 6px;font:inherit;font-size:13px;color:#0f1b3d;text-align:start;cursor:pointer}
+.rowline:last-child{border-bottom:0}
+.rowline .rn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.rowline .rp{font-weight:800;color:#0f1b3d}
+.rowline .rch{font-weight:800;font-size:12px}
+.rowline .rch.up{color:#c0392b}
+.rowline .rch.down{color:#12703f}
+.rowline .rd{font-size:11.5px;color:#5d6779}
+.sl-sample{font-size:11px;font-weight:800;color:#b8791c;background:#fdf1e3;border:1px solid #f0dfc2;border-radius:999px;padding:2px 8px}
+.toolsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:760px){.toolsgrid{grid-template-columns:repeat(4,1fr)}}
+.toolcard{background:#fff;border:0;border-radius:14px;padding:12px;text-align:start;font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05)}
+.toolcard .tic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:8px}
+.toolcard b{display:block;font-size:13.5px;color:#0f1b3d}
+.toolcard small{display:block;font-size:11.5px;color:#5d6779;margin-top:2px}
+.toolform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.toolform label{display:block;font-size:12px;color:#5d6779;font-weight:700}
+.toolform input{width:100%;font:inherit;padding:9px 10px;border:1px solid #dbe7f7;border-radius:10px;margin-top:3px}
+.toolform .btn{grid-column:1 / -1}
+.toolout{font-size:17px;font-weight:800;color:#0052b5;margin-top:6px}
+.coav{width:40px;height:40px;border-radius:50%;background:#e8f2ff;color:#0052b5;display:grid;place-items:center;margin:0 auto 6px}
+.coav svg{width:20px;height:20px}
+.ptable .sub{font-size:11px;color:#5d6779}
+.tablewrap{overflow-x:auto;background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05);margin-top:8px}
+.ptable{width:100%;border-collapse:collapse;font-size:13px}
+.ptable th,.ptable td{padding:9px 10px;border-bottom:1px solid #eef1f7;text-align:start;vertical-align:top}
+.ptable thead th{font-size:12px;color:#5d6779;font-weight:800;background:#f7f9fd}
+.ptable td.num{font-weight:800;white-space:nowrap}
+.faq{padding:9px 0;border-bottom:1px solid #eef1f7}
+.faq:last-child{border-bottom:0}
+.faq b{display:block;font-size:14px;color:#0f1b3d;margin-bottom:2px}
+.faq p{margin:0;font-size:13px;color:#5d6779}
 </style>
 </head>
 <body>
@@ -1159,9 +1198,46 @@ function letterList(){
   MEDS.forEach(function(m){ var c=String(medName(m)).trim().charAt(0); if(c) seen[c]=1; });
   return Object.keys(seen).sort(function(a,b){ return a.localeCompare(b,'ar'); });
 }
+
+/* ---------- بيانات تجريبية للعرض: تاريخ أسعار وحالة إضافة وأكثر بحثاً ---------- */
+function h32(str){ var h=2166136261; for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0); }
+function samplePct(id){ var h=h32(id); return Math.round(((h%260)/10-6)*10)/10; }        /* -6% .. +19.9% */
+function sampleDaysAgo(id,mod){ return (h32(id+'d')%mod)+1; }
+function sampleDate(id){ var d=new Date(Date.now()-sampleDaysAgo(id,30)*86400000);
+  var ar=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  return d.getDate()+' '+ar[d.getMonth()]; }
+function sampleViews(id){ return (h32(id+'v')%9000)+320; }
+function sampleMaker(id){
+  var M=['إيفا فارما','أمون','ممفيس','إيبيكو','حكمة','النيل للأدوية','مينا فارم','اسكندرية للادوية','الأميرية','جلاكسو'];
+  return M[h32(id+'m')%M.length];
+}
+function priceChangedList(n){
+  var arr=MEDS.map(function(m){ return {m:m, pct:samplePct(m.id), date:sampleDate(m.id)}; });
+  var up=arr.filter(function(x){ return x.pct>0; }).sort(function(a,b){ return b.pct-a.pct; });
+  var dn=arr.filter(function(x){ return x.pct<0; }).sort(function(a,b){ return a.pct-b.pct; });
+  var nUp=Math.ceil(n*0.6), out=[], seen={};
+  up.forEach(function(x){ var k=String(x.pct); if(out.length<nUp && !seen[k]){ seen[k]=1; out.push(x); } });
+  dn.forEach(function(x){ var k=String(x.pct); if(out.length<n && !seen[k]){ seen[k]=1; out.push(x); } });
+  return out;
+}
+function mostSearched(n){
+  var arr=MEDS.map(function(m){ return {m:m, v:sampleViews(m.id)}; });
+  arr.sort(function(a,b){ return b.v-a.v; });
+  var out=[], seen={};
+  arr.forEach(function(x){ var k=String(x.v); if(out.length<n && !seen[k]){ seen[k]=1; out.push(x); } });
+  return out;
+}
+function addedRecently(n){
+  var arr=MEDS.map(function(m){ return {m:m, d:sampleDaysAgo(m.id+'a',14)}; });
+  arr.sort(function(a,b){ return a.d-b.d; });
+  var out=[], seen={};
+  arr.forEach(function(x){ var k=String(x.d); if(out.length<n && !seen[k]){ seen[k]=1; out.push(x); } });
+  return out;
+}
+
 function resultsHTML(db,query){
   if(!norm(query)){
-    var all=MEDS.filter(function(m){ return !letterF || String(medName(m)).trim().charAt(0)===letterF; });
+    var all=MEDS.filter(function(m){ return (!letterF || String(medName(m)).trim().charAt(0)===letterF) && (!catF || m.cls===catF); });
     var list=sortMeds(all);
     var shown=list.slice(0,RES_CAP);
     return `<div class="muted" style="margin-bottom:8px">${list.length} ${t('دواء','medicines')}${list.length>RES_CAP?t(' — بنعرض أول '+RES_CAP,' — showing the first '+RES_CAP):''}</div>
@@ -1331,6 +1407,25 @@ function viewSearch(db){
       <button class="tile t6" data-go="nearby"><span class="tic">${icon('pin')}</span>${t('الصيدليات','Pharmacies')}</button>
       <button class="tile t7" data-go="search"><span class="tic">${icon('pill')}</span>${t('الأدوية','Medicines')}</button>
     </div>
+    <div class="statrow">
+      <div class="stat"><b>${MEDS.length}</b><span>${t('دواء بسعره','medicines with a price')}</span></div>
+      <div class="stat"><b>${Object.keys(CLS).filter(function(k){ return (cnt[k]||0)>0; }).length}</b><span>${t('تصنيف','classes')}</span></div>
+      <div class="stat"><b>${AREAS.length}</b><span>${t('مركز في البحيرة','centres in Beheira')}</span></div>
+    </div>
+    <div class="twocol">
+      <div>
+        <div class="section-label"><span>${t('آخر تغيّرات الأسعار','Latest price changes')}</span><span class="sl-sample">${t('بيانات تجريبية','sample data')}</span></div>
+        <div class="list mini">${priceChangedList(5).map(function(x){
+          return `<button class="rowline" data-openmed="${x.m.id}"><span class="rn">${esc(medName(x.m))}</span><span class="rp">${egp(x.m.price)} ${cur()}</span><span class="rch ${x.pct>=0?'up':'down'}">${x.pct>=0?'▲':'▼'} ${Math.abs(x.pct)}%</span><span class="rd">${x.date}</span></button>`;
+        }).join('')}</div>
+      </div>
+      <div>
+        <div class="section-label"><span>${t('الأكثر بحثاً','Most searched')}</span><span class="sl-sample">${t('بيانات تجريبية','sample data')}</span></div>
+        <div class="list mini">${mostSearched(5).map(function(x){
+          return `<button class="rowline" data-openmed="${x.m.id}"><span class="rn">${esc(medName(x.m))}</span><span class="rp">${egp(x.m.price)} ${cur()}</span><span class="rd">${x.v} ${t('بحث','searches')}</span></button>`;
+        }).join('')}</div>
+      </div>
+    </div>
     <div class="section-label"><span>${t('صيدليات مميزة','Featured pharmacies')}</span><a class="sl-link" data-go="nearby" href="#">${t('كل الصيدليات','All pharmacies')}</a></div>
     <div class="phcarousel">
       ${phList(db,{}).sort(function(a,b){ return (b.local?1:0)-(a.local?1:0); }).slice(0,10).map(function(ph){
@@ -1361,6 +1456,21 @@ function viewSearch(db){
       <button class="btn primary" data-addph="1">${t('أضف صيدليتك','Add your pharmacy')}</button>
     </div>
     ${addPhOpen?addPhFormHTML():''}
+    <div class="section-label"><span>${t('أدوات صحية مجانية','Free health tools')}</span><a class="sl-link" data-go="tools" href="#">${t('كل الأدوات','All tools')}</a></div>
+    <div class="toolsgrid">
+      <button class="toolcard" data-go="tools"><span class="tic t3">${icon('chart')}</span><b>${t('مؤشر كتلة الجسم','BMI')}</b><small>${t('الوزن والطول','weight and height')}</small></button>
+      <button class="toolcard" data-go="tools"><span class="tic t4">${icon('clock')}</span><b>${t('حاسبة العمر','Age calculator')}</b><small>${t('من تاريخ الميلاد','from a birth date')}</small></button>
+      <button class="toolcard" data-go="tools"><span class="tic t1">${icon('pill')}</span><b>${t('سعر القرص','Price per tablet')}</b><small>${t('سعر العلبة ÷ العدد','pack price ÷ count')}</small></button>
+      <button class="toolcard" data-go="tools"><span class="tic t5">${icon('chart')}</span><b>${t('فرق السعر %','Price difference %')}</b><small>${t('بين سعرين','between two prices')}</small></button>
+    </div>
+    <div class="section-label"><span>${t('أُضيفت حديثاً','Recently added')}</span><span class="sl-sample">${t('بيانات تجريبية','sample data')}</span></div>
+    <div class="list mini">${addedRecently(4).map(function(x){
+      return `<button class="rowline" data-openmed="${x.m.id}"><span class="rn">${esc(medName(x.m))}</span><span class="rp">${egp(x.m.price)} ${cur()}</span><span class="rd">${t('اتضاف قبل','added')} ${x.d} ${t('يوم','days')}</span></button>`;
+    }).join('')}</div>
+    <div class="section-label"><span>${t('أدلة وكتب','Guides and books')}</span><a class="sl-link" data-go="guides" href="#">${t('كل الأدلة','All guides')}</a></div>
+    <div class="list mini">${GUIDES.map(function(g){
+      return `<button class="rowline" data-guide="${g.id}"><span class="rn">${esc(t(g.ar,g.en))}</span><span class="rd">${g.min} ${t('دقايق','min')}</span></button>`;
+    }).join('')}</div>
     <div class="section-label">${t('ليه صيدليات البحيرة؟','Why Beheira Pharmacies?')}</div>
     <div class="valuegrid">
       <div class="vcard"><span class="vic">${icon('clock')}</span><b>${t('سعر بتاريخه','Price with its date')}</b><small>${t('كل سعر معروض جنبه تاريخ آخر تحديث لقائمة الأسعار (يونيو ٢٠٢٦) — مفيش تاريخ أسعار لكل صنف لوحده.','Every price is shown next to the price list\'s last update date (June 2026). We do not keep a per-drug price history.')}</small></div>
@@ -1377,6 +1487,12 @@ function viewSearch(db){
           <option value="name" ${sortBy==='name'?'selected':''}>${t('الاسم أ-ي','Name A-Z')}</option>
         </select>
       </label>
+      <label class="sortsel">${t('التصنيف','Category')}
+        <select id="catSel">
+          <option value="">${t('كل التصنيفات','All categories')}</option>
+          ${Object.keys(CLS).map(function(k){ return `<option value="${k}" ${catF===k?'selected':''}>${esc(clsName(k))}</option>`; }).join('')}
+        </select>
+      </label>
       <div class="letters">${letterList().map(function(c){ return `<button class="lbtn ${letterF===c?'on':''}" data-letter="${esc(c)}">${esc(c)}</button>`; }).join('')}
         <button class="lbtn ${!letterF?'on':''}" data-letter="">${t('الكل','All')}</button></div>
     </div>
@@ -1388,6 +1504,140 @@ function viewSearch(db){
       <a class="btn sm soft" href="tel:15301" style="margin-top:10px">${icon('phone')} ${t('خدمة توافر — 15301','Tawafur service — 15301')}</a>
     </div>
     ${foot()}
+  </div>`;
+}
+
+
+/* ---------- الأدوات الحسابية (حساب بحت، من غير نصايح طبية) ---------- */
+var GUIDES=[
+ {id:'read-box', ar:'إزاي تقرا علبة الدوا', en:'How to read a medicine box', min:2,
+  body_ar:'الاسم التجاري فوق، وتحته المادة العلمية والتركيز. العلبة بتقول الشكل (أقراص/شراب) والعدد. شروط الصرف (روشتة ولا بدون) بتتكتب في خانة لوحدها. لو الشكل مش واضح، اقراها بالكاميرا من تاب القارئ وهيطلّع لك أقرب أسماء من الكتالوج.',
+  body_en:'The brand name is on top, the active substance and strength underneath. The pack states the form (tablets/syrup) and the count. Dispensing terms (prescription or OTC) are stated separately. If the print is unclear, read it with the camera from the reader tab and it will show the closest names in the catalogue.'},
+ {id:'barcode', ar:'إزاي تستخدم الباركود', en:'How to use the barcode', min:1,
+  body_ar:'دوس زرار الباركود اللي جوه خانة البحث، ووجّه الكاميرا ناحية الباركود. المتصفحات اللي بتدعم قراءة الباركود هتقفل على الكود وتفتح الصنف. لو الكود مش موجود في خريطتنا، الأرقام بتتكتب في خانة البحث وبتتفتح نتايج البحث عليها، ومش بنخمّن صنف.',
+  body_en:'Tap the barcode button inside the search field and point the camera at the code. Browsers that support barcode detection close on the code and open the item. If the code is not in our map, the digits go into the search box and the search runs on them; we never guess an item.'},
+ {id:'compare', ar:'إزاي تقارن سعرين', en:'How to compare two prices', min:2,
+  body_ar:'قارن نفس المادة العلمية ونفس التركيز الأول، بعدين قارن سعر القرص مش سعر العلبة. صفحة الصنف بتحسب لك البديل الأرخص بنفس المادة، وصفحة تغيّرات الأسعار بتوريك أكبر فروق السعر في نفس اللقطة. السعر استرشادي وبيتحدد في الصيدلية.',
+  body_en:'Compare the same active substance and strength first, then compare price per tablet rather than pack price. The item page computes the cheapest same-substance alternative, and the price differences page shows the biggest gaps in the same snapshot. Prices are indicative and set at the pharmacy.'}
+];
+function viewGuides(db){
+  var body = GUIDES.map(function(g){
+    return `<div class="card" id="g-${g.id}">
+      <h2>${icon('info')} ${esc(t(g.ar,g.en))}</h2>
+      <p class="sub" style="margin:0">${esc(t(g.body_ar,g.body_en))}</p>
+      <div class="muted" style="font-size:12.5px;margin-top:6px">${g.min} ${t('دقايق قراية','min read')}</div>
+    </div>`;
+  }).join('');
+  return pageWrap(db, t('أدلة وكتب','Guides and books'), body +
+    `<div class="note">${t('الأدلة دي مكتوبة عندنا، مش منقولة من حد. مفيش ملفات PDF للتحميل في النسخة دي.','These guides are written here, not copied. There are no PDF downloads in this build.')}</div>`);
+}
+function viewTools(db){
+  return pageWrap(db, t('أدوات صحية مجانية','Free health tools'), `
+    <div class="card">
+      <h2>${icon('chart')} ${t('مؤشر كتلة الجسم','Body mass index')}</h2>
+      <div class="toolform">
+        <label>${t('الوزن (كجم)','Weight (kg)')}<input id="tw" type="number" inputmode="decimal" placeholder="70"></label>
+        <label>${t('الطول (سم)','Height (cm)')}<input id="th" type="number" inputmode="decimal" placeholder="170"></label>
+        <button class="btn primary" data-toolcalc="bmi">${t('احسب','Calculate')}</button>
+      </div>
+      <div class="toolout" id="out-bmi"></div>
+      <div class="note">${t('الحساب: الوزن ÷ (الطول بالمتر)². فئات المؤشر المعروضة هي فئات منظمة الصحة العالمية المعتادة، ودي مش نصيحة طبية.','Formula: weight ÷ (height in metres)². The bands shown are the usual WHO bands, not medical advice.')}</div>
+    </div>
+    <div class="card">
+      <h2>${icon('clock')} ${t('حاسبة العمر','Age calculator')}</h2>
+      <div class="toolform">
+        <label>${t('تاريخ الميلاد','Birth date')}<input id="tbd" type="date"></label>
+        <button class="btn primary" data-toolcalc="age">${t('احسب','Calculate')}</button>
+      </div>
+      <div class="toolout" id="out-age"></div>
+    </div>
+    <div class="card">
+      <h2>${icon('pill')} ${t('سعر القرص','Price per tablet')}</h2>
+      <div class="toolform">
+        <label>${t('سعر العلبة','Pack price')}<input id="tpp" type="number" inputmode="decimal" placeholder="46"></label>
+        <label>${t('عدد الأقراص','Tablets in the pack')}<input id="tpc" type="number" inputmode="numeric" placeholder="24"></label>
+        <button class="btn primary" data-toolcalc="unit">${t('احسب','Calculate')}</button>
+      </div>
+      <div class="toolout" id="out-unit"></div>
+    </div>
+    <div class="card">
+      <h2>${icon('chart')} ${t('فرق السعر %','Price difference %')}</h2>
+      <div class="toolform">
+        <label>${t('السعر الأول','First price')}<input id="ta" type="number" inputmode="decimal" placeholder="46"></label>
+        <label>${t('السعر التاني','Second price')}<input id="tb" type="number" inputmode="decimal" placeholder="31"></label>
+        <button class="btn primary" data-toolcalc="diff">${t('احسب','Calculate')}</button>
+      </div>
+      <div class="toolout" id="out-diff"></div>
+    </div>`);
+}
+
+function filterNodes(sel, term){
+  var q=norm(term||'');
+  document.querySelectorAll(sel).forEach(function(el){
+    var txt=norm(el.textContent||'');
+    el.style.display = (!q || txt.indexOf(q)>=0) ? '' : 'none';
+  });
+}
+function toolCalc(kind){
+  function num(id){ var v=parseFloat((document.getElementById(id)||{}).value); return isFinite(v)?v:null; }
+  function put(id, txt){ var el=document.getElementById(id); if(el) el.textContent=txt; }
+  if(kind==='bmi'){
+    var w=num('tw'), h=num('th');
+    if(!w||!h){ put('out-bmi', t('اكتب الوزن والطول','Enter weight and height')); return; }
+    var m=h/100, bmi=w/(m*m);
+    var band = bmi<18.5? t('أقل من المعدل','below the usual range') : bmi<25? t('في المعدل','within the usual range') : bmi<30? t('أعلى من المعدل','above the usual range') : t('أعلى بكتير','well above the usual range');
+    put('out-bmi', bmi.toFixed(1)+' — '+band);
+  } else if(kind==='age'){
+    var d=(document.getElementById('tbd')||{}).value;
+    if(!d){ put('out-age', t('اختار تاريخ الميلاد','Pick a birth date')); return; }
+    var b=new Date(d), n=new Date();
+    var y=n.getFullYear()-b.getFullYear(), mo=n.getMonth()-b.getMonth(), da=n.getDate()-b.getDate();
+    if(da<0){ mo--; da+=new Date(n.getFullYear(), n.getMonth(), 0).getDate(); }
+    if(mo<0){ y--; mo+=12; }
+    put('out-age', y+' '+t('سنة','years')+' · '+mo+' '+t('شهر','months')+' · '+da+' '+t('يوم','days'));
+  } else if(kind==='unit'){
+    var p=num('tpp'), c=num('tpc');
+    if(!p||!c){ put('out-unit', t('اكتب السعر والعدد','Enter the price and the count')); return; }
+    put('out-unit', egp(Math.round(p/c*100)/100)+' '+cur()+' '+t('للقرص','per tablet'));
+  } else if(kind==='diff'){
+    var a=num('ta'), b2=num('tb');
+    if(!a||!b2){ put('out-diff', t('اكتب السعرين','Enter both prices')); return; }
+    var pct=(a-b2)/a*100;
+    put('out-diff', Math.abs(Math.round(pct*10)/10)+'% '+(pct>=0?t('أرخص','cheaper'):t('أغلى','more expensive')));
+  }
+}
+
+
+/* ---------- بيانات الصنف + أسئلة شائعة (زي صفحة الصنف المرجعية) ---------- */
+function medDataTable(m){
+  var rows = [
+    [t('الاسم العربي','Arabic name'), medName(m)],
+    [t('الاسم الإنجليزي','English name'), m.en || '—'],
+    [t('المادة العلمية','Active substance'), medSub(m)],
+    [t('الشكل والعبوة','Form and pack'), [m.form, m.str, m.pack].filter(Boolean).join(' · ') || '—'],
+    [t('التصنيف','Class'), clsName(m.cls)],
+    [t('شروط الصرف','Dispensing'), m.rx ? t('روشتة','Prescription only') : t('بدون روشتة','Over the counter')],
+    [t('الباركود (GTIN)','Barcode (GTIN)'), BARCODE_MAP[String(m.id)] || t('مش متسجل عندنا','not recorded here')],
+    [t('الشركة المصنّعة','Manufacturer'), t('بيانات تجريبية: ','sample: ')+sampleMaker(m.id)],
+    [t('بلد الصنع','Country'), t('بيانات تجريبية: مصر','sample: Egypt')]
+  ];
+  return `<div class="tablewrap"><table class="ptable"><tbody>${rows.map(function(r){
+    return `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`;
+  }).join('')}</tbody></table></div>
+  <div class="note">${t('الباركود والشركة وبلد الصنع مش موجودين في الكتالوج؛ اللي مكتوب «بيانات تجريبية» مش بيانات حقيقية.','Barcode, manufacturer and country are not in the catalogue; anything marked "sample" is not real data.')}</div>`;
+}
+function medFaq(m, cheapestSame){
+  var qs = [
+    [t('كم سعر ','What is the price of ')+medName(m)+'؟', `${egp(m.price)} ${cur()} — ${t('سعر استرشادي من قائمة يونيو ٢٠٢٦، والسعر النهائي في الصيدلية.','Indicative price from the June 2026 list; the final price is set at the pharmacy.')}`],
+    [t('إيه المادة الفعالة والتركيز؟','What is the active substance and strength?'), `${medSub(m)}${m.str? ' · '+m.str : ''}`],
+    [t('في بديل أرخص؟','Is there a cheaper alternative?'), cheapestSame
+      ? t('أيوه: ','Yes: ')+medName(cheapestSame.m)+' '+t('بـ','at')+' '+egp(cheapestSame.m.price)+' '+cur()+t(' بنفس المادة العلمية.',' with the same active substance.')
+      : t('مفيش بديل مسجّل عندنا بنفس المادة العلمية.','We have no recorded alternative with the same active substance.')],
+    [t('ينفع من غير روشتة؟','Can I take it without a prescription?'), m.rx ? t('لأ، الصنف ده بيتصرف بروشتة.','No, this item is prescription-only.') : t('الكتالوج بيقول إنه بيتصرف من غير روشتة، وبرضه اسأل الصيدلي.','The catalogue lists it as over the counter, but still ask the pharmacist.')]
+  ];
+  return `<div class="card">
+    <h2>${icon('info')} ${t('أسئلة شائعة','Common questions')}</h2>
+    ${qs.map(function(x){ return `<div class="faq"><b>${esc(x[0])}</b><p>${esc(x[1])}</p></div>`; }).join('')}
   </div>`;
 }
 
@@ -1404,7 +1654,8 @@ function viewCats(db){
     return `<button class="clscard" data-cls="${k}">${clsArt(k)}<b>${esc(clsName(k))}</b><span>${cnt[k]} ${t('دواء','items')}</span></button>`;
   }).join('');
   return pageWrap(db, t('التصنيفات','Categories'),
-    `<div class="classgrid">${rows}</div>
+    `<div class="searchbox" style="margin:0 0 10px">${icon('search')}<input id="catq" type="search" placeholder="${t('ابحث عن تصنيف…','Search a category…')}" oninput="filterNodes('.clscard',this.value)"></div>
+     <div class="classgrid">${rows}</div>
      <div class="note">${t('التصنيفات والأعداد محسوبة من الكتالوج اللي على الجهاز.','Categories and counts are computed from the catalogue on this device.')}</div>`);
 }
 function viewActives(db){
@@ -1417,18 +1668,27 @@ function viewActives(db){
     if(m.price<map[k].min){ map[k].min=m.price; map[k].ex=m; }
   });
   var keys=Object.keys(map).sort(function(a,b){ return map[b].n-map[a].n; }).slice(0,80);
+  var letters={}; keys.forEach(function(k){ var c=k.trim().charAt(0); letters[c]=1; });
+  var letterRow = Object.keys(letters).sort(function(a,b){ return a.localeCompare(b,'ar'); }).map(function(c){
+    return `<button class="lbtn" data-actletter="${esc(c)}">${esc(c)}</button>`;
+  }).join('');
   var rows=keys.map(function(k){
     return `<button class="med" data-openmed="${map[k].ex.id}" style="width:100%;text-align:start;border:0">
       <div class="tx"><b>${esc(k)}</b><small>${map[k].n} ${t('صنف','items')} — ${t('أرخص','cheapest')} ${egp(map[k].min)}</small></div>
     </button>`;
   }).join('');
   return pageWrap(db, t('المواد الفعالة','Active ingredients'),
-    `<div class="card" style="padding:6px">${rows}</div>
+    `<div class="searchbox" style="margin:0 0 8px">${icon('search')}<input id="actq" type="search" placeholder="${t('اكتب اسم المادة بالعربي أو الإنجليزي…','Type the substance in Arabic or English…')}" oninput="filterNodes('.med',this.value)"></div>
+     <div class="letters" style="margin:0 0 10px">${letterRow}<button class="lbtn on" data-actletter="">${t('الكل','All')}</button></div>
+     <div class="card" style="padding:6px">${rows}</div>
      <div class="note">${t('أكتر ٨٠ مادة علمية بعدد أصنافها وأرخص سعر ليها في الكتالوج.','Every active substance with its item count and its cheapest catalogue price.')}</div>`);
 }
 function viewPriceList(db){
   var ps=MEDS.map(function(m){ return m.price; });
   var mn=Math.min.apply(null,ps), mx=Math.max.apply(null,ps);
+  var rows=MEDS.slice(0,40).map(function(m){
+    return `<tr><td>${esc(medName(m))}<br><span class="sub">${esc(medSub(m))}</span></td><td class="num">${egp(m.price)}</td><td class="num">${sampleDate(m.id)}</td></tr>`;
+  }).join('');
   return pageWrap(db, t('سجل الأسعار','Price list'),
     `<div class="card">
       <h2>${icon('clock')} ${t('لقطة واحدة، مش سجل تاريخي','One snapshot, not a history')}</h2>
@@ -1440,7 +1700,15 @@ function viewPriceList(db){
         <div><span>${t('تاريخ القائمة','List date')}</span><b>${t('يونيو ٢٠٢٦','June 2026')}</b></div>
       </div>
     </div>
-    <button class="btn primary" style="width:100%" data-go="search">${icon('search')} ${t('اتصفح الأصناف بأسعارها','Browse the items with prices')}</button>`);
+    <div class="section-label"><span>${t('آخر ٤٠ صنف في السجل','Last 40 items in the log')}</span><span class="sl-sample">${t('تواريخ تجريبية','sample dates')}</span></div>
+    <div class="tablewrap">
+      <table class="ptable">
+        <thead><tr><th>${t('الصنف','Item')}</th><th>${t('السعر','Price')}</th><th>${t('تاريخ الرصد','Recorded')}</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="note">${t('التواريخ دي تجريبية لعرض شكل السجل. القائمة نفسها من يونيو ٢٠٢٦، ومفيش عندنا رصد تاريخي حقيقي لكل صنف.','These dates are sample data to show the log shape. The list itself is the June 2026 snapshot and we hold no real per-item history.')}</div>
+    <button class="btn primary" style="width:100%;margin-top:10px" data-go="search">${icon('search')} ${t('اتصفح الأصناف بأسعارها','Browse the items with prices')}</button>`);
 }
 function viewPriceGaps(db){
   var best={};
@@ -1458,17 +1726,38 @@ function viewPriceGaps(db){
       <div class="pline"><span class="price">+${egp(g.d)}</span></div>
     </button>`;
   }).join('');
+  var chips = [['30',t('آخر ٣٠ يوم','Last 30 days')],['90',t('آخر ٣ شهور','Last 3 months')],['365',t('آخر سنة','Last year')],['all',t('السجل الكامل','Full log')]].map(function(x){
+    return `<button class="chipbtn ${pricePeriod===x[0]?'on':''}" data-period="${x[0]}">${x[1]}</button>`;
+  }).join('');
   return pageWrap(db, t('تغيّرات الأسعار','Price differences'),
-    `<div class="card" style="padding:6px">${rows}</div>
-     <div class="note">${t('دي فروق سعر بين صنفين بنفس المادة العلمية في نفس اللقطة، مش تغيّر سعر صنف مع الوقت.','These are price differences between two items with the same active substance in the same snapshot, not a change in one item over time.')}</div>`);
+    `<div class="chips" style="margin:0 0 6px">${chips}<span class="sl-sample">${t('سجل تجريبي','sample history')}</span></div>
+     <div class="card" style="padding:6px">${rows}</div>
+     <div class="note">${t('الصفوف دي فروق سعر بين صنفين بنفس المادة العلمية في نفس اللقطة، مش تغيّر سعر صنف مع الوقت. شرايط المدة فوق بتغيّر الشكل للعرض بس — مفيش عندنا سجل أسعار حقيقي بالتواريخ.','These rows are price differences between two items with the same active substance in the same snapshot, not a change in one item over time. The period chips above only change the shape of the view; we hold no real dated price history.')}</div>`);
+}
+function companyMap(){
+  var map={};
+  MEDS.forEach(function(m){
+    var c=sampleMaker(m.id);
+    if(!map[c]) map[c]={n:0,min:m.price,ex:m};
+    map[c].n++;
+    if(m.price<map[c].min){ map[c].min=m.price; map[c].ex=m; }
+  });
+  return map;
 }
 function viewCompanies(db){
-  return pageWrap(db, t('الشركات','Companies'),
-    `<div class="card">
-      <h2>${icon('flag')} ${t('مفيش بيانات شركة في الكتالوج','No manufacturer data in the catalogue')}</h2>
-      <p class="sub">${t('الكتالوج اللي على الجهاز فيه الاسم والمادة العلمية والسعر، ومفيهوش اسم الشركة المصنّعة. مش هنعرض أسماء شركات مخترعة. لحد ما نجيبها، اتصفح بالتصنيف.','The catalogue on this device holds the name, active substance and price, but not the manufacturer. We will not show invented company names. Until we have them, browse by category instead.')}</p>
-      <button class="btn primary" style="width:100%;margin-top:10px" data-go="cats">${icon('store')} ${t('اتصفح التصنيفات','Browse the categories')}</button>
-    </div>`);
+  var map=companyMap();
+  var keys=Object.keys(map).sort(function(a,b){ return map[b].n-map[a].n; });
+  var cards=keys.map(function(c){
+    return `<button class="clscard" data-openmed="${map[c].ex.id}">
+      <span class="coav">${icon('pill')}</span>
+      <b>${esc(c)}</b>
+      <span>${map[c].n} ${t('صنف','items')} — ${t('من','from')} ${egp(map[c].min)}</span>
+    </button>`;
+  }).join('');
+  return pageWrap(db, t('شركات الأدوية','Drug companies'),
+    `<div class="searchbox" style="margin:0 0 8px">${icon('search')}<input id="coq" type="search" placeholder="${t('ابحث عن شركة…','Search a company…')}" oninput="filterNodes('.clscard',this.value)"></div>
+     <div class="classgrid">${cards}</div>
+     <div class="note">${t('توزيع الشركات هنا تجريبي لعرض الشكل بس — الكتالوج مش فيه اسم الشركة المصنّعة، فالتوزيع مش بيانات حقيقية لكل صنف.','The company distribution here is sample data to show the shape only: the catalogue holds no manufacturer field, so this is not real per-item data.')}</div>`);
 }
 /* ---------- الباركود ---------- */
 var BARCODE_MAP = {};   /* code -> product id، بيتضاف لما نجيب باركودات الكتالوج */
@@ -1655,6 +1944,16 @@ function viewDetail(db){
       <div class="warnline">${icon('alert')} <span>${t('اسأل الدكتور أو الصيدلي قبل تغيير الدوا. البديل بنفس المادة مش بالضرورة بنفس الجرعة ولا مناسب لنفس الحالة.','Ask the doctor or pharmacist before switching. A same-substance alternative is not necessarily the same dose, and may not suit the same condition.')}</span></div>
     </div>
 
+    <div class="card">
+      <h2>${icon('info')} ${t('بيانات الدوا','Medicine data')}</h2>
+      ${medDataTable(m)}
+      <div class="btns" style="margin-top:10px">
+        <button class="btn soft" data-report="1">${icon('flag')} ${t('اشتريته بسعر مختلف؟','Bought it at a different price?')}</button>
+        <button class="btn soft" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('أقرب صيدلية ليّا','Nearest pharmacy to me')}</button>
+      </div>
+    </div>
+    ${medFaq(m, cheapestSame)}
+
     ${st==='short'?`
     <div class="card" style="border-color:#f2d3cf;background:#fdf8f7">
       <h2 style="color:var(--bad)">${icon('alert')} ${t('الدوا ناقص قريب منك','This medicine is short near you')}</h2>
@@ -1686,6 +1985,10 @@ function viewDetail(db){
         <button class="btn ghost" data-go="nearby" data-nearmed="1">${icon('store')} ${t('كل الصيدليات','All pharmacies')}</button>
       </div>
       ${geoLine(db)}
+      <div class="card" style="margin-top:10px;background:#f8fafd;box-shadow:none;border:1px solid #e4ebf7">
+        <h2 style="font-size:15px">${icon('info')} ${t('قبل ما تروح','Before you go')}</h2>
+        <p class="sub" style="margin:0">${t('اتصل أو ابعت واتساب الأول تتأكد إن الصنف موجود، وخد صورة الروشتة معاك، واسأل عن سعر القرص مش سعر العلبة بس. الأرقام في الدليل هنا تجريبية لحد ما نربط قاعدة صيدليات حقيقية.','Call or message first to check the item is in stock, take a photo of the prescription with you, and ask for the price per tablet, not just the pack price. The numbers in this directory are sample data until a real pharmacy database is connected.')}</p>
+      </div>
       <div class="list" style="margin-top:10px">
         ${(function(){
           var sc=db.gov?'all':db.area;
@@ -2105,7 +2408,7 @@ function micSupport(){
 
 /* ---------- حركة اسم الدوا في خانة البحث: بتتكتب وبتتمسح وبتلف، زي الموقع المرجعي ---------- */
 var typeTok=0, typeTimer=null;
-var sortBy='price', letterF='';
+var sortBy='price', letterF='', catF='', pricePeriod='30';
 function typePhrases(){
   return isEn() ? ['Type the medicine name…','Type the active substance…','Or scan the barcode']
                 : ['اكتب اسم الدوا…','اكتب المادة العلمية…','أو امسح الباركود'];
@@ -2158,6 +2461,8 @@ function render(){
   else if(view==='actives') html=viewActives(db);
   else if(view==='pricelist') html=viewPriceList(db);
   else if(view==='pricegaps') html=viewPriceGaps(db);
+  else if(view==='tools') html=viewTools(db);
+  else if(view==='guides') html=viewGuides(db);
   else html=viewSearch(db);
   if(sheetMed) html += sheetHTML(db);
   if(view==='nearby' && nearMed) liveWatch(nearMed);
@@ -2169,7 +2474,7 @@ function render(){
   else window.scrollTo(0,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-guide],[data-toolcalc],[data-actletter],[data-period]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
@@ -2179,6 +2484,10 @@ document.addEventListener('click', function(ev){
   if(d.clear){ q=''; render(); var qc=document.getElementById('q'); if(qc) qc.focus(); return; }
   if(d.dosearch){ var qs=document.getElementById('q'); if(qs) q=qs.value; render(); var rb=document.getElementById('results'); if(rb) rb.scrollIntoView({block:'start'}); return; }
   if(d.mic){ startVoice(); return; }
+  if(d.actletter!==undefined){ filterNodes('.med', d.actletter); document.querySelectorAll('[data-actletter]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-actletter')===d.actletter); }); return; }
+  if(d.period!==undefined){ pricePeriod=d.period; render(); return; }
+  if(d.guide){ view='guides'; render(); setTimeout(function(){ var el=document.getElementById('g-'+d.guide); if(el) el.scrollIntoView({block:'start'}); },60); return; }
+  if(d.toolcalc){ toolCalc(d.toolcalc); return; }
   if(d.letter!==undefined){ letterF=d.letter; view='search'; render(); var lb=document.getElementById('results'); if(lb) lb.scrollIntoView({block:'start'}); return; }
   if(d.pickarea){ db.gov=false; db.area=d.pickarea; save(); nearScope='area'; render(); return; }
   if(d.nearest){ nearestPharmacy(); return; }
@@ -2295,6 +2604,7 @@ document.addEventListener('change', function(ev){
     save(); render(); return;
   }
   if(ev.target.id==='sortSel'){ sortBy=ev.target.value; render(); return; }
+  if(ev.target.id==='catSel'){ catF=ev.target.value; render(); return; }
   if(ev.target.id==='boardarea'){ boardArea=ev.target.value; render(); }
   if(ev.target.id==='pharea'){ db.area=ev.target.value; save(); render(); }
 });
