@@ -3656,7 +3656,7 @@ function rxInfo(m){
     </div>`;
 }
 /* ---------- الحساب: عميل أو صيدلي (Firebase Auth) ---------- */
-var AUTH={mode:'signin', role:'customer', busy:false, err:'', note:'', phq:'', pharea:'', taken:{}, on:false, pharmacyName:''};
+var AUTH={mode:'signin', role:'customer', busy:false, err:'', note:'', phq:'', pharea:'', taken:{}, on:false, pharmacyName:'', pickRole:false};
 var AU=window.EldawaAuth;
 function accErr(e){
   var c=(e&&e.code)||'';
@@ -3698,12 +3698,13 @@ function accPhHTML(){
 }
 var GLOGO = '<svg class="glogo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 function accGoogleHTML(){
+  var label = AUTH.mode==='signin'
+    ? t('الدخول بحساب جوجل','Sign in with Google')
+    : (AUTH.role==='pharmacist'
+        ? t('تسجيل صيدلي بحساب جوجل','Register a pharmacist with Google')
+        : t('تسجيل عميل بحساب جوجل','Register a customer with Google'));
   return `<div class="orsep"><span>${t('أو','or')}</span></div>
-    <button class="gbtn" type="button" data-accdo="google" ${AUTH.busy?'disabled':''}>${GLOGO}
-      <span>${AUTH.mode==='signin'
-        ? t('دخول الصيدلي بحساب جوجل','Pharmacist sign-in with Google')
-        : t('تسجيل صيدلي بحساب جوجل','Register a pharmacist with Google')}</span>
-    </button>`;
+    <button class="gbtn" type="button" data-accdo="google" ${AUTH.busy?'disabled':''}>${GLOGO}<span>${label}</span></button>`;
 }
 function accountSheet(){
   var s=(AU?AU.state():{user:null,profile:null}), u=s.user, pr=s.profile;
@@ -3746,7 +3747,21 @@ function accountSheet(){
         <button class="btn primary" type="button" data-accdo="${AUTH.mode}" ${AUTH.busy?'disabled':''}>${AUTH.mode==='signin'?t('دخول','Sign in'):t('اعمل الحساب','Create account')}</button>
         ${AUTH.mode==='signin'?`<button class="acclink" type="button" data-accdo="reset">${t('نسيت الباسورد؟','Forgot your password?')}</button>`:''}
       </div>
-      ${(AUTH.mode==='signin'||AUTH.role==='pharmacist')?accGoogleHTML():''}
+      ${accGoogleHTML()}
+    </div>`;
+  } else if(u && AUTH.pickRole){
+    body=`<div class="shbody">
+      <div class="accbox" style="padding-bottom:4px">
+        <span class="accav">${icon('user')}</span>
+        <h2 class="shname">${t('انت عميل ولا صيدلي؟','Customer or pharmacist?')}</h2>
+        <p class="muted" style="margin:0">${esc(u.email||'')} — ${t('اختار مرة واحدة بس، وبعدها حسابك بيفتح على طول.','Pick once, and your account opens straight away next time.')}</p>
+      </div>
+      <div class="accform">
+        <button class="btn primary" type="button" data-accnewrole="customer" ${AUTH.busy?'disabled':''}>${icon('user')} ${t('عميل','Customer')}</button>
+        <button class="btn ghost" type="button" data-accnewrole="pharmacist" ${AUTH.busy?'disabled':''}>${icon('store')} ${t('صيدلي','Pharmacist')}</button>
+        ${AUTH.err?`<div class="accerr">${esc(AUTH.err)}</div>`:''}
+        <button class="acclink" type="button" data-accdo="out">${t('خروج','Sign out')}</button>
+      </div>
     </div>`;
   } else if(AU.isPharmacist() && !AU.pharmacyId()){
     body=`<div class="shbody">
@@ -3799,11 +3814,12 @@ function accDo(what){
   AUTH.err=''; AUTH.note='';
   if(what==='out'){ AUTH.busy=true; AU.signOut().then(function(){ AUTH.busy=false; AUTH.pharmacyName=''; render(); }); return; }
   if(what==='google'){
-    AUTH.busy=true; AUTH.err=''; AUTH.note=''; render();
+    AUTH.busy=true; AUTH.err=''; AUTH.note=''; AUTH.pickRole=false; render();
     try{ sessionStorage.setItem('eldawa_g','1'); }catch(e){}
-    AU.signInGoogle().then(function(){
+    AU.signInGoogle({role:(AUTH.mode==='signup'?AUTH.role:'')}).then(function(){
       AUTH.busy=false; AUTH.err='';
       try{ sessionStorage.removeItem('eldawa_g'); }catch(e){}
+      if(AU.signedIn() && !AU.role()){ AUTH.pickRole=true; render(); return; }
       if(AU.isPharmacist() && AU.pharmacyId()){ location.href='pharmacy.html'; return; }
       if(AU.isPharmacist()){ accRefreshTaken(); accLoadPharmacyName(); }
       render();
@@ -3837,6 +3853,18 @@ function accDo(what){
     render();
     toast(AU.isPharmacist()?t('أهلاً بيك يا دكتور','Welcome back'):t('أهلاً بيك','Welcome'));
   }).catch(function(e){ AUTH.busy=false; AUTH.err=accErr(e); render(); });
+}
+function accPickRole(role){
+  if(!AU || AUTH.busy) return;
+  AUTH.busy=true; AUTH.err=''; render();
+  AU.setRole(role).then(function(){
+    AUTH.busy=false; AUTH.pickRole=false;
+    if(AU.isPharmacist()){ accRefreshTaken(); accLoadPharmacyName(); }
+    render();
+    toast(AU.isPharmacist()?t('أهلاً بيك يا دكتور','Welcome back'):t('أهلاً بيك','Welcome'));
+  }).catch(function(e){
+    AUTH.busy=false; AUTH.err=accErr(e); render();
+  });
 }
 function accClaim(phId){
   if(!AU||AUTH.busy) return;
@@ -4036,15 +4064,16 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph],[data-accnewrole]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
   if(d.themeToggle){ toggleTheme(); return; }
   if(d.account){ accountOpen=true; render(); return; }
-  if(d.accountClose){ accountOpen=false; render(); return; }
+  if(d.accountClose){ accountOpen=false; AUTH.pickRole=false; render(); return; }
   if(d.accmode){ AUTH.mode=d.accmode; AUTH.err=''; AUTH.note=''; render(); return; }
   if(d.accrole){ AUTH.role=d.accrole; AUTH.err=''; render(); return; }
+  if(d.accnewrole){ accPickRole(d.accnewrole); return; }
   if(d.accdo){ accDo(d.accdo); return; }
   if(d.accph){ accClaim(d.accph); return; }
   if(d.morelist){ RES_CAP+=40; render(); return; }  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }

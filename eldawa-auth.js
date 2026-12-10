@@ -74,13 +74,15 @@
     for (var i = 0; i < pd.length; i++) { if (pd[i].providerId === 'google.com') return true; }
     return false;
   }
-  function ensureProfileFromGoogle(u) {
+  function ensureProfileFromGoogle(u, role) {
     if (!u) return Promise.resolve(null);
     if (googleEnsure) return googleEnsure;
     googleEnsure = db.collection('users').doc(u.uid).get().then(function (d) {
       if (d.exists) return null;
+      /* من غير دور معروف (دخول من غير اختيار) بنسيب الملف فاضي ونسأله هو مين */
+      if (role !== 'customer' && role !== 'pharmacist') return null;
       return db.collection('users').doc(u.uid).set({
-        role: 'pharmacist',
+        role: role,
         email: String(u.email || ''),
         name: String(u.displayName || '').slice(0, 60),
         area: '',
@@ -122,20 +124,22 @@
       });
     },
     /* دخول/تسجيل بحساب جوجل — للصيادلة. نفس الحساب بيرجع لنفس الصيدلية. */
-    signInGoogle: function () {
+    signInGoogle: function (opts) {
+      var role = (opts && opts.role) || '';
       if (MODE !== 'firebase') return Promise.reject({ code: 'offline' });
-      if (!auth) return API.ready.then(function () { return API.signInGoogle(); });
+      if (!auth) return API.ready.then(function () { return API.signInGoogle(opts); });
       var provider = new firebase.auth.GoogleAuthProvider();
       try { provider.setCustomParameters({ prompt: 'select_account' }); } catch (e) {}
       return auth.signInWithPopup(provider).then(function (cred) {
         user = cred.user; claimsCache = null; googleEnsure = null;
-        return ensureProfileFromGoogle(cred.user).then(loadProfile).then(function () {
+        return ensureProfileFromGoogle(cred.user, role).then(loadProfile).then(function () {
           notify(); return API.state();
         });
       }, function (e) {
         var c = e && e.code;
         /* النافذة اتمنعت أو المتصفح مش بيدعمها — بنكمّل بالتحويل بدلها */
         if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') {
+          try { sessionStorage.setItem('eldawa_grole', role); } catch (e2) {}
           return auth.signInWithRedirect(provider).then(function () { return API.state(); });
         }
         throw e;
@@ -175,6 +179,20 @@
           });
         });
       });
+    },
+    /* حساب جوجل جديد من غير ملف: بنسأله عميل ولا صيدلي، وبعدها بنعمل الملف */
+    setRole: function (role) {
+      if (MODE !== 'firebase' || !user) return Promise.reject({ code: 'auth' });
+      if (role !== 'customer' && role !== 'pharmacist') return Promise.reject({ code: 'bad-role' });
+      googleEnsure = null;
+      return db.collection('users').doc(user.uid).set({
+        role: role,
+        email: String(user.email || ''),
+        name: String(user.displayName || '').slice(0, 60),
+        area: '',
+        pharmacyId: null,
+        createdAt: Date.now()
+      }).then(loadProfile).then(function () { notify(); return API.state(); });
     },
     signOut: function () {
       if (MODE !== 'firebase') return Promise.resolve();
@@ -244,7 +262,9 @@
             user = u || null;
             profile = null;
             /* رجوع من تحويل جوجل: الحساب ممكن يكون جديد من غير ملف */
-            var pre = (user && hasGoogle(user)) ? ensureProfileFromGoogle(user) : Promise.resolve(null);
+            var gr = '';
+            try { gr = sessionStorage.getItem('eldawa_grole') || ''; sessionStorage.removeItem('eldawa_grole'); } catch (e) {}
+            var pre = (user && hasGoogle(user)) ? ensureProfileFromGoogle(user, gr) : Promise.resolve(null);
             pre.then(loadProfile).then(function () { notify(); res(API); }, function () { notify(); res(API); });
           });
         });

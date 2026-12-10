@@ -497,7 +497,7 @@ function doSignIn(){
 function doGoogle(){
   if(!A || S.busy) return;
   S.busy=true; S.err=''; render();
-  A.signInGoogle().then(function(){ S.busy=false; S.err=''; applyAuth(); })
+  A.signInGoogle({role:'pharmacist'}).then(function(){ S.busy=false; S.err=''; applyAuth(); })
     .catch(function(err){
       S.busy=false;
       var c=err&&err.code||'';
