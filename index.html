@@ -3259,7 +3259,8 @@ function liveCard(db,m){
       }).join('')}
     </div>
     ${RESV.note?`<div class="note" style="font-size:12.5px">${esc(RESV.note)}</div>`:''}
-    <div class="note">${t('الحالة دي جاية من الصيدلية نفسها — آخر ضغطة زرار بتتسجل بالساعة.','This status comes from the pharmacy itself — each tap is stamped with the time.')}</div>
+    ${ins.some(function(x){ return !x.p.demo; })?`<div class="note">${t('الحالة دي جاية من الصيدلية نفسها — آخر ضغطة زرار بتتسجل بالساعة.','This status comes from the pharmacy itself — each tap is stamped with the time.')}</div>`:''}
+    ${ins.some(function(x){ return x.p.demo; })?`<div class="note">${t('صيدلية تجريبية للعرض — الحالة دي مش مسجّلة من صيدلية حقيقية، ومفيش وقت تحديث ليها.','Demo pharmacy for display — this status is not recorded by a real pharmacy, and it has no update time.')}</div>`:''}
     <button class="btn ghost" data-report="1" style="margin-top:10px">${icon('flag')} ${t('الدوا مش موجود في صيدلية تانية؟ بلّغ','Not available elsewhere? Report it')}</button>
   </div>`;
 }
