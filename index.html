@@ -3792,15 +3792,13 @@ function dtabWhere(db,m,st,n,totalPh){
       <p class="sub">${t('متبلَّغ إنه ناقص في','Reported short at')} <b>${n} ${t('من','of')} ${phWord(totalPh)}</b> ${t('في','in')} ${esc(areaName(db.area))}. ${t('لو دورت عليه ولقيته، بلّغ عشان غيرك يستفيد.','If you track it down, report it so others can find it too.')}</p>
       <button class="btn danger" data-report="1">${icon('flag')} ${t('بلّغ إنه مش موجود','Report it as unavailable')}</button>
     </div>` : '';
-  return `${shortCard}
-    <div class="card">
-      <h2>${icon('info')} ${t('قبل ما تروح','Before you go')}</h2>
-      <p class="sub" style="margin:0 0 8px">${t('المخزون مش مسجّل لكل الصيدليات. اتصل أو ابعت واتساب الأول تتأكد إن الصنف موجود، وخد صورة الروشتة معاك، واسأل عن سعر القرص مش سعر العلبة بس.','Stock is not recorded for every pharmacy. Call or message first to check the item is in stock, take a photo of the prescription with you, and ask for the price per tablet, not just the pack price.')}</p>
-      <div class="btns" style="margin:0">
-        <button class="btn soft" data-go="pharmacy">${icon('store')} ${t('صيدليتي','My pharmacy')}</button>
-        <button class="btn ghost" data-go="nearby" data-nearmed="1">${icon('store')} ${t('كل الصيدليات','All pharmacies')}</button>
-      </div>
-    </div>`;
+  return `<div class="card">
+    <h2>${icon('pin')} ${t('أين أشتريه','Where to buy')}</h2>
+    <p class="sub" style="margin:0 0 12px">${t('اختار طريقة توصل بيها لصيدلية عندها الدوا. اللي أكّدت التوفر بتظهر الأول، والباقي قايمة صيدليات المركز — اتصل قبل ما تروح.','Pick how you want to reach a pharmacy. Pharmacies that confirmed stock come first; the rest are the district list — call before you go.')}</p>
+    <button class="btn primary" style="width:100%" onclick="nearMed='${esc(m.id)}';view='nearby';useMyLocation()">${icon('pin')} ${t('أقرب صيدلية ليّا (حدّد موقعي)','Nearest pharmacy to me (use my location)')}</button>
+    <button class="btn soft" style="width:100%;margin-top:10px" data-go="nearby" data-nearmed="1">${icon('store')} ${t('اختار محافظتك واطلبه من صيدلية','Pick your governorate and order from a pharmacy')}</button>
+    <div class="note" style="margin-top:10px">${t('المخزون مش مسجّل لكل الصيدليات. المسافة بتظهر بس لما يكون عندنا إحداثيات للصيدلية ول موقعك انت كمان.','Stock is not recorded for every pharmacy. A distance appears only when we hold coordinates for the pharmacy and for you.')}</div>
+  </div>${shortCard}`;
 }
 function priceReportGet(id){ try{ var o=JSON.parse(localStorage.getItem('eldawa-pricerep')||'{}'); return o[id]||null; }catch(e){ return null; } }
 function savePriceReport(id){
@@ -4001,7 +3999,7 @@ function userDist(ph){
 function distLine(ph){
   var km=userDist(ph);
   if(km==null) return '';
-  return `<small class="distline">${t('على بعد ','Away ')}${fmtDist(km)}</small>`;
+  return `<small class="distline chip gray">${fmtDist(km)} ${t('منك','from you')}</small>`;
 }
 /* ---------- المراكز بتتبني من السجلات نفسها ----------
    عشان عدد أي مركز ما يختلفش أبداً عن الداتا اللي بيعدّها، والمركز الفاضي ما يظهرش */
@@ -4287,6 +4285,10 @@ function viewNearby(db){
       <div class="chips">
         <button class="chipbtn ${scope!=='all'?'on':''}" data-scope="area">${t('المركز الحالي','This district')}</button>
         <button class="chipbtn ${scope==='all'?'on':''}" data-scope="gov">${t('كل المراكز','All centres')}</button>
+      </div>
+      <div class="btns" style="margin-top:10px">
+        <button class="btn sm ghost" data-nearest="1">${icon('pin')} ${t('حدّث موقعي','Update my location')}</button>
+        <button class="btn sm ghost" onclick="var e=document.getElementById('neararea');if(e){e.focus();e.scrollIntoView({block:'center'})}">${t('غيّر المكان','Change place')}</button>
       </div>
     </div>
     <div class="card" id="phcard">
