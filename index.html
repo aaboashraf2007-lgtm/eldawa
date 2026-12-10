@@ -1749,7 +1749,12 @@ function closeSheet(){
   sheetMed=null; render();
 }
 window.addEventListener('popstate', function(){ if(sheetMed){ sheetMed=null; render(); } });
-document.addEventListener('keydown', function(e){ if(e.key!=='Escape') return; if(sheetMed){ closeSheet(); return; } if(accountOpen){ accountOpen=false; render(); } });
+document.addEventListener('keydown', function(e){
+  if(e.key==='Enter' && e.target && e.target.id==='q'){
+    var dg=String(e.target.value||'').replace(/\s+/g,'');
+    if(/^[0-9]{8,14}$/.test(dg)){ e.preventDefault(); bcHandle(dg); return; }
+  }
+  if(e.key!=='Escape') return; if(sheetMed){ closeSheet(); return; } if(accountOpen){ accountOpen=false; render(); } });
 function toast(msg){
   var el=document.getElementById('toast');
   el.textContent=msg; el.classList.add('show');
@@ -4814,6 +4819,9 @@ document.addEventListener('input', function(ev){
   }
   if(ev.target.id==='q'){
     q=ev.target.value;
+    /* رقم باركود كامل في خانة البحث = بحث بالباركود، مش بحث بالاسم */
+    var dg=String(q).replace(/\s+/g,'');
+    if(/^[0-9]{13}$/.test(dg) || /^[0-9]{8}$/.test(dg)){ bcHandle(dg); return; }
     var box=document.getElementById('results');
     if(box) box.innerHTML=resultsHTML(store(), q);
     return;
