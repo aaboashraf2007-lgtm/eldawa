@@ -328,7 +328,10 @@ body{font-size:var(--fs-body);line-height:1.65}
 .addphform .fld input,.addphform .fld select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .classgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 4px}
 @media(min-width:760px){.classgrid{grid-template-columns:repeat(6,1fr)}}
-.clscard{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 6px 10px;cursor:pointer;font:inherit}
+.clscard{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px 10px;cursor:pointer;font:inherit}
+.clsimg{display:block;width:100%;border-radius:14px;overflow:hidden;margin-bottom:4px;line-height:0}
+.clsimg svg{display:block;width:100%;height:auto;aspect-ratio:1/1}
+.clscard{padding:8px 6px 10px}
 .clscard b{font-size:12.5px;color:#0f1b3d;text-align:center;line-height:1.25}
 .clscard span{font-size:11.5px;color:var(--muted)}
 .valuegrid{display:grid;grid-template-columns:1fr;gap:8px;margin:6px 0 4px}
@@ -466,7 +469,7 @@ body{background:var(--bg);color:var(--ink)}
 .hfbtn{width:42px;height:42px}
 .usechips .chipbtn,.home-hero .chips:not(.usechips) .chipbtn{padding:8px 15px;font-size:14px}
 .clscard{padding:16px 8px 14px;gap:6px}
-.clscard svg{width:54px;height:54px}
+.clscard > svg{width:54px;height:54px}
 .clscard b{font-size:13.5px}
 .clscard span{font-size:12px}
 .phcard{padding:14px 12px;text-align:center}
@@ -551,6 +554,13 @@ body{background:var(--bg);color:var(--ink)}
 .coav{width:40px;height:40px;border-radius:50%;background:#e8f2ff;color:#0052b5;display:grid;place-items:center;margin:0 auto 6px}
 .coav svg{width:20px;height:20px}
 .ptable .sub{font-size:11px;color:#5d6779}
+.backrow{display:flex;align-items:center;margin:6px 0 -2px}
+.backbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--primary);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(15,27,61,.06)}
+.backbtn svg{width:18px;height:18px}
+.foot.disc{font-size:11.5px;line-height:1.7;color:#5d6779;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;text-align:start}
+.foot.social{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.soc{width:34px;height:34px;border-radius:50%;background:#eef2f8;color:#5d6779;display:grid;place-items:center}
+.soc svg{width:17px;height:17px}
 .tablewrap{overflow-x:auto;background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(15,27,61,.05),0 4px 14px rgba(15,27,61,.05);margin-top:8px}
 .ptable{width:100%;border-collapse:collapse;font-size:13px}
 .ptable th,.ptable td{padding:9px 10px;border-bottom:1px solid #eef1f7;text-align:start;vertical-align:top}
@@ -577,6 +587,8 @@ var PATHS={
   mic:'<path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0"/><path d="M12 18v3"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>',
   pill:'<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>',
+  fb:'<path d="M14 8h2V5h-2a3 3 0 0 0-3 3v2H9v3h2v6h3v-6h2l1-3h-3V8.5A.5.5 0 0 1 14 8z"/>',
+  ig:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.4" r="0.9" fill="currentColor" stroke="none"/>',
   pin:'<path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.6"/>',
   phone:'<path d="M6.5 3h3l1.5 4-2 1.5a12 12 0 0 0 6 6L16.5 12l4 1.5v3a2.5 2.5 0 0 1-2.7 2.5C10.3 18.4 5.6 13.7 4 6.2A2.5 2.5 0 0 1 6.5 3z"/>',
   alert:'<path d="M12 4.2l9 16H3z"/><path d="M12 10v4"/><path d="M12 17.2h.01"/>',
@@ -723,26 +735,38 @@ MEDS.forEach(function(m){
 function areaName(a){ return LANG==='en' ? (AREAS_EN[a]||a) : a; }
 function clsName(k){ return LANG==='en' ? (CLS_EN[k]||k||'') : (CLS[k]||''); }
 /* رسومات التصنيفات — أشكال مسطّحة بسيطة من رسمنا */
-var CLS_ART = {
-  pain:'<circle cx="24" cy="26" r="13" fill="#d6e4f7"/><rect x="14" y="21" width="20" height="9" rx="4.5" fill="#0052b5"/><rect x="21" y="23.5" width="6" height="4" rx="2" fill="#e0574a"/>',
-  cold:'<circle cx="24" cy="26" r="12" fill="#e4eefc"/><path d="M18 22c4 2 8-2 12 0" stroke="#0052b5" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="20" cy="30" r="2.4" fill="#9fc4ee"/><circle cx="28" cy="31" r="2" fill="#9fc4ee"/>',
-  cough:'<rect x="16" y="16" width="16" height="20" rx="6" fill="#d6e4f7"/><path d="M24 20v12" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="38" r="2.6" fill="#e0574a"/>',
-  throat:'<path d="M18 14c6 0 12 4 12 12s-5 14-12 14z" fill="#d6e4f7"/><path d="M22 20v14" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="27" r="3" fill="#e0574a"/>',
-  nasal:'<path d="M18 16c0 8 0 14 6 18" stroke="#0052b5" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="30" cy="20" r="4" fill="#9fc4ee"/><circle cx="33" cy="30" r="2.6" fill="#e0574a"/>',
-  allergy:'<circle cx="24" cy="26" r="12" fill="#e4eefc"/><path d="M24 17v18M15 26h18" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="33" r="3" fill="#e0574a"/>',
-  gi:'<path d="M16 22c0-6 6-8 9-4 3 4 0 8 4 10 4 2 8 0 8 6s-8 8-14 6-7-10-7-18z" fill="#d6e4f7"/><circle cx="27" cy="27" r="2.6" fill="#e0574a"/>',
-  abx:'<circle cx="24" cy="26" r="12" fill="#e4eefc"/><rect x="19" y="21" width="10" height="10" rx="2.5" fill="#0052b5"/><circle cx="33" cy="18" r="3" fill="#e0574a"/>',
-  dm:'<path d="M24 14c6 7 10 11 10 16a10 10 0 0 1-20 0c0-5 4-9 10-16z" fill="#d6e4f7"/><circle cx="24" cy="31" r="4" fill="#0052b5"/>',
-  bp:'<path d="M24 34c-7-4-11-8-11-13a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 5-4 9-11 13z" fill="#d6e4f7"/><path d="M18 26h5l2-4 3 8 2-4h4" stroke="#0052b5" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
-  lipid:'<circle cx="24" cy="26" r="12" fill="#e4eefc"/><path d="M15 26h18" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="26" r="3" fill="#e0574a"/>',
-  resp:'<path d="M24 16v12" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><path d="M22 22c-4 0-8 3-8 8s4 8 8 8" fill="#d6e4f7"/><path d="M26 22c4 0 8 3 8 8s-4 8-8 8" fill="#9fc4ee"/>',
-  blood:'<path d="M24 14c5 6 9 10 9 15a9 9 0 0 1-18 0c0-5 4-9 9-15z" fill="#e0574a" opacity="0.85"/><rect x="20" y="26" width="8" height="3" rx="1.5" fill="#fff"/>',
-  vit:'<rect x="14" y="18" width="20" height="16" rx="5" fill="#d6e4f7"/><path d="M24 21v10M19 26h10" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/>',
-  topical:'<rect x="17" y="14" width="14" height="8" rx="3" fill="#9fc4ee"/><path d="M19 22h10l3 14a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z" fill="#d6e4f7"/><circle cx="24" cy="31" r="3" fill="#e0574a"/>',
-  paed:'<circle cx="24" cy="22" r="7" fill="#d6e4f7"/><path d="M15 40c0-6 4-10 9-10s9 4 9 10z" fill="#9fc4ee"/><circle cx="21" cy="21" r="1.6" fill="#0052b5"/><circle cx="27" cy="21" r="1.6" fill="#0052b5"/>',
-  other:'<rect x="15" y="20" width="18" height="14" rx="4" fill="#d6e4f7"/><path d="M19 27h10" stroke="#0052b5" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="18" r="3" fill="#e0574a"/>'
+var ART_PAL={blue:['#e8f2ff','#0052b5'],mint:['#e6f7ef','#0f8a5f'],peach:['#fdeee4','#d9663d'],lilac:['#f1ecfd','#6b4fd8'],sun:['#fdf6e3','#c98a10'],rose:['#fde8ee','#c2375c']};
+var ART_TINT={pain:'lilac',cold:'blue',cough:'blue',throat:'rose',nasal:'mint',allergy:'peach',gi:'mint',abx:'blue',dm:'rose',bp:'rose',lipid:'peach',resp:'mint',blood:'rose',vit:'sun',topical:'peach',paed:'sun',other:'blue'};
+var ART_CUE={
+  pain:'<path d="M62 30l4-6 2 7 5-5" stroke="#e0574a" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  cold:'<path d="M40 52c3 3 3 6 1 8M47 53c3 3 3 6 1 8" stroke="#4a9be0" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  cough:'<path d="M64 44c5 2 8 6 8 10M68 36c5 2 9 7 9 12" stroke="#0052b5" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.8"/>',
+  throat:'<circle cx="50" cy="63" r="6" fill="#e0574a" opacity="0.75"/><circle cx="50" cy="63" r="2.4" fill="#fff"/>',
+  nasal:'<path d="M44 49c4 3 8 3 12 0" stroke="#0f8a5f" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="43" cy="58" r="2.6" fill="#0f8a5f" opacity="0.7"/>',
+  allergy:'<circle cx="57" cy="49" r="2.2" fill="#d9663d"/><circle cx="52" cy="53" r="1.8" fill="#d9663d"/><circle cx="60" cy="55" r="1.6" fill="#d9663d"/>',
+  gi:'<circle cx="50" cy="73" r="10" fill="#fff" opacity="0.55"/><path d="M44 73c3-4 9-4 12 0" stroke="#0f8a5f" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  abx:'<rect x="66" y="40" width="4" height="22" rx="2" fill="#fff"/><rect x="66" y="50" width="4" height="12" rx="2" fill="#e0574a"/><circle cx="68" cy="38" r="3" fill="#fff"/>',
+  dm:'<path d="M50 64c4 5 7 8 7 11a7 7 0 0 1-14 0c0-3 3-6 7-11z" fill="#c2375c"/>',
+  bp:'<path d="M50 82c-9-5-14-10-14-16a7 7 0 0 1 14-4 7 7 0 0 1 14 4c0 6-5 11-14 16z" fill="#fff" opacity="0.7"/><path d="M40 70h6l3-5 4 10 3-5h6" stroke="#c2375c" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  lipid:'<circle cx="50" cy="73" r="10" fill="#fff" opacity="0.6"/><circle cx="50" cy="73" r="4.5" fill="#d9663d"/>',
+  resp:'<path d="M50 60v10" stroke="#0f8a5f" stroke-width="2.6" stroke-linecap="round"/><path d="M47 66c-5 0-9 3-9 8s4 8 9 8z" fill="#fff" opacity="0.8"/><path d="M53 66c5 0 9 3 9 8s-4 8-9 8z" fill="#fff" opacity="0.8"/>',
+  blood:'<path d="M50 62c4 5 7 9 7 12a7 7 0 0 1-14 0c0-3 3-7 7-12z" fill="#c2375c"/>',
+  vit:'<circle cx="72" cy="28" r="7" fill="#f2c14e"/><path d="M72 16v-4M72 44v-4M84 28h4M56 28h4M80 20l3-3M61 39l3-3M80 36l3 3M61 17l3 3" stroke="#f2c14e" stroke-width="2.2" stroke-linecap="round"/>',
+  topical:'<rect x="60" y="66" width="16" height="10" rx="3" fill="#fff" opacity="0.9"/><path d="M64 71h8" stroke="#d9663d" stroke-width="2.2" stroke-linecap="round"/>',
+  paed:'<circle cx="50" cy="45" r="13" fill="#f7cdb0"/><path d="M37 44a13 13 0 0 1 26 0z" fill="#5b4636"/><circle cx="45" cy="47" r="1.8" fill="#2b3a55"/><circle cx="55" cy="47" r="1.8" fill="#2b3a55"/><circle cx="50" cy="57" r="4" fill="#fff" opacity="0.85"/><circle cx="50" cy="57" r="1.8" fill="#e0574a"/>',
+  other:'<rect x="40" y="66" width="20" height="11" rx="5.5" fill="#fff" opacity="0.9"/><path d="M50 66v11" stroke="#0052b5" stroke-width="2.4"/>'
 };
-function clsArt(id){ return '<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">'+(CLS_ART[id]||CLS_ART.other)+'</svg>'; }
+function artCls(id){
+  var key=ART_CUE[id]?id:'other', pal=ART_PAL[ART_TINT[key]||'blue'], cue=ART_CUE[key];
+  var hair = (key==='paed') ? '' : '<path d="M36.6 40.5a14.4 14.4 0 0 1 26.8 0z" fill="#2b3a55"/>';
+  var eyes = (key==='paed') ? '' : '<circle cx="45" cy="47.5" r="1.7" fill="#2b3a55"/><circle cx="55" cy="47.5" r="1.7" fill="#2b3a55"/><path d="M47 53c2 1.6 4 1.6 6 0" stroke="#c98f6e" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  return '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">'
+    +'<rect width="100" height="100" rx="18" fill="'+pal[0]+'"/>'
+    +'<circle cx="50" cy="44" r="15" fill="#f7cdb0"/>'+hair+eyes
+    +'<path d="M24 92c0-14 12-23 26-23s26 9 26 23z" fill="'+pal[1]+'" opacity="0.92"/>'
+    +cue+'</svg>';
+}
+function clsArt(id){ return '<span class="clsimg">'+artCls(id)+'</span>'; }
 function clsCounts(){ var c={}; MEDS.forEach(function(m){ c[m.cls]=(c[m.cls]||0)+1; }); return c; }
 
 function formName(f){ return LANG==='en' ? (FORM_EN[f]||f) : f; }
@@ -824,7 +848,10 @@ function foot(){
   var mapLink = view==='board' ? '' : `<div class="boardlink"><button data-go="board">${icon('chart')} ${t('خريطة النقص','Shortage map')}</button></div>`;
   var phLink = `<div class="seclink"><a class="btn soft" style="text-decoration:none;width:auto" href="pharmacy.html">${icon('store')} ${t('لوحة الصيدلية — سجّل اللي عندك','Pharmacist panel — record your stock')}</a></div>`;
   var credit = `<div class="foot credit">${t('صور علب الأدوية من','Pack photos from')} <a href="https://egyptdwa.com" target="_blank" rel="noopener">egyptdwa.com</a></div>`;
-  return `${phLink}${mapLink}<div class="foot">${t('صيدليات البحيرة · أسعار استرشادية','Beheira Pharmacies · indicative prices')}</div>${credit}`;
+  var disc = `<div class="foot disc">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each price was last checked; prices can change without notice, so confirm at purchase.')}</div>`;
+  var social = `<div class="foot social"><span class="soc" title="${t('فيسبوك — اللينك قريب','Facebook — link coming soon')}">${icon('fb')}</span><span class="soc" title="${t('إنستجرام — اللينك قريب','Instagram — link coming soon')}">${icon('ig')}</span></div>`;
+  var rights = `<div class="foot credit">© ${new Date().getFullYear()} ${t('صيدليات البحيرة — جميع الحقوق محفوظة','Beheira Pharmacies — all rights reserved')}</div>`;
+  return `${phLink}${mapLink}${disc}${social}${rights}${credit}`;
 }
 
 function phWord(n){ return isEn() ? (n===1?'1 pharmacy':n+' pharmacies') : (n===1?'صيدلية واحدة':(n===2?'صيدليتين':n+' صيدليات')); }
@@ -1337,8 +1364,7 @@ function scanResults(db){
 function viewScan(db){
   var st=scanState;
   return `<div class="wrap">
-    ${head(db)}${tabs()}
-    <button class="btn ghost" data-go="search" style="width:auto;margin-bottom:10px">${icon('back')} ${t('رجوع للبحث','Back to search')}</button>
+    ${head(db)}${tabs()}${backBtn()}
     <div class="card">
       <h2>${icon('cam')} ${t('صوّر علبة الدوا','Photograph the medicine box')}</h2>
       <p class="sub">${t('صوّر وش العلبة. التطبيق بيقرا الاسم منها على الموبايل نفسه، ويجيب السعر والبديل الأرخص ومين عنده الدوا دلوقتي. الصورة مش بتطلع على أي سيرفر.','Photograph the front of the box. The app reads the name on the phone itself, then shows the price, the cheaper alternative and which pharmacy has it now. The photo never leaves the device.')}</p>
@@ -1377,7 +1403,7 @@ function viewSearch(db){
   var cnt = clsCounts();
   var suggs = isEn() ? ['Panadol Cold & Flu','Concor','Augmentin','Omeprazole','Voltaren'] : ['بانادول كولد آند فلو','كونكور','أوجمنتين','أوميبرازول','فولتارين'];
   return `<div class="wrap">
-    ${head(db)}
+    ${head(db)}${backBtn()}
     <section class="home-hero">
       <h1>${t('اعرف سعر دوائك والبديل الأرخص','Find your medicine\'s price and the cheaper alternative')}</h1>
       <p>${t('ابحث باسم الدوا أو الباركود','Search by medicine name or barcode')}</p>
@@ -1642,8 +1668,12 @@ function medFaq(m, cheapestSame){
 }
 
 /* ---------- صفحات التصنيفات / الشركات / المواد الفعالة / الأسعار ---------- */
+function backBtn(){
+  if(!navStack.length) return '';
+  return `<div class="backrow"><button class="backbtn" data-back="1" aria-label="${t('رجوع','Back')}" title="${t('رجوع','Back')}">${icon('back')}</button></div>`;
+}
 function pageWrap(db, title, body){
-  return `<div class="wrap">${head(db)}${tabs()}
+  return `<div class="wrap">${head(db)}${tabs()}${backBtn()}
     <div class="section-label"><span>${esc(title)}</span></div>
     ${body}
     ${foot()}</div>`;
@@ -1898,8 +1928,7 @@ function viewDetail(db){
         ? t(' كل البدائل اللي تحت بنفس المادة العلمية ('+medSub(m)+').',' Every alternative below shares the same active substance ('+medSub(m)+').')
         : t(' مفيش بديل مسجّل بنفس مادة '+medSub(m)+' في قاعدة البيانات، فدي أقرب بدائل من نفس العائلة الدوائية.',' No registered alternative with the same substance ('+medSub(m)+') is in the database, so these are the closest options from the same drug class.'))) : '';
   return `<div class="wrap">
-    ${head(db)}${tabs()}
-    <button class="btn ghost" data-go="search" style="width:auto;margin-bottom:10px">${icon('back')} ${t('رجوع للبحث','Back to search')}</button>
+    ${head(db)}${tabs()}${backBtn()}
 
     <div class="card">
       <div class="hero">
@@ -1982,6 +2011,7 @@ function viewDetail(db){
       <p class="sub">${db.gov?t('كل البحيرة — الأقرب الأول، والمركز مكتوب جنب كل صيدلية','All Beheira — nearest first, with the district on every row'):t(esc(db.area)+' — الحالة محدَّثة على حسب بلاغات المستخدمين والصيدليات', esc(areaName(db.area))+' — status updated from user and pharmacy reports')}</p>
       <div class="btns" style="margin:0 0 4px">
         <button class="btn soft" data-geo="1">${icon('pin')} ${t('استخدم موقعي','Use my location')}</button>
+        <button class="btn soft" data-go="pharmacy">${icon('store')} ${t('صيدليتي','My pharmacy')}</button>
         <button class="btn ghost" data-go="nearby" data-nearmed="1">${icon('store')} ${t('كل الصيدليات','All pharmacies')}</button>
       </div>
       ${geoLine(db)}
@@ -2123,7 +2153,7 @@ function phListHTML(db){
 function viewNearby(db){
   var list=phList(db,{area: nearScope==='area'?db.area:'all', q:nearQ, deliveryOnly:nearDeliver});
   return `<div class="wrap">
-    ${head(db)}${tabs()}
+    ${head(db)}${tabs()}${backBtn()}
     <div class="card">
       <h2>${icon('store')} ${t('صيدليات','Pharmacies in')} ${nearScope==='area'?esc(areaName(db.area)):t('البحيرة','Beheira')}</h2>
       <p class="sub">${t('اختار مركزك من القايمة، أو خلّينا نستخدم موقعك، ودوّر باسم الصيدلية أو الشارع.','Pick your district, or let us use your location, then search by pharmacy name or street.')}</p>
@@ -2139,7 +2169,6 @@ function viewNearby(db){
       <div class="btns" style="margin-top:10px">
         <button class="btn primary" data-nearest="1">${icon('pin')} ${t('أقرب صيدلية ليّا','Nearest pharmacy to me')}</button>
         <button class="btn soft" data-geo="1">${icon('pin')} ${t('استخدم موقعي','Use my location')}</button>
-        <button class="btn ghost" data-go="search">${icon('back')} ${t('رجوع للبحث','Back to search')}</button>
       </div>
       ${geoLine(db)}
       <div class="searchbox" style="margin:12px 0 10px">
@@ -2235,7 +2264,7 @@ function viewSymptoms(db){
       ${moreBtn}
       <div class="warnline">${icon('alert')} <span>${t('ده مش تشخيص ولا روشتة. اسأل الصيدلي أو الدكتور قبل ما تاخد أي دوا، وخصوصًا في الحمل أو مع مرض مزمن أو أدوية تانية.','This is not a diagnosis or a prescription. Ask the pharmacist or doctor before taking anything, especially in pregnancy, with a chronic illness, or with other medication.')}</span></div>`;
   }
-  return `<div class="wrap">${head(db)}${tabs()}${body}${foot()}</div>`;
+  return `<div class="wrap">${head(db)}${tabs()}${backBtn()}${body}${foot()}</div>`;
 }
 
 /* شاشة خريطة النقص — بتتفتح من اللينك الصغير اللي تحت الصفحة */
@@ -2246,7 +2275,7 @@ function viewBoard(db){
   var shorts=MEDS.filter(function(m){ return medStatus(db,m)==='short'; }).length;
   var topM=rows.length?medById(rows[0].id):null;
   return `<div class="wrap">
-    ${head(db)}${tabs()}
+    ${head(db)}${tabs()}${backBtn()}
     <div class="card">
       <h2>${icon('chart')} ${t('خريطة النقص — مراكز البحيرة','Shortage map — Beheira centres')}</h2>
       <p class="sub">${t('كل بلاغ من الناس بيحط نقطة على مركزه — شوف النقص فين قبل ما تلف.','Every report from people puts a dot on its district — see where the shortage is before you go looking.')}</p>
@@ -2305,7 +2334,7 @@ function viewPharmacy(db){
   var rows=boardRows(db,db.area);
   var totalRep=rows.reduce(function(s,r){ return s+r.n; },0);
   return `<div class="wrap">
-    ${head(db)}${tabs()}
+    ${head(db)}${tabs()}${backBtn()}
     <div class="card">
       <h2>${icon('store')} ${t('شاشة الصيدلي','Pharmacist screen')}</h2>
       <p class="sub">${t('البلاغات اللي وصلت من منطقتك. علّم على الدوا اللي عندك عشان المرضى يشوفوه متوفر.','Reports that came in from your district. Mark what you have so patients see it as available.')}</p>
@@ -2443,8 +2472,11 @@ function initTyping(){
   typeTimer=setTimeout(step,400);
 }
 
+var navStack=[], lastView=null, suppressPush=false;
 function render(){
   var db=store(), app=document.getElementById('app'), html='';
+  if(!suppressPush && lastView && lastView!==view){ navStack.push(lastView); if(navStack.length>20) navStack.shift(); }
+  lastView=view; suppressPush=false;
   LANG = db.lang==='en' ? 'en' : 'ar';
   applyDir();
   ORIGIN=originPoint(db);
@@ -2474,7 +2506,7 @@ function render(){
   else window.scrollTo(0,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-guide],[data-toolcalc],[data-actletter],[data-period]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-guide],[data-toolcalc],[data-actletter],[data-period],[data-back]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
@@ -2486,6 +2518,7 @@ document.addEventListener('click', function(ev){
   if(d.mic){ startVoice(); return; }
   if(d.actletter!==undefined){ filterNodes('.med', d.actletter); document.querySelectorAll('[data-actletter]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-actletter')===d.actletter); }); return; }
   if(d.period!==undefined){ pricePeriod=d.period; render(); return; }
+  if(d.back){ view=navStack.pop()||'search'; reportOpen=false; suppressPush=true; render(); window.scrollTo(0,0); return; }
   if(d.guide){ view='guides'; render(); setTimeout(function(){ var el=document.getElementById('g-'+d.guide); if(el) el.scrollIntoView({block:'start'}); },60); return; }
   if(d.toolcalc){ toolCalc(d.toolcalc); return; }
   if(d.letter!==undefined){ letterF=d.letter; view='search'; render(); var lb=document.getElementById('results'); if(lb) lb.scrollIntoView({block:'start'}); return; }
