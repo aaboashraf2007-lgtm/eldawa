@@ -278,6 +278,16 @@ body{font-size:var(--fs-body);line-height:1.5}
   text-decoration:none;cursor:pointer}
 .pricealt b{font-weight:800}
 html[data-theme="dark"] .pricealt{border-color:#1f4a3d}
+.dtools{display:flex;gap:6px;margin:10px 0 2px;flex-wrap:wrap}
+.dtool{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--line,#e2e6ea);border-radius:10px;padding:6px 9px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+.dtool svg{width:15px;height:15px}
+.dtool:active{background:rgba(0,140,153,.10)}
+.rate{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rate b{font-size:13px}
+.rate .st{display:inline-flex;gap:2px}
+.rate .st button{background:none;border:0;padding:0;font-size:19px;line-height:1;color:#c9d2d6;cursor:pointer}
+.rate .st button.on{color:#f2b01e}
+.rate small{font-size:12px;color:var(--muted)}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .fact{background:#f8fdfd;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .fact span{display:block;font-size:12.5px;color:var(--muted)}
@@ -1641,10 +1651,40 @@ function searchMeds(q){
   });
   return out.map(function(x){ return x.m; });
 }
+/* مخزون صيدلية العرض: قايمة ثابتة بتتبني من الكتالوج نفسه (مش كل الكتالوج)، عشان تبان زي مخزون
+   صيدلية حقيقية: الأدوية اللي في شرايب البحث الشائعة والاستخدامات + أكتر عيلة دواء انتشارًا في كل
+   تصنيف رئيسي. الصيدلية معلّمة «تجريبية للعرض»، والحالة دي عرض مش تأكيد من صيدلية حقيقية. */
+var DEMO_STOCK=null;
+var DEMO_POP=['بانادول كولد آند فلو','كونكور','أوجمنتين','أوميبرازول','فولتارين'];
+function demoStock(){
+  if(DEMO_STOCK) return DEMO_STOCK;
+  var set={};
+  function add(id){ if(id && !set[id]) set[id]=1; }
+  DEMO_POP.forEach(function(nm){
+    var nq=norm(nm), n=0;
+    for(var i=0;i<MEDS.length && n<4;i++){
+      if(norm(medName(MEDS[i])).indexOf(nq)>-1){ add(MEDS[i].id); n++; }
+    }
+  });
+  try{ SYMPTOMS.forEach(function(x){ (x.meds||[]).forEach(function(id){ if(medById(id)) add(id); }); }); }catch(e){}
+  CLS_GROUPS.forEach(function(g){
+    var byFam={};
+    MEDS.forEach(function(m){
+      if(clsGroup(m.cls)!==g.k) return;
+      var fam=norm(m.en||medName(m)||''); if(!fam) return;
+      (byFam[fam]=byFam[fam]||[]).push(m);
+    });
+    Object.keys(byFam).sort(function(a,b){ return byFam[b].length-byFam[a].length; }).slice(0,15).forEach(function(f){
+      var rows=byFam[f].slice().sort(function(x,y){ return (y.grpN||1)-(x.grpN||1) || x.price-y.price; });
+      if(rows.length) add(rows[0].id);
+    });
+  });
+  DEMO_STOCK=set; return set;
+}
 /* سجل المخزون لصيدلية: {s:'in'|'out'|null, ts, q}. null = الصيدلية ما قالتش حاجة لسه. */
 function stockRec(db,medId,phId){
-  /* صيدلية العرض بتحمل كل الكتالوج — ده عرض، مش مخزون حقيقي، ومكتوب عليها كده */
-  if(phId===DEMO_PH.id) return {s:'in', ts:0, q:0, demo:true};
+  /* صيدلية العرض: مخزون محدود ثابت — لو الصنف مش فيه، يبقى مفيش تأكيد توفر */
+  if(phId===DEMO_PH.id) return demoStock()[medId] ? {s:'in', ts:0, q:0, demo:true} : {s:null, ts:0, q:0};
   if(LIVE.on){
     if(LIVE.med!==medId) return {s:null, ts:0, q:0};
     var r=LIVE.map[phId];
@@ -2317,6 +2357,12 @@ function viewBrowse(db){
     </div>
     <div id="results" class="medicines-results" data-medicines-grid>${resultsHTML(db,'')}</div>
     ${foot()}</div>`;
+}
+function rateGet(id){
+  try{ var all=JSON.parse(localStorage.getItem('eldawa-rates')||'{}'); return all[id]||0; }catch(e){ return 0; }
+}
+function rateSet(id,v){
+  try{ var all=JSON.parse(localStorage.getItem('eldawa-rates')||'{}'); all[id]=v; localStorage.setItem('eldawa-rates',JSON.stringify(all)); }catch(e){}
 }
 function qActive(){ return String(q||'').trim().length>=2; }
 function liveResultsHTML(db){
@@ -3439,7 +3485,8 @@ function liveCard(db,m){
   }
   if(!ins.length){
     var nearPh=phList(db,{area:db.gov?'all':db.area}).filter(function(p){ return !p.demo && phWaNum(p); })[0]||null;
-    return head+`<div class="livebar warn">${icon('alert')} ${t('مفيش صيدلية أكدت التوفر لسه','No pharmacy has confirmed availability yet')}</div>
+    return head+`<button class="btn primary" style="width:100%" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>
+      <div class="livebar warn" style="margin-top:10px">${icon('alert')} ${t('مفيش صيدلية أكدت التوفر لسه — اطلبه وأول ما حد يأكد هيظهر هنا','No pharmacy has confirmed availability yet — order it, and the first confirmation appears here')}</div>
       ${nearPh?`<a class="btn primary" style="width:100%;margin-top:10px" href="tel:${telHref(nearPh.phone)}">${icon('phone')} ${t('اتصل واسأل: ','Call and ask: ')}${esc(nearPh.name)}</a>`:''}
       <div class="note" style="margin-top:8px">${t('الصيدلي بيدوس زرار واحد من لوحة الصيدلية، والحالة بتظهر هنا على طول. اللي سجّلوا «خلص»: '+outs+'.','A pharmacist taps one button on the pharmacy panel and it appears here straight away. Pharmacies that recorded "out of stock": '+outs+'.')}</div>
     </div>`;
@@ -3447,11 +3494,15 @@ function liveCard(db,m){
   var anyRealIns=ins.some(function(x){ return !x.p.demo; });
   /* الخلاصة متبنِش على صيدلية الديمو: لو مفيش صيدلية حقيقية قالت «موجود»، منقولش «قريبة منك» */
   var realIn=ins.filter(function(x){ return !x.p.demo; }).length;
+  var demoIn=ins.some(function(x){ return x.p.demo; });
   var barTxt = realIn
     ? t('موجود دلوقتي في '+phWord(realIn)+' قريبة منك','In stock right now at '+phWord(realIn)+' near you')
-    : t('مفيش صيدلية أكدت التوفر لسه','No pharmacy has confirmed availability yet');
+    : (demoIn
+        ? t('صيدلية محمد — تجريبية للعرض — أكدت إن عندها الدوا','Mohamed pharmacy — a demo listing — has confirmed it holds this item')
+        : t('مفيش صيدلية أكدت التوفر لسه — اطلبه وأول ما حد يأكد هيظهر هنا','No pharmacy has confirmed availability yet — order it, and the first confirmation appears here'));
   var nearCall = realIn ? null : (phList(db,{area:db.gov?'all':db.area}).filter(function(p){ return !p.demo && phWaNum(p); })[0]||null);
-  return head+`<div class="livebar${realIn?'':' warn'}">${icon(realIn?'check':'alert')} ${barTxt}</div>
+  return head+`<button class="btn primary" style="width:100%" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>
+    <div class="livebar${realIn?'':' warn'}" style="margin-top:10px">${icon(realIn?'check':'alert')} ${barTxt}</div>
     ${realIn?'':(nearCall?`<a class="btn primary" style="width:100%;margin-top:10px" href="tel:${telHref(nearCall.phone)}">${icon('phone')} ${t('اتصل واسأل: ','Call and ask: ')}${esc(nearCall.name)}</a>`:'')}
     ${realIn?'':`<div class="note" style="margin-top:8px">${t('اللي تحت ده سجل صيدلية تجريبية للعرض — مش تأكيد من صيدلية حقيقية.','The row below is a demo pharmacy record — not a confirmation from a real pharmacy.')}</div>`}
     <div class="list">
@@ -3521,6 +3572,17 @@ function viewDetail(db){
           ${(heroAlt&&saveAmt>0)?`<button class="pricealt" data-med="${esc(heroAlt.m.id)}">${icon('check')} ${t('بديل أرخص: ','Cheaper: ')}<b>${esc(medName(heroAlt.m))}</b> ${egp(heroAlt.m.price)} ${cur()} · ${t('توفر ','save ')}${egp(saveAmt)} ${cur()}</button>`:''}
         </div>
       </div>
+      <div class="dtools">
+        <button class="dtool" data-share="${esc(m.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>${t('مشاركة','Share')}</button>
+        <button class="dtool" data-copylink="${esc(m.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>${t('نسخ الرابط','Copy link')}</button>
+        <button class="dtool" data-copyprice="${esc(m.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>${t('نسخ السعر','Copy price')}</button>
+        <button class="dtool" data-note="${esc(m.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>${t('ملاحظة','Note')}</button>
+      </div>
+      <div class="rate">
+        <b>${t('تقييم الدوا','Rating')}</b>
+        <span class="st">${[1,2,3,4,5].map(function(n){ return `<button data-rate="${n}" data-medid="${esc(m.id)}" class="${(rateGet(m.id)||0)>=n?'on':''}" aria-label="${n}">★</button>`; }).join('')}</span>
+        <small>${rateGet(m.id)?t('تقييمك على الجهاز ده: '+rateGet(m.id)+' من ٥','Your rating on this device: '+rateGet(m.id)+' of 5'):t('لسه مفيش تقييم — قيّم أول واحد','No ratings yet — be the first to rate')}</small>
+      </div>
       <div class="facts">
         <div class="fact"><span>${t('الشكل','Form')}</span><b>${formIcon(m.form)} ${esc(formName(m.form))}</b></div>
         ${nameHasStr(m)?'':`<div class="fact"><span>${t('التركيز','Strength')}</span><b>${esc(strTxt(m.str)||'—')}</b></div>`}
@@ -3533,7 +3595,7 @@ function viewDetail(db){
 
     <div class="card">
       <h2>${icon('pill')} ${t('البديل الأرخص','The cheapest alternative')}</h2>
-      ${heroAlt?`<button class="pricealt" data-med="${esc(heroAlt.m.id)}" style="width:100%;justify-content:flex-start">${icon('check')} <b>${esc(medName(heroAlt.m))}</b> ${egp(heroAlt.m.price)} ${cur()}${saveAmt>0?` · ${t('توفر ','save ')}${egp(saveAmt)} ${cur()}`:''}</button>`
+      ${heroAlt?`<button class="pricealt" data-med="${esc(heroAlt.m.id)}" style="width:100%;justify-content:flex-start">${icon('check')} <span style="flex:1 1 auto;text-align:start">${t('بديل أرخص بنفس المادة الفعالة','A cheaper alternative with the same active substance')}: <b>${esc(medName(heroAlt.m))}</b> ${egp(heroAlt.m.price)} ${cur()}${saveAmt>0?` · ${t('وفّر ','save ')}${egp(saveAmt)} ${cur()}`:''}</span> ${icon('arrowleft')}</button>`
         :`<p class="sub" style="margin:0">${t('مفيش بديل مسجّل بنفس المادة العلمية والتركيز.','No registered alternative with the same active substance and strength.')}</p>`}
       <a href="#alts" style="display:inline-block;margin-top:10px;color:var(--primary);font-size:13.5px">${t('شوف البدائل كلها','See all alternatives')}</a>
     </div>
@@ -3564,7 +3626,7 @@ function viewDetail(db){
       <h2>${icon('info')} ${t('بيانات الدوا','Medicine data')}</h2>
       ${medDataTable(m)}
       <div class="btns" style="margin-top:10px">
-        <button class="btn soft" data-report="1">${icon('flag')} ${t('اشتريته بسعر مختلف؟','Bought it at a different price?')}</button>
+        <button class="btn soft" data-go="pricegaps">${icon('flag')} ${t('اشتريته بسعر مختلف؟','Bought it at a different price?')}</button>
         <button class="btn soft" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('أقرب صيدلية ليّا','Nearest pharmacy to me')}</button>
       </div>
     </div>
@@ -4701,11 +4763,29 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-cancel-scan],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph],[data-accnewrole]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-cancel-scan],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph],[data-accnewrole],[data-share],[data-copylink],[data-copyprice],[data-note],[data-rate]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
   if(d.themeToggle){ toggleTheme(); return; }
+  if(d.rate){ var rm=medById(d.medid)||medById(medId); rateSet(d.medid||medId, +d.rate); render();
+    toast(t('تسجّل تقييمك: '+d.rate+' من ٥ على الجهاز ده','Your rating is saved: '+d.rate+' of 5 on this device')); return; }
+  if(d.share!==undefined){
+    var sm=medById(d.share), stxt=sm?(medName(sm)+' — '+priceTxt(sm)):'';
+    if(navigator.share){ navigator.share({title:stxt,url:location.href}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(stxt+' '+location.href); toast(t('اتنسخ — الصقه في أي مكان','Copied — paste it anywhere')); }
+    return;
+  }
+  if(d.copylink!==undefined){
+    if(navigator.clipboard){ navigator.clipboard.writeText(location.href); toast(t('الرابط اتنسخ','Link copied')); }
+    return;
+  }
+  if(d.copyprice!==undefined){
+    var pm=medById(d.copyprice);
+    if(pm&&navigator.clipboard){ navigator.clipboard.writeText(medName(pm)+' — '+priceTxt(pm)); toast(t('السعر اتنسخ','Price copied')); }
+    return;
+  }
+  if(d.note!==undefined){ reportOpen=true; render(); return; }
   if(d.account){ accountOpen=true; render(); return; }
   if(d.accountClose){ accountOpen=false; AUTH.pickRole=false; render(); return; }
   if(d.accmode){ AUTH.mode=d.accmode; AUTH.err=''; AUTH.note=''; render(); return; }
