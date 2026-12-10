@@ -1,7 +1,7 @@
 /* الدوا — خدمة العمل من غير نت
    بتخزّن ملفات الموقع ومحرك القراءة (OCR) على الموبايل أول مرة، وبعد كدا بيشتغل أوفلاين.
    لو حدّثت أي ملف، غيّر رقم النسخة تحت (v1 -> v2) عشان المتصفح ينزّل النسخة الجديدة. */
-var CACHE = 'eldawa-v11';
+var CACHE = 'eldawa-v12';
 var FLAT = ['./tesseract.min.js', './worker.min.js', './tesseract-core-simd-lstm.wasm.js', './eng.traineddata.gz'];
 var ASSETS = [
   './',
@@ -12,6 +12,23 @@ var ASSETS = [
   './eldawa-config.js',
   './eldawa-backend.js',
   './eldawa-ocr.js',
+  './art/abx.jpg',
+  './art/allergy.jpg',
+  './art/blood.jpg',
+  './art/bp.jpg',
+  './art/cold.jpg',
+  './art/cough.jpg',
+  './art/dm.jpg',
+  './art/gi.jpg',
+  './art/lipid.jpg',
+  './art/nasal.jpg',
+  './art/other.jpg',
+  './art/paed.jpg',
+  './art/pain.jpg',
+  './art/resp.jpg',
+  './art/throat.jpg',
+  './art/topical.jpg',
+  './art/vit.jpg',
   './ocr/tesseract.min.js',
   './ocr/worker.min.js',
   './ocr/tesseract-core-simd-lstm.wasm.js',

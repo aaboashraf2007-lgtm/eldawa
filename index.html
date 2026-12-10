@@ -38,6 +38,22 @@ body{
 }
 .wrap{max-width:780px;margin:0 auto;padding:14px}
 .i{width:20px;height:20px;display:inline-block;vertical-align:middle;flex:0 0 auto}
+.stick{position:sticky;top:var(--demoh,0px);z-index:59;background:#f3f2f7;padding:6px 0 0;transition:box-shadow .18s ease}
+.stick.stuck{box-shadow:0 4px 14px rgba(15,27,61,.10)}
+.sticksearch{display:none;align-items:center;gap:6px;flex:1;min-width:0;margin:0 0 0 0}
+.stick.stuck .hdrctl{display:none}
+.stick.stuck .brand{gap:6px;flex:0 0 auto;max-width:42%}
+.stick.stuck .brand svg{width:24px;height:24px}
+.stick.stuck .btxt b{font-size:13.5px;white-space:nowrap}
+.stick.stuck .sticksearch{flex:1 1 auto;min-width:0}
+.stick.stuck .sticksearch input{font-size:13px;padding:8px 10px}
+.stick.stuck .sticksearch .hfbtn{width:34px;height:34px}
+
+.stick.stuck .sticksearch{display:flex}
+.stick.stuck .btxt span{display:none}
+.stick.stuck .top{padding:4px 2px 8px}
+.sticksearch input{flex:1;min-width:0;font:inherit;font-size:14px;padding:9px 12px;border-radius:12px;border:1px solid #dbe7f7;background:#fff}
+.sticksearch .hfbtn{width:38px;height:38px;flex:0 0 auto}
 .top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
 .logo{
   width:50px;height:50px;border-radius:15px;background:var(--primary);color:#fff;
@@ -329,8 +345,9 @@ body{font-size:var(--fs-body);line-height:1.65}
 .classgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:6px 0 4px}
 @media(min-width:760px){.classgrid{grid-template-columns:repeat(6,1fr)}}
 .clscard{display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px 10px;cursor:pointer;font:inherit}
-.clsimg{display:block;width:100%;border-radius:14px;overflow:hidden;margin-bottom:4px;line-height:0}
+.clsimg{display:block;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;margin-bottom:4px;line-height:0;flex:0 0 auto}
 .clsimg svg{display:block;width:100%;height:auto;aspect-ratio:1/1}
+.clsimg img{display:block;width:100%;height:100%;object-fit:cover;background:#eef2f8}
 .clscard{padding:8px 6px 10px}
 .clscard b{font-size:12.5px;color:#0f1b3d;text-align:center;line-height:1.25}
 .clscard span{font-size:11.5px;color:var(--muted)}
@@ -766,7 +783,10 @@ function artCls(id){
     +'<path d="M24 92c0-14 12-23 26-23s26 9 26 23z" fill="'+pal[1]+'" opacity="0.92"/>'
     +cue+'</svg>';
 }
-function clsArt(id){ return '<span class="clsimg">'+artCls(id)+'</span>'; }
+function clsArt(id){
+  var k=ART_CUE[id]?id:'other';
+  return '<span class="clsimg"><img src="art/'+k+'.jpg" alt="" width="360" height="360" loading="lazy" decoding="async"></span>';
+}
 function clsCounts(){ var c={}; MEDS.forEach(function(m){ c[m.cls]=(c[m.cls]||0)+1; }); return c; }
 
 function formName(f){ return LANG==='en' ? (FORM_EN[f]||f) : f; }
@@ -1081,8 +1101,18 @@ var view='search', q='', medId=null, addPhOpen=false, addPhMsg='', reportOpen=fa
 var scanState={busy:false, res:null, err:'', prog:''};
 
 /* ---------- header & tabs ---------- */
+function qsSync(v){
+  q=v||'';
+  var rb=document.getElementById('results');
+  if(rb){ try{ rb.innerHTML=resultsHTML(store(), q); }catch(e){} }
+}
 function head(db){
-  return `<div class="top">
+  var stickySearch = (view==='search') ? `<div class="sticksearch">
+      <input id="qs" type="search" value="${esc(q)}" placeholder="${t('اسم الدوا أو الباركود','Name or barcode')}" autocomplete="off" oninput="qsSync(this.value)">
+      <button class="hfbtn bar" type="button" data-barcode="1" aria-label="${t('امسح الباركود','Scan the barcode')}">${icon('bar')}</button>
+      <button class="hfbtn" type="button" data-mic="1" aria-label="${t('ابحث بالصوت','Search by voice')}">${icon('mic')}</button>
+    </div>` : '';
+  return `<div class="stick"><div class="top">
     <div class="brand">${logoMark(34)}<div class="btxt"><b>${t('صيدليات البحيرة','Beheira Pharmacies')}</b><span>${t('بديل دواك بأرخص سعر، وخريطة نقص لكل مركز في البحيرة','Cheaper alternatives for your medicine, and a shortage map for every district in Beheira')}</span></div></div>
     <div class="hdrctl">
       <label class="areapick">${icon('pin')}
@@ -1094,7 +1124,8 @@ function head(db){
       </label>
       ${langSwitch()}
     </div>
-  </div>
+    ${stickySearch}
+  </div></div>
   <div class="topbar"></div>
   <div style="margin:6px 0 0;padding:7px 10px;border-radius:10px;background:#f1f8f4;border:1px solid #cfe6d8;color:#2c6b4a;font-size:11.5px;line-height:1.5">${t('الأسعار من قائمة أسعار الأدوية المصرية المنشورة — آخر تحديث للقائمة: يونيو 2026.','Prices from the published Egyptian drug price list — list last updated June 2026.')}</div>`;
 }
@@ -2479,10 +2510,22 @@ function initTyping(){
 }
 
 var navStack=[], lastView=null, suppressPush=false;
+var _stuck=false;
+function stickWatch(){
+  var el=document.querySelector('.stick'); if(!el) return;
+  var db=document.querySelector('.demobar');
+  if(db){ document.documentElement.style.setProperty('--demoh', db.offsetHeight+'px'); }
+  var y=window.scrollY||document.documentElement.scrollTop||0;
+  var want=y>110;
+  if(want!==_stuck){ _stuck=want; el.classList.toggle('stuck', want); }
+}
+window.addEventListener('scroll', stickWatch, {passive:true});
 function render(){
   var db=store(), app=document.getElementById('app'), html='';
+  var _y0=(window.scrollY||document.documentElement.scrollTop||0), _sameView=(lastView===view);
   if(!suppressPush && lastView && lastView!==view){ navStack.push(lastView); if(navStack.length>20) navStack.shift(); }
   lastView=view; suppressPush=false;
+  _stuck=null;
   LANG = db.lang==='en' ? 'en' : 'ar';
   applyDir();
   ORIGIN=originPoint(db);
@@ -2509,6 +2552,7 @@ function render(){
   initTyping();
   /* تحت الصفحة: خريطة النقص + لوحة الصيدلية (من foot()) */
   if(RENDER_KEEP){ RENDER_KEEP=false; window.scrollTo(0,RENDER_Y); }
+  else if(_sameView){ window.scrollTo(0,_y0); }   /* in-page re-render (sort, filter): keep the reader where they were */
   else window.scrollTo(0,0);
 }
 document.addEventListener('click', function(ev){
