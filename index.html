@@ -392,6 +392,8 @@ body{font-size:var(--fs-body);line-height:1.5}
 .clsimg img{display:block;width:100%;height:100%;object-fit:cover;background:#e7f4f6}
 .clsimg.ico{background:#f7f9fb;display:flex;align-items:center;justify-content:center}
 .clsimg.ico img{object-fit:contain;background:transparent;padding:16%;width:100%;height:100%}
+.resvinp{width:100%;padding:12px;border-radius:12px;border:1px solid #cfe3e5;background:#fff;color:inherit;font:inherit}
+html[data-theme="dark"] .resvinp{background:#132425;border-color:#21383a}
 .distline{display:block;font-size:12.5px;color:var(--primary);font-weight:600;margin:1px 0 2px}
 .card.livecard{border-color:#bfe0ce;background:var(--ok-soft)}
 html[data-theme="dark"] .ph{background:#0f1c1e;border-color:#24403f}
@@ -3530,7 +3532,7 @@ function resvSheet(){
     +'<h2 class="shname">'+esc(medName(med))+'</h2>'
     +'<div class="shmeta">'+esc(ph.name)+' • '+esc(areaName(ph.area))+'</div>'
     +'<p class="sub" style="margin:12px 0 6px">'+t('اكتب رقمك عشان الصيدلية تكلمك وتأكد الحجز.','Type your number so the pharmacy can call you and confirm.')+'</p>'
-    +'<input id="resvphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(RESV.phone||'')+'" style="width:100%;padding:12px;border-radius:12px;border:1px solid #cfe3e5;font:inherit">'
+    +'<input id="resvphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(RESV.phone||'')+'" class="resvinp">'
     +'<div class="shdisc" id="resverr" style="display:none;color:#c0392b;font-weight:700"></div>'
     +'<div class="btns" style="margin-top:12px"><button class="btn primary" id="resvgo" style="width:100%">'+t('ابعت الحجز','Send the reservation')+'</button></div>'
     +'<div class="shdisc">'+t('الحجز مش بيدفع حاجة. الصيدلية بتأكده بالتليفون.','A reservation costs nothing. The pharmacy confirms it by phone.')+'</div>'
