@@ -3262,7 +3262,14 @@ function bcHandle(code){
   var id2=BC_T2[code];
   if(id2){ bcGo(id2); return; }
   var t3=BC_T3[code];
-  if(t3 && t3.length){ bcGo(t3[0], t3.slice(1)); return; }
+  /* مطابقة الاسم لوحدها معناها عبوة تانية — نعرض بيانات الباركود نفسه الأول، ومنها يفتح صفحتنا */
+  if(t3 && t3.length){
+    bcLoad().then(function(map){
+      var rows=map[code];
+      if(rows&&rows.length){ bcOpen(code,rows[0]); } else { bcGo(t3[0], t3.slice(1)); }
+    }).catch(function(){ bcGo(t3[0], t3.slice(1)); });
+    return;
+  }
   bcLoad().then(function(map){
     var rows=map[code];
     if(rows&&rows.length===1){ bcOpen(code,rows[0]); return; }
