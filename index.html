@@ -401,6 +401,18 @@ body{font-size:var(--fs-body);line-height:1.65}
 .zone.mid .zc{color:var(--amber)}
 .zone.sel{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary-soft) inset}
 @media(max-width:520px){.mapgrid{grid-template-columns:repeat(2,1fr)}}
+.fnav{margin:16px 0 6px;border-top:1px solid #e6eef7}
+.fnav details{border-bottom:1px solid #e6eef7;padding:2px 0}
+.fnav summary{list-style:none;cursor:pointer;font-weight:800;font-size:14px;padding:11px 2px;color:#12232e;display:flex;align-items:center;justify-content:space-between}
+.fnav summary::-webkit-details-marker{display:none}
+.fnav summary::after{content:'▾';font-size:12px;opacity:.6}
+.fnav details[open] summary::after{content:'▴'}
+.fnav .fg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:0 2px 10px}
+.fnav .fg a{display:block;padding:7px 0;font-size:13px;color:#0b5cad;text-decoration:none;border-bottom:1px dashed #eef3f9}
+.fnav .fg a:active{opacity:.6}
+.info h1{font-size:20px;margin:0 0 8px}
+.info p{font-size:14px;line-height:1.75;color:#26343f;margin:0 0 10px}
+.info .ph-note{background:#fff8e8;border:1px solid #f3e0b5;border-radius:12px;padding:10px 12px;font-size:13px;color:#6b5320;margin:12px 0}
 .foot{text-align:center;font-size:12.5px;color:var(--muted);padding:6px 0 18px}
 .shmed{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfbfd;text-align:start}
 .shrx{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#2f6f4f}
@@ -869,6 +881,70 @@ function langSwitch(){
     <button class="${isEn()?'on':''}" data-lang="en" aria-pressed="${isEn()}">EN</button>
   </div>`;
 }
+/* ---------- footer sitemap ---------- */
+var FOOTNAV=[
+ ['الدليل','Guide',[['الأدوية','Medicines','go','search'],['المواد الفعالة','Active ingredients','go','actives'],['شركات الأدوية','Companies','go','companies'],['التصنيفات الدوائية','Drug classes','go','cats'],['الصيدليات','Pharmacies','go','nearby'],['الأسعار','Prices','go','pricelist'],['سجل الأسعار','Price list','go','pricelist'],['آخر التغيّرات','Latest changes','go','pricegaps'],['أحدث الأسعار','Newest prices','go','pricegaps'],['محرك البحث','Search','go','search'],['البحث حسب الاستخدام','Search by use','go','symptoms']]],
+ ['للصيدليات','For pharmacies',[['أضف صيدليتك مجاناً','Add your pharmacy free','go','pharmacy'],['دخول الصيدلي','Pharmacist entry','go','pharmacy'],['الصيدلية المميزة','Featured pharmacy','info','featured']]],
+ ['أدوات صحية','Health tools',[['حاسبة الحمل','Pregnancy calculator','go','tools'],['حاسبة التبويض','Ovulation calculator','go','tools'],['حاسبة الدورة الشهرية','Period calculator','go','tools'],['حاسبة السعرات','Calories calculator','go','tools'],['كتلة الجسم BMI','BMI','go','tools'],['حاسبة نمو الطفل','Child growth','info','growth'],['حاسبة العمر','Age calculator','go','tools']]],
+ ['عن الموقع','About',[['من نحن','About us','info','about'],['المراجعة الطبية','Medical review','info','medical'],['اتصل بنا','Contact us','info','contact'],['مقالات طبية','Medical articles','go','guides'],['كتب طبية مجانية','Free medical books','info','books']]],
+ ['قانوني','Legal',[['سياسة الخصوصية','Privacy policy','info','privacy'],['شروط الاستخدام','Terms of use','info','terms'],['إخلاء المسؤولية الطبية','Medical disclaimer','info','disclaimer'],['ملفات الارتباط','Cookies','info','cookies']]]
+];
+function footNav(){
+  return '<div class="fnav">'+FOOTNAV.map(function(g){
+    var items=g[2].map(function(it){
+      var label=isEn()?it[1]:it[0];
+      if(it[2]==='info') return '<a href="#" data-info="'+it[3]+'">'+esc(label)+'</a>';
+      return '<a href="#" data-go="'+it[3]+'">'+esc(label)+'</a>';
+    }).join('');
+    return '<details><summary>'+(isEn()?g[1]:g[0])+'</summary><div class="fg">'+items+'</div></details>';
+  }).join('')+'</div>';
+}
+/* ---------- honest placeholder pages ---------- */
+var INFO={
+ about:{ar:['من نحن','«صيدليات البحيرة» تطبيق مجتمعي لمشاركة أسعار الأدوية المنشورة، والبديل الأرخص بنفس المادة العلمية، ودليل صيدليات داخل مراكز البحيرة.'],
+        en:['About us','"Beheira Pharmacies" is a community app for published drug prices, the cheaper alternative with the same active substance, and a pharmacy directory inside Beheira districts.'],
+        note:['الصفحة قيد الإعداد — النص التعريفي الكامل لسه مش مكتوب. كل أسماء الصيدليات والأرقام والمواعيد في الدليل بيانات تجريبية للعرض.','This page is under preparation. Every pharmacy name, number and opening time in the directory is sample data.']},
+ medical:{ar:['المراجعة الطبية','مفيش لحد دلوقتي دكتور مراجع معتمد بيوقّع على المحتوى، فإحنا مش بنقول إن أي حاجة هنا مراجَعة طبياً.'],
+        en:['Medical review','No accredited medical reviewer has signed off on the content yet, so nothing here is described as medically reviewed.'],
+        note:['قيد الإعداد.','Under preparation.']},
+ contact:{ar:['اتصل بنا','مفيش قناة تواصل رسمية للتطبيق لحد الآن (مفيش إيميل أو خط ساخن خاص بينا).'],
+        en:['Contact us','There is no official contact channel for the app yet (no email or hotline of our own).'],
+        note:['قيد الإعداد. الرقم الحقيقي الوحيد في التطبيق هو 15301 بتاع خدمة «توافر» التابعة لهيئة الدواء المصرية، وهو موجود في صفحة الصيدليات.','Under preparation. The only real number in the app is 15301, the Egyptian Drug Authority "Tawafur" service, shown on the pharmacies screen.']},
+ books:{ar:['كتب طبية مجانية','لسه مفيش كتب أو ملفات مرفوعة على الموقع.'],
+        en:['Free medical books','No books or files are hosted on the site yet.'],
+        note:['قيد الإعداد.','Under preparation.']},
+ featured:{ar:['الصيدلية المميزة','«الصيدلية المميزة» هتكون مكان لصيدلية تظهر في أول الدليل، ولسه مش مفعّلة.'],
+        en:['Featured pharmacy','A featured pharmacy will appear at the top of the directory. Not enabled yet.'],
+        note:['قيد الإعداد.','Under preparation.']},
+ growth:{ar:['حاسبة نمو الطفل','حاسبة النمو محتاجة جداول منظمة الصحة العالمية للوزن والطول حسب العمر (من يوم لـ 5 سنين، أولاد وبنات) عشان تطلع أرقام صح.'],
+        en:['Child growth calculator','The growth calculator needs WHO weight-for-age and height-for-age tables (0 to 5 years, boys and girls) to give correct numbers.'],
+        note:['قيد الإعداد — مش هنعرض أرقام من غير الجداول الرسمية.','Under preparation — we will not show numbers without the official tables.']},
+ privacy:{ar:['سياسة الخصوصية','مفيش حساب ومفيش تسجيل. اختيار مركزك وصيدلياتك المضافة بيتخزنوا على جهازك انت بس. البلاغ عن نقص دوا بيتبعت بالمركز واسم الدوا فقط، من غير أي بيانات شخصية.'],
+        en:['Privacy policy','No account and no sign-up. Your chosen district and any pharmacy you add stay on your own device. A shortage report carries only the district and the medicine name, with no personal data.'],
+        note:['النص القانوني الكامل قيد الإعداد.','The full legal text is under preparation.']},
+ terms:{ar:['شروط الاستخدام','الموقع للتوعية والاستخدام الشخصي. الأسعار استرشادية وبتتغير، وتأكد منها في الصيدلية قبل الشراء.'],
+        en:['Terms of use','The site is for awareness and personal use. Prices are indicative and change, so confirm them at the pharmacy before buying.'],
+        note:['النص القانوني الكامل قيد الإعداد.','The full legal text is under preparation.']},
+ disclaimer:{ar:['إخلاء المسؤولية الطبية','المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.'],
+        en:['Medical disclaimer','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each price was last checked; prices can change without notice, so confirm at purchase.'],
+        note:['','']},
+ cookies:{ar:['ملفات الارتباط','إحنا مش بنستخدم كوكيز تتبّع أو إعلانات. المتصفح بيخزّن ملفات الموقع على جهازك عشان يشتغل من غير نت بعد أول تحميل.'],
+        en:['Cookies','We use no tracking or advertising cookies. Your browser stores the site files on your device so it works offline after the first load.'],
+        note:['النص الكامل قيد الإعداد.','The full text is under preparation.']}
+};
+function viewInfo(db, key){
+  var it=INFO[key]||INFO.about, L=isEn()?it.en:it.ar;
+  var body=(isEn()?it.note[1]:it.note[0]);
+  return `<div class="wrap">${head(db)}${backBtn()}${crumb(L[0])}
+    <div class="card info">
+      <h1>${esc(L[0])}</h1>
+      <p>${esc(L[1])}</p>
+      ${body?`<div class="ph-note">${esc(body)}</div>`:''}
+      <div class="note">${t('الموقع نسخة عرض للمسابقة، وكل أسماء الصيدليات والأرقام بيانات تجريبية.','This is a competition demo build; all pharmacy names and numbers are sample data.')}</div>
+    </div>
+    ${foot()}
+  </div>`;
+}
 function foot(){
   var mapLink = view==='board' ? '' : `<div class="boardlink"><button data-go="board">${icon('chart')} ${t('خريطة النقص','Shortage map')}</button></div>`;
   var phLink = `<div class="seclink"><a class="btn soft" style="text-decoration:none;width:auto" href="pharmacy.html">${icon('store')} ${t('لوحة الصيدلية — سجّل اللي عندك','Pharmacist panel — record your stock')}</a></div>`;
@@ -876,7 +952,7 @@ function foot(){
   var disc = `<div class="foot disc">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each price was last checked; prices can change without notice, so confirm at purchase.')}</div>`;
   var social = `<div class="foot social"><span class="soc" title="${t('فيسبوك — اللينك قريب','Facebook — link coming soon')}">${icon('fb')}</span><span class="soc" title="${t('إنستجرام — اللينك قريب','Instagram — link coming soon')}">${icon('ig')}</span></div>`;
   var rights = `<div class="foot credit">© ${new Date().getFullYear()} ${t('صيدليات البحيرة — جميع الحقوق محفوظة','Beheira Pharmacies — all rights reserved')}</div>`;
-  return `${phLink}${mapLink}${disc}${social}${rights}${credit}`;
+  return `${footNav()}${phLink}${mapLink}${disc}${social}${rights}${credit}`;
 }
 
 function phWord(n){ return isEn() ? (n===1?'1 pharmacy':n+' pharmacies') : (n===1?'صيدلية واحدة':(n===2?'صيدليتين':n+' صيدليات')); }
@@ -2160,7 +2236,7 @@ function viewDetail(db){
 
 /* ---------- location & distances ---------- */
 var geo={state:'idle', lat:null, lng:null, msg:''};
-var nearQ='', nearScope='area', nearDeliver=false, nearMed=null;
+var nearQ='', nearScope='area', nearDeliver=false, nearMed=null, infoKey='about';
 var CENTERS={'دمنهور':[31.0341,30.4682],'كفر الدوار':[31.1339,30.1295],'أبو حمص':[31.1043,30.3144],
  'أبو المطامير':[30.9086,30.1747],'إيتاي البارود':[30.8878,30.4069],'رشيد':[31.4044,30.4194],
  'المحمودية':[31.1837,30.5303],'الدلنجات':[30.8176,30.5417],'شبراخيت':[31.0333,30.7167],
@@ -2641,6 +2717,7 @@ function render(){
   else if(view==='pricegaps') html=viewPriceGaps(db);
   else if(view==='tools') html=viewTools(db);
   else if(view==='guides') html=viewGuides(db);
+  else if(view==='info') html=viewInfo(db, infoKey);
   else html=viewSearch(db);
   if(sheetMed) html += sheetHTML(db);
   if(view==='nearby' && nearMed) liveWatch(nearMed);
@@ -2654,7 +2731,7 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-guide],[data-toolcalc],[data-actletter],[data-period],[data-back]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-guide],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-info]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
@@ -2670,6 +2747,7 @@ document.addEventListener('click', function(ev){
   if(d.guide){ view='guides'; render(); setTimeout(function(){ var el=document.getElementById('g-'+d.guide); if(el) el.scrollIntoView({block:'start'}); },60); return; }
   if(d.toolcalc){ toolCalc(d.toolcalc); return; }
   if(d.letter!==undefined){ letterF=d.letter; view='search'; render(); var lb=document.getElementById('results'); if(lb) lb.scrollIntoView({block:'start'}); return; }
+  if(d.info){ infoKey=d.info; view='info'; render(); return; }
   if(d.pickarea){ db.gov=false; db.area=d.pickarea; save(); nearScope='area'; render(); nearFeedback(); return; }
   if(d.nearest){ nearestPharmacy(); return; }
   if(d.barcode){ scanBarcode(); return; }
