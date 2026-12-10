@@ -60,55 +60,118 @@ window.EldawaOCR = (function () {
     return workerP;
   }
 
-  /* ---------- تجهيز الصورة: تصغير/تكبير + رمادي + شد التباين ---------- */
-  function prepImage(file, maxSide) {
-    maxSide = maxSide || OPTS.minSide;
+  /* ---------- تجهيز الصورة: نسخ متعددة (تباين / عتبة تكيّفية / قص الحدود) ---------- */
+  function loadImage(file) {
     return new Promise(function (res, rej) {
-      var url = URL.createObjectURL(file);
-      var img = new Image();
-      img.onload = function () {
-        var w = img.width, h = img.height, long = Math.max(w, h);
-        var sc = long > maxSide ? maxSide / long : (long < maxSide ? Math.min(4, maxSide / long) : 1);
-        var cw = Math.round(w * sc), ch = Math.round(h * sc);
-        var c = document.createElement('canvas');
-        c.width = cw; c.height = ch;
-        var ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0, cw, ch);
-        var d = ctx.getImageData(0, 0, cw, ch), p = d.data, i, g;
-        var lo = 255, hi = 0;
-        for (i = 0; i < p.length; i += 4) {
-          g = (p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114) | 0;
-          p[i] = p[i + 1] = p[i + 2] = g;
-          if (g < lo) lo = g; if (g > hi) hi = g;
-        }
-        /* شد تباين لطيف (مش كامل، عشان ما نحرقش النص الفاتح) */
-        var lo2 = lo + (hi - lo) * 0.06, hi2 = hi - (hi - lo) * 0.06;
-        var rng = Math.max(1, hi2 - lo2);
-        for (i = 0; i < p.length; i += 4) {
-          var v = ((p[i] - lo2) * 255 / rng) | 0;
-          p[i] = p[i + 1] = p[i + 2] = v < 0 ? 0 : (v > 255 ? 255 : v);
-        }
-        if (OPTS.sharpen) {
-          var src = new Uint8ClampedArray(cw * ch);
-          for (i = 0; i < p.length; i += 4) src[i >> 2] = p[i];
-          for (var y = 1; y < ch - 1; y++) {
-            for (var x = 1; x < cw - 1; x++) {
-              var o = y * cw + x;
-              var val = 5 * src[o] - src[o - 1] - src[o + 1] - src[o - cw] - src[o + cw];
-              var q = (y * cw + x) * 4;
-              val = val < 0 ? 0 : (val > 255 ? 255 : val);
-              p[q] = p[q + 1] = p[q + 2] = val;
-            }
-          }
-        }
-        ctx.putImageData(d, 0, 0);
-        var data = c.toDataURL('image/jpeg', 0.92);
-        URL.revokeObjectURL(url);
-        res(data);
-      };
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); res(img); };
       img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('img')); };
       img.src = url;
     });
+  }
+
+  function grayStretch(p) {
+    var i, g, hist = new Uint32Array(256), n = p.length / 4;
+    for (i = 0; i < p.length; i += 4) {
+      g = (p[i] * 0.299 + p[i + 1] * 0.587 + p[i + 2] * 0.114) | 0;
+      p[i] = p[i + 1] = p[i + 2] = g; hist[g]++;
+    }
+    var lo = 0, hi = 255, acc = 0, cut = n * 0.02;
+    for (i = 0; i < 256; i++) { acc += hist[i]; if (acc >= cut) { lo = i; break; } }
+    acc = 0;
+    for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc >= cut) { hi = i; break; } }
+    var rng = Math.max(1, hi - lo);
+    for (i = 0; i < p.length; i += 4) {
+      var v = ((p[i] - lo) * 255 / rng) | 0;
+      p[i] = p[i + 1] = p[i + 2] = v < 0 ? 0 : (v > 255 ? 255 : v);
+    }
+  }
+
+  function sharpen(p, w, h) {
+    var src = new Uint8ClampedArray(w * h), i;
+    for (i = 0; i < p.length; i += 4) src[i >> 2] = p[i];
+    for (var y = 1; y < h - 1; y++) {
+      for (var x = 1; x < w - 1; x++) {
+        var o = y * w + x;
+        var val = 5 * src[o] - src[o - 1] - src[o + 1] - src[o - w] - src[o + w];
+        var q = o * 4;
+        p[q] = p[q + 1] = p[q + 2] = val < 0 ? 0 : (val > 255 ? 255 : val);
+      }
+    }
+  }
+
+  function adaptiveThreshold(p, w, h, win, C) {
+    win = win || 15; C = C || 8;
+    var integral = new Float64Array((w + 1) * (h + 1)), x, y;
+    for (y = 1; y <= h; y++) {
+      var rowsum = 0;
+      for (x = 1; x <= w; x++) {
+        rowsum += p[((y - 1) * w + (x - 1)) * 4];
+        integral[y * (w + 1) + x] = integral[(y - 1) * (w + 1) + x] + rowsum;
+      }
+    }
+    var r = Math.max(1, win >> 1);
+    for (y = 0; y < h; y++) {
+      var y1 = Math.max(0, y - r), y2 = Math.min(h - 1, y + r);
+      for (x = 0; x < w; x++) {
+        var x1 = Math.max(0, x - r), x2 = Math.min(w - 1, x + r);
+        var area = (x2 - x1 + 1) * (y2 - y1 + 1);
+        var sum = integral[(y2 + 1) * (w + 1) + (x2 + 1)] - integral[y1 * (w + 1) + (x2 + 1)]
+                - integral[(y2 + 1) * (w + 1) + x1] + integral[y1 * (w + 1) + x1];
+        var mean = sum / area;
+        var q = (y * w + x) * 4;
+        var v = p[q] > mean - C ? 255 : 0;
+        p[q] = p[q + 1] = p[q + 2] = v;
+      }
+    }
+  }
+
+  function draw(img, sx, sy, sw, sh, scale) {
+    var cw = Math.round(sw * scale), ch = Math.round(sh * scale);
+    var c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+    return { c: c, ctx: ctx, w: cw, h: ch };
+  }
+
+  function prepVariants(file) {
+    return loadImage(file).then(function (img) {
+      var w = img.width, h = img.height, long = Math.max(w, h);
+      var scale = long < 1000 ? 3 : Math.min(3, Math.max(1, 1600 / long));
+      if (long * scale > 2000) scale = 2000 / long;
+      if (long * scale < 900) scale = 900 / long;
+      var out = [];
+
+      var a = draw(img, 0, 0, w, h, scale);
+      var da = a.ctx.getImageData(0, 0, a.w, a.h);
+      grayStretch(da.data);
+      if (OPTS.sharpen) sharpen(da.data, a.w, a.h);
+      a.ctx.putImageData(da, 0, 0);
+      out.push({ name: 'contrast', data: a.c.toDataURL('image/jpeg', 0.92) });
+
+      var b2 = draw(img, 0, 0, w, h, scale);
+      var db = b2.ctx.getImageData(0, 0, b2.w, b2.h);
+      grayStretch(db.data);
+      adaptiveThreshold(db.data, b2.w, b2.h, 15, 8);
+      b2.ctx.putImageData(db, 0, 0);
+      out.push({ name: 'threshold', data: b2.c.toDataURL('image/png') });
+
+      var mx = Math.round(w * 0.06), my = Math.round(h * 0.06);
+      var c3 = draw(img, mx, my, w - 2 * mx, h - 2 * my, scale);
+      var dc = c3.ctx.getImageData(0, 0, c3.w, c3.h);
+      grayStretch(dc.data);
+      if (OPTS.sharpen) sharpen(dc.data, c3.w, c3.h);
+      c3.ctx.putImageData(dc, 0, 0);
+      out.push({ name: 'crop', data: c3.c.toDataURL('image/jpeg', 0.92) });
+
+      return out;
+    });
+  }
+
+  function prepImage(file) {
+    return prepVariants(file).then(function (v) { return v[0].data; });
   }
 
   /* ---------- فهرس المطابقة ---------- */
@@ -271,24 +334,45 @@ window.EldawaOCR = (function () {
   }
 
   /* ---------- الواجهة ---------- */
+  function recognize(w, dataUrl, psm) {
+    return w.setParameters({ tessedit_pageseg_mode: psm })
+      .then(function () { return w.recognize(dataUrl); })
+      .then(function (r) { return (r && r.data && r.data.text) || ''; });
+  }
+
   function scan(file, onProgress) {
-    return prepImage(file).then(function (dataUrl) {
+    return prepVariants(file).then(function (vars) {
       return getWorker(onProgress).then(function (w) {
-        var passes = (OPTS.passes && OPTS.passes.length) ? OPTS.passes : [OPTS.psm];
-        var texts = [], chain = Promise.resolve();
-        passes.forEach(function (psm) {
+        var best = null, texts = [], tried = 0, chain = Promise.resolve();
+        vars.forEach(function (v, idx) {
           chain = chain.then(function () {
-            return w.setParameters({ tessedit_pageseg_mode: psm }).then(function () {
-              return w.recognize(dataUrl);
-            });
-          }).then(function (r) {
-            texts.push((r && r.data && r.data.text) || '');
+            if (onProgress) onProgress({ status: 'recognizing text', progress: idx / (vars.length * 2) });
+            return recognize(w, v.data, '6');
+          }).then(function (txt) {
+            tried++; texts.push(txt);
+            var res = match(txt, 3);
+            res.variant = v.name; res.psm = '6'; res.image = v.data;
+            if (!best || (res.top[0] ? res.top[0].s : -1) > (best.top[0] ? best.top[0].s : -1)) best = res;
           });
         });
         return chain.then(function () {
-          var text = texts.join('\n');
-          var res = match(text, 3);
-          res.image = dataUrl;
+          if (best && best.top[0] && best.top[0].s >= 0.8) return best;
+          var chain2 = Promise.resolve();
+          vars.forEach(function (v) {
+            chain2 = chain2.then(function () {
+              return recognize(w, v.data, '11');
+            }).then(function (txt) {
+              tried++; texts.push(txt);
+              var res = match(txt, 3);
+              res.variant = v.name; res.psm = '11'; res.image = v.data;
+              if (!best || (res.top[0] ? res.top[0].s : -1) > (best.top[0] ? best.top[0].s : -1)) best = res;
+            });
+          });
+          return chain2.then(function () { return best; });
+        }).then(function (res) {
+          res = res || { raw: texts.join('\n'), top: [] };
+          res.raw = texts.join('\n');
+          res.passes = tried;
           res.confident = !!(res.top[0] && res.top[0].s >= 0.74);
           return res;
         });
@@ -296,5 +380,5 @@ window.EldawaOCR = (function () {
     });
   }
 
-  return { scan: scan, match: match, prep: prepImage, loadLib: loadLib, configure: configure, opts: function () { return OPTS; } };
+  return { scan: scan, match: match, prep: prepImage, variants: prepVariants, loadLib: loadLib, configure: configure, opts: function () { return OPTS; } };
 })();
