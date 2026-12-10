@@ -1157,7 +1157,7 @@ function sortMeds(list){
 function letterList(){
   var seen={};
   MEDS.forEach(function(m){ var c=String(medName(m)).trim().charAt(0); if(c) seen[c]=1; });
-  return Object.keys(seen);
+  return Object.keys(seen).sort(function(a,b){ return a.localeCompare(b,'ar'); });
 }
 function resultsHTML(db,query){
   if(!norm(query)){
