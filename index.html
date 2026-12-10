@@ -1470,8 +1470,6 @@ function viewSearch(db){
       <button class="tile t6" data-go="nearby"><span class="tic">${icon('pin')}</span>${t('الصيدليات','Pharmacies')}</button>
       <button class="tile t7" data-go="search"><span class="tic">${icon('pill')}</span>${t('الأدوية','Medicines')}</button>
     </div>
-      <div class="stat"><b>${Object.keys(CLS).filter(function(k){ return (cnt[k]||0)>0; }).length}</b><span>${t('تصنيف','classes')}</span></div>
-      <div class="stat"><b>${AREAS.length}</b><span>${t('مركز في البحيرة','centres in Beheira')}</span></div>
     </div>
     <div class="twocol">
       <div>
@@ -1487,7 +1485,7 @@ function viewSearch(db){
         }).join('')}</div>
       </div>
     </div>
-    <div class="section-label"><span>${t('صيدليات مميزة','Featured pharmacies')}</span><a class="sl-link" data-go="nearby" href="#">${t('كل الصيدليات','All pharmacies')}</a></div>
+    <div class="section-label"><span>${t('صيدليات مميزة في ','Featured pharmacies in ')}${db.gov?t('كل المراكز','all centres'):esc(areaName(db.area))}</span><a class="sl-link" data-go="nearby" href="#">${t('كل الصيدليات','All pharmacies')}</a></div>
     <div class="phcarousel">
       ${phList(db,{}).sort(function(a,b){ return (b.local?1:0)-(a.local?1:0); }).slice(0,10).map(function(ph){
         return `<div class="phcard" data-go="nearby" role="button" tabindex="0">
@@ -2273,6 +2271,14 @@ function phListHTML(db){
   return bestLine(db,shown,med,ch) + shown.map(function(p){ return phRow(db,p,med,ch); }).join('')
     + (list.length>PH_CAP ? `<div class="note">${t('بنعرض أقرب '+PH_CAP+' من '+list.length+' — ضيّق البحث بالاسم أو الشارع.','Showing the nearest '+PH_CAP+' of '+list.length+' — narrow the search by name or street.')}</div>` : '');
 }
+function nearFeedback(){
+  var db=store();
+  var n=phList(db,{area: nearScope==='area'?db.area:'all', q:nearQ, deliveryOnly:nearDeliver}).length;
+  var lbl=(nearScope==='area'? areaName(db.area) : t('كل المراكز','All centres'));
+  toast(lbl+' — '+n+' '+t('صيدلية','pharmacies'));
+  var card=document.getElementById('phcard');
+  if(card && card.getBoundingClientRect().top<0) card.scrollIntoView({block:'start',behavior:'smooth'});
+}
 function viewNearby(db){
   var list=phList(db,{area: nearScope==='area'?db.area:'all', q:nearQ, deliveryOnly:nearDeliver});
   return `<div class="wrap">
@@ -2310,7 +2316,7 @@ function viewNearby(db){
         <button class="chipbtn ${nearDeliver?'on':''}" data-del="1">${t('اللي بيوصل بس','Delivery only')}</button>
       </div>
     </div>
-    <div class="card">
+    <div class="card" id="phcard">
       <h2>${icon('pin')} ${list.length} ${t('صيدلية','pharmacies')}${geo.state==='ok'?t(' — الأقرب الأول',' — nearest first'):''}</h2>
       <div class="list" id="phlist">${phListHTML(db)}</div>
       <div class="note">${t('أسماء الصيدليات والشوارع والأرقام والإحداثيات كلها بيانات تجريبية للعرض — مش صيدليات حقيقية.','Pharmacy names, streets, numbers and coordinates are all demo data — these are not real pharmacies.')}</div>
@@ -2607,7 +2613,7 @@ function stickWatch(){
   var dbn=document.querySelector('.demobar');
   if(dbn){ document.documentElement.style.setProperty('--demoh', dbn.offsetHeight+'px'); }
   var y=window.scrollY||document.documentElement.scrollTop||0;
-  var want=y>110;
+  var want=y>3;   /* pins as soon as the page moves, per the user */
   if(want!==_stuck){ _stuck=want; el.classList.toggle('stuck', want); }
 }
 window.addEventListener('scroll', stickWatch, {passive:true});
@@ -2664,7 +2670,7 @@ document.addEventListener('click', function(ev){
   if(d.guide){ view='guides'; render(); setTimeout(function(){ var el=document.getElementById('g-'+d.guide); if(el) el.scrollIntoView({block:'start'}); },60); return; }
   if(d.toolcalc){ toolCalc(d.toolcalc); return; }
   if(d.letter!==undefined){ letterF=d.letter; view='search'; render(); var lb=document.getElementById('results'); if(lb) lb.scrollIntoView({block:'start'}); return; }
-  if(d.pickarea){ db.gov=false; db.area=d.pickarea; save(); nearScope='area'; render(); return; }
+  if(d.pickarea){ db.gov=false; db.area=d.pickarea; save(); nearScope='area'; render(); nearFeedback(); return; }
   if(d.nearest){ nearestPharmacy(); return; }
   if(d.barcode){ scanBarcode(); return; }
   if(d.addph){ addPhOpen=true; addPhMsg=''; render(); var f=document.getElementById('ap_name'); if(f) f.focus(); return; }
@@ -2689,7 +2695,7 @@ document.addEventListener('click', function(ev){
   if(d.openmed){ medId=d.openmed; view='detail'; reportOpen=false; scanState.res=scanState.res; render(); window.scrollTo(0,0); return; }
   if(d.zone){ boardArea = (d.zone==='all'?'all':d.zone); view='board'; render(); return; }
   if(d.geo){ useMyLocation(); return; }
-  if(d.scope){ db.gov=(d.scope==='gov'); save(); nearScope=d.scope; render(); return; }
+  if(d.scope){ db.gov=(d.scope==='gov'); save(); nearScope=d.scope; render(); nearFeedback(); return; }
   if(d.del){ nearDeliver=!nearDeliver; render(); return; }
   if(d.more!==undefined){ symMore=!symMore; render(); return; }
   if(d.sym!==undefined){ symId = d.sym||null; symMore=false; view='symptoms'; render(); return; }
@@ -2776,7 +2782,10 @@ document.addEventListener('change', function(ev){
   if(ev.target.id==='areaSel'||ev.target.id==='neararea'){
     if(ev.target.value==='__all'){ db.gov=true; }
     else { db.gov=false; db.area=ev.target.value; }
-    save(); render(); return;
+    save(); render();
+    if(view==='nearby') nearFeedback();
+    else { var _d=store(); toast((_d.gov? t('كل المراكز','All centres') : areaName(_d.area))+' — '+phList(_d,{area: _d.gov?'all':_d.area}).length+' '+t('صيدلية','pharmacies')); }
+    return;
   }
   if(ev.target.id==='sortSel'){ sortBy=ev.target.value; render(); return; }
   if(ev.target.id==='catSel'){ catF=ev.target.value; render(); return; }
