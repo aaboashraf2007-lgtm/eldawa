@@ -6,7 +6,7 @@
    - بيرجّع أحسن ٣ مرشّحين + النص اللي اتقري، والقرار النهائي للمستخدم (شاشة تأكيد).
 */
 window.EldawaOCR = (function () {
-  var LIB = 'ocr/tesseract.min.js';
+  var LIB = 'tesseract.min.js';
   var workerP = null, libP = null, IDX = null;
   /* إعدادات القراءة — بتتظبط من صفحة القياس، والتطبيق بيستخدم الافتراضي */
   var OPTS = { psm: '11', whitelist: '', sharpen: true, minSide: 1400 };
@@ -34,9 +34,9 @@ window.EldawaOCR = (function () {
     if (workerP) return workerP;
     workerP = loadLib().then(function () {
       return Tesseract.createWorker('eng', 1, {
-        workerPath: 'ocr/worker.min.js',
-        corePath: 'ocr/tesseract-core-simd-lstm.wasm.js',
-        langPath: 'ocr/',
+        workerPath: 'worker.min.js',
+        corePath: 'tesseract-core-simd-lstm.wasm.js',
+        langPath: './',
         logger: function (m) { if (onProgress) onProgress(m); },
         errorHandler: function () {}
       });
