@@ -2532,14 +2532,14 @@ function medDataTable(m){
     [t('المادة العلمية','Active substance'), medSub(m)],
     [t('الشكل والعبوة','Form and pack'), [m.form, m.str, m.pack].filter(Boolean).join(' · ') || '—'],
     [t('التصنيف','Class'), clsName(m.cls)],
-    [t('شروط الصرف','Dispensing'), m.rx===true ? t('روشتة','Prescription only') : (m.rx===false ? t('بدون روشتة','Over the counter') : t('مش في قائمة الأدوية غير الوصفية (يونيو ٢٠٢٦) — اسأل الصيدلي','not on the EDA non-prescription list (June 2026) — ask the pharmacist'))],
+    [t('شروط الصرف','Dispensing'), m.rx===true ? t('روشتة','Prescription only') : (m.rx===false ? t('بدون روشتة','Over the counter') : t('مش مسجّلة عندنا — اسأل الصيدلي','not recorded here — ask the pharmacist'))],
     [t('الباركود (GTIN)','Barcode (GTIN)'), (window.GTIN&&GTIN[m.id]) || t('مش متسجل عندنا','not recorded here')],
     [t('الشركة المصنّعة','Manufacturer'), (m.mfr||t('مش متسجل عندنا','not recorded'))]
   ];
   return `<div class="tablewrap"><table class="ptable"><tbody>${rows.map(function(r){
     return `<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`;
   }).join('')}</tbody></table></div>
-  <div class="note">${t('اللي مش موجود في الكتالوج بنكتب مكانه «مش متسجل عندنا»، ومبنحطش بيانات تخمين.','Anything not in the catalogue reads "not recorded"; nothing is filled with a guess.')} ${t('قوائم الأدوية غير الوصفية من هيئة الدواء المصرية:','Egyptian Drug Authority non-prescription lists:')} <a href="https://edaegypt.gov.eg/media/3sahxlf0/%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9-%D8%BA%D9%8A%D8%B1-%D8%A7%D9%84%D9%88%D8%B5%D9%81%D9%8A%D8%A9-%D9%8A%D9%88%D9%86%D9%8A%D9%88-2026_.pdf" target="_blank" rel="noopener">${t('يونيو ٢٠٢٦','June 2026')}</a></div>`;
+  <div class="note">${t('اللي مش موجود في الكتالوج بنكتب مكانه «مش متسجل عندنا»، ومبنحطش بيانات تخمين.','Anything not in the catalogue reads "not recorded"; nothing is filled with a guess.')} ${t('قوائم الأدوية غير الوصفية من هيئة الدواء المصرية للرجوع — إحنا لسه مش بنطابق كل صنف عليها، فحالة الصرف بتفضل «مش مسجّلة» لحد ما يبقى عندنا مصدر بيقولها لكل صنف:','Egyptian Drug Authority non-prescription lists, for reference — we do not match every item against them yet, so the dispensing status stays "not recorded" until a source states it per item:')} <a href="https://edaegypt.gov.eg/media/3sahxlf0/%D9%82%D8%A7%D8%A6%D9%85%D8%A9-%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9-%D8%BA%D9%8A%D8%B1-%D8%A7%D9%84%D9%88%D8%B5%D9%81%D9%8A%D8%A9-%D9%8A%D9%88%D9%86%D9%8A%D9%88-2026_.pdf" target="_blank" rel="noopener">${t('يونيو ٢٠٢٦','June 2026')}</a></div>`;
 }
 function medFaq(m, cheapestSame){
   var qs = [
@@ -2548,7 +2548,7 @@ function medFaq(m, cheapestSame){
     [t('في بديل أرخص؟','Is there a cheaper alternative?'), cheapestSame
       ? t('أيوه: ','Yes: ')+medName(cheapestSame.m)+' '+t('بـ','at')+' '+egp(cheapestSame.m.price)+' '+cur()+t(' بنفس المادة العلمية.',' with the same active substance.')
       : t('مفيش بديل مسجّل عندنا بنفس المادة العلمية.','We have no recorded alternative with the same active substance.')],
-    [t('ينفع من غير روشتة؟','Can I take it without a prescription?'), m.rx===true ? t('لأ، الصنف ده بيتصرف بروشتة.','No, this item is prescription-only.') : (m.rx===false ? t('الكتالوج بيقول إنه بيتصرف من غير روشتة، وبرضه اسأل الصيدلي.','The catalogue lists it as over the counter, but still ask the pharmacist.') : t('مش في قائمة الأدوية غير الوصفية لهيئة الدواء (يونيو ٢٠٢٦) — اسأل الصيدلي.','Not on the Egyptian Drug Authority non-prescription list (June 2026) — ask the pharmacist.'))]
+    [t('ينفع من غير روشتة؟','Can I take it without a prescription?'), m.rx===true ? t('لأ، الصنف ده بيتصرف بروشتة.','No, this item is prescription-only.') : (m.rx===false ? t('الكتالوج بيقول إنه بيتصرف من غير روشتة، وبرضه اسأل الصيدلي.','The catalogue lists it as over the counter, but still ask the pharmacist.') : t('حالة الصرف مش مسجّلة عندنا في الكتالوج، فمش بنقول روشتة ولا من غير روشتة. اسأل الصيدلي.','We do not record the dispensing status in our catalogue, so we do not claim prescription-only or over-the-counter. Ask the pharmacist.'))]
   ];
   return `<div class="card">
     <h2>${icon('info')} ${t('أسئلة شائعة','Common questions')}</h2>
@@ -3677,7 +3677,7 @@ function doseFor(m){
 }
 function rxInfo(m){
   var info=doseFor(m);
-  var rxline = m.rx===true ? t('ب روشتة','Prescription only') : (m.rx===false ? t('بدون روشتة','No prescription needed') : t('مش في قائمة الأدوية غير الوصفية (يونيو ٢٠٢٦) — اسأل الصيدلي','Not on the EDA non-prescription list (June 2026) — ask the pharmacist'));
+  var rxline = m.rx===true ? t('ب روشتة','Prescription only') : (m.rx===false ? t('بدون روشتة','No prescription needed') : t('حالة الصرف مش مسجّلة — اسأل الصيدلي','dispensing status not recorded — ask the pharmacist'));
   return `<div class="shmed">
       <div class="shrx${m.rx?' on':(m.rx===false?'':' unk')}">${icon('rx')} ${esc(rxline)}</div>
       ${info?`<div class="shdose"><b>${info.leaf?t('الجرعة (من نشرة الدوا)','Dose (from the product leaflet)'):t('جرعة المادة الفعالة (للكبار)','Adult dose of the active substance')}</b> ${esc(t(info.ar,info.en))}</div>`:''}
