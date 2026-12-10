@@ -1,0 +1,25 @@
+الدوا - six files for the pharmacy-phones branch
+
+Target: repository aaboashraf2007-lgtm/eldawa, branch pharmacy-phones
+(this branch already exists and is identical to main; push these six paths onto it,
+open a pull request, merge it. Nothing is deleted by this change.)
+
+  index.html                     replace   (281,103 bytes)
+  sw.js                          replace   (3,320 bytes, cache eldawa-v51)
+  pharmacy.html                  replace   (26,169 bytes)
+  data/pharmacies-phones.json    new       (6,603 bytes, 173 pharmacies)
+  art/nasal2.jpg                 new       (20,691 bytes, public-domain photo)
+  art/CREDITS.txt                new       (493 bytes, licence note)
+
+data.js must NOT change.
+
+From a checkout:
+
+  git fetch origin
+  git checkout pharmacy-phones
+  # copy the six files above into place, keeping the same paths
+  git add index.html sw.js pharmacy.html data/pharmacies-phones.json art/nasal2.jpg art/CREDITS.txt
+  git commit -m "pharmacy page: real phones, honest stock, pharmacist screen, new nasal photo"
+  git push origin pharmacy-phones
+
+Then open the pull request and check the diff shows exactly those six files and no deletions.
