@@ -1,4 +1,4 @@
 python 3.14.4
 tools ffmpeg=True convert=True pillow=False
-rows=1308 todo=1308
-done ok=1308 failed=0 files=1308 elapsed=76s
+rows=1308 todo=0
+done ok=0 failed=0 files=1308 elapsed=0s

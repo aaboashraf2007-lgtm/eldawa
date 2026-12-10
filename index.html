@@ -2325,24 +2325,80 @@ function nearestPharmacy(){
   toast(t('أقرب صيدلية في السجلات: ','Nearest in the stored records: ')+best.name+t(' — مسافة تقديرية من بيانات تجريبية',' — approximate distance from sample data'));
 }
 
+function bcHandle(code){
+  var id=BARCODE_MAP[code];
+  if(id){ openMed(id); return; }
+  q=code; view='search'; render();
+  toast(t('الكود ','Code ')+code+t(' مش في خريطة الباركود — عرضنا نتايج البحث بالكود',' is not in the barcode map — showing search results for the digits'));
+}
+function bcLoadZX(){
+  return new Promise(function(res,rej){
+    if(window.ZXing) return res(window.ZXing);
+    var s=document.createElement('script'); s.src='zxing.min.js';
+    s.onload=function(){ window.ZXing?res(window.ZXing):rej(new Error('zxing')); };
+    s.onerror=function(){ rej(new Error('zxing load')); };
+    document.head.appendChild(s);
+  });
+}
+function bcDecodeFile(file){
+  return bcLoadZX().then(function(ZX){
+    return new Promise(function(res,rej){
+      var url=URL.createObjectURL(file);
+      var img=new Image();
+      img.onload=function(){
+        try{
+          var c=document.createElement('canvas');
+          c.width=img.naturalWidth; c.height=img.naturalHeight;
+          c.getContext('2d').drawImage(img,0,0);
+          URL.revokeObjectURL(url);
+          var hints=new Map();
+          hints.set(ZX.DecodeHintType.TRY_HARDER,true);
+          hints.set(ZX.DecodeHintType.POSSIBLE_FORMATS,[ZX.BarcodeFormat.EAN_13,ZX.BarcodeFormat.EAN_8,ZX.BarcodeFormat.UPC_A,ZX.BarcodeFormat.UPC_E,ZX.BarcodeFormat.CODE_128,ZX.BarcodeFormat.CODE_39,ZX.BarcodeFormat.QR_CODE]);
+          var reader=new ZX.BrowserMultiFormatReader(hints);
+          var out=reader.decodeFromImageElement(img);
+          if(out&&typeof out.then==='function'){
+            out.then(function(r){ res(String(r.getText())); }).catch(rej);
+          } else { res(String(out.getText())); }
+        }catch(e){ URL.revokeObjectURL(url); rej(e); }
+      };
+      img.onerror=function(){ URL.revokeObjectURL(url); rej(new Error('img')); };
+      img.src=url;
+    });
+  });
+}
+/* الطريق المضمون على أي متصفح: صورة الباركود. الكاميرا الحيّة بس لو المتصفح بيدعمها */
+function bcPick(mode){
+  var inp=document.createElement('input');
+  inp.type='file'; inp.accept='image/*';
+  if(mode!=='gallery') inp.setAttribute('capture','environment');
+  inp.style.display='none'; document.body.appendChild(inp);
+  inp.onchange=function(){
+    var f=inp.files&&inp.files[0];
+    setTimeout(function(){ inp.remove(); },0);
+    if(!f) return;
+    toast(t('بنقرا الباركود…','Reading the barcode…'));
+    bcDecodeFile(f).then(function(code){ bcHandle(code); }).catch(function(){
+      toast(t('مقدرناش نقرا باركود في الصورة دي — جرّب صورة أوضح، أو اكتب الكود','We could not read a barcode in that photo — try a clearer one, or type the code'));
+    });
+  };
+  inp.click();
+}
 function scanBarcode(){
-  if(!('BarcodeDetector' in window)){
-    toast(t('قراءة الباركود مش مدعومة على المتصفح ده — اكتب الكود أو اسم الدوا','Barcode scanning is not supported in this browser — type the code or the name'));
-    return;
-  }
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    toast(t('مش قادرين نفتح الكاميرا من هنا','We cannot open the camera from here'));
-    return;
-  }
+  var live = ('BarcodeDetector' in window) && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+  if(!live){ bcPick('camera'); return; }
   var ov=document.createElement('div');
   ov.className='bcov';
   ov.innerHTML='<div class="bcbox"><video id="bcv" playsinline muted></video>'
     +'<div class="bchint">'+t('وجّه الكاميرا ناحية الباركود','Point the camera at the barcode')+'</div>'
+    +'<button class="btn ghost" id="bcphoto" style="width:100%;margin-top:8px">'+t('صوّر الباركود بالكاميرا','Photograph the barcode with the camera')+'</button>'
+    +'<button class="btn ghost" id="bcgallery" style="width:100%;margin-top:8px">'+t('اختار صورة من الجهاز','Choose a photo from this device')+'</button>'
     +'<button class="btn ghost" id="bccancel" style="width:100%;margin-top:10px">'+t('إلغاء','Cancel')+'</button></div>';
   document.body.appendChild(ov);
   var stream=null, stop=false;
   function close(){ stop=true; if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); } ov.remove(); }
   document.getElementById('bccancel').onclick=close;
+  document.getElementById('bcphoto').onclick=function(){ close(); bcPick('camera'); };
+  document.getElementById('bcgallery').onclick=function(){ close(); bcPick('gallery'); };
   navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' } }).then(function(st){
     stream=st;
     var v=document.getElementById('bcv'); v.srcObject=st; v.play();
@@ -2350,20 +2406,12 @@ function scanBarcode(){
     function tick(){
       if(stop) return;
       det.detect(v).then(function(codes){
-        if(codes && codes.length && codes[0].rawValue){
-          var code=String(codes[0].rawValue);
-          close();
-          var id=BARCODE_MAP[code];
-          if(id){ openMed(id); return; }
-          q=code; view='search'; render();
-          toast(t('الكود ','Code ')+code+t(' مش في خريطة الباركود — عرضنا نتايج البحث بالكود',' is not in the barcode map — showing search results for the digits'));
-          return;
-        }
+        if(codes && codes.length && codes[0].rawValue){ var code=String(codes[0].rawValue); close(); bcHandle(code); return; }
         setTimeout(tick,320);
       }).catch(function(){ setTimeout(tick,500); });
     }
     tick();
-  }).catch(function(){ close(); toast(t('مش قادرين نفتح الكاميرا — اكتب الكود أو اسم الدوا','We could not open the camera — type the code or the name')); });
+  }).catch(function(){ close(); bcPick(); });
 }
 
 /* ---------- medicine detail (alternatives are the hero) ---------- */
