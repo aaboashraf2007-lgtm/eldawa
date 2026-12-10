@@ -3006,7 +3006,13 @@ function medFaq(m){
 /* ---------- صفحات التصنيفات / الشركات / المواد الفعالة / الأسعار ---------- */
 function backBtn(){
   if(!navStack.length) return '';
-  return `<div class="backrow"><button class="backbtn" data-back="1">${icon('back')}<span>${t('رجوع للبحث','Back to search')}</span></button></div>`;
+  var to=navStack[navStack.length-1];
+  var lab = to==='alts'? t('رجوع للبدائل','Back to alternatives')
+          : to==='nearby'? t('رجوع للصيدليات','Back to pharmacies')
+          : to==='company'? t('رجوع للشركة','Back to the company')
+          : to==='cats'? t('رجوع للتصنيفات','Back to categories')
+          : t('رجوع للبحث','Back to search');
+  return `<div class="backrow"><button class="backbtn" data-back="1">${icon('back')}<span>${lab}</span></button></div>`;
 }
 function viewFooterNotice(db, kind){
   var copy={
@@ -5012,7 +5018,6 @@ function render(){
   else if(view==='tools') html=viewTools(db);
   else if(view==='tool') html=viewToolPage(db);
   else html=viewSearch(db);
-  if(sheetMed) html += sheetHTML(db);
   if(accountOpen) html += accountSheet();
   if(view==='nearby' && nearMed) liveWatch(nearMed);
   app.innerHTML=demoBanner()+html;
@@ -5108,7 +5113,8 @@ document.addEventListener('click', function(ev){
   if(d.scope){ db.gov=(d.scope==='gov'); save(); nearScope=d.scope; render(); nearFeedback(); return; }
   if(d.more!==undefined){ symMore=!symMore; render(); return; }
   if(d.sym!==undefined){ symId = d.sym||null; symMore=false; view='symptoms'; render(); return; }
-  if(d.med){ sheetMed=d.med; render(); try{ history.pushState({sheet:d.med},''); }catch(e){} return; }
+  /* أي دوسة على دوا في أي مكان بتفتح صفحة الدوا الكاملة بالتابات على طول — مفيش شيت في النص */
+  if(d.med){ openDetail(d.med,'alts'); return; }
   if(d.sugg){ q=d.sugg; render(); var inp=document.getElementById('q'); if(inp){ inp.focus(); inp.setSelectionRange(q.length,q.length); } return; }
   if(d.nearmed!==undefined && !d.go){ nearMed = d.nearmed==='1'?medId:null; render(); return; }
   if(d.go==='footersearch'){
