@@ -555,8 +555,8 @@ body{background:var(--bg);color:var(--ink)}
 .coav svg{width:20px;height:20px}
 .ptable .sub{font-size:11px;color:#5d6779}
 .backrow{display:flex;align-items:center;margin:6px 0 -2px}
-.backbtn{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--primary);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 2px rgba(15,27,61,.06)}
-.backbtn svg{width:18px;height:18px}
+.backbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--primary);font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(15,27,61,.06)}
+.backbtn svg{width:16px;height:16px}
 .foot.disc{font-size:11.5px;line-height:1.7;color:#5d6779;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;text-align:start}
 .foot.social{display:flex;gap:10px;justify-content:center;margin-top:10px}
 .soc{width:34px;height:34px;border-radius:50%;background:#eef2f8;color:#5d6779;display:grid;place-items:center}
@@ -1670,7 +1670,7 @@ function medFaq(m, cheapestSame){
 /* ---------- صفحات التصنيفات / الشركات / المواد الفعالة / الأسعار ---------- */
 function backBtn(){
   if(!navStack.length) return '';
-  return `<div class="backrow"><button class="backbtn" data-back="1" aria-label="${t('رجوع','Back')}" title="${t('رجوع','Back')}">${icon('back')}</button></div>`;
+  return `<div class="backrow"><button class="backbtn" data-back="1">${icon('back')}<span>${t('رجوع للبحث','Back to search')}</span></button></div>`;
 }
 function pageWrap(db, title, body){
   return `<div class="wrap">${head(db)}${tabs()}${backBtn()}
