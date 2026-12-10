@@ -3858,6 +3858,16 @@ function dtabCo(db,m){
     <div class="note">${mfrNote()}</div>
   </div>`;
 }
+/* فتح صفحة الدوا الكاملة: بننزل على شريط التابات على طول عشان يبان إن فيه تابات */
+function openDetail(id, tab){
+  medId=id; dtab=tab||'alts'; view='detail'; reportOpen=false; prOpen=false;
+  render();
+  setTimeout(function(){
+    var e=document.getElementById('dtabs');
+    if(e) e.scrollIntoView({block:'start'});
+    else window.scrollTo(0,0);
+  },60);
+}
 function viewDetail(db){
   var m=medById(medId);
   if(!m){ return viewSearch(db); }
@@ -4835,6 +4845,7 @@ function sheetHTML(db){
       <div class="shlatin">${esc(m.en||'')}</div>
       <div class="shmeta">${formIcon(m.form)} ${esc(formName(m.form))}${m.str?' • '+esc(strTxt(m.str)):''}${m.pack?' • '+esc(packTxt(m.pack)):''}</div>
       <div class="shprice">${egp(m.price)} ${cur()}</div>
+      <button class="btn primary shnav" data-sheetgo="detail" style="width:100%;margin-top:10px">${icon('pill')} ${t('صفحة الدوا كاملة','Full medicine page')} ${icon('arrowleft')}</button>
       ${m.chk?`<div class="shdisc">${t('آخر تحقق للسعر: ','Price last checked: ')}${esc(m.chk)}</div>`:''}
       ${m.u?`<div class="shdisc">${esc(m.u)}</div>`:''}
       ${rxInfo(m)}
@@ -4842,7 +4853,7 @@ function sheetHTML(db){
       ${short?`<div class="shshort">${icon('alert')} ${t('ناقص في ','Short at ')}${phWord(n)}</div>`:''}
       <button class="btn soft shreport" data-quick="${m.id}">${icon('flag')} ${t('مش لاقيه في مركزك؟','Can\'t find it in your district?')}</button>
       <button class="btn ghost shnav" data-sheetgo="nearby">${t('صيدليات المركز — اتصل واسأل عن التوفر','Pharmacies in your district — call to check')}</button>
-      <button class="btn ghost shnav" data-sheetgo="detail">${t('شوف البدائل كلها','See all alternatives')}</button>
+      <button class="btn ghost shnav" data-sheetgo="alts">${t('شوف البدائل كلها','See all alternatives')}</button>
     </div>
   </div>`;
 }
@@ -5112,11 +5123,10 @@ document.addEventListener('click', function(ev){
   if(d.sheetgo){
     var sid=sheetMed;
     sheetMed=null; medId=sid; reportOpen=false;
-    if(d.sheetgo==='nearby'){ nearMed=sid; nearQ=''; view='nearby'; }
-    else { view='detail'; }
-    render();
     try{ history.replaceState({},''); }catch(e){}
-    window.scrollTo(0,0);
+    if(d.sheetgo==='nearby'){ nearMed=sid; nearQ=''; view='nearby'; render(); window.scrollTo(0,0); return; }
+    if(d.sheetgo==='alts'){ view='alts'; render(); window.scrollTo(0,0); return; }
+    openDetail(sid,'alts');
     return;
   }
   if(d.quick){
