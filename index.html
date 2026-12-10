@@ -3467,10 +3467,11 @@ function viewBoard(db){
       <p class="sub">${t('كل بلاغ من الناس بيحط نقطة على مركزه — شوف النقص فين قبل ما تلف.','Every report from people puts a dot on its district — see where the shortage is before you go looking.')}</p>
       <p class="sub" style="margin-top:-4px">${t('بلاغ = حد قال إن الدوا مش موجود في مركزه.','A report = someone saying the medicine is not available in their district.')}</p>
       <div class="stat-row two">
-        <div class="stat"><b>${total}</b><span>${boardArea==='all'?t('بلاغ في المراكز','reports total'):t('بلاغ في ','reports in ')+esc(areaName(boardArea))}</span></div>
+        <div class="stat"><b>${total}</b><span>${boardArea==='all'?t('بلاغ مسجّل في المراكز','reports on record'):t('بلاغ في ','reports in ')+esc(areaName(boardArea))}</span></div>
         <div class="stat"><b>${shorts}</b><span>${shortStatLabel()}</span></div>
       </div>
-      <div class="stat wide"><b>${topM?esc(medName(topM)):'—'}</b><span>${t('أكتر دوا الناس بتدور عليه ومش لاقياه','Most sought and missing')}</span></div>
+      ${(total>0&&shorts===0)?`<p class="sub" style="margin:6px 0 0">${t('البلاغات دي على أصناف مش في الكتالوج الحالي، عشان كده مش داخلة في عدد الأدوية الناقصة.','These reports are on items that are not in the current catalogue, so they are not counted in the number of missing medicines.')}</p>`:''}
+      ${topM?`<div class="stat wide"><b>${esc(medName(topM))}</b><span>${t('أكتر دوا الناس بتدور عليه ومش لاقياه','Most sought and missing')}</span></div>`:''}
     </div>
 
     <div class="card">
@@ -3482,7 +3483,7 @@ function viewBoard(db){
           return `<button class="zone ${lvl} ${boardArea===a?'sel':''}" data-zone="${esc(a)}">
             <span class="zn">${esc(areaName(a))}</span>
             <span class="zc">${n}<small>${t('بلاغ','reports')}</small></span>
-            <span class="zt">${tm?esc(medName(tm)):t('مفيش بلاغات','No reports')}</span>
+            <span class="zt">${tm?esc(medName(tm)):(n>0?t('أصناف مش في الكتالوج','items not in the catalogue'):t('مفيش بلاغات','No reports'))}</span>
           </button>`;
         }).join('')}
       </div>
@@ -3497,6 +3498,7 @@ function viewBoard(db){
     <div class="card">
       <h2>${icon('alert')} ${t('أكتر أدوية الناس بتدور عليها ومش لاقياها','Most sought and missing medicines')}${boardArea!=='all'?' — '+esc(areaName(boardArea)):''}</h2>
       <div>
+        ${rows.some(function(r){return medById(r.id);})?'':`<p class="sub" style="margin:0">${t('مفيش بلاغات على أصناف موجودة في الكتالوج الحالي لحد الآن.','No reports on items in the current catalogue yet.')}</p>`}
         ${rows.map(function(r){
           var m=medById(r.id); if(!m) return '';
           var ta=topArea(db,r.id);
