@@ -4169,6 +4169,7 @@ function accountSheet(){
         <input id="acc_phq" type="text" value="${esc(AUTH.phq)}" placeholder="${t('اكتب اسم صيدليتك','Type your pharmacy name')}" autocomplete="off">
         ${AUTH.err?`<div class="accerr">${esc(AUTH.err)}</div>`:''}
         <div class="accphlist" id="acc_phlist">${accPhHTML()}</div>
+        <a class="btn ghost" href="pharmacy.html">${t('صيدليتك مش في القايمة؟ سجّلها بنفسك','Pharmacy not in the list? Register it yourself')}</a>
         <button class="acclink" type="button" data-accdo="out">${t('خروج من الحساب','Sign out')}</button>
       </div>
     </div>`;
@@ -4352,6 +4353,25 @@ fetch('data/pharmacies-phones.json',{cache:'no-store'}).then(function(r){ return
   }
   if(n){ try{ var ap2=document.getElementById('app'); if(ap2 && ap2.children.length) render(); }catch(e){} }
 }).catch(function(){});
+/* الصيدليات اللي سجّلت نفسها من لوحة الصيدلية: ليها نسخة عامة في Firestore اسمها phdir
+   (اسم ومركز وشارع ورقم بس — مفيش مالك ولا مخزون). بتتدمج في الدليل أول ما الصفحة تفتح،
+   وأي صيدلية جديدة بتظهر من غير ما نلمس الملف ده. */
+(function(){
+  var B=window.EldawaBackend;
+  if(!B || !B.watchDirectory) return;
+  B.watchDirectory(function(list){
+    if(!list || !list.length) return;
+    var known={}, added=0, i, j;
+    for(i=0;i<PHARMACIES.length;i++) known[PHARMACIES[i].id]=1;
+    for(j=0;j<list.length;j++){
+      var p=list[j];
+      if(!p || !p.phId || !p.name || !p.area || known[p.phId]) continue;
+      PHARMACIES.push({id:p.phId, name:p.name, street:p.street||'', area:p.area, phone:p.phone||''});
+      known[p.phId]=1; added++;
+    }
+    if(added){ try{ var ap=document.getElementById('app'); if(ap && ap.children.length) render(); }catch(e){} }
+  });
+})();
 fetch('data/price-history.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(x){
   if(!x) return;
   var hasRows = !!(x.rows && x.rows.length), hasSnap = !!(x.snapshots && x.snapshots.length);
@@ -4693,6 +4713,10 @@ function mfrClean(x){
   window.CATST=st;
   function dk(x){ var p=String(x||'').split('/'); return p.length===3? (+p[2])*10000+(+p[1])*100+(+p[0]) : 0; }
   st.loading=true; render();
+  /* الكتالوج (٩.٤ ميجا) والباركود (٢.٨ ميجا) مش بينزّلوا قبل أول شاشة: التطبيق بيرسم من
+     data.js على طول، وبعد أول رسمة بس بنديهم الفرصة ينزّلوا. على شبكة بطيئة الشاشة
+     بتفضل شغالة بداتا data.js، والكتالوج بيوصل لما الشبكة تقدر. */
+  function heavy(){
   fetch('data/catalogue.json').then(function(r){ if(!r.ok) throw new Error('cat'); return r.json(); }).then(function(d){
     var keys=d.keys, rows=d.rows, meds=new Array(rows.length), best=null;
     for(var i=0;i<rows.length;i++){
@@ -4752,6 +4776,28 @@ function mfrClean(x){
 
     try{ render(); }catch(e){ st.fail=true; render(); }
   }).catch(function(){ st.loading=false; st.fail=true; render(); });
+  }
+
+  function startHeavy(){ try{ heavy(); }catch(e){} }
+  /* بنستنى السيرفس وركر يبقى شغّال قبل ما نطلب الملفات التقيلة: كدا الكتالوج والباركود
+     بيتخزّنوا في أول زيارة كمان (مش تاني زيارة)، والتطبيق بيشتغل من غير نت بعدها.
+     لو السيرفس وركر اتأخر أو مش موجود، بنكمّل عادي بعد ٢.٥ ثانية. */
+  (function(){
+    var ran = false;
+    function go(){ if(ran) return; ran = true; startHeavy(); }
+    try{
+      if('serviceWorker' in navigator && navigator.serviceWorker.ready){
+        var t = setTimeout(go, 2500);
+        navigator.serviceWorker.ready.then(function(){
+          var n = 12;
+          (function wait(){
+            if(navigator.serviceWorker.controller || n-- <= 0){ clearTimeout(t); go(); return; }
+            setTimeout(wait, 150);
+          })();
+        }).catch(function(){ clearTimeout(t); go(); });
+      } else go();
+    }catch(e){ go(); }
+  })();
 })();
 /* التطبيق بيشتغل من غير نت بعد أول تحميل: الملفات بتتخزن على الموبايل */
 (function(){
@@ -4767,6 +4813,31 @@ function mfrClean(x){
     try { reg.update(); } catch (e) {}
     setInterval(function(){ try { reg.update(); } catch (e) {} }, 60 * 60 * 1000);
   }).catch(function(){});
+})();
+/* ---------- تجهيز ملفات قراءة العلبة في الخلفية (على شبكة كويسة بس) ----------
+   الملفات دي ٦.٥ ميجا، فمش بتتنزّل على شبكة بطيئة ولا لما «موفّر البيانات» شغال.
+   بنستنى الكتالوج والباركود يخلصوا الأول، وبعدها بنقول للسيرفس وركر يجهّزهم بهدوء. */
+(function(){
+  if(!('serviceWorker' in navigator)) return;
+  var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if(!c || c.saveData) return;          /* موفّر بيانات أو متصفح مش بيعرّف الشبكة: منلمسش حاجة */
+  if(c.effectiveType !== '4g') return;  /* 2g/3g: نستنى لما المستخدم يحتاجها بنفسه */
+  var sent = false;
+  function ask(){
+    if(sent) return; sent = true;
+    navigator.serviceWorker.ready.then(function(reg){
+      var sw = (reg && reg.active) || navigator.serviceWorker.controller;
+      if(sw && sw.postMessage) sw.postMessage({type:'prefetch-ocr'});
+    }).catch(function(){});
+  }
+  var tries = 0, t = setInterval(function(){
+    tries++;
+    if(window.BCLINK === undefined && tries <= 16) return;
+    clearInterval(t);
+    if(window.BCLINK === undefined) return;
+    var idle = window.requestIdleCallback || function(f){ return setTimeout(f, 1500); };
+    idle(ask, {timeout: 6000});
+  }, 1500);
 })();
 </script>
 </body>

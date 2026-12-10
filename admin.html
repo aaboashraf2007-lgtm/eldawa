@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#006068">
+<script>/* الوضع الليلي افتراضي: بنقرا الاختيار المحفوظ قبل أول رسمة عشان مفيش فلاش */
+(function(){var t="dark";try{var s=localStorage.getItem("eldawa-theme");if(s==="light"||s==="dark")t=s;}catch(e){}
+document.documentElement.setAttribute("data-theme",t);
+var m=document.querySelector('meta[name="theme-color"]');
+if(m)m.setAttribute("content",t==="dark"?"#091112":"#006068");})();</script>
+<meta name="robots" content="noindex">
+<title>صيدليات البحيرة — لوحة المالك</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f1f7f7;--card:#fff;--ink:#0e2e30;--muted:#638689;
+  --primary:#0e5a60;--primary-d:#0a454b;--primary-soft:#dcf0f2;
+  --amber:#b8791c;--amber-soft:#fbf1de;--ok:#2c7a56;--ok-soft:#e5f3ec;
+  --bad:#a8443a;--bad-soft:#fbe9e7;--line:#dbebec;
+  --shadow:0 2px 12px rgba(18,44,57,.07);--r:16px;
+}
+html,body{margin:0;padding:0}
+html{background:#f1f7f7}
+body{font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;background:var(--bg);color:var(--ink);
+  font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%;padding-bottom:40px}
+.wrap{max-width:720px;margin:0 auto;padding:14px}
+.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+.logo{width:50px;height:50px;border-radius:15px;background:var(--primary);color:#fff;display:grid;place-items:center;
+  font-size:24px;font-weight:800;flex:0 0 auto;box-shadow:var(--shadow)}
+.brand{flex:1 1 auto;min-width:0}
+.brand b{display:block;font-size:21px}
+.brand span{display:block;font-size:13.5px;color:var(--muted);margin-top:-2px}
+.pill{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid #c4e5e8;background:var(--primary-soft);
+  color:var(--primary-d);white-space:nowrap}
+.pill.live{background:var(--ok-soft);border-color:#bfe0ce;color:#1f6344}
+.pill.local{background:var(--amber-soft);border-color:#f0dcb8;color:#8a5a12}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:8px}
+.sub{margin:0 0 12px;font-size:14px;color:var(--muted)}
+input,select,button{font-family:inherit;font-size:16px}
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;
+  background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--primary)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid transparent;border-radius:12px;
+  padding:13px 16px;font-weight:800;cursor:pointer;background:var(--primary-soft);color:var(--primary-d);width:100%}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.ok{background:var(--ok);color:#fff}
+.btn.danger{background:var(--bad);color:#fff}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--muted);font-weight:700}
+.btn:disabled{opacity:.5}
+.btn.sm{padding:9px 12px;font-size:14px;width:auto;border-radius:10px;white-space:nowrap;flex:0 0 auto}
+.row{display:flex;gap:10px}
+.row>*{flex:1 1 0;min-width:0}
+.list{margin-top:6px}
+.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .tx{flex:1 1 auto;min-width:0}
+.item .tx b{display:block;font-size:16px;font-weight:800}
+.item .tx small{display:block;color:var(--muted);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:999px;
+  background:var(--primary-soft);color:var(--primary-d);border:1px solid #c4e5e8;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:#1f6344;border-color:#bfe0ce}
+.chip.bad{background:var(--bad-soft);color:var(--bad);border-color:#f0c9c4}
+.chip.warn{background:var(--amber-soft);color:#8a5a12;border-color:#f0dcb8}
+.chip.gray{background:#ebf3f4;color:#5a7275;border-color:#ddeaeb}
+.note{font-size:12.5px;color:var(--muted);margin-top:10px}
+.orsep{display:flex;align-items:center;gap:10px;margin:14px 0 12px;color:var(--muted);font-size:12.5px;font-weight:700}
+.orsep:before,.orsep:after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 2px 10px rgba(12,40,42,.06)}
+.gbtn:hover{border-color:#b8d2d4}
+.gbtn[disabled]{opacity:.55;cursor:not-allowed}
+.gbtn .glogo{width:18px;height:18px;flex:0 0 auto}
+html[data-theme="dark"] .gbtn:hover{border-color:#2c5558}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;max-width:340px;background:#0e2e30;color:#fff;
+  padding:12px 16px;border-radius:12px;font-size:14.5px;text-align:center;opacity:0;transform:translateY(10px);
+  transition:.22s;pointer-events:none;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.toast.on{opacity:1;transform:none}
+.qty{display:flex;align-items:center;gap:8px}
+.qty input{width:80px;text-align:center;font-weight:800}
+
+/* ===== design pass: same language as the patient app ===== */
+:root{
+  --sp-1:6px;--sp-2:10px;--sp-3:14px;--sp-4:20px;--sp-5:28px;
+  --fs-cap:12.5px;--fs-sm:14px;--fs-body:16.5px;--fs-lead:18px;--fs-h2:20px;
+  --r-sm:12px;--r-md:16px;--r-lg:22px;
+  --shadow-2:0 10px 30px rgba(15,66,96,.10);
+}
+body{font-size:var(--fs-body);line-height:1.65}
+.wrap{max-width:720px;padding:var(--sp-3)}
+.ph-hero{
+  border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-3);color:#fff;
+  background:linear-gradient(160deg,#106169 0%,#0a454b 58%,#08353a 100%);box-shadow:var(--shadow-2)
+}
+.ph-hero b{display:block;font-size:22px;font-weight:800;letter-spacing:-.3px;line-height:1.3}
+.ph-hero small{display:block;font-size:var(--fs-sm);color:#c4ebef;margin-top:4px;line-height:1.6}
+.ph-hero .pill{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.24);color:#dff8fa;margin-top:var(--sp-2)}
+.card{border-radius:var(--r-md);padding:var(--sp-4);box-shadow:0 2px 10px rgba(18,44,57,.06)}
+.card h2{font-size:var(--fs-h2);letter-spacing:-.2px}
+.item{padding:12px 0}
+.item .tx b{font-size:16.5px;letter-spacing:-.2px}
+.btn{border-radius:var(--r-sm);letter-spacing:-.1px}
+.btn.primary{box-shadow:0 6px 16px rgba(20,86,122,.22)}
+input[type=text],input[type=tel],input[type=email],input[type=password],input[type=number],select,textarea{border-radius:var(--r-sm);font-size:16.5px}
+@media (min-width:720px){ .ph-hero{padding:30px} }
+.big{font-size:19px;font-weight:800}
+.hide{display:none!important}
+.offbar{background:#a8443a;color:#fff;border-radius:14px;padding:12px 14px;margin:0 0 14px;
+  font-size:13.5px;line-height:1.55;box-shadow:0 2px 10px rgba(0,0,0,.14)}
+.offbar b{display:block;font-size:14.5px;margin-bottom:2px}
+.mono{font-variant-numeric:tabular-nums}
+
+/* ===== inner steps: same language ===== */
+.steps{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.steps .dots{display:flex;gap:6px}
+.sdot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;
+  background:#ebf3f4;color:#819d9f;border:1px solid #ddeaeb}
+.sdot.on{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 4px 12px rgba(20,86,122,.24)}
+.sdot.done{background:var(--ok-soft);color:#1f6344;border-color:#bfe0ce}
+.steps small{font-size:var(--fs-cap);color:var(--muted);font-weight:700;letter-spacing:0}
+.pickrow{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:var(--r-sm);
+  background:#fff;margin-top:8px}
+.pickrow .tx{flex:1 1 auto;min-width:0}
+.pickrow .tx b{display:block;font-size:16.5px;letter-spacing:-.2px;line-height:1.35}
+.pickrow .tx small{display:block;color:var(--muted);font-size:var(--fs-cap);line-height:1.45}
+.pinbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;border:1px dashed #c4e5e8;
+  border-radius:var(--r-md);background:#f5fcfc;margin:12px 0 4px}
+.pinbox label{font-size:var(--fs-cap);color:var(--muted);font-weight:700}
+.pinbox input{width:170px;text-align:center;letter-spacing:10px;font-size:24px;font-weight:800;padding:12px 6px}
+.errline{display:flex;gap:6px;align-items:center;color:var(--bad);font-weight:700;font-size:var(--fs-sm);margin-top:10px}
+.idcard{display:flex;align-items:center;gap:12px;padding:16px;border-radius:var(--r-md);
+  background:var(--primary-soft);border:1px solid #c4e5e8;margin-bottom:var(--sp-3)}
+.idcard .tx{flex:1 1 auto;min-width:0}
+.idcard b{display:block;font-size:18px;letter-spacing:-.2px;line-height:1.35}
+.idcard small{display:block;color:#366f75;font-size:var(--fs-cap);line-height:1.45}
+/* ===== الوضع الليلي ===== */
+html[data-theme="dark"]{
+  color-scheme:dark;background:#091112;
+  --bg:#091112;--card:#0f1c1e;--ink:#ddf2f3;--muted:#85adb1;
+  --primary:#138c98;--primary-d:#13d7e9;--primary-soft:#0e2e30;
+  --amber:#e0b063;--amber-soft:#33280f;--ok:#7fd0a8;--ok-soft:#13302a;
+  --bad:#f0938a;--bad-soft:#3a1e1c;--line:#21383a;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 22px rgba(0,0,0,.35);
+  --shadow-2:0 10px 30px rgba(0,0,0,.45);
+}
+html[data-theme="dark"] body{background:#091112;color:#ddf2f3}
+html[data-theme="dark"] .card{box-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.3)}
+html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=tel],html[data-theme="dark"] input[type=email],html[data-theme="dark"] input[type=password],html[data-theme="dark"] input[type=number],html[data-theme="dark"] select,html[data-theme="dark"] textarea{background:#132425;border-color:#21383a;color:#ddf2f3}
+html[data-theme="dark"] .btn.ghost{background:#0f1c1e;border-color:#21383a;color:#85adb1}
+html[data-theme="dark"] .btn.ok{background:#1f4a3d;color:#ddf2f3}
+html[data-theme="dark"] .btn.danger{background:#3a1e1c;color:#f0938a}
+html[data-theme="dark"] .btn.primary{box-shadow:none}
+html[data-theme="dark"] .pill{border-color:#1c4448}
+html[data-theme="dark"] .pill.live{background:#13302a;border-color:#1f4a3d;color:#7fd0a8}
+html[data-theme="dark"] .pill.local{background:#33280f;border-color:#4a3a16;color:#e0b063}
+html[data-theme="dark"] .chip{border-color:#1c4448}
+html[data-theme="dark"] .chip.ok{background:#13302a;color:#7fd0a8;border-color:#1f4a3d}
+html[data-theme="dark"] .chip.bad{background:#3a1e1c;border-color:#57302c}
+html[data-theme="dark"] .chip.warn{background:#33280f;color:#e0b063;border-color:#4a3a16}
+html[data-theme="dark"] .chip.gray{background:#132425;color:#85adb1;border-color:#21383a}
+html[data-theme="dark"] .toast{background:#ddf2f3;color:#091112;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+html[data-theme="dark"] .offbar{background:#3a1e1c;color:#f0938a;box-shadow:none}
+html[data-theme="dark"] .pickrow{background:#132425;border-color:#21383a}
+html[data-theme="dark"] .pinbox{background:#0f1c1e;border-color:#1c4448}
+html[data-theme="dark"] .sdot{background:#132425;color:#85adb1;border-color:#21383a}
+html[data-theme="dark"] .sdot.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+html[data-theme="dark"] .sdot.done{background:#13302a;color:#7fd0a8;border-color:#1f4a3d}
+html[data-theme="dark"] .idcard{border-color:#1c4448}
+html[data-theme="dark"] .idcard small{color:#85adb1}
+html[data-theme="dark"] .ph-hero{background:linear-gradient(160deg,#0a5a62 0%,#083a3f 58%,#062a2e 100%);box-shadow:none}
+html[data-theme="dark"] [style*="#f5fcfc"]{background:#0f1c1e!important}
+
+/* زرار الوضع في الهيدر */
+.thm{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--primary-d);
+  display:grid;place-items:center;cursor:pointer;flex:0 0 auto;padding:0}
+.thm svg{width:20px;height:20px;display:block}
+.thm .sun{display:none}
+html[data-theme="dark"] .thm{background:#0f1c1e;border-color:#1c4448;color:#13d7e9}
+html[data-theme="dark"] .thm .sun{display:block}
+html[data-theme="dark"] .thm .moon{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">د</div>
+    <div class="brand"><b>لوحة المالك</b><span>الصيدليات والبلاغات وأكتر دوا بيتفتح</span></div>
+    <span class="pill" id="conn">بيتحمّل…</span>
+    <button class="thm" type="button" id="themeBtn" aria-label="الوضع النهاري" title="الوضع الليلي">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 15A8.9 8.9 0 0 1 9.1 3.5a8.9 8.9 0 1 0 11.4 11.5Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+    </button>
+  </div>
+  <div class="ph-hero">
+    <b>نظرة على الدوا كلها</b>
+    <small>الصفحة دي لصاحب الموقع بس: بتقرا الصيدليات المسجّلة والبلاغات والبحث، وبتشيل بلاغ. مش بتعدّل مخزون ولا كميات ولا بيانات صيدلية — القواعد في Firestore هي اللي بتمنع ده.</small>
+  </div>
+  <div id="app"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>/* زرار الوضع: بيقلب الثيم وبيسجّل الاختيار بنفس مفتاح الموقع */
+(function(){var b=document.getElementById('themeBtn');if(!b)return;
+b.addEventListener('click',function(){
+  var d=document.documentElement,next=d.getAttribute('data-theme')==='dark'?'light':'dark';
+  d.setAttribute('data-theme',next);
+  try{localStorage.setItem('eldawa-theme',next);}catch(e){}
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m)m.setAttribute('content',next==='dark'?'#091112':'#006068');
+  b.setAttribute('aria-label',next==='dark'?'الوضع النهاري':'الوضع الليلي');
+  b.setAttribute('title',next==='dark'?'الوضع النهاري':'الوضع الليلي');
+});})();</script>
+
+<script src="eldawa-config.js"></script>
+<script src="eldawa-backend.js"></script>
+<script src="eldawa-auth.js"></script>
+<script src="data.js?v=20261210c"></script>
+<script>
+/* ===== لوحة المالك =====
+   مفيش أي صلاحية زيادة هنا: الصفحة بتقرا، والقواعد في firestore.rules هي اللي
+   بتقول مين أدمن (admins/{uid}) ومين يشوف إيه. لو الحساب مش أدمن، السيرفر بيرفض
+   القراءة والصفحة بتقولها بصراحة بدل ما تعرض جدول فاضي وتدّعي إنه كله تمام. */
+var B = window.EldawaBackend;
+var A = window.EldawaAuth;
+var $ = function(id){ return document.getElementById(id); };
+var unsubs = [];
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function clock(ts){ try{ var d=new Date(ts); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }catch(e){ return ''; } }
+function ago(ts){
+  if(!ts) return '';
+  var m=Math.round((Date.now()-ts)/60000);
+  if(m<1) return 'دلوقتي'; if(m<60) return 'من '+m+' دقيقة';
+  var h=Math.round(m/60); if(h<24) return 'من '+h+' ساعة';
+  return 'من '+Math.round(h/24)+' يوم';
+}
+function day(ts){
+  if(!ts) return '';
+  try{ var d=new Date(ts); return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear(); }catch(e){ return ''; }
+}
+function medName(id){
+  try{
+    for(var i=0;i<MEDS.length;i++){ if(MEDS[i].id===id) return MEDS[i].b || MEDS[i].en || id; }
+  }catch(e){}
+  return String(id||'');
+}
+function toast(msg){ var el=$('toast'); if(!el) return; el.textContent=msg; el.classList.add('on'); clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('on'); },2800); }
+function connPill(){
+  var el=$('conn'); if(!el) return;
+  if(!B){ el.textContent='—'; el.className='pill local'; return; }
+  var st=B.status();
+  if(B.mode!=='firebase'){ el.textContent='محلي'; el.className='pill local'; return; }
+  el.textContent = st.state==='online' ? 'متصل' : (st.state==='connecting' ? 'بيتحمّل…' : 'محلي');
+  el.className = 'pill ' + (st.state==='online' ? 'live' : 'local');
+}
+function clearSubs(){ unsubs.forEach(function(u){ try{ u&&u(); }catch(e){} }); unsubs=[]; }
+
+var S = { step:'loading', err:'', busy:false, email:'', pass:'', uid:'',
+          phs:null, claims:null, reports:null, searches:null, owners:{}, del:'' };
+
+/* ---------- الشاشات ---------- */
+function viewSignin(){
+  return `<div class="card">
+    <div class="steps"><span class="sdot on">١</span><small>دخول صاحب الموقع</small></div>
+    <h2>ادخل بحسابك</h2>
+    <p class="sub">الصفحة دي بتفتح للحساب اللي ليه مستند في <b>admins</b> في Firebase. أي حساب تاني مش هيشوف حاجة.</p>
+    <div class="row" style="flex-direction:column;align-items:stretch;gap:8px">
+      <input type="email" id="li_email" placeholder="الإيميل" autocomplete="email">
+      <input type="password" id="li_pass" placeholder="الباسورد" autocomplete="current-password">
+    </div>
+    ${S.err?`<div class="errline">${esc(S.err)}</div>`:''}
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="li_go" ${S.busy?'disabled':''}>دخول</button>
+      <a class="btn ghost" href="index.html">رجوع للتطبيق</a>
+    </div>
+    <div class="orsep"><span>أو</span></div>
+    <button class="gbtn" id="li_google" ${S.busy?'disabled':''}>دخول بحساب جوجل</button>
+    <div class="note">لازم تدخل بنفس الحساب اللي ضفت الـ uid بتاعه في <b>admins</b>.</div>
+  </div>`;
+}
+function viewDenied(){
+  var uid = S.uid || (A && A.uid ? A.uid() : '');
+  return `<div class="card">
+    <div class="steps"><span class="sdot done">✓</span><small>الحساب مش أدمن</small></div>
+    <h2>الحساب ده مش مسجّل كأدمن</h2>
+    <p class="sub">انت داخل بحساب، بس الحساب ده مش في <b>admins</b> في مشروع Firebase، فالسيرفر بيرفض يوريك الصيدليات والبلاغات.</p>
+    <div class="idcard" style="margin-top:12px">
+      <div class="tx">
+        <b>uid حسابك</b>
+        <small class="mono" id="myuid">${esc(uid)}</small>
+      </div>
+      <button class="btn ghost sm" id="copyUid" type="button">انسخ</button>
+    </div>
+    <p class="sub">عشان تبقى أدمن مرة واحدة بس: Firebase console → Firestore Database → مجموعة <b>admins</b> → Add document → حط الـ uid ده في خانة <b>Document ID</b> وأي حقل (مثلاً <code>note: owner</code>) → Save، وبعدها اعمل refresh للصفحة.</p>
+    ${S.why==='denied'?`<div class="note">ملاحظة: القواعد لسه بتقفل قراءة الصيدليات على صاحبها بس — لو ضفت نفسك ومازالت الصفحة بتقول كده، يبقى قواعد Firestore الجديدة لسه ما اتنشرتش.</div>`:''}
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" data-out="1">خروج</button>
+      <a class="btn ghost" href="index.html">رجوع للتطبيق</a>
+    </div>
+  </div>`;
+}
+function viewOffline(){
+  return `<div class="card">
+    <h2>الصفحة محتاجة نت</h2>
+    <p class="sub">لوحة المالك بتقرا من Firebase، فمحتاجة اتصال. جرّب تفتحها تاني والنت شغال.</p>
+    <a class="btn primary" href="index.html">رجوع للتطبيق</a>
+  </div>`;
+}
+function ownerLine(uid){
+  if(!uid) return '<small>من غير مالك</small>';
+  var o=S.owners[uid];
+  if(o===null) return '<small class="mono">'+esc(String(uid).slice(0,10))+'…</small>';
+  if(o && (o.email||o.name)){
+    return '<small>'+esc(o.name||'')+(o.name&&o.email?' • ':'')+esc(o.email||'')+'</small>';
+  }
+  return '<small class="mono">'+esc(String(uid).slice(0,10))+'…</small>';
+}
+function viewMain(){
+  var phs=S.phs||[], claims=S.claims||[], reps=S.reports||[], tops=S.searches||[];
+  var self=phs.filter(function(p){ return /^slf/.test(String(p.phId||'')); }).length;
+  var claimOnly = claims.filter(function(c){
+    for(var i=0;i<phs.length;i++){ if(phs[i].phId===c.phId) return false; }
+    return true;
+  }).length;
+  var stat = `<div class="card" style="padding:14px 16px">
+    <div class="note" style="margin:0;display:flex;flex-wrap:wrap;gap:6px">
+      <span class="chip ok">${phs.length} صيدلية مسجّلة</span>
+      <span class="chip">${self} سجّلت نفسها</span>
+      <span class="chip ${reps.length?'bad':'gray'}">${reps.length} بلاغ نقص</span>
+      <span class="chip gray">${claims.length} اتاخدت من الدليل</span>
+    </div>
+    <div class="note" style="margin:8px 0 0">الكميات (stock_qty) مش بتظهر هنا ولا لأي حد غير صاحب الصيدلية — القواعد بتمنعها.</div>
+  </div>`;
+
+  var phCard = `<div class="card">
+    <h2>الصيدليات وصاحبها</h2>
+    <p class="sub">كل صيدلية اتسجلت (من الدليل أو سجّلت نفسها)، ومعاها مالكها وميعاد التسجيل.</p>
+    <div class="list">
+      ${S.phs===null ? '<div class="note">بيتحمّل…</div>' :
+        (phs.length ? phs.map(function(p){
+          return `<div class="item">
+            <div class="tx"><b>${esc(p.name||'')}</b>
+              <small>${esc(p.area||'')}${p.street?' • '+esc(p.street):''}${p.phone?' • '+esc(p.phone):''}</small>
+              ${ownerLine(p.ownerUid)}
+            </div>
+            <div style="text-align:center;flex:0 0 auto">
+              <span class="chip ${/^slf/.test(String(p.phId||''))?'warn':'gray'}">${/^slf/.test(String(p.phId||''))?'سجّلت نفسها':'من الدليل'}</span>
+              <small style="display:block;color:var(--muted);font-size:12px;margin-top:4px">${esc(day(p.claimedAt))} ${esc(clock(p.claimedAt))}</small>
+            </div>
+          </div>`;
+        }).join('') : '<div class="note">مفيش صيدلية مسجّلة لحد الآن.</div>')}
+    </div>
+    ${claimOnly?`<div class="note">فيه ${claimOnly} اسم في «claims» من غير مستند صيدلية — ده مش المفروض يحصل، يستاهل بصّة في الـ console.</div>`:''}
+  </div>`;
+
+  var repCard = `<div class="card">
+    <h2>بلاغات المرضى</h2>
+    <p class="sub">أحدث ٤٠٠ بلاغ. تقدر تشيل بلاغ واحد — ده الحاجة الوحيدة اللي الصفحة بتغيّرها.</p>
+    <div class="list">
+      ${S.reports===null ? '<div class="note">بيتحمّل…</div>' :
+        (reps.length ? reps.slice(0,120).map(function(r){
+          return `<div class="item">
+            <div class="tx"><b>${esc(medName(r.medId))}</b>
+              <small>${esc(r.area||'')} • ${esc(clock(r.ts))} • ${esc(ago(r.ts))}${r.uid?' • بحساب':' • من غير حساب'}</small>
+            </div>
+            <button class="btn danger sm" data-del="${esc(r._id)}" ${S.del===r._id?'disabled':''}>${S.del===r._id?'بيتشال…':'شيل'}</button>
+          </div>`;
+        }).join('') : '<div class="note">مفيش بلاغات.</div>')}
+    </div>
+  </div>`;
+
+  var topCard = `<div class="card">
+    <h2>أكتر دوا بيتفتح</h2>
+    <p class="sub">عدّاد البحث: رقم لكل دوا، مفيش أي بيانات عن اللي بيدوّر.</p>
+    <div class="list">
+      ${S.searches===null ? '<div class="note">بيتحمّل…</div>' :
+        (tops.length ? tops.map(function(t,i){
+          return `<div class="item">
+            <div class="tx"><b>${i+1}. ${esc(medName(t.medId))}</b><small>${esc(t.medId)}</small></div>
+            <span class="chip">${t.count} فتحة</span>
+          </div>`;
+        }).join('') : '<div class="note">العدّاد لسه فاضي.</div>')}
+    </div>
+  </div>`;
+
+  return stat + phCard + repCard + topCard + `<div class="card" style="padding:14px 16px">
+    <div class="row">
+      <button class="btn ghost" data-out="1">خروج</button>
+      <a class="btn ghost" href="pharmacy.html">لوحة الصيدلية</a>
+    </div>
+    <div class="note">الحساب: ${esc((A&&A.email)?A.email():'')}</div>
+  </div>`;
+}
+
+function render(){
+  var html =
+    S.step==='signin' ? viewSignin() :
+    S.step==='denied' ? viewDenied() :
+    S.step==='offline' ? viewOffline() :
+    S.step==='main' ? viewMain() :
+    `<div class="card"><h2>بيتحمّل…</h2><p class="sub">بنتأكد من حسابك.</p></div>`;
+  $('app').innerHTML = html;
+  connPill();
+  var em=$('li_email'); if(em && S.email) em.value=S.email;
+}
+
+/* ---------- الحالة ---------- */
+function loadOwners(){
+  var phs=S.phs||[], todo=[], seen={};
+  phs.forEach(function(p){
+    var u=p.ownerUid;
+    if(!u || seen[u] || S.owners[u]!==undefined) return;
+    seen[u]=1; todo.push(u);
+  });
+  if(!todo.length) return;
+  todo.slice(0,60).forEach(function(u){
+    B.adminUser(u).then(function(d){
+      S.owners[u]=d||null;
+      if(S.step==='main') render();
+    });
+  });
+}
+function openMain(){
+  S.step='main'; render(); clearSubs();
+  unsubs.push(B.watchAllPharmacies(function(list){
+    if(list===null){ S.step='denied'; S.why='denied'; clearSubs(); render(); return; }
+    S.phs=list||[]; loadOwners(); render();
+  }));
+  unsubs.push(B.watchAllClaims(function(list){ S.claims=list||[]; render(); }));
+  unsubs.push(B.watchReportsAdmin(function(list){
+    if(list===null){ S.reports=[]; render(); return; }
+    S.reports=list||[]; render();
+  }));
+  B.topSearches(30).then(function(list){ S.searches=list||[]; render(); }, function(){ S.searches=[]; render(); });
+}
+function applyAuth(){
+  if(!A || A.mode==='local'){ S.step='offline'; clearSubs(); render(); return; }
+  if(!A.signedIn()){ S.step='signin'; clearSubs(); render(); return; }
+  S.uid = A.uid ? A.uid() : '';
+  if(S.step==='main') return;
+  B.adminGate().then(function(r){
+    if(r && r.admin){ S.why=r.why||''; openMain(); return; }
+    S.step='denied'; S.why=(r&&r.why)||''; clearSubs(); render();
+  }, function(){ S.step='denied'; S.why='denied'; render(); });
+}
+
+/* ---------- الأحداث ---------- */
+function doSignIn(){
+  if(!A || S.busy) return;
+  var e=$('li_email'), p=$('li_pass');
+  S.email=e?e.value.trim():''; S.pass=p?p.value:'';
+  if(!S.email || !S.pass){ S.err='اكتب الإيميل والباسورد'; render(); return; }
+  S.busy=true; S.err=''; render();
+  A.signIn(S.email, S.pass).then(function(){ S.busy=false; S.err=''; S.step='loading'; applyAuth(); })
+    .catch(function(err){
+      S.busy=false;
+      var c=err&&err.code||'';
+      S.err = (c==='auth/wrong-password'||c==='auth/invalid-credential'||c==='auth/user-not-found'||c==='auth/invalid-login-credentials')
+        ? 'الإيميل أو الباسورد مش مظبوط' : ('مش عارف أدخّلك ('+c+')');
+      render();
+    });
+}
+function doGoogle(){
+  if(!A || S.busy) return;
+  S.busy=true; S.err=''; render();
+  A.signInGoogle({}).then(function(){ S.busy=false; S.err=''; S.step='loading'; applyAuth(); })
+    .catch(function(err){
+      S.busy=false;
+      var c=err&&err.code||'';
+      if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'){ render(); return; }
+      S.err = (c==='auth/popup-blocked') ? 'المتصفح منع نافذة جوجل — جرّب تاني'
+            : (c==='auth/unauthorized-domain') ? 'الدومين ده مش مسموح للحسابات دلوقتي'
+            : ('مش عارف أدخّلك بجوجل ('+c+')');
+      render();
+    });
+}
+function copyUid(){
+  var t=String(S.uid||'');
+  if(!t) return;
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t); toast('الـ uid اتنسخ ✓'); return; }
+  }catch(e){}
+  try{
+    var ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta); toast('الـ uid اتنسخ ✓');
+  }catch(e){ toast('انسخه بإيدك: '+t); }
+}
+function delReport(id){
+  if(!id || S.del) return;
+  if(!window.confirm('تشيل البلاغ ده؟ الخطوة دي مالهاش رجوع.')) return;
+  S.del=id; render();
+  B.deleteReport(id).then(function(){
+    S.del=''; toast('البلاغ اتشال ✓'); render();
+  }).catch(function(e){
+    S.del='';
+    toast((e&&e.code==='permission-denied') ? 'السيرفر رفض — اتأكد إنك أدمن والقواعد اتنشرت' : 'مش عارف أشيل البلاغ دلوقتي');
+    render();
+  });
+}
+
+document.addEventListener('click', function(ev){
+  var t=ev.target.closest ? ev.target.closest('[data-del],[data-out],#li_go,#li_google,#copyUid') : null;
+  if(!t) return;
+  if(t.id==='li_go'){ doSignIn(); return; }
+  if(t.id==='li_google'){ doGoogle(); return; }
+  if(t.id==='copyUid'){ copyUid(); return; }
+  if(t.hasAttribute('data-del')){ delReport(t.getAttribute('data-del')); return; }
+  if(t.hasAttribute('data-out')){
+    clearSubs(); S.step='signin'; S.phs=null; S.claims=null; S.reports=null; S.searches=null;
+    S.owners={}; S.err=''; S.del=''; if(A) A.signOut(); render(); return;
+  }
+});
+document.addEventListener('keydown', function(ev){
+  if(ev.key==='Enter' && (ev.target.id==='li_email'||ev.target.id==='li_pass')){ doSignIn(); }
+});
+if(B) B.onStatus(connPill);
+
+/* ---------- التشغيل ---------- */
+if(A){
+  A.onChange(function(){ applyAuth(); });
+  A.ready.then(function(){ applyAuth(); });
+} else {
+  S.step='offline'; render();
+}
+</script>
+</body>
+</html>

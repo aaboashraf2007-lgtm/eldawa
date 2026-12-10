@@ -247,6 +247,89 @@
         }, function () { return []; });
     },
 
+    /* ---------- دليل الصيدليات اللي سجّلت نفسها (phdir) ----------
+       قراءة عامة: المريض محتاج اسم الصيدلية ومركزها ورقمها عشان يشوفها في القايمة.
+       الملف ده مافيهوش أي حاجة خاصة — لا مالك ولا مخزون ولا كمية. */
+    watchDirectory: function (cb) {
+      if (MODE === 'local') {
+        var run = function () { cb((lread().phdir || []).slice()); };
+        watchers.push(run); run();
+        return function () { var i = watchers.indexOf(run); if (i > -1) watchers.splice(i, 1); };
+      }
+      if (!db) { cb([]); return function () {}; }
+      return db.collection('phdir').onSnapshot(function (snap) {
+        var list = [];
+        snap.forEach(function (d) { var v = d.data() || {}; v.phId = v.phId || d.id; list.push(v); });
+        cb(list);
+      }, function () { cb([]); });
+    },
+
+    /* ---------- لوحة مالك الموقع (الأدمن) ----------
+       القرار مش هنا: isAdmin() في firestore.rules هو اللي بيرد. الصفحة بتسأل بس.
+       ترتيب السؤال: مستند الأدمن بتاعك انت (بعد ما تنشر القواعد الجديدة)، ولو القواعد
+       القديمة لسه بتقفل admins بالكامل بنجرّب قايمة الصيدليات — وهي مقفولة على صاحب
+       الصيدلية أو الأدمن، فنجاحها معناه إنك أدمن. */
+    adminGate: function () {
+      if (MODE !== 'firebase' || !db) return Promise.resolve({ admin: false, why: 'offline' });
+      var u = uid();
+      if (!u) return Promise.resolve({ admin: false, why: 'signed-out' });
+      function probe() {
+        return db.collection('pharmacies').limit(1).get().then(function () {
+          return { admin: true, why: 'list' };
+        }, function () { return { admin: false, why: 'denied' }; });
+      }
+      return db.collection('admins').doc(u).get().then(function (d) {
+        if (d && d.exists) return { admin: true, why: 'doc' };
+        return probe();
+      }, function () { return probe(); });
+    },
+
+    /* كل الصيدليات المسجّلة (الاسم والمالك والساعة) — للأدمن بس، والقواعد هي الحارس */
+    watchAllPharmacies: function (cb) {
+      if (MODE !== 'firebase' || !db) { cb([]); return function () {}; }
+      return db.collection('pharmacies').onSnapshot(function (snap) {
+        var list = [];
+        snap.forEach(function (d) { var v = d.data() || {}; v.phId = v.phId || d.id; list.push(v); });
+        list.sort(function (a, b) { return (b.claimedAt || 0) - (a.claimedAt || 0); });
+        cb(list);
+      }, function () { cb(null); });
+    },
+
+    /* كل اللي اتاخد من الصيدليات (claims) — أسماء وميعاد، من غير صاحب */
+    watchAllClaims: function (cb) {
+      if (MODE !== 'firebase' || !db) { cb([]); return function () {}; }
+      return db.collection('claims').onSnapshot(function (snap) {
+        var list = [];
+        snap.forEach(function (d) { var v = d.data() || {}; v.phId = v.phId || d.id; list.push(v); });
+        cb(list);
+      }, function () { cb([]); });
+    },
+
+    /* بيانات صاحب صيدلية (اسم وإيميل) — للأدمن بس، والقواعد هي اللي بتسمح */
+    adminUser: function (uid) {
+      if (MODE !== 'firebase' || !db || !uid) return Promise.resolve(null);
+      return db.collection('users').doc(String(uid)).get().then(function (d) {
+        return d && d.exists ? d.data() : null;
+      }, function () { return null; });
+    },
+
+    /* كل بلاغات المرضى مع معرّف المستند — الأدمن بيشيل بلاغ من هنا */
+    watchReportsAdmin: function (cb) {
+      if (MODE !== 'firebase' || !db) { cb([]); return function () {}; }
+      return db.collection(C_REPORTS).orderBy('ts', 'desc').limit(400).onSnapshot(function (snap) {
+        var list = [];
+        snap.forEach(function (d) { var v = d.data() || {}; v._id = d.id; list.push(v); });
+        cb(list);
+      }, function () { cb(null); });
+    },
+
+    /* شيل بلاغ — للأدمن بس (القواعد: allow update, delete: if isAdmin()) */
+    deleteReport: function (id) {
+      if (MODE !== 'firebase' || !db) return Promise.reject({ code: 'offline' });
+      if (!id) return Promise.reject({ code: 'no-id' });
+      return db.collection(C_REPORTS).doc(String(id)).delete();
+    },
+
     /* المريض بيبلّغ إن الدوا مش موجود. لو داخل بحساب، البلاغ بيتربط بحسابه. */
     /* حجز عند الصيدلية: المريض بيكتب اسم الدوا ورقمه، والصيدلي بيشوفه في لوحته.
        لو السيرفر رفض (rules) بنرجّع الخطأ زي ما هو — مفيش نجاح وهمي. */

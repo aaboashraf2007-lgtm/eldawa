@@ -237,6 +237,46 @@
         throw (e && e.code === 'permission-denied') ? { code: 'pharmacy-taken' } : e;
       });
     },
+    /* ---------- تسجيل صيدلية جديدة من غير تدخّل من صاحب الموقع ----------
+       الصيدلي اللي صيدليته مش في الدليل بيسجّلها بنفسه: بنعمل مستند الصيدلية،
+       ومستند «اتاخدت» (claims)، وملف الدليل العام (phdir) — كلهم في دفعة واحدة
+       مع ربط حسابه، عشان القواعد تشوف النتيجة بـ getAfter وماترفضش العملية.
+       نفس شكل claimPharmacy بالحرف + street و phone (بحدود على الطول في القواعد). */
+    registerPharmacy: function (o) {
+      if (MODE !== 'firebase') return Promise.reject({ code: 'offline' });
+      if (!auth || !user) return API.ready.then(function () { return API.registerPharmacy(o); });
+      if (!profile || profile.role !== 'pharmacist') return Promise.reject({ code: 'not-pharmacist' });
+      if (profile.pharmacyId) return Promise.reject({ code: 'has-pharmacy' });
+      o = o || {};
+      var name = String(o.name || '').trim().slice(0, 120);
+      var area = String(o.area || '').trim().slice(0, 60);
+      var street = String(o.street || '').trim().slice(0, 120);
+      var phone = String(o.phone || '').trim().slice(0, 20);
+      if (!name || !area) return Promise.reject({ code: 'missing' });
+      var uid = user.uid, ts = Date.now();
+      /* معرّف جديد بادئته slf عشان مايتلخبطش مع أرقام دليل الصيدليات (yp…)،
+         ومفيش تكرار: أي كتابة على مستند موجود بتبقى update والقواعد بترفضها. */
+      var phId = 'slf' + ts.toString(36) + Math.random().toString(36).slice(2, 6);
+      var batch = db.batch();
+      batch.set(db.collection('pharmacies').doc(phId), {
+        phId: phId, name: name, area: area, street: street, phone: phone,
+        ownerUid: uid, claimedAt: ts
+      });
+      batch.set(db.collection('claims').doc(phId), { phId: phId, claimedAt: ts });
+      /* النسخة العامة للدليل: الاسم والمركز والشارع والرقم بس — مفيش مالك ولا مخزون */
+      batch.set(db.collection('phdir').doc(phId), {
+        phId: phId, name: name, area: area, street: street, phone: phone, ts: ts
+      });
+      batch.update(db.collection('users').doc(uid), { pharmacyId: phId, updatedAt: ts });
+      return batch.commit().then(function () {
+        claimsCache = null;
+        return loadProfile().then(function () { notify(); return API.state(); });
+      }).catch(function (e) {
+        /* permission-denied هنا معناه: القواعد لسه قديمة (مفيش street/phone)،
+           أو الحساب عنده صيدلية أصلاً. الواجهة بتقولها بصراحة. */
+        throw (e && e.code === 'permission-denied') ? { code: 'pharmacy-refused' } : e;
+      });
+    },
     myPharmacy: function () {
       var phId = API.pharmacyId();
       if (MODE !== 'firebase' || !phId) return Promise.resolve(null);

@@ -296,7 +296,8 @@ var SAVE_KEY = 'eldawa_pharmacist_v1';
    الصفحة دي مالهاش كود سري ولا اختيار صيدلية حر: الصيدلي بيدخل بحسابه،
    والصفحة بتفتح على صيدليته هو بس. القواعد على السيرفر هي اللي بتمنع أي حد تاني. */
 var S = { ph:null, q:'', phq:'', area:'', med:null, qty:10, reports:[], mine:[], res:[],
-          busy:false, err:'', step:'loading', taken:{}, email:'', pass:'' };
+          busy:false, err:'', step:'loading', taken:{}, email:'', pass:'',
+          reg:{name:'', area:'', street:'', phone:''} };
 
 /* ---------- الخطوات ---------- */
 function viewSignin(){
@@ -331,18 +332,32 @@ function viewNotPharm(){
 }
 function viewClaim(){
   var list=searchPh(S.phq).filter(function(p){ return !S.taken[p.id]; });
-  return `<div class="card">
+  var R=S.reg||{};
+  return `<div class="card" style="border-color:var(--primary)">
     <div class="steps"><span class="sdot done">✓</span><span class="sdot on">٢</span><small>خطوة أخيرة — صيدليتك</small></div>
-    <h2>اختار صيدليتك</h2>
-    <p class="sub">مرة واحدة بس. بعد كدا الصيدلية مربوطة بحسابك، ومحدش غيرك يقدر يفتح بياناتها.</p>
+    <h2>سجّل صيدليتك بنفسك</h2>
+    <p class="sub">اكتب اسمها ومركزها ورقمها — بتتسجل على طول من غير ما تكلّم حد، وبتظهر للمرضى في مركزك.</p>
+    <input type="text" id="reg_name" placeholder="اسم الصيدلية" value="${esc(R.name||'')}" maxlength="120" autocomplete="organization">
+    <div class="row" style="margin-top:8px">
+      <select id="reg_area">${['<option value="">المركز</option>'].concat(AREAS.map(function(a){
+        return '<option value="'+esc(a)+'" '+(R.area===a?'selected':'')+'>'+esc(a)+'</option>'; })).join('')}</select>
+    </div>
+    <input type="text" id="reg_street" placeholder="الشارع أو علامة مميزة (اختياري)" value="${esc(R.street||'')}" maxlength="120" style="margin-top:8px">
+    <input type="tel" id="reg_phone" inputmode="tel" placeholder="رقم التليفون (اختياري)" value="${esc(R.phone||'')}" maxlength="20" style="margin-top:8px">
+    <button class="btn primary" data-reg="1" style="margin-top:10px" ${S.busy?'disabled':''}>سجّل صيدليتي</button>
+    ${S.err?`<div class="errline">${esc(S.err)}</div>`:''}
+    <div class="note">الرقم ده هو اللي المرضى هيكلموك عليه — اتأكد منه قبل ما تسجّل.</div>
+  </div>
+  <div class="card">
+    <h2>أو اختار صيدليتك من القايمة</h2>
+    <p class="sub">لو صيدليتك في دليل الصيدليات تحت، اختارها من هنا. مرة واحدة بس: بعد كدا الصيدلية مربوطة بحسابك، ومحدش غيرك يقدر يفتح بياناتها.</p>
     <div class="row" style="margin-bottom:10px">
       <select id="area">${['<option value="">كل المراكز</option>'].concat(AREAS.map(function(a){
         return '<option value="'+esc(a)+'" '+(S.area===a?'selected':'')+'>'+esc(a)+'</option>'; })).join('')}</select>
     </div>
     <input type="text" id="phq" placeholder="اسم الصيدلية أو الشارع" value="${esc(S.phq)}">
     <div id="phlist">${phListHTML(list)}</div>
-    ${S.err?`<div class="errline">${esc(S.err)}</div>`:''}
-    <div class="note">الصيدليات المتاخدة مش بتظهر في القايمة. لو صيدليتك مش موجودة، كلّمنا نضيفها.</div>
+    <div class="note">الصيدليات المتاخدة مش بتظهر في القايمة.</div>
     <div class="row" style="margin-top:10px"><button class="btn ghost" data-out="1">خروج</button></div>
   </div>`;
 }
@@ -466,7 +481,16 @@ function viewMain(){
   </div>`;
 }
 
+/* بنقرا اللي مكتوب في خانات تسجيل الصيدلية قبل أي رسمة، عشان القيمة ماتضيعش
+   لما الصفحة تعيد رسم نفسها (مثلاً وانت بتغيّر فلتر المركز) */
+function grabReg(){
+  var n=$('reg_name'), a=$('reg_area'), st=$('reg_street'), p=$('reg_phone');
+  if(!n && !a && !st && !p) return;
+  S.reg = { name:(n?n.value:(S.reg&&S.reg.name)||''), area:(a?a.value:(S.reg&&S.reg.area)||''),
+            street:(st?st.value:(S.reg&&S.reg.street)||''), phone:(p?p.value:(S.reg&&S.reg.phone)||'') };
+}
 function render(){
+  if(S.step==='claim') grabReg();
   var html =
     S.step==='signin' ? viewSignin() :
     S.step==='notpharm' ? viewNotPharm() :
@@ -565,13 +589,41 @@ function claim(ph){
     render();
   });
 }
+/* تسجيل صيدلية مش في الدليل: نفس فلو claim بالظبط، بس بنعمل مستند جديد
+   بدل ما نختار من القايمة — من غير أي خطوة من صاحب الموقع. */
+function doRegister(){
+  if(!A || S.busy) return;
+  grabReg();
+  var R=S.reg||{};
+  var name=String(R.name||'').trim(), area=String(R.area||'').trim();
+  if(!name){ S.err='اكتب اسم الصيدلية'; render(); return; }
+  if(!area){ S.err='اختار المركز'; render(); return; }
+  S.busy=true; S.err=''; render();
+  A.registerPharmacy({name:name, area:area, street:R.street, phone:R.phone}).then(function(){
+    S.busy=false; S.err=''; S.reg={name:'',area:'',street:'',phone:''};
+    S.ph={id:A.pharmacyId(), name:name, area:area};
+    openMain();
+    toast('صيدليتك اتسجلت ✓');
+  }).catch(function(e){
+    S.busy=false;
+    var c=e&&e.code||'';
+    S.err = (c==='missing') ? 'اكتب اسم الصيدلية واختار المركز'
+          : (c==='has-pharmacy') ? 'حسابك مربوط بصيدلية خلاص'
+          : (c==='not-pharmacist') ? 'الحساب ده مش حساب صيدلي'
+          : (c==='pharmacy-refused') ? 'السيرفر رفض التسجيل — تأكد إن قواعد Firestore الجديدة اتنشرت'
+          : (c==='offline') ? 'التسجيل محتاج نت'
+          : ('مش عارف أسجّل الصيدلية ('+c+')');
+    render();
+  });
+}
 
 /* ---------- الأحداث ---------- */
 document.addEventListener('click', function(ev){
-  var t=ev.target.closest ? ev.target.closest('[data-pick],[data-med],[data-rec],[data-have],[data-out],#li_go,#li_google') : null;
+  var t=ev.target.closest ? ev.target.closest('[data-pick],[data-med],[data-rec],[data-have],[data-out],[data-reg],#li_go,#li_google') : null;
   if(!t) return;
   if(t.id==='li_go'){ doSignIn(); return; }
   if(t.id==='li_google'){ doGoogle(); return; }
+  if(t.hasAttribute('data-reg')){ doRegister(); return; }
   if(t.hasAttribute('data-out')){ clearSubs(); S.step='signin'; S.ph=null; S.med=null; S.reports=[]; S.mine=[]; S.err=''; if(A) A.signOut(); render(); return; }
   if(t.hasAttribute('data-pick')){
     var ph=phById(t.getAttribute('data-pick')); if(ph) claim(ph); return;
