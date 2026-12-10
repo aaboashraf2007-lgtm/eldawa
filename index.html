@@ -1596,6 +1596,8 @@ function searchMeds(q){
 }
 /* سجل المخزون لصيدلية: {s:'in'|'out'|null, ts, q}. null = الصيدلية ما قالتش حاجة لسه. */
 function stockRec(db,medId,phId){
+  /* صيدلية العرض بتحمل كل الكتالوج — ده عرض، مش مخزون حقيقي، ومكتوب عليها كده */
+  if(phId===DEMO_PH.id) return {s:'in', ts:0, q:0, demo:true};
   if(LIVE.on){
     if(LIVE.med!==medId) return {s:null, ts:0, q:0};
     var r=LIVE.map[phId];
@@ -2163,6 +2165,7 @@ function viewSearch(db){
         var tel=ph.phone?telHref(ph.phone):'', wa=phWaNum(ph);
         return `<div class="phcard">
           <div class="phname"><button class="ph-title" data-go="nearby">${esc(ph.name)}</button></div>
+          ${ph.demo?`<div class="chips"><span class="chip warn">${t('صيدلية تجريبية للعرض','Demo pharmacy for display')}</span></div>`:''}
           ${phVerifiedHours(ph)}
           <div class="phacts">${tel?`<a class="phbtn" href="tel:${esc(tel)}">${t('اتصال','Call')}</a>`:''}${wa?`<a class="phbtn" href="https://wa.me/${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}</div>
         </div>`;
@@ -3380,18 +3383,27 @@ function geoLine(db){
   if(geo.state==='fail') return `<div class="geo warn">${icon('alert')} ${esc(geo.msg)}</div>`;
   return '';
 }
+/* صيدلية العرض: صيدلية محمد. بتظهر في دمنهور وفي «كل المراكز»، وبتعتبر إنها شايلة كل
+   أصناف الكتالوج من غير ما نكتب ٢٩٬٤٤٠ مستند مخزون. مكتوب عليها إنها تجريبية للعرض. */
+var DEMO_PH={id:'demo-mohamed', name:'صيدلية محمد', street:'', area:'دمنهور',
+             phone:'201205884258', wa:'201205884258', demo:true};
 function phList(db,o){
+  o=o||{};
   o=o||{};
   var list=PHARMACIES.concat((db&&db.localPh)||[]);
   if(o.area && o.area!=='all') list=list.filter(function(p){ return p.area===o.area; });
   if(o.q){ var n=norm(o.q); list=list.filter(function(p){ return norm(p.name+' '+p.street+' '+p.area).indexOf(n)>-1; }); }
   list.sort(function(a,b){ return distOf(a)-distOf(b); });
+  /* صيدلية العرض فوق الكل، في مركزها أو في «كل المراكز» */
+  var showDemo=(!o.area || o.area==='all' || o.area===DEMO_PH.area);
+  if(showDemo && !(o.q && norm(DEMO_PH.name+' '+DEMO_PH.area).indexOf(norm(o.q))<0)) list.unshift(DEMO_PH);
   return o.limit ? list.slice(0,o.limit) : list;
 }
 function telHref(n){ return String(n||'').replace(/[^0-9+]/g,''); }
 function phWaNum(ph){
   if(ph.whatsappVerifiedOnly) return '';
-  var c=[ph.phone,ph.phone2];
+  var c=[ph.wa,ph.phone,ph.phone2];
+  for(var j=0;j<c.length;j++){ var w=String(c[j]||'').replace(/[^0-9]/g,''); if(/^20[0-9]{10}$/.test(w)) return w; }
   for(var i=0;i<c.length;i++){ var d=String(c[i]||'').replace(/[^0-9]/g,''); if(/^01[0-9]{9}$/.test(d)) return '20'+d.slice(1); }
   return '';
 }
@@ -3409,8 +3421,9 @@ function phVerifiedHours(ph){
 }
 function phDirectoryRow(ph){
   var tel=ph.phone?telHref(ph.phone):'', wa=phWaNum(ph);
+  var demoChip=ph.demo?`<span class="chip warn">${t('صيدلية تجريبية للعرض','Demo pharmacy for display')}</span>`:'';
   return `<div class="ph phcompact">
-    <div class="tx"><b><button class="ph-title" data-openph="${esc(ph.id)}" aria-label="${t('تفاصيل الصيدلية','Pharmacy details')}: ${esc(ph.name)}">${esc(ph.name)}</button></b>${phVerifiedHours(ph)}</div>
+    <div class="tx"><b><button class="ph-title" data-openph="${esc(ph.id)}" aria-label="${t('تفاصيل الصيدلية','Pharmacy details')}: ${esc(ph.name)}">${esc(ph.name)}</button></b>${demoChip}${phVerifiedHours(ph)}</div>
     <div class="phbtns">
       ${tel?`<a class="btn sm primary" href="tel:${esc(tel)}">${icon('phone')} ${t('اتصال','Call')}</a>`:''}
       ${wa?`<a class="btn sm soft" href="https://wa.me/${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}
@@ -3434,7 +3447,28 @@ function phRow(db,ph,med,cheapest){
     else if(price-cheapest>0.009) bestChip=`<span class="chip diff">${egp(price-cheapest)} ${cur()} ${t('أغلى','more')}</span>`;
   }
   var chips=(priceChip||statusChip||bestChip)?`<div class="chips">${priceChip}${statusChip}${bestChip}</div>`:'';
-  var wa=phWaNum(ph)?('https://wa.me/'+phWaNum(ph)):'';
+  var waNum=phWaNum(ph);
+  var wa=waNum?('https://wa.me/'+waNum):'';
+  if(ph.demo){
+    var msg=t('عايز أتأكد إن '+medName(med)+' موجود عندكم — من موقع صيدليات البحيرة',
+              'I want to check that '+medName(med)+' is available — from the Beheira pharmacies site');
+    if(waNum) wa='https://wa.me/'+waNum+'?text='+encodeURIComponent(msg);
+    return `<div class="ph demo">
+      <div class="tx">
+        <b>${esc(ph.name)}</b>
+        <small>${esc(areaName(ph.area))} · ${t('صيدلية تجريبية للعرض','Demo pharmacy for display')}</small>
+        <div class="chips">
+          <span class="chip ok">${icon('check')} ${t('متوفر في صيدلية محمد','Available at Mohamed pharmacy')}</span>
+          <span class="chip">${t('السعر عند الاتصال','Price on call')}</span>
+          <span class="chip warn">${t('صيدلية تجريبية للعرض','Demo pharmacy for display')}</span>
+        </div>
+      </div>
+      <div class="phbtns">
+        ${ph.phone?`<a class="btn sm primary" href="tel:${telHref(ph.phone)}">${icon('phone')} ${t('اتصل','Call')}</a>`:''}
+        ${wa?`<a class="btn sm soft" href="${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}
+      </div>
+    </div>`;
+  }
   return `<div class="ph">
     <div class="tx">
       <b>${esc(ph.name)}</b>
