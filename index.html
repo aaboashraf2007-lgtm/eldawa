@@ -392,6 +392,7 @@ body{font-size:var(--fs-body);line-height:1.5}
 .clsimg img{display:block;width:100%;height:100%;object-fit:cover;background:#e7f4f6}
 .clsimg.ico{background:#f7f9fb;display:flex;align-items:center;justify-content:center}
 .clsimg.ico img{object-fit:contain;background:transparent;padding:16%;width:100%;height:100%}
+.distline{display:block;font-size:12.5px;color:var(--primary);font-weight:600;margin:1px 0 2px}
 .card.livecard{border-color:#bfe0ce;background:var(--ok-soft)}
 html[data-theme="dark"] .ph{background:#0f1c1e;border-color:#24403f}
 html[data-theme="dark"] .card.livecard{border-color:#24403f}
@@ -3430,8 +3431,19 @@ function distOf(ph){
 function fmtDist(km){
   if(km==null||isNaN(km)) return '';
   if(km<1) return Math.round(km*1000)+t(' متر',' m');
-  if(km<10) return (Math.round(km*10)/10).toFixed(1)+t(' كم',' km');
-  return Math.round(km)+t(' كم',' km');
+  return (Math.round(km*10)/10).toFixed(1)+t(' كم',' km');
+}
+/* المسافة من موقع المريض نفسه — بتحسب بس بعد ما يدوس «استخدم موقعي»،
+   وبس للصيدليات اللي ليها إحداثيات مسجّلة. مفيش رقم مخترع. */
+function userDist(ph){
+  if(!ph || !ph.lat || !ph.lng) return null;
+  if(!geo || geo.state!=='ok' || geo.lat==null || geo.lng==null) return null;
+  return haversine(geo.lat,geo.lng,ph.lat,ph.lng);
+}
+function distLine(ph){
+  var km=userDist(ph);
+  if(km==null) return '';
+  return `<small class="distline">${t('على بعد ','Away ')}${fmtDist(km)}</small>`;
 }
 /* ---------- المراكز بتتبني من السجلات نفسها ----------
    عشان عدد أي مركز ما يختلفش أبداً عن الداتا اللي بيعدّها، والمركز الفاضي ما يظهرش */
@@ -3460,10 +3472,9 @@ function nearArea(db){
 }
 /* المسافة بتتكتب بس لو فيه مسافة فعلاً — مفيش «• ≈» معلّقة */
 function distSuffix(ph, km){
-  if(km==null) km=distOf(ph);
-  var s=fmtDist(km);
+  var s=fmtDist(userDist(ph));
   if(!s) return '';
-  return ' • '+(geo.state==='ok'?t('على بعد ','away '):'≈ ')+s;
+  return ' • '+t('على بعد ','away ')+s;
 }
 function useMyLocation(){
   if(!navigator.geolocation){ geo={state:'fail',lat:null,lng:null,msg:t('المتصفح ده مش بيدعم تحديد الموقع.','This browser does not support location.')}; render(); return; }
@@ -3480,14 +3491,15 @@ function useMyLocation(){
   }, {enableHighAccuracy:false, timeout:6000, maximumAge:300000});
 }
 function geoLine(db){
-  if(geo.state==='ok') return `<div class="geo ok">${icon('pin')} ${t('الصيدليات دي مالهاش إحداثيات مسجّلة، فمفيش مسافة بتتحسب.','These pharmacies have no recorded coordinates, so no distance is calculated.')}</div>`;
+  if(geo.state==='ok') return `<div class="geo ok">${icon('pin')} ${t('المسافة بتظهر لصيدلية محمد بس — باقي الصيدليات مالهاش إحداثيات مسجّلة، فمفيش مسافة بتتحسب لها.','The distance shows for Mohamed pharmacy only — the other pharmacies have no recorded coordinates, so no distance is calculated for them.')}</div>`;
   if(geo.state==='asking') return `<div class="geo">${icon('clock')} ${t('بنسأل المتصفح عن موقعك…','Asking the browser for your location…')}</div>`;
   if(geo.state==='fail') return `<div class="geo warn">${icon('alert')} ${esc(geo.msg)}</div>`;
   return '';
 }
 /* صيدلية العرض: صيدلية محمد. بتظهر في دمنهور وفي «كل المراكز»، وبتعتبر إنها شايلة كل
    أصناف الكتالوج من غير ما نكتب ٢٩٬٤٤٠ مستند مخزون. مكتوب عليها إنها تجريبية للعرض. */
-var DEMO_PH={id:'demo-mohamed', name:'صيدلية محمد', street:'', area:'دمنهور',
+var DEMO_PH={id:'demo-mohamed', name:'صيدلية محمد', street:'', area:'أبو حمص',
+             lat:31.0849085, lng:30.3097319,
              phone:'201205884258', wa:'201205884258', demo:true};
 function phList(db,o){
   o=o||{};
@@ -3525,7 +3537,7 @@ function phDirectoryRow(ph){
   var tel=ph.phone?telHref(ph.phone):'', wa=phWaNum(ph);
   var demoChip=ph.demo?`<span class="chip warn">${t('صيدلية تجريبية للعرض','Demo pharmacy for display')}</span>`:'';
   return `<div class="ph phcompact">
-    <div class="tx"><b><button class="ph-title" data-openph="${esc(ph.id)}" aria-label="${t('تفاصيل الصيدلية','Pharmacy details')}: ${esc(ph.name)}">${esc(ph.name)}</button></b>${demoChip}${phVerifiedHours(ph)}</div>
+    <div class="tx"><b><button class="ph-title" data-openph="${esc(ph.id)}" aria-label="${t('تفاصيل الصيدلية','Pharmacy details')}: ${esc(ph.name)}">${esc(ph.name)}</button></b>${distLine(ph)}${demoChip}${phVerifiedHours(ph)}</div>
     <div class="phbtns">
       ${tel?`<a class="btn sm primary" href="tel:${esc(tel)}">${icon('phone')} ${t('اتصال','Call')}</a>`:''}
       ${wa?`<a class="btn sm soft" href="https://wa.me/${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}
@@ -3558,6 +3570,7 @@ function phRow(db,ph,med,cheapest){
     return `<div class="ph demo">
       <div class="tx">
         <b>${esc(ph.name)}</b>
+        ${distLine(ph)}
         <small>${esc(areaName(ph.area))} · ${t('صيدلية تجريبية للعرض','Demo pharmacy for display')}</small>
         <div class="chips">
           <span class="chip ok">${icon('check')} ${t('متوفر في صيدلية محمد','Available at Mohamed pharmacy')}</span>
@@ -3574,7 +3587,8 @@ function phRow(db,ph,med,cheapest){
   return `<div class="ph">
     <div class="tx">
       <b>${esc(ph.name)}</b>
-      <small>${esc(ph.street)} • ${esc(areaName(ph.area))}${distSuffix(ph,km)}</small>
+      ${distLine(ph)}
+      <small>${esc(ph.street)} • ${esc(areaName(ph.area))}</small>
       ${chips}
     </div>
     <div class="phbtns">
