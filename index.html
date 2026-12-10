@@ -2033,16 +2033,27 @@ function runScan(file){
   });
 }
 function cleanOcr(raw){
-  var words=String(raw||'').split(/\s+/).filter(function(w){ return /^[A-Za-z0-9][A-Za-z0-9\-]{2,}$/.test(w); });
+  /* بنعرض للمستخدم اللي قاريناه فعلاً. الأرقام والوحدات جزء من قراءة العلبة (500 / 24 / mg)
+     وكانت بتتشال لأن الشرط كان «٣ حروف على الأقل» — فبقى القصير مسموح لو فيه رقم أو وحدة. */
+  var UNIT={mg:1,ml:1,gm:1,gr:1,iu:1,mcg:1,cc:1};
+  var words=String(raw||'').split(/\s+/).filter(function(w){
+    var s=String(w||'').replace(/[^A-Za-z0-9\-]/g,'');
+    if(!s) return false;
+    if(/^[A-Za-z0-9][A-Za-z0-9\-]{2,}$/.test(s)) return true;
+    return s.length>=2 && (/\d/.test(s) || UNIT[s.toLowerCase()]);
+  });
   var seen={}, out=[];
   words.forEach(function(w){ var k=w.toLowerCase(); if(seen[k]) return; seen[k]=1; out.push(w); });
-  return out.slice(0,6).join(' ');
+  return out.slice(0,8).join(' ');
 }
 function scanResults(db){
   var r=scanState.res; if(!r) return '';
   /* لو مفيش اسم تجاري واضح، بنرفض: مفيش تخمين */
   var cands=(r.refuse?[]:(r.top||[])).slice(0,3);
-  var strong=cands.filter(function(c){ return c.s>=0.62; });
+  /* الدليل هو اللي بيقرر: كلمة واحدة قريبة مش كفاية. لو مفيش دليل حقيقي (evid>=2)
+     مبنعرضش الدوا كتطابق خالص، وبننزل على حالة «اكتب اسم الدوا». */
+  function evidOk(c){ return c.evid===undefined ? c.s>=0.62 : (c.evid>=2 && c.s>=0.62); }
+  var strong=cands.filter(evidOk);
   var chips=cands.length?`<div class="chiprow">
       <span class="chiplbl">${t('أقرب احتمالات — دوس على اللي يشبه علبتك','Closest possibilities — tap the one that matches your box')}</span>
       ${cands.map(function(c){ return `<button class="chipbtn" data-openmed="${c.m.id}">${esc(medName(c.m))}</button>`; }).join('')}
@@ -2054,9 +2065,10 @@ function scanResults(db){
     ${chips}
     ${strong.length?strong.map(function(c,i){
         var m=c.m;
+        var sure = (c.conf===undefined ? c.s>=0.82 : !!c.conf);
         var tag = i===0
-          ? (c.s>=0.82 ? `<span class="chip ok">${t('أقرب تطابق','Closest match')}</span>`
-                       : `<span class="chip gray">${t('تطابق مش مؤكد','Not certain')}</span>`)
+          ? (sure ? `<span class="chip ok">${t('أقرب تطابق','Closest match')}</span>`
+                  : `<span class="chip gray">${t('تطابق مش مؤكد','Not certain')}</span>`)
           : `<span class="chip gray">${t('احتمال تاني','Other possibility')}</span>`;
         return `<div class="scancard">
           <div style="flex:1 1 auto;min-width:0">
@@ -2254,7 +2266,7 @@ function viewSearch(db){
     }).join('')}</div>
     <div class="section-label">${t('ليه صيدليات البحيرة؟','Why Beheira Pharmacies?')}</div>
     <div class="valuegrid">
-      <div class="vcard"><span class="vic">${icon('clock')}</span><b>${t('سعر بتاريخه','Price with its date')}</b><small>${t('كل سعر معروض جنبه تاريخ آخر تحديث لقائمة الأسعار (يونيو ٢٠٢٦) — مفيش تاريخ أسعار لكل صنف لوحده.','Every price is shown next to the price list\'s last update date (June 2026). We do not keep a per-drug price history.')}</small></div>
+      <div class="vcard"><span class="vic">${icon('clock')}</span><b>${t('سعر بتاريخه','Price with its date')}</b><small>${t('كل سعر معروض جنبه تاريخ آخر تحديث لقائمة الأسعار — آخر تحديث: نوفمبر ٢٠٢٦ — مفيش تاريخ أسعار لكل صنف لوحده.','Every price is shown next to the price list\'s last update date — last update: November 2026. We do not keep a per-drug price history.')}</small></div>
       <a class="vcard" data-go="search" href="#"><span class="vic">${icon('pill')}</span><b>${t('البديل الأرخص فوراً','The cheaper alternative, instantly')}</b><small>${t('نفس المادة العلمية بسعر أوفر — من نفس الكتالوج.','Same active substance at a lower price, from the same catalogue.')}</small></a>
       <a class="vcard" data-go="nearby" href="#"><span class="vic">${icon('pin')}</span><b>${t('صيدلية قريبة منك','A pharmacy near you')}</b><small>${t('دليل صيدليات مرتب بمركزك داخل البحيرة.','A pharmacy directory scoped to your centre in Beheira.')}</small></a>
       <a class="vcard" data-reportcard="1" href="#"><span class="vic">${icon('flag')}</span><b>${t('مجتمع يصحح البيانات','A community that corrects the data')}</b><small>${t('بلّغ عن سعر أو معلومة غلط من صفحة الصنف، والبلاغ بيتسجل.','Report a wrong price or detail from the product page, and the report is stored.')}</small></a>
@@ -2615,7 +2627,7 @@ function medDataTable(m){
 }
 function medFaq(m, cheapestSame){
   var qs = [
-    [t('كم سعر ','What is the price of ')+medName(m)+'؟', `${egp(m.price)} ${cur()} — ${t('سعر استرشادي من قائمة يونيو ٢٠٢٦، والسعر النهائي في الصيدلية.','Indicative price from the June 2026 list; the final price is set at the pharmacy.')}`],
+    [t('كم سعر ','What is the price of ')+medName(m)+'؟', `${egp(m.price)} ${cur()} — ${t('سعر استرشادي — آخر تحديث: نوفمبر ٢٠٢٦، والسعر النهائي في الصيدلية.','Indicative price — last update: November 2026; the final price is set at the pharmacy.')}`],
     [t('إيه المادة الفعالة والتركيز؟','What is the active substance and strength?'), `${medSub(m)}${m.str? ' · '+m.str : ''}`],
     [t('في بديل أرخص؟','Is there a cheaper alternative?'), cheapestSame
       ? t('أيوه: ','Yes: ')+medName(cheapestSame.m)+' '+t('بـ','at')+' '+egp(cheapestSame.m.price)+' '+cur()+t(' بنفس المادة العلمية.',' with the same active substance.')
@@ -2758,7 +2770,7 @@ function viewPriceList(db){
   return pageWrap(db, t('سجل الأسعار','Price list'),
     `<div class="card">
       <h2>${icon('clock')} ${t('لقطة واحدة، مش سجل تاريخي','One snapshot, not a history')}</h2>
-      <p class="sub">${t('الأسعار كلها من قائمة أسعار الأدوية المصرية المنشورة، نسخة يونيو ٢٠٢٦. مفيش عندنا أسعار قديمة نقارن بيها، فالصفحة دي بتعرض اللقطة الحالية بس.','All prices come from the published Egyptian drug price list, June 2026 snapshot. We hold no older prices to compare against, so this page shows the current snapshot only.')}</p>
+      <p class="sub">${t('الأسعار كلها من قائمة أسعار الأدوية المصرية المنشورة — آخر تحديث: نوفمبر ٢٠٢٦. مفيش عندنا أسعار قديمة نقارن بيها، فالصفحة دي بتعرض اللقطة الحالية بس.','All prices come from the published Egyptian drug price list — last update: November 2026. We hold no older prices to compare against, so this page shows the current snapshot only.')}</p>
       <div class="kv">
         <div><span>${t('عدد الأصناف','Items')}</span><b>${MEDS.length}</b></div>
         <div><span>${t('وسيط السعر','Median')}</span><b>${egp(mid)}</b></div>
@@ -4808,8 +4820,14 @@ function mfrClean(x){
   var ok = location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1';
   if(!ok) return;
   /* التحديثات لازم توصل: من غير updateViaCache المتصفح ممكن يفضل على نسخة قديمة */
+  /* الريلود مطلوب بس لما نسخة جديدة تاخد مكان نسخة قديمة كانت شغالة. أول زيارة مفيش
+     controller خالص، وsw.js بيعمل skipWaiting + clients.claim فبيتبعت controllerchange
+     من غير أي تحديث — والريلود وقتها بيضيّع اللي المستخدم بيعمله (زي سكان علبة وهو بيتقرا).
+     فبناخد لقطة وقت ما الصفحة فتحت: هل كان فيه controller؟ */
+  var hadController = !!navigator.serviceWorker.controller;
   var reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if (!hadController) { hadController = true; return; }  /* أول claim: ده تثبيت مش تحديث */
     if (reloaded) return; reloaded = true; location.reload();
   });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg){
