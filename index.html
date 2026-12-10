@@ -1671,6 +1671,33 @@ function addPhFormHTML(){
     <div class="note">${t('بيانات تجريبية: التطبيق مش متوصل بقاعدة بيانات صيدليات، فالصيدلية بتتسجل على الجهاز ده بس.','Sample data: the app is not connected to a pharmacy database, so the pharmacy is stored on this device only.')}</div>
   </div>`;
 }
+function viewBrowse(db){
+  return `<div class="wrap">${head(db)}${tabs()}${backBtn()}${crumb(t('كل الأدوية','All medicines'))}
+    <div class="card">
+      <h2>${icon('pill')} ${t('كل الأدوية','All medicines')}</h2>
+      <p class="sub">${MEDS.length} ${t('دواء في الكتالوج','medicines in the catalogue')} — ${t('اختار حرف أو رتّب زي ما تحب','pick a letter or sort it your way')}</p>
+    </div>
+    <div class="browsebar">
+      <label class="sortsel">${t('ترتيب','Sort')}
+        <select id="sortSel">
+          <option value="price" ${sortBy==='price'?'selected':''}>${t('الأسعار','Price')}</option>
+          <option value="cheap" ${sortBy==='cheap'?'selected':''}>${t('الأرخص أولاً','Cheapest first')}</option>
+          <option value="pricey" ${sortBy==='pricey'?'selected':''}>${t('الأغلى أولاً','Most expensive')}</option>
+          <option value="name" ${sortBy==='name'?'selected':''}>${t('الاسم أ-ي','Name A-Z')}</option>
+        </select>
+      </label>
+      <label class="sortsel">${t('التصنيف','Category')}
+        <select id="catSel">
+          <option value="">${t('كل التصنيفات','All categories')}</option>
+          ${Object.keys(CLS).map(function(k){ return `<option value="${k}" ${catF===k?'selected':''}>${esc(clsName(k))}</option>`; }).join('')}
+        </select>
+      </label>
+      <div class="letters">${letterList().map(function(c){ return `<button class="lbtn ${letterF===c?'on':''}" data-letter="${esc(c)}">${esc(c)}</button>`; }).join('')}
+        <button class="lbtn ${!letterF?'on':''}" data-letter="">${t('الكل','All')}</button></div>
+    </div>
+    <div id="results">${resultsHTML(db,'')}</div>
+    ${foot()}</div>`;
+}
 function viewSearch(db){
   var cnt = clsCounts();
   var suggs = isEn() ? ['Panadol Cold & Flu','Concor','Augmentin','Omeprazole','Voltaren'] : ['بانادول كولد آند فلو','كونكور','أوجمنتين','أوميبرازول','فولتارين'];
@@ -1697,7 +1724,7 @@ function viewSearch(db){
       </div>
     </section>
     <div class="tiles">
-      <button class="tile t7" data-go="search"><span class="tic">${icon('pill')}</span>${t('الأدوية','Medicines')}</button>
+      <button class="tile t7" data-go="browse"><span class="tic">${icon('pill')}</span>${t('الأدوية','Medicines')}</button>
       <button class="tile t6" data-go="nearby"><span class="tic">${icon('pin')}</span>${t('الصيدليات','Pharmacies')}</button>
       <button class="tile t5" data-go="pricegaps"><span class="tic">${icon('chart')}</span>${t('تغيّرات الأسعار','Price differences')}</button>
       <button class="tile t4" data-go="pricelist"><span class="tic">${icon('clock')}</span>${t('سجل الأسعار','Price list')}</button>
@@ -2177,27 +2204,33 @@ function pageWrap(db, title, body){
     ${foot()}</div>`;
 }
 var CLS_GROUPS=[
- {c:'#e8543f', k:'pain', art:'pain',  ar:'مسكنات وخوافض حرارة', en:'Pain & fever',          kind:'cap',   tone:'t1'},
- {c:'#2f7ed8', k:'abx', art:'abx',   ar:'مضادات حيوية',        en:'Antibiotics',           kind:'cap',   tone:'t2'},
- {c:'#12a3a3', k:'cold', art:'cold',  ar:'برد وكحة وحلق',       en:'Cold, cough & throat',  kind:'syrup', tone:'t3'},
- {c:'#f0a500', k:'vit', art:'vit',   ar:'فيتامينات ومكملات',   en:'Vitamins & supplements',kind:'flask', tone:'t4'},
- {c:'#d264b6', k:'skin', art:'topical',  ar:'جلدية',               en:'Skin',                  kind:'tube',  tone:'t5'},
- {c:'#e0393e', k:'heart', art:'bp', ar:'قلب وضغط',            en:'Heart & blood pressure',kind:'pill',  tone:'t6'},
- {c:'#7a5af8', k:'dm', art:'dm',    ar:'سكري',                en:'Diabetes',              kind:'amp',   tone:'t7'},
- {c:'#35a852', k:'gi', art:'gi',    ar:'معدة وهضم',           en:'Stomach & gut',         kind:'sachet',tone:'t1'},
- {c:'#2b9fd8', k:'eye', art:'nasal',   ar:'عيون وأنف',           en:'Eyes & nose',           kind:'drops', tone:'t2'},
- {c:'#6b7280', k:'other', art:'other', ar:'أدوية أخرى',          en:'Other medicines',       kind:'loz',   tone:'t3'}
+ {k:'pain',  ar:'مسكنات وخوافض حرارة', en:'Pain & fever',           art:'pain',   tone:'t1'},
+ {k:'abx',   ar:'مضادات حيوية',        en:'Antibiotics',            art:'abx',    tone:'t2'},
+ {k:'cold',  ar:'برد وكحة وحلق',       en:'Cold, cough & throat',   art:'cold',   tone:'t3'},
+ {k:'allergy',ar:'حساسية',             en:'Allergy',                art:'allergy',tone:'t4'},
+ {k:'vit',   ar:'فيتامينات ومكملات',   en:'Vitamins & supplements', art:'vit',    tone:'t5'},
+ {k:'skin',  ar:'جلدية',               en:'Skin',                   art:'topical',tone:'t6'},
+ {k:'heart', ar:'قلب وضغط',            en:'Heart & blood pressure', art:'bp',     tone:'t7'},
+ {k:'dm',    ar:'سكري',                en:'Diabetes',               art:'dm',     tone:'t1'},
+ {k:'gi',    ar:'معدة وهضم',           en:'Stomach & gut',          art:'gi',     tone:'t2'},
+ {k:'resp',  ar:'جهاز تنفسي',          en:'Respiratory',            art:'resp',   tone:'t3'},
+ {k:'eye',   ar:'أنف وأذن وعيون',      en:'Nose, ear & eyes',       art:'nasal',  tone:'t4'},
+ {k:'paed',  ar:'أطفال',               en:'Children',               art:'paed',   tone:'t5'}
 ];
 var CLS_RULES=[
- ['abx',  /antibiot|penicillin|cephalospor|macrolid|quinolon|antiviral|antifungal|antiparasit|antimicrobial|sulfa|tubercul|vaccin/],
- ['dm',   /diabet|insulin|hypoglyc/],
- ['heart',/hypertens|cardiac|cardio|lipid|cholesterol|anticoag|antiplatelet|beta.?block|ace.?inhib|diuretic|nitrate|arrhythm|statin|angina|thromb/],
- ['gi',   /gastro|peptic|ulcer|antacid|laxativ|antidiarr|antiemet|liver|hepat|digest|probiotic|hemorrhoid|colon|antispasmod|vomit/],
- ['cold', /cold|cough|throat|nasal|decongest|expectorant|antihistamin|allerg|mucolytic|flu|sinus|bronch/],
- ['eye',  /ophthalm|ocular|eye|otic|ear drop|intraocular/],
- ['skin', /skin|hair|topical|cream|ointment|whiten|moistur|sun ?block|sunscreen|acne|dermat|shampoo|oral care|baby care|nail|scalp|antiseptic|wound|scar/],
- ['vit',  /vitamin|multivitamin|mineral|supplement|iron|calcium|omega|protein|nutrition|amino|zinc|herbal|tonic|energy/],
- ['pain', /analges|nsaid|antipyretic|pain|migraine|muscle relax|anaesth|anesth|corticosteroid|steroid|gout|arthritis/]
+ ['paed',  /paediatr|pediatr|infant|baby|diaper/],
+ ['abx',   /antibiot|penicillin|cephalospor|macrolid|quinolon|anti.?viral|antifungal|antiparasit|antimicrobial|sulfa|tubercul|vaccin|antiprotozo|anthelmint|antihelminth|uti infect/],
+ ['dm',    /diabet|insulin|hypoglyc/],
+ ['heart', /hypertens|cardiac|cardio|lipid|cholesterol|anticoag|antiplat|beta.?block|ace.?inhib|diuretic|nitrate|arrhythm|statin|angina|thromb|i[sc]hemic|vascular/],
+ ['gi',    /gastro|peptic|ulcer|antacid|laxativ|antidiarr|antiemet|liver|hepat|digest|probiotic|h[ae]morrhoid|colon|antispasmod|vomit|git disturb|antiflatul|diarrh|enzym/],
+ ['resp',  /asthma|inhaler|respir|copd|bronch/],
+ ['eye',   /ophthalm|ocular|eye|otic|ear|nasal|decongest|sinus|nose|antiglaucoma|mydriatic|corneal|contact lenses/],
+ ['allergy',/allerg|anti.?histamin/],
+ ['cold',  /cold|cough|throat|flu|mucolytic|expectorant|lozenge|mouth/],
+ ['other', /muscarinic|psychiatric|epileptic|convulsant|antineoplastic|parkinson|nootropic|cns/],
+ ['skin',  /skin|hair|topical|cream|ointment|whiten|moistur|sun ?block|sunscreen|acne|dermat|shampoo|oral care|nail|scalp|antiseptic|wound|scar therapy|scar|soap|vaginal|massage|psoriasis|scabicide/],
+ ['vit',   /vitamin|multivitamin|mineral|supplement|iron|calcium|omega|protein|nutrition|amino|zinc|herbal|tonic|energy|antioxidant|an[ae]mi|immune/],
+ ['pain',  /analges|nsaid|antipyretic|pain|migraine|muscle relax|anaesth|anesth|corticosteroid|steroid|glucocorticoid|gout|arthritis|rheumat/]
 ];
 function clsGroup(k){
   var v=String(k||'').toLowerCase();
@@ -2208,12 +2241,15 @@ var GRP_PATHS={
  pain:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16"/>',
  abx:'<circle cx="12" cy="12" r="7.6"/><circle cx="9.6" cy="9.8" r="1.1"/><circle cx="14.2" cy="13.6" r="1.1"/><path d="M5 19L19 5"/>',
  cold:'<path d="M6 11h12v7.2a2.2 2.2 0 0 1-2.2 2.2H8.2A2.2 2.2 0 0 1 6 18.2z"/><path d="M9.2 7.4c0-1.2 1-2.2 1-2.2M13.8 7.4c0-1.2 1-2.2 1-2.2"/>',
+ allergy:'<circle cx="12" cy="12" r="7.6"/><path d="M12 4.4v15.2M4.4 12h15.2"/><circle cx="8.6" cy="8.6" r="1"/><circle cx="15.4" cy="15.4" r="1"/>',
  vit:'<circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>',
  skin:'<path d="M9.2 2.8h5.6l-.9 3.4H10.1z"/><path d="M10.1 6.2h3.8v12.4a1.9 1.9 0 0 1-1.9 1.9 1.9 1.9 0 0 1-1.9-1.9z"/><path d="M10.6 17.6h2.8"/>',
  heart:'<path d="M12 20.4S4.6 16 4.6 10.9A3.9 3.9 0 0 1 12 8.6a3.9 3.9 0 0 1 7.4 2.3c0 5.1-7.4 9.5-7.4 9.5z"/>',
  dm:'<path d="M12 3.2c2.7 3.1 4.1 5.5 4.1 7.8a4.1 4.1 0 0 1-8.2 0c0-2.3 1.4-4.7 4.1-7.8z"/><path d="M10 12.4h4"/>',
  gi:'<path d="M9.4 3v4.2a2.6 2.6 0 0 0 5.2 0V3"/><path d="M7.2 11.4h9.6l-1.3 7.4a1.6 1.6 0 0 1-1.6 1.3h-3.8a1.6 1.6 0 0 1-1.6-1.3z"/>',
+ resp:'<path d="M9.4 3.2v7.2a2.6 2.6 0 0 0 5.2 0V3.2"/><path d="M9.4 10.4H6.6a2.6 2.6 0 0 0 0 5.2h2.8z"/><path d="M14.6 10.4h2.8a2.6 2.6 0 0 1 0 5.2h-2.8z"/>',
  eye:'<path d="M2.6 12S6.2 6.6 12 6.6 21.4 12 21.4 12 17.8 17.4 12 17.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="3"/>',
+ paed:'<circle cx="12" cy="7.4" r="3.6"/><path d="M4.8 20.4c0-4 3.2-7.2 7.2-7.2s7.2 3.2 7.2 7.2"/>',
  other:'<rect x="4" y="4" width="16" height="16" rx="4.4"/><path d="M12 8.8v6.4M8.8 12h6.4"/>'
 };
 function grpIcon(kind){
@@ -3238,6 +3274,7 @@ function render(){
   ORIGIN=originPoint(db);
   nearScope = db.gov ? 'gov' : 'area';
   if(view==='search') html=viewSearch(db);
+  else if(view==='browse') html=viewBrowse(db);
   else if(view==='scan') html=viewScan(db);
   else if(view==='symptoms') html=viewSymptoms(db);
   else if(view==='detail') html=viewDetail(db);
@@ -3282,7 +3319,7 @@ document.addEventListener('click', function(ev){
   if(d.period!==undefined){ pricePeriod=d.period; render(); return; }
   if(d.back){ view=navStack.pop()||'search'; reportOpen=false; suppressPush=true; render(); window.scrollTo(0,0); return; }
   if(d.toolcalc){ toolCalc(d.toolcalc); return; }
-  if(d.letter!==undefined){ letterF=d.letter; view='search'; render(); var lb=document.getElementById('results'); if(lb) lb.scrollIntoView({block:'start'}); return; }
+  if(d.letter!==undefined){ letterF=d.letter; if(view!=='browse') view='search'; render(); var lb=document.getElementById('results'); if(lb) lb.scrollIntoView({block:'start'}); return; }
   if(d.toolopen){ toolOpen=d.toolopen; view='tool'; render(); window.scrollTo(0,0); return; }  if(d.pickarea){ db.gov=false; db.area=d.pickarea; save(); nearScope='area'; render(); nearFeedback(); return; }
   if(d.nearest){ nearestPharmacy(); return; }
   if(d.barcode){ scanBarcode(); return; }
