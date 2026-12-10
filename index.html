@@ -1186,12 +1186,10 @@ if(LB){
   });
 }
 function seed(){
-  var reports=[];
-  SEED_REPORTS.forEach(function(r,i){
-    for(var k=0;k<r[2];k++) reports.push({id:'s'+i+'-'+k, medId:r[0], area:r[1], ts:Date.now()-((i*7+k)*3600*1000)});
-  });
+  /* مفيش بلاغات تجريبية: أي رقم بيظهر للمستخدم لازم يكون بلاغ حقيقي من Firestore.
+     (قبل كده كان بيتملي من SEED_REPORTS، فأي جهاز عنده تخزين قديم كان بيعرض أرقام وهمية) */
   var stock={};
-  return {v:4, lang:'ar', reports:reports, stock:stock, area:'دمنهور', reports24:{}, mine:[]};
+  return {v:4, lang:'ar', reports:[], stock:stock, area:'دمنهور', reports24:{}, mine:[]};
 }
 function store(){
   try{
@@ -1202,7 +1200,12 @@ function store(){
     if(typeof mem.gov!=='boolean') mem.gov=false;
     /* نشيل أي بلاغ مربوط بدوا مش موجود (تخزين قديم من نسخة سابقة) */
     if(!Array.isArray(mem.reports)) mem.reports=[];
-    mem.reports = mem.reports.filter(function(r){ return r && medById(r.medId); });
+    mem.reports = mem.reports.filter(function(r){
+      if(!r || !medById(r.medId)) return false;
+      /* بلاغات النسخة التجريبية القديمة كان معرّفها s<رقم>-<رقم> — بنشيلها من أي جهاز */
+      if(/^s[0-9]+-[0-9]+$/.test(String(r.id||''))) return false;
+      return true;
+    });
     return mem;
   }catch(e){ if(!mem) mem=seed(); return mem; }
 }
@@ -3474,6 +3477,7 @@ function viewNearby(db){
         <input id="pq" type="search" value="${esc(nearQ)}" placeholder="${t('اسم صيدلية أو شارع','Pharmacy name or street')}" autocomplete="off">
       </div>
       ${nearMed&&medById(nearMed)?`<div class="note">${t('الأسعار المعروضة لـ','Prices shown for')} <b>${esc(medName(medById(nearMed)))}</b> ${t('استرشادية وبتختلف من صيدلية لصيدلية — ','are indicative and vary between pharmacies — ')}<a href="#" data-nearmed="0" style="color:var(--primary)">${t('شيل الأسعار','hide prices')}</a></div>`:''}
+      ${nearMed&&medById(nearMed)&&!Object.keys(LIVE.map||{}).length?`<div class="note" style="color:#8a5a00">${t('مفيش صيدلية أكدت إن عندها الدوا ده لحد الآن — القايمة دي صيدليات المركز، مش صيدليات مؤكد إن عندها الدوا. اتصل قبل ما تروح.','No pharmacy has confirmed this medicine yet. This is the district list, not a list of pharmacies that have it — call before you go.')}</div>`:''}
       <div class="chips">
         <button class="chipbtn ${scope!=='all'?'on':''}" data-scope="area">${t('المركز الحالي','This district')}</button>
         <button class="chipbtn ${scope==='all'?'on':''}" data-scope="gov">${t('كل المراكز','All centres')}</button>
@@ -4048,7 +4052,7 @@ function sheetHTML(db){
       ${altTxt?`<div class="shalt">${altTxt}</div>`:''}
       ${short?`<div class="shshort">${icon('alert')} ${t('ناقص في ','Short at ')}${phWord(n)}</div>`:''}
       <button class="btn soft shreport" data-quick="${m.id}">${icon('flag')} ${t('مش لاقيه في مركزك؟','Can\'t find it in your district?')}</button>
-      <button class="btn ghost shnav" data-sheetgo="nearby">${t('شوف الصيدليات اللي عندها الدوا','Pharmacies that have it')}</button>
+      <button class="btn ghost shnav" data-sheetgo="nearby">${t('صيدليات المركز — اتصل واسأل عن التوفر','Pharmacies in your district — call to check')}</button>
       <button class="btn ghost shnav" data-sheetgo="detail">${t('شوف البدائل كلها','See all alternatives')}</button>
     </div>
   </div>`;
