@@ -404,15 +404,15 @@ body{font-size:var(--fs-body);line-height:1.65}
 .toolblock{border-top:1px solid #e6eef7;padding-top:12px;margin-top:14px}
 .toolblock:first-child{border-top:0;padding-top:0;margin-top:0}
 .toolblock h2{font-size:15.5px;margin:0 0 8px}
-.fnav{margin:16px 0 6px;border-top:1px solid #e6eef7}
-.fnav details{border-bottom:1px solid #e6eef7;padding:2px 0}
-.fnav summary{list-style:none;cursor:pointer;font-weight:800;font-size:14px;padding:11px 2px;color:#12232e;display:flex;align-items:center;justify-content:space-between}
-.fnav summary::-webkit-details-marker{display:none}
-.fnav summary::after{content:'▾';font-size:12px;opacity:.6}
-.fnav details[open] summary::after{content:'▴'}
-.fnav .fg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:0 2px 10px}
-.fnav .fg a{display:block;padding:7px 0;font-size:13px;color:#0b5cad;text-decoration:none;border-bottom:1px dashed #eef3f9}
+.fnav{margin:16px 0 8px;border-top:1px solid #e6eef7;padding-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;text-align:start}
+.fnav .fcol{min-width:0}
+.fnav .fcol.wide{grid-column:1 / -1}
+.fnav .fcol h3{margin:0 0 6px;font-size:13px;font-weight:800;color:#12232e}
+.fnav .fcol .fg{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.fnav .fcol:not(.wide) .fg{grid-template-columns:1fr}
+.fnav .fg a{display:block;padding:4px 0;font-size:12px;line-height:1.5;color:#0b5cad;text-decoration:none;overflow-wrap:anywhere}
 .fnav .fg a:active{opacity:.6}
+@media(min-width:640px){.fnav{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .info h1{font-size:20px;margin:0 0 8px}
 .info p{font-size:14px;line-height:1.75;color:#26343f;margin:0 0 10px}
 .info .ph-note{background:#fff8e8;border:1px solid #f3e0b5;border-radius:12px;padding:10px 12px;font-size:13px;color:#6b5320;margin:12px 0}
@@ -899,7 +899,8 @@ function footNav(){
       if(it[2]==='info') return '<a href="#" data-info="'+it[3]+'">'+esc(label)+'</a>';
       return '<a href="#" data-go="'+it[3]+'">'+esc(label)+'</a>';
     }).join('');
-    return '<details><summary>'+(isEn()?g[1]:g[0])+'</summary><div class="fg">'+items+'</div></details>';
+    var wide=(g[2].length>6)?' wide':'';
+    return '<div class="fcol'+wide+'"><h3>'+(isEn()?g[1]:g[0])+'</h3><div class="fg">'+items+'</div></div>';
   }).join('')+'</div>';
 }
 /* ---------- honest placeholder pages ---------- */
