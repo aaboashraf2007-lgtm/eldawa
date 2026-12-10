@@ -1768,7 +1768,7 @@ function toggleTheme(){ setTheme(themeIsDark()?'light':'dark', true); }
 
 /* ---------- state ---------- */
 var view='search', q='', medId=null, addPhOpen=false, addPhMsg='', reportOpen=false, boardArea='all', symId=null, symMore=false, sheetMed=null, accountOpen=false;
-var scanState={busy:false, res:null, err:'', prog:''};
+var scanState={busy:false, res:null, err:'', prog:'', halt:''};
 
 /* ---------- header & tabs ---------- */
 function qsSync(v){
@@ -2010,22 +2010,58 @@ function setProg(txt, frac){
     var i=bar.firstElementChild; if(i){ i.style.width=Math.round(Math.min(0.98,frac)*100)+'%'; i.style.transform='none'; }
   }
 }
+var scanTimers={stall:null,cap:null};
+function scanClearTimers(){
+  if(scanTimers.stall){ clearTimeout(scanTimers.stall); scanTimers.stall=null; }
+  if(scanTimers.cap){ clearTimeout(scanTimers.cap); scanTimers.cap=null; }
+}
+/* وقف القراءة: إلغاء من المستخدم، أو إنها علّقت، أو خدت وقت أطول من المسموح.
+   بنقفل القارئ نفسه (الوركر بيتمسح) عشان ما يفضلش نص-شغال، والواجهة بترجع لحالة صادقة. */
+function scanStop(msg){
+  scanClearTimers();
+  try{ if(window.EldawaOCR && EldawaOCR.cancel) EldawaOCR.cancel(); }catch(e){}
+  scanState.busy=false; scanState.res=null; scanState.err=''; scanState.prog='';
+  scanState.halt=msg;
+  render();
+}
+/* كل ما القارئ يبعت تقدّم، بنأجّل مؤقت «القراءة وقفت». مفيش تقدّم ٤٥ ثانية = وقفت فعلاً. */
+function scanAlive(){
+  if(!scanState.busy) return;
+  if(scanTimers.stall) clearTimeout(scanTimers.stall);
+  scanTimers.stall=setTimeout(function(){
+    scanStop(t('مش قادر أكمل القراءة — القراءة وقفت من غير أي تقدّم. جرّب صورة تانية أو اكتب اسم الدوا.','Could not finish the read — it stopped making progress. Try another photo, or type the name.'));
+  }, 45000);
+}
 function runScan(file){
   if(!window.EldawaOCR){ scanState.err='ملف eldawa-ocr.js مش موجود'; render(); return; }
-  scanState.busy=true; scanState.err=''; scanState.res=null;
+  scanState.busy=true; scanState.err=''; scanState.res=null; scanState.halt='';
   scanState.prog = window.Tesseract
     ? t('بنجهّز القارئ…','Starting the reader…')
     : t('أول مرة بس: بنحمّل قارئ القراءة (حوالي ٣.٥ ميجا)، بعدها بيشتغل من غير نت','First time only: downloading the reader (about 3.5 MB). After that it works offline');
   render();
+  scanClearTimers();
+  scanAlive();
+  /* سقف كلي واسع (٥ دقايق): أول قراءة بتنزّل ٦.٥ ميجا، فمش عايزين نقطع تنزيل شغال —
+     بس ما يفضلش يلف للأبد من غير ما المستخدم يعرف. */
+  scanTimers.cap=setTimeout(function(){
+    scanStop(t('مش قادر أكمل القراءة — خد وقت أطول من المتوقع. جرّب صورة تانية أو اكتب اسم الدوا.','Could not finish the read — it took longer than expected. Try another photo, or type the name.'));
+  }, 300000);
   EldawaOCR.scan(file, function(m){
+    if(!scanState.busy) return;          /* بعد الإلغاء: مفيش تحديث للواجهة */
     if(!m) return;
+    scanAlive();
     if(m.status==='recognizing text') setProg(t('بنقرا النص… ','Reading the text… ')+Math.round((m.progress||0)*100)+'٪', m.progress||0);
     else if(m.status==='loading language traineddata') setProg(t('بنحمّل بيانات القراءة…','Loading the reading model…'), (m.progress||0)*0.6);
     else if(m.status==='initializing api') setProg(t('بنجهّز القارئ…','Starting the reader…'), 0.05);
   }).then(function(r){
+    if(!scanState.busy) return;          /* اتلغت أو اتوقفت: scanStop هو اللي رسم */
+    scanClearTimers();
     scanState.busy=false; scanState.res=r; render();
   }).catch(function(e){
+    if(!scanState.busy) return;
+    scanClearTimers();
     scanState.busy=false;
+    if(e && e.message==='cancel'){ scanState.halt=t('القراءة اتوقفت. جرّب صورة تانية أو اكتب اسم الدوا.','The read stopped. Try another photo, or type the name.'); render(); return; }
     scanState.err = (e && (e.message==='lib'||e.message==='sdk'))
       ? t('مكتبة القراءة مش موجودة — اتأكد إن مجلد ocr اترفع مع الموقع','The reading library is missing — make sure the ocr folder was uploaded')
       : t('حصلت مشكلة في قراءة الصورة — جرّب صورة أوضح','Could not read that photo — try a clearer one');
@@ -2047,7 +2083,17 @@ function cleanOcr(raw){
   return out.slice(0,8).join(' ');
 }
 function scanResults(db){
-  var r=scanState.res; if(!r) return '';
+  var r=scanState.res;
+  /* اتلغت أو وقفت: بنقولها صريحة وبنعطي الطريقين — مش بنسيب الشاشة بتلف */
+  if(!r){
+    if(!scanState.halt) return '';
+    return `<div class="card">
+      <h2>${icon('cam')} ${t('القراءة اتوقفت','Reading stopped')}</h2>
+      <div class="note" style="color:var(--bad);font-weight:700">${esc(scanState.halt)}</div>
+      <button class="btn primary" data-go="search" style="margin-top:10px">${t('اكتب اسم الدوا','Type the medicine name')}</button>
+      <button class="btn ghost" data-pick-photo="1" style="margin-top:8px">${t('جرّب صورة تانية','Try another photo')}</button>
+    </div>`;
+  }
   /* لو مفيش اسم تجاري واضح، بنرفض: مفيش تخمين */
   var cands=(r.refuse?[]:(r.top||[])).slice(0,3);
   /* الدليل هو اللي بيقرر: كلمة واحدة قريبة مش كفاية. لو مفيش دليل حقيقي (evid>=2)
@@ -2101,7 +2147,8 @@ function viewScan(db){
       <input type="file" id="boxfile2" accept="image/*" class="hideinp">
       <button class="btn primary" data-pick-photo="1" ${st.busy?'disabled':''}>${icon('cam')} ${st.busy?t('بنقرا العلبة…','Reading the box…'):t('افتح الكاميرا وصوّر','Open the camera')}</button>
       <button class="btn ghost" data-pick-file="1" ${st.busy?'disabled':''}>${icon('image')} ${t('اختار صورة من الجهاز','Choose a photo from this device')}</button>
-      ${st.busy?`<div class="progbar" id="scanbar"><i></i></div><div class="note" id="scanprog">${esc(st.prog)}</div>`:''}
+      ${st.busy?`<div class="progbar" id="scanbar"><i></i></div><div class="note" id="scanprog">${esc(st.prog)}</div>
+      <button class="btn ghost" data-cancel-scan="1" style="margin-top:8px">${t('إلغاء القراءة','Cancel the read')}</button>`:''}
       ${st.err?`<div class="note" style="color:var(--bad);font-weight:700">${esc(st.err)}</div>`:''}
     </div>
     ${scanResults(db)}
@@ -2189,7 +2236,8 @@ function viewSearch(db){
       <button class="tile t1" data-go="cats"><span class="tic">${icon('grid')}</span>${t('التصنيفات','Categories')}</button>
     </div>
     ${(function(){ var L=phList(db,db.gov?{}:{area:db.area}); if(!L.length) return ''; var nm=db.gov?t('كل المراكز','all centres'):areaName(db.area);
-      return `<div class="section-label"><span>${t('صيدليات '+nm+' ('+L.length+')','Pharmacies in '+nm+' ('+L.length+')')}</span><a class="sl-link" data-go="nearby" href="#">${t('كل الصيدليات','All pharmacies')}</a></div>
+      var realN=L.filter(function(p){ return !p.demo; }).length;   /* الديمو بتظهر في الشريط ومش بتتعد */
+      return `<div class="section-label"><span>${t('صيدليات '+nm+' ('+realN+')','Pharmacies in '+nm+' ('+realN+')')}</span><a class="sl-link" data-go="nearby" href="#">${t('كل الصيدليات','All pharmacies')}</a></div>
     <div class="phcarousel" id="homePh">
       ${L.map(function(ph){
         var tel=ph.phone?telHref(ph.phone):'', wa=phWaNum(ph);
@@ -4449,6 +4497,8 @@ function stickWatch(){
 }
 window.addEventListener('scroll', stickWatch, {passive:true});
 function render(){
+  /* تحديث جاهز اتأجّل عشان قراءة كانت شغالة: بننفّذه أول ما القراءة تخلص والشاشة تسيبها */
+  if(window.SW_PENDING_RELOAD && view!=='scan' && !(typeof scanState!=='undefined' && scanState && scanState.busy)){ window.SW_PENDING_RELOAD=false; location.reload(); return; }
   var db=store(), app=document.getElementById('app'), html='';
   var _y0=(window.scrollY||document.documentElement.scrollTop||0), _sameView=(lastView===view);
   if(!suppressPush && lastView && lastView!==view){ navStack.push(lastView); if(navStack.length>20) navStack.shift(); }
@@ -4492,7 +4542,7 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph],[data-accnewrole]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-cancel-scan],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph],[data-accnewrole]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
@@ -4506,6 +4556,7 @@ document.addEventListener('click', function(ev){
   if(d.accph){ accClaim(d.accph); return; }
   if(d.morelist){ RES_CAP+=40; render(); return; }  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
   if(d.pickFile){ var fi2=document.getElementById('boxfile2'); if(fi2) fi2.click(); return; }
+  if(d.cancelScan){ scanStop(t('القراءة اتلغت. جرّب صورة تانية أو اكتب اسم الدوا.','Reading cancelled. Try another photo, or type the medicine name.')); return; }
   if(d.clear){ q=''; render(); var qc=document.getElementById('q'); if(qc) qc.focus(); return; }
   if(d.dosearch){ var qs=document.getElementById('q'); if(qs) q=qs.value;
     if(/^[0-9]{8,14}$/.test(String(q).trim())){ bcHandle(String(q).trim()); return; }
@@ -4828,7 +4879,11 @@ function mfrClean(x){
   var reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', function(){
     if (!hadController) { hadController = true; return; }  /* أول claim: ده تثبيت مش تحديث */
-    if (reloaded) return; reloaded = true; location.reload();
+    if (reloaded) return;
+    /* المستخدم بيصوّر علبة؟ الريلود بيمسح الصورة والنتيجة — بنأجّله، وrender() بينفّذه
+       أول ما القراءة تخلص والشاشة تسيبها. مفيش حاجة بتضيع. */
+    if (typeof scanState!=='undefined' && scanState && scanState.busy){ window.SW_PENDING_RELOAD=true; return; }
+    reloaded = true; location.reload();
   });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg){
     try { reg.update(); } catch (e) {}

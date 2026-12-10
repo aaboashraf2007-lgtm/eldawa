@@ -9,6 +9,7 @@
 window.EldawaOCR = (function () {
   var LIB = 'tesseract.min.js';
   var workerP = null, libP = null, IDX = null;
+  var cancelled = false, cancelCb = null;
   /* إعدادات القراءة — بتتظبط من صفحة القياس، والتطبيق بيستخدم الافتراضي */
   var OPTS = { psm: '11', stripPsm: '6', whitelist: '', sharpen: true, minSide: 1400, strip: 0.45, arabic: true, arPsm: '11', arBlockPsm: '6', arMinChars: 8, full2: true };
   function configure(o) {
@@ -32,8 +33,21 @@ window.EldawaOCR = (function () {
     return libP;
   }
 
+  /* إلغاء القراءة: بنقفل الوركرز (مش بنسيبهم نص-شغالين) وبنرجّع الوعد فوراً،
+     وأي خطوة جاية في السلسلة بتلاقي cancelled وتقف. أول قراءة بعد كده بتبدأ من الأول. */
+  function cancel() {
+    cancelled = true;
+    var cb = cancelCb; cancelCb = null;
+    [workerP, arWorkerP].forEach(function (p) {
+      if (p) p.then(function (w) { try { w.terminate(); } catch (e) {} }).catch(function () {});
+    });
+    workerP = null; arWorkerP = null;
+    if (cb) { try { cb(); } catch (e) {} }
+  }
+
   var arWorkerP = null;
   function getArWorker(onProgress) {
+    if (cancelled) return Promise.reject(new Error('cancel'));
     if (arWorkerP) return arWorkerP;
     arWorkerP = loadLib().then(function () {
       return Tesseract.createWorker('ara+eng', 1, {
@@ -51,8 +65,10 @@ window.EldawaOCR = (function () {
   }
 
   function getWorker(onProgress) {
+    if (cancelled) return Promise.reject(new Error('cancel'));
     if (workerP) return workerP;
     workerP = loadLib().then(function () {
+      if (cancelled) throw new Error('cancel');
       return Tesseract.createWorker('eng', 1, {
         workerPath: 'worker.min.js',
         corePath: 'tesseract-core-simd-lstm.wasm.js',
@@ -271,7 +287,7 @@ window.EldawaOCR = (function () {
 
   function buildIndex() {
     if (IDX) return IDX;
-    var brand = {}, sub = {}, ids = {}, ingred = {}, firstN = {};
+    var brand = {}, sub = {}, ids = {}, ingred = {}, firstN = {}, bneed = {};
     /* الكلمة اللي بتظهر أكتر كـ"مادة علمية" منها كاسم دوا، ما تكونش اسم تجاري
        (nifuroxazide, amoxicillin, ibuprofen...). لكن اسم زي voltaren بيظهر كاسم دوا كتير، فبيفضل اسم. */
     MEDS.forEach(function (m) {
@@ -292,6 +308,8 @@ window.EldawaOCR = (function () {
         var tier1 = (i === 0 && !ingred[t]);
         if (!tier1 && t.length < 6) return;
         (brand[t] = brand[t] || {})[card] = (tier1 ? 2 : 1);
+        /* كام كلمة «اسم تجاري» للسجل ده — بنستخدمها كمرجع للدليل وقت المطابقة */
+        bneed[card] = (bneed[card] || 0) + 1;
       });
       enTokens(m.sub).forEach(function (t) {
         if (STOP[t]) return;
@@ -341,7 +359,7 @@ window.EldawaOCR = (function () {
       });
     });
     IDX = { brand: brand, sub: sub, ids: ids, brandB: bucket(brand), subB: bucket(sub), part: part,
-            arBrand: arBrand, arSub: arSub, arBrandB: bucket(arBrand), arSubB: bucket(arSub) };
+            bneed: bneed, arBrand: arBrand, arSub: arSub, arBrandB: bucket(arBrand), arSubB: bucket(arSub) };
     return IDX;
   }
 
@@ -350,6 +368,30 @@ window.EldawaOCR = (function () {
   var SUB_CAP = 0.55;      /* المادة العلمية ما تسبقش اسم تجاري، وما تكونش إجابة */
   var PART_CAP = 0.5;      /* قطعة من الاسم (RUFEN) — تتقبل كاسم بس بدرجة واطية */
 
+  /* ---------- نفس الدوا مكرر في الكتالوج ---------- */
+  /* الكتالوج فيه سجلات مكررة لنفس الصنف (نفس الاسم الإنجليزي والتركيز والشكل) بس بسعر
+     وتاريخ فحص مختلفين — زي بنادول ادفانس ٤٦ جنيه (٣٠/٠٩) و٣١ جنيه (٠٤/١١).
+     بنعرض سجل واحد بس: أرخص سعر، ولو الاتنين من غير سعر، الأحدث فحصاً. */
+  function chkKey(s) {
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim());
+    return m ? (+m[3]) * 10000 + (+m[2]) * 100 + (+m[1]) : 0;
+  }
+  function prodKey(m) {
+    var en = String(m.en || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    var ar = String(m.b || '').replace(/\s+/g, ' ').trim();   /* b = الاسم العربي */
+    var name = en || ar;
+    /* سجلات من غير أي اسم (٣٠٤٢ سجل في الكتالوج) ما تتجمعش مع بعض — كل واحد لوحده */
+    if (!name) return 'id:' + m.id;
+    return [name, String(m.str || '').trim(), String(m.form || '').trim()].join('|');
+  }
+  function betterRec(a, b) {          /* b أحسن من a؟ (a هو الأول في الترتيب) */
+    var pa = +a.price || 0, pb = +b.price || 0;
+    if (pa > 0 && pb > 0 && pa !== pb) return pb < pa;
+    if (pa <= 0 && pb > 0) return true;
+    if (pa > 0 && pb <= 0) return false;
+    return chkKey(b.chk) > chkKey(a.chk);
+  }
+
   function match(text, limit) {
     var ix = buildIndex();
     var toks = tokens(text);
@@ -357,7 +399,7 @@ window.EldawaOCR = (function () {
     var cards = {};
     function slot(card) {
       var r = cards[card];
-      if (!r) r = cards[card] = { b: 0, blen: 0, bn: 0, bwhy: '', bex: false, sub: 0, part: 0, partWhy: '' };
+      if (!r) r = cards[card] = { b: 0, blen: 0, bn: 0, bwhy: '', bex: false, sub: 0, part: 0, partWhy: '', bw: {}, sw: {} };
       return r;
     }
     var seen = {};
@@ -414,8 +456,9 @@ window.EldawaOCR = (function () {
           if (c.kind === 'brand' && wgt > 1) {
             if (c.d === 0) rec.bex = true;
             if (base > rec.b) { rec.b = base; rec.bwhy = c.t; }
-            rec.bn++;
+            rec.bw[w] = 1; rec.bn++;
           } else {
+            rec.sw[w] = 1;
             if (base * 0.9 > rec.sub) rec.sub = base * 0.9;
           }
         });
@@ -452,8 +495,9 @@ window.EldawaOCR = (function () {
           if (c.kind === 'brand' && wgt > 1) {
             if (c.d === 0) rec.bex = true;
             if (base > rec.b) { rec.b = base; rec.bwhy = c.t; }
-            rec.bn++;
+            rec.bw[w] = 1; rec.bn++;
           } else {
+            rec.sw[w] = 1;
             if (base * 0.9 > rec.sub) rec.sub = base * 0.9;
           }
         });
@@ -467,30 +511,52 @@ window.EldawaOCR = (function () {
       var variant = 0, cn = nums(m.en + ' ' + (m.str || '') + ' ' + (m.pack || '')), k;
       for (k in cn) { if (imgNums[k]) variant++; }
       var brand = r.b;
+      /* الدليل: كلمة اسم تجاري واحدة ممكن تكون كلمة عابرة في نص مش دوا
+         (Magic على علبة كوكاكولا). evid=2 يعني دليل حقيقي:
+         كلمتين من الاسم، أو كلمة + رقم/تركيز من العلبة، أو الاسم + المادة العلمية.
+         evid=1 يعني كلمة واحدة وخلاص — دي مش كفاية تبقى «تطابق»، بترجع احتمالات بس. */
+      var need = (ix.bneed && ix.bneed[card]) || 1;
+      /* كلمات مختلفة من الصورة طابقت الاسم (مش كلمة واحدة طابقت حاجتين) */
+      var bwords = Object.keys(r.bw || {}).length;
+      /* مطابقة المادة العلمية تبقى دليل بس لو جاية من كلمة تانية غير كلمة الاسم
+         (سجلات كتير المادة العلمية فيها نفس اسم المنتج، فمش دليل) */
+      var subOther = false;
+      Object.keys(r.sw || {}).forEach(function (w) { if (!r.bw[w]) subOther = true; });
+      var evid = 0;
+      if (r.b > 0) evid = (bwords >= 2 || variant >= 1 || subOther) ? 2 : 1;
+      var s0 = brand > 0 ? Math.min(1, brand) : Math.min(SUB_CAP, Math.max(r.sub, r.part));
       out.push({
-        m: m, card: card,
+        m: m, card: card, need: need, evid: evid,
+        conf: (r.b > 0 && evid >= 2 && !!r.bex && s0 >= 0.74),
         brand: brand, brandOnly: r.b,
-        s: brand > 0 ? Math.min(1, brand) : Math.min(SUB_CAP, Math.max(r.sub, r.part)),
+        s: s0,
         eligible: r.b > 0,
         why: r.b > 0 ? r.bwhy : (r.part > 0 ? r.partWhy : ''),
         kind: r.b > 0 ? 'brand' : (r.part > 0 ? 'part' : 'sub'),
-        blen: r.b > 0 ? r.blen : 0, bn: r.bn, exact: !!r.bex, variant: Math.min(variant, 3)
+        blen: r.b > 0 ? r.blen : 0, bn: bwords, exact: !!r.bex, variant: Math.min(variant, 3)
       });
     });
     out.sort(function (a, b) {
       if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
       if (b.s !== a.s) return b.s - a.s;
+      if ((b.evid >= 2 ? 1 : 0) !== (a.evid >= 2 ? 1 : 0)) return b.evid >= 2 ? 1 : -1;
       /* نفس الاسم: قوة/عدد العبوة اللي في الصورة هي اللي تفرّق بين التركيزات */
       if (b.variant !== a.variant) return b.variant - a.variant;
       if (b.bn !== a.bn) return b.bn - a.bn;
       return a.card < b.card ? -1 : 1;
     });
-    /* نفس الدوا بتركيزات مختلفة: نخلي الأقوى بس لكل اسم تجاري */
+    /* نفس الصنف مكرر في الكتالوج: سجل واحد بس، أرخص سعر (أو الأحدث فحصاً) هو اللي بيتعرض.
+       مكان السجل ودرجة مطابقته بيفضلوا من أول ظهور، عشان الترتيب ما يتغيّرش. */
     var seenName = {}, uniq = [];
     out.forEach(function (x) {
-      var k = x.m.b + '|' + x.m.str;
-      if (seenName[k]) return;
-      seenName[k] = 1;
+      var k = prodKey(x.m);
+      var prev = seenName[k];
+      if (prev) {
+        if (betterRec(prev.m, x.m)) prev.m = x.m;
+        if (x.evid > prev.evid) { prev.evid = x.evid; prev.conf = prev.conf || x.conf; }
+        return;
+      }
+      seenName[k] = x;
       uniq.push(x);
     });
     var top = uniq.slice(0, limit || 3);
@@ -502,7 +568,9 @@ window.EldawaOCR = (function () {
 
   /* ---------- الواجهة ---------- */
   function scan(file, onProgress) {
-    return prepAll(file).then(function (imgs) {
+    cancelled = false;
+    var job = prepAll(file).then(function (imgs) {
+      if (cancelled) throw new Error('cancel');
       return getWorker(onProgress).then(function (w) {
         var jobs = [{ img: imgs.full, psm: OPTS.psm }];
         if (imgs.strip) jobs.push({ img: imgs.strip, psm: OPTS.stripPsm || '6' });
@@ -541,15 +609,22 @@ window.EldawaOCR = (function () {
           });
         }
         return arChain.then(function () { return chain; }).then(function () {
+          if (cancelled) throw new Error('cancel');
           var text = texts.join('\n');
           var res = match(text, 3);
           res.image = imgs.full;
-          res.confident = !!(res.top[0] && res.top[0].eligible && res.top[0].s >= 0.74 && res.top[0].exact);
+          res.confident = !!(res.top[0] && res.top[0].conf);
           return res;
         });
       });
     });
+    /* وعد بيلغي: دوس إلغاء → بيرجع فوراً بدل ما يستنى الوركر يخلص */
+    return new Promise(function (res, rej) {
+      cancelCb = function () { rej(new Error('cancel')); };
+      job.then(function (v) { if (cancelCb) { cancelCb = null; res(v); } },
+               function (e) { if (cancelCb) { cancelCb = null; rej(e); } });
+    });
   }
 
-  return { scan: scan, match: match, prep: prepImage, prepAll: prepAll, loadLib: loadLib, configure: configure, opts: function () { return OPTS; } };
+  return { scan: scan, cancel: cancel, match: match, prep: prepImage, prepAll: prepAll, loadLib: loadLib, configure: configure, opts: function () { return OPTS; } };
 })();
