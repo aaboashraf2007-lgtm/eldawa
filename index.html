@@ -268,7 +268,16 @@ body{font-size:var(--fs-body);line-height:1.5}
 .hero .ic{width:60px;height:60px;border-radius:16px;background:var(--primary-soft);display:grid;place-items:center;color:var(--primary-d);flex:0 0 auto}
 .hero h2{margin:0;font-size:24px;line-height:1.25}
 .hero .sci{font-size:15px;color:var(--muted);margin-top:2px}
-.big-price{font-size:26px;font-weight:800;color:var(--primary-d);line-height:1.1}
+.big-price{font-size:34px;font-weight:800;color:var(--primary-d);line-height:1.05;letter-spacing:-.5px}
+.pricerow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.pricecol{text-align:start;min-width:0}
+.pricemeta{font-size:12px;color:var(--muted);margin-top:3px}
+.pricealt{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;font-weight:700;
+  color:var(--ok);background:var(--ok-soft);border:1px solid #bfe0ce;border-radius:999px;padding:3px 10px;
+  text-decoration:none;cursor:pointer}
+.pricealt b{font-weight:800}
+html[data-theme="dark"] .pricealt{border-color:#1f4a3d}
 .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .fact{background:#f8fdfd;border:1px solid var(--line);border-radius:12px;padding:9px 12px}
 .fact span{display:block;font-size:12.5px;color:var(--muted)}
@@ -3364,9 +3373,12 @@ function viewDetail(db){
           <div class="sci">${t(esc(m.sa)+' • '+esc(m.en), esc(m.b)+' • '+esc(m.sub))}</div>
           <div class="chips">${rxChip(m)}${statusChip(db,m)}</div>
         </div>
-        <div style="text-align:end;flex:0 0 auto">
-          <div class="big-price">${egp(m.price)} ${cur()}</div>
-          <div class="muted" style="font-size:12.5px">${t('سعر استرشادي','indicative price')}</div>
+      </div>
+      <div class="pricerow">
+        <div class="big-price">${egp(m.price)} ${cur()}</div>
+        <div class="pricecol">
+          <div class="pricemeta">${t('أرخص سعر مسجّل','Lowest recorded price')}${m.chk?' · '+t('آخر تحديث: ','updated ')+esc(m.chk):''}</div>
+          ${(heroAlt&&saveAmt>0)?`<button class="pricealt" data-med="${esc(heroAlt.m.id)}">${icon('check')} ${t('بديل أرخص: ','Cheaper: ')}<b>${esc(medName(heroAlt.m))}</b> ${egp(heroAlt.m.price)} ${cur()} · ${t('توفر ','save ')}${egp(saveAmt)} ${cur()}</button>`:''}
         </div>
       </div>
       <div class="facts">
