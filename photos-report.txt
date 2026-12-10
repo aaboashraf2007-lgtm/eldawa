@@ -1,3 +1,4 @@
 python 3.14.4
-ffmpeg missing: [Errno 2] No such file or directory: 'ffmpeg'
-FATAL no ffmpeg
+tools ffmpeg=True convert=True pillow=False
+rows=1308 todo=1308
+done ok=1308 failed=0 files=1308 elapsed=76s

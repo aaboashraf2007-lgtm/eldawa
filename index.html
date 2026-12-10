@@ -1044,10 +1044,20 @@ var SOC_ICO={
  ig:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.43.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.43.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.43-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.43-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07zm0 5.18a4.66 4.66 0 100 9.32 4.66 4.66 0 000-9.32zm0 7.69a3.03 3.03 0 110-6.06 3.03 3.03 0 010 6.06zm5.93-7.87a1.09 1.09 0 11-2.18 0 1.09 1.09 0 012.18 0z"/></svg>'
 };
 function photoFail(img){
+  if(img&&img.classList&&img.classList.contains('shphoto')){
+    var f=img.getAttribute('data-form')||'';
+    var ic=document.createElement('div'); ic.className='shicon'; ic.setAttribute('aria-hidden','true');
+    try{ ic.innerHTML=(typeof formIcon==='function')?formIcon(f):''; }catch(e){}
+    var sp=document.createElement('span');
+    sp.textContent=(typeof formName==='function')?formName(f):'';
+    ic.appendChild(sp);
+    if(img.parentNode) img.parentNode.replaceChild(ic,img);
+    return;
+  }
   var host=img.closest?img.closest('.med,.minicard'):null;
   if(host) host.classList.add('noimg');
   var box=img.parentNode;
-  if(box&&box!==host&&box.parentNode) box.parentNode.removeChild(box);
+  if(box&&box!==host&&box.parentNode&&box.classList&&/img|ph|thumb|pic/i.test(box.className)) box.parentNode.removeChild(box);
   else if(img.parentNode) img.parentNode.removeChild(img);
 }
 function socSlot(k,href){
@@ -2910,7 +2920,7 @@ function sheetHTML(db){
       <button class="xbtn" data-close="1" aria-label="${t('قفل','Close')}">${icon('x')}</button>
     </div>
     <div class="shbody">
-      ${pic?`<img class="shphoto" src="${pic}" alt="${esc(medName(m))}" loading="lazy" decoding="async" onerror="photoFail(this)">`
+      ${pic?`<img class="shphoto" data-form="${esc(m.form||'')}" src="${pic}" alt="${esc(medName(m))}" loading="lazy" decoding="async" onerror="photoFail(this)">`
             :`<div class="shicon" aria-hidden="true">${formIcon(m.form)}<span>${esc(formName(m.form))}</span></div>`}
       <h2 class="shname">${esc(medName(m))}</h2>
       <div class="shlatin">${esc(m.en||'')}</div>
