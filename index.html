@@ -2704,9 +2704,28 @@ function viewPriceList(db){
     <div class="note">${t('الأرقام فوق شرائح مئوية من القائمة نفسها، مش أقل وأغلى سعر: القائمة فيها صفوف قليلة بأسعار شاذة في الطرفين. عمود التاريخ ده آخر تحديث مسجّل لبيانات الصنف نفسه، مش تاريخ سعر.','The figures above are percentiles of the price list itself, not the cheapest and dearest rows: a few rows carry extreme prices at both ends. The date column is the last recorded update of that item\'s data, not a price date.')}</div>
     <button class="btn primary" style="width:100%;margin-top:10px" data-go="search">${icon('search')} ${t('اتصفح الأصناف بأسعارها','Browse the items with prices')}</button>`);
 }
+function priceGapsLog(db){
+  /* أول ما الملف ينزل: بنقول بالظبط إيه اللي السجل يعرفه — رصد واحد أو أكتر، وصفر تغييرات. */
+  var snap=PHSNAP.slice().sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+  var lastS=PHSNAP[PHSNAP.length-1]||null, firstS=PHSNAP[0]||null;
+  var items=lastS?lastS.count:0;
+  var statRow=`<div class="stat-row two">
+      <div class="stat"><b>${PH.length}</b><span>${t('تغيير سعر مسجّل','recorded price changes')}</span></div>
+      <div class="stat"><b>${items}</b><span>${t('صنف مرصود','items observed')}</span></div>
+    </div>`;
+  var seen=`<div class="kv">
+      <div><span>${t('أول رصد','First observation')}</span><b>${esc(PHFROM||(firstS?firstS.date:'—'))}</b></div>
+      <div><span>${t('آخر رصد','Latest observation')}</span><b>${esc(lastS?lastS.date:'—')}</b></div>
+      <div><span>${t('عدد الرصدات','Observations')}</span><b>${PHSNAP.length}</b></div>
+    </div>`;
+  return pageWrap(db, t('تغيّرات الأسعار','Price differences'),
+    `${statRow}${seen}
+     <div class="card"><p class="sub" style="margin:0">${t('السجل ده بيبدأ من أول رصد سعر حقيقي للموقع. مفيش أسعار قديمة اتحطت هنا، ومفيش رقم اتخمّن: التغيير بيظهر بس لما نفس الصنف يترصد مرتين بسعرين مختلفين.','This log starts at the first real price observation the site took. No past prices were filled in and no number is guessed: a change appears only when the same item is observed twice at two different prices.')}</p></div>
+     <button class="btn primary" style="width:100%;margin-top:10px" data-go="search">${icon('search')} ${t('اتصفح الأصناف بأسعارها','Browse the items with prices')}</button>`);
+}
 function viewPriceGaps(db){
-  /* السجل لسه مش موجود على السيرفر: بنرجّع سجل الأسعار بدل صفحة فاضية بتلف على الفاضي */
-  if(!phOn() || !PH.length) return viewPriceList(db);
+  if(!phOn()) return viewPriceList(db);
+  if(!PH.length) return priceGapsLog(db);
   var chips = [['30',t('آخر ٣٠ يوم','Last 30 days')],['90',t('آخر ٣ شهور','Last 3 months')],['365',t('آخر سنة','Last year')],['all',t('السجل الكامل','Full log')]].map(function(x){
     return `<button class="chipbtn ${pricePeriod===x[0]?'on':''}" data-period="${x[0]}">${x[1]}</button>`;
   }).join('');
@@ -2731,7 +2750,7 @@ function viewPriceGaps(db){
        <div><span>${t('آخر تغيير مسجّل','Newest change')}</span><b>${esc(PHNEW)}</b></div>
      </div>
      <div class="card" style="padding:6px">${body || `<div class="note">${t('مفيش تغييرات مسجلة في الفترة دي.','No recorded changes in this range.')}</div>`}</div>
-     <div class="note">${t('السجل ده تغيّرات سعر مسجّلة بالتاريخ لكل صنف، مصدرها إيجيبت دواء. معظم التغييرات (٥٬٤٨٨ من ٦٬٣١٠) حصلت في سبتمبر ٢٠٢٦، وآخر ٣٠ يوم فيه ٩ تغييرات بس.','This is a dated record of price changes per item, sourced from egyptdwa. Most of the changes (5,488 of 6,310) happened in September 2026 and only 9 fall in the last 30 days.')} <a href="https://egyptdwa.com/price-log" target="_blank" rel="noopener">${t('السجل الأصلي','Source log')}</a></div>`);
+     <div class="note">${t('كل سطر هنا من رصدين حقيقيين لنفس الصنف بسعرين مختلفين، والسعر القديم والجديد مكتوبين. أول رصد كان '+esc(PHFROM||'—')+'.','Every row here comes from two real observations of the same item at two different prices; the old and new price are both shown. The first observation was '+esc(PHFROM||'—')+'.')}</div>`);
 }
 function companyMap(){
   var map={};
@@ -3957,7 +3976,7 @@ function micSupport(){
 
 /* ---------- حركة اسم الدوا في خانة البحث: بتتكتب وبتتمسح وبتلف، زي الموقع المرجعي ---------- */
 var typeTok=0, typeTimer=null;
-var sortBy='price', letterF='', catF='', pricePeriod='30', PH=[], PHSRC='', PHNEW='';
+var sortBy='price', letterF='', catF='', pricePeriod='30', PH=[], PHSRC='', PHNEW='', PHSNAP=[], PHFROM='';
 /* data/price-history.json — سجل تغيّرات الأسعار. الملف ده مش موجود على السيرفر دلوقتي،
    فبلاطة «تغيّرات الأسعار» ولينكاتها وصفحتها مخفيّة. أول ما الملف ينزل، البلاطة بترجع لوحدها
    من غير أي تعديل في الكود (الفحص تحت). */
@@ -3975,9 +3994,13 @@ fetch('data/pharmacies-phones.json',{cache:'no-store'}).then(function(r){ return
   if(n){ try{ var ap2=document.getElementById('app'); if(ap2 && ap2.children.length) render(); }catch(e){} }
 }).catch(function(){});
 fetch('data/price-history.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(x){
-  if(!x || !x.rows || !x.rows.length) return;
+  if(!x) return;
+  var hasRows = !!(x.rows && x.rows.length), hasSnap = !!(x.snapshots && x.snapshots.length);
+  if(!hasRows && !hasSnap) return;
   PH_OK=true;
-  if(!PH.length){
+  PHSNAP = hasSnap ? x.snapshots : [];
+  PHFROM = x.observed_from || (hasSnap ? x.snapshots[0].date : '');
+  if(!PH.length && hasRows){
     PH=x.rows.map(function(a){
       var p=String(a[1]||'').split('/');
       return {id:a[0], t:Date.UTC(+p[2],(+p[1])-1,+p[0]), d:a[1], o:a[2], n:a[3], pct:a[4], up:a[5]==='u'};

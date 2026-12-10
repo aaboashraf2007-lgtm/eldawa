@@ -1,0 +1,13 @@
+{
+ "version": 1,
+ "currency": "EGP",
+ "observed_from": "10/12/2026",
+ "snapshots": [
+  {
+   "date": "10/12/2026",
+   "count": 2925,
+   "changes": 0
+  }
+ ],
+ "rows": []
+}
