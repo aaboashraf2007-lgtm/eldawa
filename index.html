@@ -2928,11 +2928,10 @@ function medDataTable(m){
 }
 function medFaq(m, cheapestSame){
   var qs = [
-    [t('كم سعر ','What is the price of ')+medName(m)+'؟', `${egp(m.price)} ${cur()} — ${t('سعر استرشادي — آخر تحديث: نوفمبر ٢٠٢٦، والسعر النهائي في الصيدلية.','Indicative price — last update: November 2026; the final price is set at the pharmacy.')}`],
+    [t('كم سعر ','What is the price of ')+medName(m)+'؟', `${egp(m.price)} ${cur()} — ${t('سعر استرشادي — آخر تحديث: ','Indicative price — last update: ')}${m.chk?esc(m.chk):t('مش مسجّل عندنا','not recorded here')}${t('، والسعر النهائي في الصيدلية.','; the final price is set at the pharmacy.')}`],
     [t('إيه المادة الفعالة والتركيز؟','What is the active substance and strength?'), `${medSub(m)}${m.str? ' · '+m.str : ''}`],
-    [t('في بديل أرخص؟','Is there a cheaper alternative?'), cheapestSame
-      ? t('أيوه: ','Yes: ')+medName(cheapestSame.m)+' '+t('بـ','at')+' '+egp(cheapestSame.m.price)+' '+cur()+t(' بنفس المادة العلمية.',' with the same active substance.')
-      : t('مفيش بديل مسجّل عندنا بنفس المادة العلمية.','We have no recorded alternative with the same active substance.')],
+    [t('إيه شكله والعلبة فيها كام؟','What form is it and how much is in the pack?'), `${formName(m.form)}${m.str? ' · '+m.str : ''}${packTxt(m.pack)? ' · '+packTxt(m.pack) : ''}`],
+    [t('ألاقيه فين؟','Where can I find it?'), t('شوف «الصيدليات اللي في المركز» فوق. اللي مكتوب جنبها «موجود دلوقتي» دي اللي أكدت التوفر، والباقي لسه ما أكّدش. ولو محدش أكّد، اطلبه وأول ما صيدلية تأكد هيظهر هنا.','See "Pharmacies in the district" above. The ones marked "in stock now" have confirmed it; the rest have not confirmed yet. If nobody has, order it and the first pharmacy to confirm appears here.')],
     [t('ينفع من غير روشتة؟','Can I take it without a prescription?'), m.rx===true ? t('لأ، الصنف ده بيتصرف بروشتة.','No, this item is prescription-only.') : (m.rx===false ? t('الكتالوج بيقول إنه بيتصرف من غير روشتة، وبرضه اسأل الصيدلي.','The catalogue lists it as over the counter, but still ask the pharmacist.') : t('حالة الصرف مش مسجّلة عندنا في الكتالوج، فمش بنقول روشتة ولا من غير روشتة. اسأل الصيدلي.','We do not record the dispensing status in our catalogue, so we do not claim prescription-only or over-the-counter. Ask the pharmacist.'))]
   ];
   return `<div class="card">
@@ -3686,7 +3685,7 @@ function viewDetail(db){
       <h2>${icon('pill')} ${t('البديل الأرخص','The cheapest alternative')}</h2>
       ${heroAlt?`<button class="pricealt" data-med="${esc(heroAlt.m.id)}" style="width:100%;justify-content:flex-start">${icon('check')} <span style="flex:1 1 auto;text-align:start">${t('بديل أرخص بنفس المادة الفعالة','A cheaper alternative with the same active substance')}: <b>${esc(medName(heroAlt.m))}</b> ${egp(heroAlt.m.price)} ${cur()}${(function(){var pu=perUnit(heroAlt.m);var pc=m.price>0?Math.round((m.price-heroAlt.m.price)/m.price*100):0;return (pu?` · ${egp(pu)} ${cur()} / ${t('قرص','tablet')}`:'')+(pc>0?` · ${t('وفّر ','save ')}${pc}٪`:'');})()}</span> ${icon('arrowleft')}</button>`
         :`<p class="sub" style="margin:0">${t('مفيش بديل مسجّل بنفس المادة العلمية والتركيز.','No registered alternative with the same active substance and strength.')}</p>`}
-      <button class="rlink" data-go="alts" style="margin-top:10px;color:var(--primary);font-size:13.5px;background:none;border:0;font:inherit;cursor:pointer">${t('كل البدائل (','All alternatives (')}${(function(){var bb=altBuckets(db,m);return bb.exact.length+bb.variant.length+bb.cls.length;})()}) ${icon('arrowleft')}</button>
+      <button class="rlink" data-go="alts" style="margin-top:10px;color:var(--primary);font-size:13.5px;background:none;border:0;font:inherit;cursor:pointer">${t('كل البدائل (','All alternatives (')}${(function(){var bb=altBuckets(db,m);return bb.exact.length+bb.variant.length;})()}) ${icon('arrowleft')}</button>
     </div>
 
     ${bcAltsCard(m)}
