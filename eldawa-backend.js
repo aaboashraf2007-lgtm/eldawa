@@ -18,7 +18,7 @@
   var cfg = window.ELDAWA_CONFIG || {};
   var EMU = !!cfg.emu;
   var MODE = cfg.projectId ? 'firebase' : 'local';
-  var C_STOCK = 'stock', C_QTY = 'stock_qty', C_REPORTS = 'reports';
+  var C_STOCK = 'stock', C_QTY = 'stock_qty', C_REPORTS = 'reports', C_SEARCHES = 'searches';
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var LKEY = 'eldawa_live_v1';
 
@@ -214,6 +214,37 @@
         snap.forEach(function (d) { list.push(d.data()); });
         cb(list);
       }, function () { cb(null); });
+    },
+
+    /* عدّاد البحث: بنزوّد رقم واحد للدوا اللي اتفتح، من غير أي بيانات عن اللي بيدوّر.
+       مش بنستنى الرد (fire-and-forget) عشان مايتأخرش فتح صفحة الدوا. */
+    bumpSearch: function (medId) {
+      if (!medId) return;
+      if (MODE === 'local') {
+        var cur = lread(); cur.searches = cur.searches || {};
+        cur.searches[medId] = (cur.searches[medId] || 0) + 1; lwrite(cur); return;
+      }
+      try {
+        db.collection(C_SEARCHES).doc(String(medId)).set(
+          { count: firebase.firestore.FieldValue.increment(1) }, { merge: true }
+        ).catch(function () {});
+      } catch (e) {}
+    },
+
+    /* أكتر N دوا اتفتحوا. بيرجع [] لو العدّاد لسه فاضي — الواجهة بتقول الحقيقة وقتها. */
+    topSearches: function (n) {
+      if (MODE === 'local') {
+        var s2 = lread().searches || {};
+        var arr = Object.keys(s2).map(function (k) { return { medId: k, count: s2[k] }; });
+        arr.sort(function (a, b) { return b.count - a.count; });
+        return Promise.resolve(arr.slice(0, n || 10));
+      }
+      return db.collection(C_SEARCHES).orderBy('count', 'desc').limit(n || 10).get()
+        .then(function (snap) {
+          var out = [];
+          snap.forEach(function (d) { var v = d.data() || {}; out.push({ medId: d.id, count: +v.count || 0 }); });
+          return out;
+        }, function () { return []; });
     },
 
     /* المريض بيبلّغ إن الدوا مش موجود. لو داخل بحساب، البلاغ بيتربط بحسابه. */

@@ -104,6 +104,16 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    /* ---------- عدّاد البحث: دوا ورقم بس، مفيش أي بيانات عن اللي بيدوّر ---------- */
+    match /searches/{medId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == 1;
+      allow update: if request.resource.data.keys().hasOnly(['count'])
+        && request.resource.data.count == resource.data.count + 1;
+      allow delete: if false;
+    }
+
     /* ---------- المشرفين: بيتضافوا من الـ console بس ---------- */
     match /admins/{uid} {
       allow read, write: if false;
