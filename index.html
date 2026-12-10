@@ -431,6 +431,14 @@ body{font-size:var(--fs-body);line-height:1.5}
 @media(min-width:600px){.minigrid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:900px){.minigrid.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}}
 .minicard.noimg .mcic{height:84px}
+.shortgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(min-width:700px){.shortgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+.shortcard{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #e5e5ea;border-radius:16px;padding:14px;text-align:start;font:inherit;color:#0f1b3d;cursor:pointer}
+.shortcard .sct{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:11.5px;font-weight:800;color:#b3261e;background:#ffeceb;border-radius:999px;padding:3px 9px}
+.shortcard b{font-size:13.5px;line-height:1.4;font-weight:800}
+.shortcard small{font-size:11.5px;color:#5d6779;font-weight:700}
+.shortcard .sbar{height:5px;border-radius:99px;background:#f1f3f6;overflow:hidden;margin-top:2px}
+.shortcard .sbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff3b30,#ff9500)}
 .minicard b{font-size:12.5px;line-height:1.4;font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .minicard small{font-size:12px;color:#5d6779;font-weight:700}
 .medgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -1018,7 +1026,7 @@ function footNav(){
 }
 /* ---------- honest placeholder pages ---------- */
 function foot(){
-  var mapLink = view==='board' ? '' : `<div class="boardlink"><button data-go="board">${icon('chart')} ${t('خريطة النقص','Shortage map')}</button></div>`;
+  var mapLink = (view==='board'||view==='search') ? '' : `<div class="boardlink"><button data-go="board">${icon('chart')} ${t('خريطة النقص','Shortage map')}</button></div>`;
   var phLink = `<div class="seclink"><a class="btn soft" style="text-decoration:none;width:auto" href="pharmacy.html">${icon('store')} ${t('لوحة الصيدلية — سجّل اللي عندك','Pharmacist panel — record your stock')}</a></div>`;
   var social = '';
   var rights = `<div class="fright">${logoMark(22)}<b>${t('صيدليات البحيرة','Beira Pharmacies')}</b><span>© ${new Date().getFullYear()} ${t('جميع الحقوق محفوظة','all rights reserved')}</span></div>`;
@@ -1213,6 +1221,8 @@ function alternatives(db,med){
 function countReports(db,medId,area){
   return db.reports.filter(function(r){ return r.medId===medId && (!area||area==='all'||r.area===area); }).length;
 }
+function reportTotal(db){ return (db.reports||[]).length; }
+function shortCount(db){ return MEDS.filter(function(m){ return medStatus(db,m)==='short'; }).length; }
 function boardRows(db,area){
   var map={};
   db.reports.forEach(function(r){
@@ -1676,6 +1686,30 @@ function viewSearch(db){
       <button class="tcard" data-toolopen="diff" style="--c:#32ade6;--c2:#86cff2"><span class="tci">${icon('chart')}</span><span class="tct"><b>${t('فرق السعر %','Price difference %')}</b><small>${t('الفرق بين سعرين','between two prices')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
       <button class="tcard twide" data-toolopen="age"><span class="tci">${icon('cake')}</span><span class="tct"><b>${t('حاسبة العمر','Age calculator')}</b><small>${t('بالهجري والميلادي','Hijri and Gregorian')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
     </div>
+    <div class="section-label"><span>${t('خريطة النقص','Shortage map')}</span><a class="sl-link" data-go="board" href="#">${t('الخريطة كاملة','Full map')}</a><span class="sl-sample">${t('بيانات تجريبية','sample data')}</span></div>
+    <div class="card">
+      <h2>${icon('chart')} ${t('الدوا الناقص في كل مركز','What is missing, district by district')}</h2>
+      <p class="sub" style="margin:0 0 10px">${t('حد بيدور على دوا مش لاقيه فيدوس «مش لاقيه» ويقول هو في أنهي مركز. البلاغات بتتجمع هنا وتوريك الدوا ناقص فين قبل ما تلف عليه.','Someone who cannot find a medicine taps «not found» and says which district they are in. The reports gather here and show you where the medicine is missing before you go looking.')}</p>
+      <div class="stat-row two">
+        <div class="stat"><b>${reportTotal(db)}</b><span>${t('بلاغ في المراكز','reports total')}</span></div>
+        <div class="stat"><b>${shortCount(db)}</b><span>${t('دوا معلّم ناقص','medicines flagged short')}</span></div>
+      </div>
+      <button class="btn primary" data-go="board" style="margin-top:10px">${icon('chart')} ${t('شوف الخريطة كاملة','Open the full map')}</button>
+    </div>
+    <div class="shortgrid">${(function(){
+      var rows=boardRows(db,'all').slice(0,4), mx=rows.length?rows[0].n:1;
+      return rows.map(function(r){
+        var m=medById(r.id); if(!m) return '';
+        var ta=topArea(db,r.id);
+        return `<button class="shortcard" data-openmed="${m.id}">
+          <span class="sct">${icon('alert')} ${r.n} ${t('بلاغ','reports')}</span>
+          <b>${esc(medName(m))}</b>
+          <small>${t('أكتر بلاغات في ','most reports in ')}${esc(areaName(ta||db.area))}</small>
+          <span class="sbar"><i style="width:${Math.max(8,Math.round(r.n/mx*100))}%"></i></span>
+        </button>`;
+      }).join('');
+    })()}</div>
+    <div class="note">${t('الأرقام دي بيانات تجريبية للعرض — على الأرض بتبدأ من بلاغات الناس الحقيقية.','These numbers are demo data; on the ground they start from real people\'s reports.')}</div>
     <div class="section-label"><span>${t('أُضيفت حديثاً','Recently added')}</span><span class="sl-sample">${t('بيانات تجريبية','sample data')}</span></div>
     <div class="minigrid">${(function(){var a=MEDS.map(function(m){return {m:m,d:sampleDaysAgo(m.id+'a',14)};}).sort(function(x,y){return x.d-y.d;});var w=a.filter(function(x){return PHOTOS[x.m.id]}),r=w.concat(a.filter(function(x){return !PHOTOS[x.m.id]})),o=[],nm={};r.forEach(function(x){var k=norm(medName(x.m));if(o.length<10&&!nm[k]){nm[k]=1;o.push(x);}});return o;})().map(function(x){
       var pic=PHOTOS[x.m.id];
@@ -2054,7 +2088,7 @@ function viewActives(db){
     return `<button class="lbtn" data-actletter="${esc(c)}">${esc(c)}</button>`;
   }).join('');
   var rows=keys.map(function(k){
-    return `<button class="med" data-openmed="${map[k].ex.id}" style="width:100%;text-align:start;border:0">
+    return `<button class="med" data-openact="${esc(k)}" style="width:100%;text-align:start;border:0">
       <div class="tx"><b>${esc(k)}</b><small>${map[k].n} ${t('صنف','items')} — ${t('أرخص','cheapest')} ${egp(map[k].min)}</small></div>
     </button>`;
   }).join('');
@@ -2125,11 +2159,84 @@ function companyMap(){
   });
   return map;
 }
+var coKey='', actKey='', phKey='', catKey='';
+function medListGrid(db,list,cap){
+  return `<div class="medgrid">${list.slice(0,cap||60).map(function(m){ return medRow(db,m); }).join('')}</div>`;
+}
+function viewCompany(db, co){
+  var list=MEDS.filter(function(m){ return sampleMaker(m.id)===co; }).sort(function(a,b){ return a.price-b.price; });
+  var min=list.length?list[0].price:0;
+  return `<div class="wrap">${head(db)}${tabs()}${backBtn()}${crumb(co)}
+    <div class="card">
+      <h2>${icon('store')} ${esc(co)}</h2>
+      <p class="sub">${list.length} ${t('صنف في الكتالوج','items in the catalogue')} — ${t('أرخص سعر','cheapest')} ${egp(min)} ${cur()}</p>
+      <div class="note">${t('توزيع الشركات هنا تجريبي لعرض الشكل بس — الكتالوج مش فيه اسم الشركة المصنّعة. الأسعار من قائمة الأسعار المنشورة.','The company distribution is sample data to show the shape: the catalogue holds no manufacturer field. Prices come from the published price list.')}</div>
+    </div>
+    ${medListGrid(db,list,60)}
+    ${foot()}</div>`;
+}
+function viewCat(db, key){
+  var list=MEDS.filter(function(m){ return m.cls===key; }).sort(function(a,b){ return a.price-b.price; });
+  var min=list.length?list[0].price:0, max=list.length?list[list.length-1].price:0;
+  return `<div class="wrap">${head(db)}${tabs()}${backBtn()}${crumb(clsName(key))}
+    <div class="card">
+      <h2>${icon('pill')} ${esc(clsName(key))}</h2>
+      <p class="sub">${list.length} ${t('دواء في التصنيف ده','medicines in this category')} — ${t('من','from')} ${egp(min)} ${t('لـ','to')} ${egp(max)} ${cur()}</p>
+      <div class="note">${t('الترتيب من الأرخص للأغلى. التصنيف من الكتالوج اللي على الجهاز، والسعر استرشادي.','Sorted cheapest first. The category comes from the catalogue on this device; prices are indicative.')}</div>
+    </div>
+    ${medListGrid(db,list,60)}
+    ${foot()}</div>`;
+}
+function viewActive(db, key){
+  var list=MEDS.filter(function(m){ return (m.sa||m.sub||'')===key; }).sort(function(a,b){ return a.price-b.price; });
+  var min=list.length?list[0].price:0, max=list.length?list[list.length-1].price:0;
+  return `<div class="wrap">${head(db)}${tabs()}${backBtn()}${crumb(key)}
+    <div class="card">
+      <h2>${icon('pill')} ${esc(key)}</h2>
+      <p class="sub">${list.length} ${t('صنف بنفس المادة العلمية','items with the same active substance')} — ${t('من','from')} ${egp(min)} ${t('لـ','to')} ${egp(max)} ${cur()}</p>
+      <div class="note">${t('نفس المادة العلمية مش معناها نفس التركيز أو نفس الشكل — راجع الجرعة على العلبة ومع الصيدلي.','The same active substance does not mean the same strength or form — check the strength on the pack and with the pharmacist.')}</div>
+    </div>
+    ${medListGrid(db,list,60)}
+    ${foot()}</div>`;
+}
+function viewPharm(db, id){
+  var ph=PHARMACIES.concat((db&&db.localPh)||[]).filter(function(p){ return p.id===id; })[0];
+  if(!ph) return pageWrap(db, t('صيدلية','Pharmacy'), '<div class="card"><p class="sub">'+t('الصيدلية مش موجودة في الدليل.','That pharmacy is not in the directory.')+'</p></div>');
+  var recorded=MEDS.filter(function(m){ return db.stock && db.stock[m.id] && db.stock[m.id][ph.id]; });
+  var missing=boardRows(db, ph.area).map(function(r){ return medById(r.id); }).filter(Boolean).slice(0,12);
+  var list = recorded.length ? recorded : missing;
+  var km=distOf(ph);
+  var wa='https://wa.me/'+ph.phone.replace(/^0/,'20');
+  var head2 = recorded.length
+    ? t('الأدوية المسجّلة عندها بالكود','Medicines recorded in stock with the code')
+    : t('الأدوية الناقصة في مركزها','Medicines reported missing in its district');
+  var body = list.length
+    ? medListGrid(db,list,12)
+    : '<div class="card"><p class="sub" style="margin:0">'+t('مفيش بلاغات ولا تسجيل مخزون في المركز ده لحد الآن.','No shortage reports or stock records in this district yet.')+'</p><div class="btns" style="margin-top:10px"><button class="btn soft" data-go="board">'+t('شوف خريطة النقص','Open the shortage map')+'</button></div></div>';
+  return `<div class="wrap">${head(db)}${tabs()}${backBtn()}${crumb(ph.name)}
+    <div class="card">
+      <h2>${icon('store')} ${esc(ph.name)} ${ph.demo?'<span class="chip warn">'+t('بيانات عرض','Sample data')+'</span>':''}</h2>
+      <p class="sub">${esc(ph.street)} • ${esc(areaName(ph.area))} • ${geo.state==='ok'?t('على بعد ','away '):'≈ '}${fmtDist(km)}</p>
+      <div class="chips" style="margin:6px 0 2px">
+        <span class="chip ${ph.delivery?'ok':'gray'}">${ph.delivery?t('بيوصل','Delivery'):t('مفيش توصيل','No delivery')}</span>
+        ${ph.demo?'<span class="chip warn">'+t('مفيش رقم حقيقي','No real number')+'</span>':'<span class="chip">'+icon('phone')+' '+esc(ph.phone)+'</span>'}
+        <span class="chip">${recorded.length} ${t('دوا مسجّل بالكود','recorded with the code')}</span>
+      </div>
+      <div class="btns" style="margin-top:10px">
+        ${ph.demo?'':`<a class="btn primary" href="tel:${ph.phone}">${icon('phone')} ${ph.delivery?t('اطلب توصيل','Order delivery'):t('اتصال بالصيدلية','Call pharmacy')}</a>
+        <a class="btn soft" href="${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`}
+      </div>
+      <div class="note">${t('الأسماء والأرقام والمواعيد في الدليل بيانات تجريبية للعرض، والتوفر مبني على اللي الصيدلي سجّله بالكود.','Names, numbers and hours in the directory are sample data; availability is what the pharmacist recorded with the code.')}</div>
+    </div>
+    <div class="section-label"><span>${head2}</span></div>
+    ${body}
+    ${foot()}</div>`;
+}
 function viewCompanies(db){
   var map=companyMap();
   var keys=Object.keys(map).sort(function(a,b){ return map[b].n-map[a].n; });
   var cards=keys.map(function(c){
-    return `<button class="clscard" data-openmed="${map[c].ex.id}">
+    return `<button class="clscard" data-openco="${esc(c)}">
       <span class="coav">${icon('pill')}</span>
       <b>${esc(c)}</b>
       <span>${map[c].n} ${t('صنف','items')} — ${t('من','from')} ${egp(map[c].min)}</span>
@@ -2473,6 +2580,7 @@ function phRow(db,ph,med,cheapest){
       ${chips}
     </div>
     <div class="phbtns">
+      <button class="btn sm ghost" data-openph="${esc(ph.id)}">${t('تفاصيل الصيدلية','Pharmacy details')}</button>
       ${ph.demo?`<span class="chip warn">${t('بيانات عرض — مفيش رقم حقيقي','Sample data — no real number')}</span>`
         :`<a class="btn sm primary" href="tel:${ph.phone}">${icon('phone')} ${ph.delivery?t('اطلب توصيل','Order delivery'):t('اتصال بالصيدلية','Call pharmacy')}</a>
       <a class="btn sm soft" href="${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`}
@@ -2853,6 +2961,10 @@ function render(){
   else if(view==='pharmacy') html=viewPharmacy(db);
   else if(view==='cats') html=viewCats(db);
   else if(view==='companies') html=viewCompanies(db);
+  else if(view==='company') html=viewCompany(db, coKey);
+  else if(view==='active') html=viewActive(db, actKey);
+  else if(view==='cat') html=viewCat(db, catKey);
+  else if(view==='pharm') html=viewPharm(db, phKey);
   else if(view==='actives') html=viewActives(db);
   else if(view==='pricelist') html=viewPriceList(db);
   else if(view==='pricegaps') html=viewPriceGaps(db);
@@ -2871,7 +2983,7 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
@@ -2905,8 +3017,11 @@ document.addEventListener('click', function(ev){
     return;
   }
   if(d.reportcard){ medId = (MEDS[0] && MEDS[0].id) || null; view='detail'; reportOpen=true; render(); window.scrollTo(0,0); return; }
-  if(d.cls){ q = clsName(d.cls); view='search'; render(); var rc=document.getElementById('results'); if(rc) rc.scrollIntoView({block:'start'}); return; }
+  if(d.cls){ catKey=d.cls; view='cat'; render(); window.scrollTo(0,0); return; }
   if(d.openmed){ medId=d.openmed; view='detail'; reportOpen=false; scanState.res=scanState.res; render(); window.scrollTo(0,0); return; }
+  if(d.openco){ coKey=d.openco; view='company'; render(); window.scrollTo(0,0); return; }
+  if(d.openact){ actKey=d.openact; view='active'; render(); window.scrollTo(0,0); return; }
+  if(d.openph){ phKey=d.openph; view='pharm'; render(); window.scrollTo(0,0); return; }
   if(d.zone){ boardArea = (d.zone==='all'?'all':d.zone); view='board'; render(); return; }
   if(d.geo){ useMyLocation(); return; }
   if(d.scope){ db.gov=(d.scope==='gov'); save(); nearScope=d.scope; render(); nearFeedback(); return; }
