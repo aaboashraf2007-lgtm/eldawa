@@ -515,6 +515,12 @@ body{background:var(--bg);color:var(--ink)}
 .kv span{display:block;font-size:12px;color:#5d6779}
 .kv b{font-size:17px;color:#0f1b3d}
 .phcard .phstate .sdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c98a1f;margin-inline-end:5px;vertical-align:1px}
+.browsebar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:16px 0 8px}
+.sortsel{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#0f1b3d;background:#fff;border-radius:999px;padding:6px 10px;box-shadow:0 1px 2px rgba(15,27,61,.05)}
+.sortsel select{border:0;background:transparent;font:inherit;font-size:13px;color:#0052b5;font-weight:800}
+.letters{display:flex;flex-wrap:wrap;gap:5px}
+.lbtn{min-width:30px;height:30px;border-radius:999px;border:1px solid #dbe7f7;background:#fff;color:#0052b5;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.lbtn.on{background:#0052b5;border-color:#0052b5;color:#fff}
 </style>
 </head>
 <body>
@@ -1141,11 +1147,26 @@ function closestNames(query){
   }
   return out.slice(0,6);
 }
+function sortMeds(list){
+  var a=list.slice();
+  if(sortBy==='cheap') a.sort(function(x,y){ return x.price-y.price; });
+  else if(sortBy==='pricey') a.sort(function(x,y){ return y.price-x.price; });
+  else a.sort(function(x,y){ return String(medName(x)).localeCompare(String(medName(y)),'ar'); });
+  return a;
+}
+function letterList(){
+  var seen={};
+  MEDS.forEach(function(m){ var c=String(medName(m)).trim().charAt(0); if(c) seen[c]=1; });
+  return Object.keys(seen);
+}
 function resultsHTML(db,query){
   if(!norm(query)){
-    var top=boardRows(db,'all').slice(0,8);
-    return `<div class="muted" style="margin-bottom:8px">${t('اقتراحات سريعة — دوس على أي اسم يجيب نتيجة','Quick searches — tap a name to look it up')}</div>
-      <div class="list">${cardList(top.map(function(r){ return medById(r.id); }).filter(Boolean)).slice(0,4).map(function(m){ return medRow(db,m); }).join('')}</div>`;
+    var all=MEDS.filter(function(m){ return !letterF || String(medName(m)).trim().charAt(0)===letterF; });
+    var list=sortMeds(all);
+    var shown=list.slice(0,RES_CAP);
+    return `<div class="muted" style="margin-bottom:8px">${list.length} ${t('دواء','medicines')}${list.length>RES_CAP?t(' — بنعرض أول '+RES_CAP,' — showing the first '+RES_CAP):''}</div>
+      <div class="list">${shown.map(function(m){ return medRow(db,m); }).join('')}</div>
+      ${list.length>RES_CAP?`<div class="note">${t('اختار حرف أو اكتب في خانة البحث تضيّق القايمة.','Pick a letter or type in the search box to narrow the list.')}</div>`:''}`;
   }
   var res=searchMeds(query);
   if(!res.length){
@@ -1347,6 +1368,18 @@ function viewSearch(db){
       <a class="vcard" data-go="nearby" href="#"><span class="vic">${icon('pin')}</span><b>${t('صيدلية قريبة منك','A pharmacy near you')}</b><small>${t('دليل صيدليات مرتب بمركزك داخل البحيرة.','A pharmacy directory scoped to your centre in Beheira.')}</small></a>
       <a class="vcard" data-reportcard="1" href="#"><span class="vic">${icon('flag')}</span><b>${t('مجتمع يصحح البيانات','A community that corrects the data')}</b><small>${t('بلّغ عن سعر أو معلومة غلط من صفحة الصنف، والبلاغ بيتسجل.','Report a wrong price or detail from the product page, and the report is stored.')}</small></a>
     </div>
+    <div class="browsebar">
+      <label class="sortsel">${t('ترتيب','Sort')}
+        <select id="sortSel">
+          <option value="price" ${sortBy==='price'?'selected':''}>${t('الأسعار','Price')}</option>
+          <option value="cheap" ${sortBy==='cheap'?'selected':''}>${t('الأرخص أولاً','Cheapest first')}</option>
+          <option value="pricey" ${sortBy==='pricey'?'selected':''}>${t('الأغلى أولاً','Most expensive')}</option>
+          <option value="name" ${sortBy==='name'?'selected':''}>${t('الاسم أ-ي','Name A-Z')}</option>
+        </select>
+      </label>
+      <div class="letters">${letterList().map(function(c){ return `<button class="lbtn ${letterF===c?'on':''}" data-letter="${esc(c)}">${esc(c)}</button>`; }).join('')}
+        <button class="lbtn ${!letterF?'on':''}" data-letter="">${t('الكل','All')}</button></div>
+    </div>
     <div id="results">${resultsHTML(db,q)}</div>
     <div class="note">${t('الأسعار من قائمة أسعار الأدوية المصرية المنشورة (نسخة يونيو 2026)، ومكتوب «سعر استرشادي» على كل صنف لأن السعر النهائي بيتحدد في الصيدلية.','Prices come from the published Egyptian drug price list (June 2026 snapshot); each row is marked "indicative" because the final price is set at the pharmacy.')}</div>
     <div class="card" style="margin-top:14px;background:#f8fafd;border-color:#dbe7f7">
@@ -1439,6 +1472,20 @@ function viewCompanies(db){
 }
 /* ---------- الباركود ---------- */
 var BARCODE_MAP = {};   /* code -> product id، بيتضاف لما نجيب باركودات الكتالوج */
+
+/* أقرب صيدلية: بنحسب المسافة من إحداثيات السجلات المخزّنة — بيانات تجريبية */
+function nearestPharmacy(){
+  var db=store();
+  var origin = ORIGIN || originPoint(db);
+  if(!origin){ toast(t('اختار مركزك الأول','Pick your centre first')); return; }
+  var list=phList(db,{}).filter(function(p){ return p.lat && p.lng; });
+  if(!list.length){ toast(t('مفيش إحداثيات مسجّلة للصيدليات','No stored coordinates for the pharmacies')); return; }
+  list.sort(function(a,b){ return distOf(a)-distOf(b); });
+  var best=list[0];
+  nearQ = best.name; nearScope='gov'; view='nearby'; render();
+  toast(t('أقرب صيدلية في السجلات: ','Nearest in the stored records: ')+best.name+t(' — مسافة تقديرية من بيانات تجريبية',' — approximate distance from sample data'));
+}
+
 function scanBarcode(){
   if(!('BarcodeDetector' in window)){
     toast(t('قراءة الباركود مش مدعومة على المتصفح ده — اكتب الكود أو اسم الدوا','Barcode scanning is not supported in this browser — type the code or the name'));
@@ -1783,7 +1830,11 @@ function viewNearby(db){
           ${AREAS.map(function(a){ return `<option value="${esc(a)}" ${(!db.gov&&a===db.area)?'selected':''}>${esc(areaName(a))}</option>`; }).join('')}
         </select>
       </div>
-      <div class="btns" style="margin-top:0">
+      <div class="chips" style="margin:10px 0 4px">
+        ${AREAS.map(function(a){ var n=phList(db,{area:a}).length; return `<button class="chipbtn ${(!db.gov&&db.area===a)?'on':''}" data-pickarea="${esc(a)}">${esc(areaName(a))} (${n})</button>`; }).join('')}
+      </div>
+      <div class="btns" style="margin-top:10px">
+        <button class="btn primary" data-nearest="1">${icon('pin')} ${t('أقرب صيدلية ليّا','Nearest pharmacy to me')}</button>
         <button class="btn soft" data-geo="1">${icon('pin')} ${t('استخدم موقعي','Use my location')}</button>
         <button class="btn ghost" data-go="search">${icon('back')} ${t('رجوع للبحث','Back to search')}</button>
       </div>
@@ -2054,6 +2105,7 @@ function micSupport(){
 
 /* ---------- حركة اسم الدوا في خانة البحث: بتتكتب وبتتمسح وبتلف، زي الموقع المرجعي ---------- */
 var typeTok=0, typeTimer=null;
+var sortBy='price', letterF='';
 function typePhrases(){
   return isEn() ? ['Type the medicine name…','Type the active substance…','Or scan the barcode']
                 : ['اكتب اسم الدوا…','اكتب المادة العلمية…','أو امسح الباركود'];
@@ -2117,7 +2169,7 @@ function render(){
   else window.scrollTo(0,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
@@ -2127,6 +2179,9 @@ document.addEventListener('click', function(ev){
   if(d.clear){ q=''; render(); var qc=document.getElementById('q'); if(qc) qc.focus(); return; }
   if(d.dosearch){ var qs=document.getElementById('q'); if(qs) q=qs.value; render(); var rb=document.getElementById('results'); if(rb) rb.scrollIntoView({block:'start'}); return; }
   if(d.mic){ startVoice(); return; }
+  if(d.letter!==undefined){ letterF=d.letter; view='search'; render(); var lb=document.getElementById('results'); if(lb) lb.scrollIntoView({block:'start'}); return; }
+  if(d.pickarea){ db.gov=false; db.area=d.pickarea; save(); nearScope='area'; render(); return; }
+  if(d.nearest){ nearestPharmacy(); return; }
   if(d.barcode){ scanBarcode(); return; }
   if(d.addph){ addPhOpen=true; addPhMsg=''; render(); var f=document.getElementById('ap_name'); if(f) f.focus(); return; }
   if(d.addphclose){ addPhOpen=false; addPhMsg=''; render(); return; }
@@ -2239,6 +2294,7 @@ document.addEventListener('change', function(ev){
     else { db.gov=false; db.area=ev.target.value; }
     save(); render(); return;
   }
+  if(ev.target.id==='sortSel'){ sortBy=ev.target.value; render(); return; }
   if(ev.target.id==='boardarea'){ boardArea=ev.target.value; render(); }
   if(ev.target.id==='pharea'){ db.area=ev.target.value; save(); render(); }
 });
