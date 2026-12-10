@@ -443,7 +443,7 @@ function viewMain(){
     <div class="list">
       ${S.res.length?S.res.map(function(r){
         return `<div class="item">
-          <div class="tx"><b>${esc(r.medName||r.medId||'')}</b><small>${esc(r.name||'من غير اسم')}${r.phone?' • '+esc(r.phone):''} • ${clock(r.ts)} • ${ago(r.ts)}</small></div>
+          <div class="tx"><b>${esc(r.medName||r.medId||'')}</b><small>${esc(r.name||'عميل')}${r.phone?' • '+esc(r.phone):''} • ${clock(r.ts)} • ${ago(r.ts)}</small></div>
           ${r.phone?`<a class="btn sm primary" href="tel:${esc(r.phone)}">اتصال</a>`:'<span class="chip gray">من غير رقم</span>'}
         </div>`;
       }).join(''):'<div class="note">مفيش طلبات حجز لحد الآن. لو مريض حجز من صفحة الدوا، الطلب بيظهر هنا على طول.</div>'}

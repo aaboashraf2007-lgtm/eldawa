@@ -3507,7 +3507,7 @@ var DEMO_PH={id:'demo-mohamed', name:'صيدلية محمد', street:'', area:'�
              lat:31.0849085, lng:30.3097319,
              phone:'201205884258', wa:'201205884258', demo:true};
 /* ---------- الحجز عند الصيدلية ---------- */
-var RESV={busy:false, note:'', mode:'', ph:null, med:null, phone:''};
+var RESV={busy:false, note:'', mode:'', ph:null, med:null, phone:'', name:''};
 /* المريض بيكتب رقمه في نافذة الحجز — بنملاها لو الحساب فيه رقم، ومش بنجبره في أي مكان تاني */
 function resvFallback(){
   var med=RESV.med, ph=RESV.ph; if(!med||!ph) return;
@@ -3531,7 +3531,8 @@ function resvSheet(){
     +'<div class="shbody">'
     +'<h2 class="shname">'+esc(medName(med))+'</h2>'
     +'<div class="shmeta">'+esc(ph.name)+' • '+esc(areaName(ph.area))+'</div>'
-    +'<p class="sub" style="margin:12px 0 6px">'+t('اكتب رقمك عشان الصيدلية تكلمك وتأكد الحجز.','Type your number so the pharmacy can call you and confirm.')+'</p>'
+    +'<p class="sub" style="margin:12px 0 6px">'+t('اسمك ورقمك عشان الصيدلية تكلمك وتأكد الحجز.','Your name and number so the pharmacy can call you and confirm.')+'</p>'
+    +'<input id="resvname" class="resvinp" type="text" autocomplete="name" placeholder="'+t('اسمك','Your name')+'" value="'+esc(RESV.name||'')+'" style="margin-bottom:8px">'
     +'<input id="resvphone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" value="'+esc(RESV.phone||'')+'" class="resvinp">'
     +'<div class="shdisc" id="resverr" style="display:none;color:#c0392b;font-weight:700"></div>'
     +'<div class="btns" style="margin-top:12px"><button class="btn primary" id="resvgo" style="width:100%">'+t('ابعت الحجز','Send the reservation')+'</button></div>'
@@ -3544,8 +3545,12 @@ function resvSheet(){
 }
 function resvSend(el){
   var inp=el.querySelector('#resvphone');
+  var ninp=el.querySelector('#resvname');
   var raw=(inp&&inp.value)||'';
   var digits=raw.replace(/[^0-9]/g,'');
+  var nm=String((ninp&&ninp.value)||'').trim();
+  if(!nm){ var em=''; try{ em=(AU&&AU.email?AU.email():'')||''; }catch(e){}
+    nm=em.split('@')[0]||t('عميل','Customer'); }
   var err=el.querySelector('#resverr');
   if(digits.length<8){
     if(err){ err.style.display='block'; err.textContent=t('اكتب رقم تليفون صحيح.','Type a valid phone number.'); }
@@ -3556,7 +3561,7 @@ function resvSend(el){
   if(!B||!B.reserve){ el.remove(); resvFallback(); return; }
   var btn=el.querySelector('#resvgo'); btn.disabled=true; btn.textContent=t('بنبعت…','Sending…');
   B.reserve({medId:RESV.med.id, medName:medName(RESV.med), phId:RESV.ph.id,
-             name:(AU&&AU.name?AU.name():''), phone:digits})
+             name:nm, phone:digits})
     .then(function(){
       el.remove(); RESV.mode='ok';
       RESV.note=t('✓ الحجز اتبعت للصيدلية — هما هيكلموك على الرقم ده.','✓ Your reservation was sent — the pharmacy will call you on that number.');
@@ -3576,6 +3581,7 @@ function reserveAt(phId){
   var st=(AU.state?AU.state():{})||{};
   var prof=st.profile||{};
   RESV.ph=ph; RESV.med=med; RESV.phone=(prof.phone||'');
+  RESV.name=(prof.name||RESV.name||'');
   resvSheet();
 }
 function phList(db,o){
