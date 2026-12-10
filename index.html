@@ -572,6 +572,9 @@ body{background:var(--bg);color:var(--ink)}
 .coav{width:40px;height:40px;border-radius:50%;background:#e8f2ff;color:#0052b5;display:grid;place-items:center;margin:0 auto 6px}
 .coav svg{width:20px;height:20px}
 .ptable .sub{font-size:11px;color:#5d6779}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12px;color:#5d6779;margin:2px 0 2px}
+.crumbhome{background:none;border:0;padding:0;font:inherit;color:var(--primary);cursor:pointer;text-decoration:underline}
+.crumb .sep{opacity:.5}
 .backrow{display:flex;align-items:center;margin:6px 0 -2px}
 .backbtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 10px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--primary);font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(15,27,61,.06)}
 .backbtn svg{width:16px;height:16px}
@@ -1631,7 +1634,7 @@ function viewTools(db){
     <div class="card">
       <h2>${icon('clock')} ${t('حاسبة الحمل','Pregnancy calculator')}</h2>
       <div class="toolform">
-        <label>${t('أول يوم في آخر دورة','First day of your last period')}<input id="tpl" type="date"></label>
+        <label>${t('أول يوم في آخر دورة','First day of your last period')}<input id="tpl" type="date" lang="ar-EG"></label>
         <button class="btn primary" data-toolcalc="preg">${t('احسب','Calculate')}</button>
       </div>
       <div class="toolout" id="out-preg"></div>
@@ -1720,7 +1723,7 @@ function toolCalc(kind){
     var L=new Date(l), due=new Date(L.getTime()+280*86400000), now=new Date();
     var days=Math.floor((now-L)/86400000);
     var wk=Math.floor(days/7), dy=days%7;
-    put('out-preg', (days>=0? t('أنت في الأسبوع','Week')+' '+(wk+1)+' ('+wk+' + '+dy+' '+t('يوم','days')+') · ' : '') + t('التاريخ المتوقع','Due date')+': '+fmtDate(due));
+    put('out-preg', (days>=0? t('أنت في الأسبوع','Week')+' '+(wk+1)+' — '+t('أي','i.e.')+' '+wk+' '+t('أسبوع','weeks')+' و'+dy+' '+t('يوم','days')+' · ' : '') + t('التاريخ المتوقع','Due date')+': '+fmtDate(due));
   } else if(kind==='ovu'){
     var l2=(document.getElementById('tol')||{}).value, cl=num('toc')||28;
     if(!l2){ put('out-ovu', t('اختار أول يوم في آخر دورة','Pick the first day of your last period')); return; }
@@ -1786,8 +1789,12 @@ function backBtn(){
   if(!navStack.length) return '';
   return `<div class="backrow"><button class="backbtn" data-back="1">${icon('back')}<span>${t('رجوع للبحث','Back to search')}</span></button></div>`;
 }
+function crumb(title){
+  return `<div class="crumb"><button class="crumbhome" data-go="search">${t('الرئيسية','Home')}</button><span class="sep">›</span><span>${esc(title)}</span></div>`;
+}
 function pageWrap(db, title, body){
   return `<div class="wrap">${head(db)}${tabs()}${backBtn()}
+    ${crumb(title)}
     <div class="section-label"><span>${esc(title)}</span></div>
     ${body}
     ${foot()}</div>`;
