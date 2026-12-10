@@ -453,7 +453,7 @@ body{font-size:var(--fs-body);line-height:1.5}
 .fnav .fg a{display:block;padding:6px 0;font-size:14px;line-height:1.6;color:#000;text-decoration:none;overflow-wrap:anywhere;text-align:center}
 .fnav .fg a:hover{color:#0052b5}
 .fnav .fg a:active{opacity:.6}
-@media(min-width:760px){.fnav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0 12px;padding:40px 24px 18px}}
+@media(min-width:760px){.fnav{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px;padding:40px 24px 18px}}
 .fbot{background:#fff;border-top:1px solid #e5e5ea;padding:16px 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .fbot .fsoc{display:flex;gap:14px;align-items:center}
 .fbot .fsoc span{width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:#12232e}
@@ -682,6 +682,11 @@ body{background:var(--bg);color:var(--ink)}
 .toolout b{font-size:26px;line-height:1.25;color:#0052b5;font-weight:800;display:block}
 .toolout span{font-size:14px;font-weight:600;color:#3d4a5c;display:block}
 .toolout em{font-style:normal;font-size:13.5px;font-weight:600;color:#8a93a3}
+.toolout .grow{display:block;margin:0 0 12px}
+.toolout .grow .gt{display:block;font-size:12px;font-weight:700;color:#5d6779}
+.toolout .grow b{font-size:22px}
+.toolout .grow .zl{display:inline;font-size:13.5px;font-weight:700;color:#3d4a5c}
+.toolout .gsrc{display:block;font-size:11.5px;color:#8a93a3;font-weight:600;margin-top:2px}
 .toolbackrow{margin-top:10px}
 .toolcard-solo{margin-top:16px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .toolcard-solo .toolblock{border-top:0;padding-top:0;margin-top:0}
@@ -995,81 +1000,27 @@ function applyDir(){
   h.setAttribute('lang', isEn()?'en':'ar');
   document.title = t('صيدليات البحيرة — دور على دواك واعرف بديله','Beheira Pharmacies — find your medicine and its alternative');
 }
-function langSwitch(){
-  return `<div class="langsw" role="group" aria-label="${t('اللغة','Language')}">
-    <button class="${!isEn()?'on':''}" data-lang="ar" aria-pressed="${!isEn()}">ع</button>
-    <button class="${isEn()?'on':''}" data-lang="en" aria-pressed="${isEn()}">EN</button>
-  </div>`;
-}
 /* ---------- footer sitemap ---------- */
 var FOOTNAV=[
  ['الدليل','Guide',[['الأدوية','Medicines','go','search'],['المواد الفعالة','Active ingredients','go','actives'],['شركات الأدوية','Companies','go','companies'],['التصنيفات الدوائية','Drug classes','go','cats'],['الصيدليات','Pharmacies','go','nearby']]],
  ['الأسعار','Prices',[['سجل الأسعار','Price list','go','pricelist'],['آخر التغيّرات','Latest changes','go','pricegaps'],['أحدث الأسعار','Newest prices','go','pricegaps'],['محرك البحث','Search','go','search'],['البحث حسب الاستخدام','Search by use','go','symptoms']]],
- ['للصيدليات','For pharmacies',[['أضف صيدليتك مجاناً','Add your pharmacy free','go','pharmacy'],['دخول الصيدلي','Pharmacist entry','go','pharmacy'],['الصيدلية المميزة','Featured pharmacy','info','featured']]],
- ['أدوات صحية','Health tools',[['حاسبة الحمل','Pregnancy calculator','go','tools'],['حاسبة التبويض','Ovulation calculator','go','tools'],['حاسبة الدورة الشهرية','Period calculator','go','tools'],['حاسبة السعرات','Calories calculator','go','tools'],['كتلة الجسم BMI','BMI','go','tools'],['حاسبة نمو الطفل','Child growth','info','growth'],['حاسبة العمر','Age calculator','go','tools']]],
- ['عن الموقع','About',[['من نحن','About us','info','about'],['المراجعة الطبية','Medical review','info','medical'],['اتصل بنا','Contact us','info','contact'],['مقالات طبية','Medical articles','go','guides'],['كتب طبية مجانية','Free medical books','info','books']]],
- ['قانوني','Legal',[['سياسة الخصوصية','Privacy policy','info','privacy'],['شروط الاستخدام','Terms of use','info','terms'],['إخلاء المسؤولية الطبية','Medical disclaimer','info','disclaimer'],['ملفات الارتباط','Cookies','info','cookies']]]
+ ['أدوات صحية','Health tools',[['حاسبة الحمل','Pregnancy calculator','go','tools'],['حاسبة التبويض','Ovulation calculator','go','tools'],['حاسبة الدورة الشهرية','Period calculator','go','tools'],['حاسبة السعرات','Calories calculator','go','tools'],['كتلة الجسم BMI','BMI','go','tools'],['حاسبة نمو الطفل','Child growth','go','tools'],['حاسبة العمر','Age calculator','go','tools']]],
+ ['للصيدليات','For pharmacies',[['أضف صيدليتك مجاناً','Add your pharmacy free','go','pharmacy'],['دخول الصيدلي','Pharmacist entry','go','pharmacy']]]
 ];
 function footNav(){
   return '<div class="fnav">'+FOOTNAV.map(function(g){
     var items=g[2].map(function(it){
       var label=isEn()?it[1]:it[0];
-      if(it[2]==='info') return '<a href="#" data-info="'+it[3]+'">'+esc(label)+'</a>';
       return '<a href="#" data-go="'+it[3]+'">'+esc(label)+'</a>';
     }).join('');
     return '<div class="fcol"><h3>'+(isEn()?g[1]:g[0])+'</h3><div class="fg">'+items+'</div></div>';
   }).join('')+'</div>';
 }
 /* ---------- honest placeholder pages ---------- */
-var INFO={
- about:{ar:['من نحن','«صيدليات البحيرة» تطبيق مجتمعي لمشاركة أسعار الأدوية المنشورة، والبديل الأرخص بنفس المادة العلمية، ودليل صيدليات داخل مراكز البحيرة.'],
-        en:['About us','"Beheira Pharmacies" is a community app for published drug prices, the cheaper alternative with the same active substance, and a pharmacy directory inside Beheira districts.'],
-        note:['الصفحة قيد الإعداد — النص التعريفي الكامل لسه مش مكتوب. كل أسماء الصيدليات والأرقام والمواعيد في الدليل بيانات تجريبية للعرض.','This page is under preparation. Every pharmacy name, number and opening time in the directory is sample data.']},
- medical:{ar:['المراجعة الطبية','مفيش لحد دلوقتي دكتور مراجع معتمد بيوقّع على المحتوى، فإحنا مش بنقول إن أي حاجة هنا مراجَعة طبياً.'],
-        en:['Medical review','No accredited medical reviewer has signed off on the content yet, so nothing here is described as medically reviewed.'],
-        note:['قيد الإعداد.','Under preparation.']},
- contact:{ar:['اتصل بنا','مفيش قناة تواصل رسمية للتطبيق لحد الآن (مفيش إيميل أو خط ساخن خاص بينا).'],
-        en:['Contact us','There is no official contact channel for the app yet (no email or hotline of our own).'],
-        note:['قيد الإعداد. الرقم الحقيقي الوحيد في التطبيق هو 15301 بتاع خدمة «توافر» التابعة لهيئة الدواء المصرية، وهو موجود في صفحة الصيدليات.','Under preparation. The only real number in the app is 15301, the Egyptian Drug Authority "Tawafur" service, shown on the pharmacies screen.']},
- books:{ar:['كتب طبية مجانية','لسه مفيش كتب أو ملفات مرفوعة على الموقع.'],
-        en:['Free medical books','No books or files are hosted on the site yet.'],
-        note:['قيد الإعداد.','Under preparation.']},
- featured:{ar:['الصيدلية المميزة','«الصيدلية المميزة» هتكون مكان لصيدلية تظهر في أول الدليل، ولسه مش مفعّلة.'],
-        en:['Featured pharmacy','A featured pharmacy will appear at the top of the directory. Not enabled yet.'],
-        note:['قيد الإعداد.','Under preparation.']},
- growth:{ar:['حاسبة نمو الطفل','حاسبة النمو محتاجة جداول منظمة الصحة العالمية للوزن والطول حسب العمر (من يوم لـ 5 سنين، أولاد وبنات) عشان تطلع أرقام صح.'],
-        en:['Child growth calculator','The growth calculator needs WHO weight-for-age and height-for-age tables (0 to 5 years, boys and girls) to give correct numbers.'],
-        note:['قيد الإعداد — مش هنعرض أرقام من غير الجداول الرسمية.','Under preparation — we will not show numbers without the official tables.']},
- privacy:{ar:['سياسة الخصوصية','مفيش حساب ومفيش تسجيل. اختيار مركزك وصيدلياتك المضافة بيتخزنوا على جهازك انت بس. البلاغ عن نقص دوا بيتبعت بالمركز واسم الدوا فقط، من غير أي بيانات شخصية.'],
-        en:['Privacy policy','No account and no sign-up. Your chosen district and any pharmacy you add stay on your own device. A shortage report carries only the district and the medicine name, with no personal data.'],
-        note:['النص القانوني الكامل قيد الإعداد.','The full legal text is under preparation.']},
- terms:{ar:['شروط الاستخدام','الموقع للتوعية والاستخدام الشخصي. الأسعار استرشادية وبتتغير، وتأكد منها في الصيدلية قبل الشراء.'],
-        en:['Terms of use','The site is for awareness and personal use. Prices are indicative and change, so confirm them at the pharmacy before buying.'],
-        note:['النص القانوني الكامل قيد الإعداد.','The full legal text is under preparation.']},
- disclaimer:{ar:['إخلاء المسؤولية الطبية','المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.'],
-        en:['Medical disclaimer','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each price was last checked; prices can change without notice, so confirm at purchase.'],
-        note:['','']},
- cookies:{ar:['ملفات الارتباط','إحنا مش بنستخدم كوكيز تتبّع أو إعلانات. المتصفح بيخزّن ملفات الموقع على جهازك عشان يشتغل من غير نت بعد أول تحميل.'],
-        en:['Cookies','We use no tracking or advertising cookies. Your browser stores the site files on your device so it works offline after the first load.'],
-        note:['النص الكامل قيد الإعداد.','The full text is under preparation.']}
-};
-function viewInfo(db, key){
-  var it=INFO[key]||INFO.about, L=isEn()?it.en:it.ar;
-  var body=(isEn()?it.note[1]:it.note[0]);
-  return `<div class="wrap">${head(db)}${backBtn()}${crumb(L[0])}
-    <div class="card info">
-      <h1>${esc(L[0])}</h1>
-      <p>${esc(L[1])}</p>
-      ${body?`<div class="ph-note">${esc(body)}</div>`:''}
-      <div class="note">${t('الموقع نسخة عرض للمسابقة، وكل أسماء الصيدليات والأرقام بيانات تجريبية.','This is a competition demo build; all pharmacy names and numbers are sample data.')}</div>
-    </div>
-    ${foot()}
-  </div>`;
-}
 function foot(){
   var mapLink = view==='board' ? '' : `<div class="boardlink"><button data-go="board">${icon('chart')} ${t('خريطة النقص','Shortage map')}</button></div>`;
   var phLink = `<div class="seclink"><a class="btn soft" style="text-decoration:none;width:auto" href="pharmacy.html">${icon('store')} ${t('لوحة الصيدلية — سجّل اللي عندك','Pharmacist panel — record your stock')}</a></div>`;
-  var social = `<div class="fsoc"><span title="${t('إكس — اللينك قريب','X — link coming soon')}">${icon('x')}</span><span title="${t('إنستجرام — اللينك قريب','Instagram — link coming soon')}">${icon('ig')}</span><span title="${t('فيسبوك — اللينك قريب','Facebook — link coming soon')}">${icon('fb')}</span></div>`;
+  var social = '';
   var rights = `<div class="fright">${logoMark(22)}<b>${t('صيدليات البحيرة','Beira Pharmacies')}</b><span>© ${new Date().getFullYear()} ${t('جميع الحقوق محفوظة','all rights reserved')}</span></div>`;
   var credit = `<div class="fprint">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each price was last checked; prices can change without notice, so confirm at purchase.')}<br>${t('صور علب الأدوية من','Pack photos from')} egyptdwa.com ${t('— أسماء الصيدليات والأرقام بيانات تجريبية.','— pharmacy names and numbers are sample data.')}</div>`;
   return `${phLink}${mapLink}${footNav()}<div class="fbot">${rights}${social}</div>${credit}`;
@@ -1323,7 +1274,6 @@ function head(db){
         </select>
         <span style="font-size:11px;opacity:.75">▾</span>
       </label>
-      ${langSwitch()}
     </div>
     ${stickySearch}
   </div></div>
@@ -1721,7 +1671,7 @@ function viewSearch(db){
       <button class="tcard" data-toolopen="period" style="--c:#ff3b30;--c2:#ff938d"><span class="tci">${icon('moon')}</span><span class="tct"><b>${t('حاسبة الدورة','Period calculator')}</b><small>${t('موعد دورتك الجاية','your next cycles')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
       <button class="tcard" data-toolopen="cal" style="--c:#ff9500;--c2:#ffc573"><span class="tci">${icon('flame')}</span><span class="tct"><b>${t('حاسبة السعرات','Calorie calculator')}</b><small>${t('للتخسيس والتثبيت والزيادة','to lose, hold or gain')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
       <button class="tcard" data-toolopen="bmi" style="--c:#34c759;--c2:#8fe0a4"><span class="tci">${icon('scale')}</span><span class="tct"><b>${t('كتلة الجسم BMI','BMI')}</b><small>${t('هل وزنك طبيعي لطولك؟','is your weight in range?')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
-      <button class="tcard" data-info="growth" style="--c:#007aff;--c2:#73b6ff"><span class="tci">${icon('baby')}</span><span class="tct"><b>${t('حاسبة نمو الطفل','Child growth')}</b><small>${t('قيد الإعداد','under preparation')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
+      <button class="tcard" data-toolopen="growth" style="--c:#007aff;--c2:#73b6ff"><span class="tci">${icon('baby')}</span><span class="tct"><b>${t('حاسبة نمو الطفل','Child growth')}</b><small>${t('مقارنة بمعايير الصحة العالمية','vs WHO standards')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
       <button class="tcard" data-toolopen="unit" style="--c:#8e8e93;--c2:#c7c7cc"><span class="tci">${icon('pill')}</span><span class="tct"><b>${t('سعر القرص','Price per tablet')}</b><small>${t('سعر العلبة ÷ عدد الأقراص','pack price ÷ tablets')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
       <button class="tcard" data-toolopen="diff" style="--c:#32ade6;--c2:#86cff2"><span class="tci">${icon('chart')}</span><span class="tct"><b>${t('فرق السعر %','Price difference %')}</b><small>${t('الفرق بين سعرين','between two prices')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
       <button class="tcard twide" data-toolopen="age"><span class="tci">${icon('cake')}</span><span class="tct"><b>${t('حاسبة العمر','Age calculator')}</b><small>${t('بالهجري والميلادي','Hijri and Gregorian')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
@@ -1730,10 +1680,6 @@ function viewSearch(db){
     <div class="minigrid">${(function(){var a=MEDS.map(function(m){return {m:m,d:sampleDaysAgo(m.id+'a',14)};}).sort(function(x,y){return x.d-y.d;});var w=a.filter(function(x){return PHOTOS[x.m.id]}),r=w.concat(a.filter(function(x){return !PHOTOS[x.m.id]})),o=[],nm={};r.forEach(function(x){var k=norm(medName(x.m));if(o.length<10&&!nm[k]){nm[k]=1;o.push(x);}});return o;})().map(function(x){
       var pic=PHOTOS[x.m.id];
       return `<button class="minicard" data-openmed="${x.m.id}"><span class="mcic">${pic?'<img src="'+pic+'" alt="" loading="lazy">':icon('pill')}</span><b>${esc(medName(x.m))}</b><small>${egp(x.m.price)} ${cur()}</small></button>`;
-    }).join('')}</div>
-    <div class="section-label"><span>${t('أدلة وكتب','Guides and books')}</span><a class="sl-link" data-go="guides" href="#">${t('كل الأدلة','All guides')}</a></div>
-    <div class="minigrid g3">${GUIDES.map(function(g){
-      return `<button class="minicard noimg" data-guide="${g.id}"><span class="mcic">${icon('info')}</span><b>${esc(t(g.ar,g.en))}</b><small>${g.min} ${t('دقايق','min')}</small></button>`;
     }).join('')}</div>
     <div class="section-label">${t('ليه صيدليات البحيرة؟','Why Beheira Pharmacies?')}</div>
     <div class="valuegrid">
@@ -1762,39 +1708,12 @@ function viewSearch(db){
     </div>
     <div id="results">${resultsHTML(db,q)}</div>
     <div class="note">${t('الأسعار من قائمة أسعار الأدوية المصرية المنشورة (نسخة يونيو 2026)، ومكتوب «سعر استرشادي» على كل صنف لأن السعر النهائي بيتحدد في الصيدلية.','Prices come from the published Egyptian drug price list (June 2026 snapshot); each row is marked "indicative" because the final price is set at the pharmacy.')}</div>
-    <div class="card" style="margin-top:14px;background:#f8fafd;border-color:#dbe7f7">
-      <h2>${icon('info')} ${t('بنكمّل، مش بنكرّر','We add to it, we do not duplicate it')}</h2>
-      <p class="sub" style="margin:0">${t('خدمة «توافر» بتاعة هيئة الدواء المصرية على <b>15301</b> بتقولك الصنف متسجّل ولا لأ. إحنا بنكمّلها: <b>بديل بنفس المادة العلمية وسعره</b>، و<b>خريطة نقص</b> مبنية من بلاغات الناس في المراكز والقرى، مش من القاهرة والتوصيل بس.','The Egyptian Drug Authority\'s "Tawafur" service on <b>15301</b> tells you whether a product is registered. We add what it does not do: <b>an alternative with the same active substance and its price</b>, and <b>a shortage map</b> built from reports by people in districts and villages, not just Cairo delivery.')}</p>
-      <a class="btn sm soft" href="tel:15301" style="margin-top:10px">${icon('phone')} ${t('خدمة توافر — 15301','Tawafur service — 15301')}</a>
-    </div>
     ${foot()}
   </div>`;
 }
 
 
 /* ---------- الأدوات الحسابية (حساب بحت، من غير نصايح طبية) ---------- */
-var GUIDES=[
- {id:'read-box', ar:'إزاي تقرا علبة الدوا', en:'How to read a medicine box', min:2,
-  body_ar:'الاسم التجاري فوق، وتحته المادة العلمية والتركيز. العلبة بتقول الشكل (أقراص/شراب) والعدد. شروط الصرف (روشتة ولا بدون) بتتكتب في خانة لوحدها. لو الشكل مش واضح، اقراها بالكاميرا من تاب القارئ وهيطلّع لك أقرب أسماء من الكتالوج.',
-  body_en:'The brand name is on top, the active substance and strength underneath. The pack states the form (tablets/syrup) and the count. Dispensing terms (prescription or OTC) are stated separately. If the print is unclear, read it with the camera from the reader tab and it will show the closest names in the catalogue.'},
- {id:'barcode', ar:'إزاي تستخدم الباركود', en:'How to use the barcode', min:1,
-  body_ar:'دوس زرار الباركود اللي جوه خانة البحث، ووجّه الكاميرا ناحية الباركود. المتصفحات اللي بتدعم قراءة الباركود هتقفل على الكود وتفتح الصنف. لو الكود مش موجود في خريطتنا، الأرقام بتتكتب في خانة البحث وبتتفتح نتايج البحث عليها، ومش بنخمّن صنف.',
-  body_en:'Tap the barcode button inside the search field and point the camera at the code. Browsers that support barcode detection close on the code and open the item. If the code is not in our map, the digits go into the search box and the search runs on them; we never guess an item.'},
- {id:'compare', ar:'إزاي تقارن سعرين', en:'How to compare two prices', min:2,
-  body_ar:'قارن نفس المادة العلمية ونفس التركيز الأول، بعدين قارن سعر القرص مش سعر العلبة. صفحة الصنف بتحسب لك البديل الأرخص بنفس المادة، وصفحة تغيّرات الأسعار بتوريك أكبر فروق السعر في نفس اللقطة. السعر استرشادي وبيتحدد في الصيدلية.',
-  body_en:'Compare the same active substance and strength first, then compare price per tablet rather than pack price. The item page computes the cheapest same-substance alternative, and the price differences page shows the biggest gaps in the same snapshot. Prices are indicative and set at the pharmacy.'}
-];
-function viewGuides(db){
-  var body = GUIDES.map(function(g){
-    return `<div class="card" id="g-${g.id}">
-      <h2>${icon('info')} ${esc(t(g.ar,g.en))}</h2>
-      <p class="sub" style="margin:0">${esc(t(g.body_ar,g.body_en))}</p>
-      <div class="muted" style="font-size:12.5px;margin-top:6px">${g.min} ${t('دقايق قراية','min read')}</div>
-    </div>`;
-  }).join('');
-  return pageWrap(db, t('أدلة وكتب','Guides and books'), body +
-    `<div class="note">${t('الأدلة دي مكتوبة عندنا، مش منقولة من حد. مفيش ملفات PDF للتحميل في النسخة دي.','These guides are written here, not copied. There are no PDF downloads in this build.')}</div>`);
-}
 function viewTools(db){
   return `<div class="wrap">${head(db)}${tabs()}${backBtn()}${crumb(t('أدوات صحية مجانية','Free health tools'))}
   <div class="twrap">
@@ -1810,7 +1729,7 @@ function viewTools(db){
       <a class="tcard" data-toolopen="period" href="#" style="--c:#ff3b30;--c2:#ff938d"><span class="tci">${icon('moon')}</span><span class="tct"><b>${t('حاسبة الدورة','Period calculator')}</b><small>${t('موعد دورتك الجاية','your next cycles')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
       <a class="tcard" data-toolopen="cal" href="#" style="--c:#ff9500;--c2:#ffc573"><span class="tci">${icon('flame')}</span><span class="tct"><b>${t('حاسبة السعرات','Calorie calculator')}</b><small>${t('للتخسيس والتثبيت والزيادة','to lose, hold or gain')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
       <a class="tcard" data-toolopen="bmi" href="#" style="--c:#34c759;--c2:#8fe0a4"><span class="tci">${icon('scale')}</span><span class="tct"><b>${t('كتلة الجسم BMI','BMI')}</b><small>${t('هل وزنك طبيعي لطولك؟','is your weight in range?')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
-      <button class="tcard" data-info="growth" style="--c:#007aff;--c2:#73b6ff"><span class="tci">${icon('baby')}</span><span class="tct"><b>${t('حاسبة نمو الطفل','Child growth')}</b><small>${t('قيد الإعداد','under preparation')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
+      <button class="tcard" data-toolopen="growth" style="--c:#007aff;--c2:#73b6ff"><span class="tci">${icon('baby')}</span><span class="tct"><b>${t('حاسبة نمو الطفل','Child growth')}</b><small>${t('مقارنة بمعايير الصحة العالمية','vs WHO standards')}</small></span><i class="tgo2">${icon('arrowleft')}</i></button>
       <a class="tcard" data-toolopen="unit" href="#" style="--c:#8e8e93;--c2:#c7c7cc"><span class="tci">${icon('pill')}</span><span class="tct"><b>${t('سعر القرص','Price per tablet')}</b><small>${t('سعر العلبة ÷ عدد الأقراص','pack price ÷ tablets')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
       <a class="tcard" data-toolopen="diff" href="#" style="--c:#32ade6;--c2:#86cff2"><span class="tci">${icon('chart')}</span><span class="tct"><b>${t('فرق السعر %','Price difference %')}</b><small>${t('الفرق بين سعرين','between two prices')}</small></span><i class="tgo2">${icon('arrowleft')}</i></a>
         </div>
@@ -1818,6 +1737,35 @@ function viewTools(db){
   ${foot()}</div>`;
 }
 
+/* ---------- معايير منظمة الصحة العالمية لنمو الطفل (WHO Child Growth Standards, 2006) ----------
+   LMS شهرياً من 0 لـ 60 شهر، مأخوذة من جداول who.int الرسمية:
+   weight-for-age 0-5y zscores، و length/height-for-age 0-2y و 2-5y zscores (أولاد وبنات).
+   كل صف [L,M,S]. الطول للعمر: من 0 لـ 23 شهر = طول الطفل نايم، ومن 24 لـ 60 = طول واقف (زي تقسيم منظمة الصحة). */
+var WHO_LMS={
+ wfa:{b:[[0.3487,3.3464,0.14602],[0.2297,4.4709,0.13395],[0.197,5.5675,0.12385],[0.1738,6.3762,0.11727],[0.1553,7.0023,0.11316],[0.1395,7.5105,0.1108],[0.1257,7.934,0.10958],[0.1134,8.297,0.10902],[0.1021,8.6151,0.10882],[0.0917,8.9014,0.10881],[0.082,9.1649,0.10891],[0.073,9.4122,0.10906],[0.0644,9.6479,0.10925],[0.0563,9.8749,0.10949],[0.0487,10.0953,0.10976],[0.0413,10.3108,0.11007],[0.0343,10.5228,0.11041],[0.0275,10.7319,0.11079],[0.0211,10.9385,0.11119],[0.0148,11.143,0.11164],[0.0087,11.3462,0.11211],[0.0029,11.5486,0.11261],[-0.0028,11.7504,0.11314],[-0.0083,11.9514,0.11369],[-0.0137,12.1515,0.11426],[-0.0189,12.3502,0.11485],[-0.024,12.5466,0.11544],[-0.0289,12.7401,0.11604],[-0.0337,12.9303,0.11664],[-0.0385,13.1169,0.11723],[-0.0431,13.3,0.11781],[-0.0476,13.4798,0.11839],[-0.052,13.6567,0.11896],[-0.0564,13.8309,0.11953],[-0.0606,14.0031,0.12008],[-0.0648,14.1736,0.12062],[-0.0689,14.3429,0.12116],[-0.0729,14.5113,0.12168],[-0.0769,14.6791,0.1222],[-0.0808,14.8466,0.12271],[-0.0846,15.014,0.12322],[-0.0883,15.1813,0.12373],[-0.092,15.3486,0.12425],[-0.0957,15.5158,0.12478],[-0.0993,15.6828,0.12531],[-0.1028,15.8497,0.12586],[-0.1063,16.0163,0.12643],[-0.1097,16.1827,0.127],[-0.1131,16.3489,0.12759],[-0.1165,16.515,0.12819],[-0.1198,16.6811,0.1288],[-0.123,16.8471,0.12943],[-0.1262,17.0132,0.13005],[-0.1294,17.1792,0.13069],[-0.1325,17.3452,0.13133],[-0.1356,17.5111,0.13197],[-0.1387,17.6768,0.13261],[-0.1417,17.8422,0.13325],[-0.1447,18.0073,0.13389],[-0.1477,18.1722,0.13453],[-0.1506,18.3366,0.13517]],
+      g:[[0.3809,3.2322,0.14171],[0.1714,4.1873,0.13724],[0.0962,5.1282,0.13],[0.0402,5.8458,0.12619],[-0.005,6.4237,0.12402],[-0.043,6.8985,0.12274],[-0.0756,7.297,0.12204],[-0.1039,7.6422,0.12178],[-0.1288,7.9487,0.12181],[-0.1507,8.2254,0.12199],[-0.17,8.48,0.12223],[-0.1872,8.7192,0.12247],[-0.2024,8.9481,0.12268],[-0.2158,9.1699,0.12283],[-0.2278,9.387,0.12294],[-0.2384,9.6008,0.12299],[-0.2478,9.8124,0.12303],[-0.2562,10.0226,0.12306],[-0.2637,10.2315,0.12309],[-0.2703,10.4393,0.12315],[-0.2762,10.6464,0.12323],[-0.2815,10.8534,0.12335],[-0.2862,11.0608,0.1235],[-0.2903,11.2688,0.12369],[-0.2941,11.4775,0.1239],[-0.2975,11.6864,0.12414],[-0.3005,11.8947,0.12441],[-0.3032,12.1015,0.12472],[-0.3057,12.3059,0.12506],[-0.308,12.5073,0.12545],[-0.3101,12.7055,0.12587],[-0.312,12.9006,0.12633],[-0.3138,13.093,0.12683],[-0.3155,13.2837,0.12737],[-0.3171,13.4731,0.12794],[-0.3186,13.6618,0.12855],[-0.3201,13.8503,0.12919],[-0.3216,14.0385,0.12988],[-0.323,14.2265,0.13059],[-0.3243,14.414,0.13135],[-0.3257,14.601,0.13213],[-0.327,14.7873,0.13293],[-0.3283,14.9727,0.13376],[-0.3296,15.1573,0.1346],[-0.3309,15.341,0.13545],[-0.3322,15.524,0.1363],[-0.3335,15.7064,0.13716],[-0.3348,15.8882,0.138],[-0.3361,16.0697,0.13884],[-0.3374,16.2511,0.13968],[-0.3387,16.4322,0.14051],[-0.34,16.6133,0.14132],[-0.3414,16.7942,0.14213],[-0.3427,16.9748,0.14293],[-0.344,17.1551,0.14371],[-0.3453,17.3347,0.14448],[-0.3466,17.5136,0.14525],[-0.3479,17.6916,0.146],[-0.3492,17.8686,0.14675],[-0.3505,18.0445,0.14748],[-0.3518,18.2193,0.14821]]},
+ hfa:{b:[[1.0,49.8842,0.03795],[1.0,54.7244,0.03557],[1.0,58.4249,0.03424],[1.0,61.4292,0.03328],[1.0,63.886,0.03257],[1.0,65.9026,0.03204],[1.0,67.6236,0.03165],[1.0,69.1645,0.03139],[1.0,70.5994,0.03124],[1.0,71.9687,0.03117],[1.0,73.2812,0.03118],[1.0,74.5388,0.03125],[1.0,75.7488,0.03137],[1.0,76.9186,0.03154],[1.0,78.0497,0.03174],[1.0,79.1458,0.03197],[1.0,80.2113,0.03222],[1.0,81.2487,0.0325],[1.0,82.2587,0.03279],[1.0,83.2418,0.0331],[1.0,84.1996,0.03342],[1.0,85.1348,0.03376],[1.0,86.0477,0.0341],[1.0,86.941,0.03445],[1.0,87.1161,0.03507],[1.0,87.972,0.03542],[1.0,88.8065,0.03576],[1.0,89.6197,0.0361],[1.0,90.412,0.03642],[1.0,91.1828,0.03674],[1.0,91.9327,0.03704],[1.0,92.6631,0.03733],[1.0,93.3753,0.03761],[1.0,94.0711,0.03787],[1.0,94.7532,0.03812],[1.0,95.4236,0.03836],[1.0,96.0835,0.03858],[1.0,96.7337,0.03879],[1.0,97.3749,0.039],[1.0,98.0073,0.03919],[1.0,98.631,0.03937],[1.0,99.2459,0.03954],[1.0,99.8515,0.03971],[1.0,100.4485,0.03986],[1.0,101.0374,0.04002],[1.0,101.6186,0.04016],[1.0,102.1933,0.04031],[1.0,102.7625,0.04045],[1.0,103.3273,0.04059],[1.0,103.8886,0.04073],[1.0,104.4473,0.04086],[1.0,105.0041,0.041],[1.0,105.5596,0.04113],[1.0,106.1138,0.04126],[1.0,106.6668,0.04139],[1.0,107.2188,0.04152],[1.0,107.7697,0.04165],[1.0,108.3198,0.04177],[1.0,108.8689,0.0419],[1.0,109.417,0.04202],[1.0,109.9638,0.04214]],
+      g:[[1.0,49.1477,0.0379],[1.0,53.6872,0.0364],[1.0,57.0673,0.03568],[1.0,59.8029,0.0352],[1.0,62.0899,0.03486],[1.0,64.0301,0.03463],[1.0,65.7311,0.03448],[1.0,67.2873,0.03441],[1.0,68.7498,0.0344],[1.0,70.1435,0.03444],[1.0,71.4818,0.03452],[1.0,72.771,0.03464],[1.0,74.015,0.03479],[1.0,75.2176,0.03496],[1.0,76.3817,0.03514],[1.0,77.5099,0.03534],[1.0,78.6055,0.03555],[1.0,79.671,0.03576],[1.0,80.7079,0.03598],[1.0,81.7182,0.0362],[1.0,82.7036,0.03643],[1.0,83.6654,0.03666],[1.0,84.604,0.03688],[1.0,85.5202,0.03711],[1.0,85.7153,0.03764],[1.0,86.5904,0.03786],[1.0,87.4462,0.03808],[1.0,88.283,0.0383],[1.0,89.1004,0.03851],[1.0,89.8991,0.03872],[1.0,90.6797,0.03893],[1.0,91.443,0.03913],[1.0,92.1906,0.03933],[1.0,92.9239,0.03952],[1.0,93.6444,0.03971],[1.0,94.3533,0.03989],[1.0,95.0515,0.04006],[1.0,95.7399,0.04024],[1.0,96.4187,0.04041],[1.0,97.0885,0.04057],[1.0,97.7493,0.04073],[1.0,98.4015,0.04089],[1.0,99.0448,0.04105],[1.0,99.6795,0.0412],[1.0,100.3058,0.04135],[1.0,100.9238,0.0415],[1.0,101.5337,0.04164],[1.0,102.136,0.04179],[1.0,102.7312,0.04193],[1.0,103.3197,0.04206],[1.0,103.9021,0.0422],[1.0,104.4786,0.04233],[1.0,105.0494,0.04246],[1.0,105.6148,0.04259],[1.0,106.1748,0.04272],[1.0,106.7295,0.04285],[1.0,107.2788,0.04298],[1.0,107.8227,0.0431],[1.0,108.3613,0.04322],[1.0,108.8948,0.04334],[1.0,109.4233,0.04347]]}
+};
+function whoLms(kind,sex,mo){
+  var arr=WHO_LMS[kind][sex==='g'?'g':'b'];
+  if(mo<=0) return arr[0];
+  if(mo>=60) return arr[60];
+  var i=Math.floor(mo), f=mo-i, a=arr[i], b2=arr[Math.min(60,i+1)];
+  return [a[0]+(b2[0]-a[0])*f, a[1]+(b2[1]-a[1])*f, a[2]+(b2[2]-a[2])*f];
+}
+function whoZ(x,L,M,S){
+  if(!(x>0)||!(M>0)) return null;
+  var z = Math.abs(L)<1e-9 ? Math.log(x/M)/S : (Math.pow(x/M,L)-1)/(L*S);
+  return isFinite(z)?z:null;
+}
+function whoPct(z){
+  var t=1/(1+0.2316419*Math.abs(z));
+  var d=0.3989423*Math.exp(-z*z/2);
+  var pr=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));
+  var cdf = z>0 ? 1-pr : pr;
+  return Math.max(0.1, Math.min(99.9, cdf*100));
+}
 var TOOLMETA={
   age:{n:['حاسبة العمر','Age calculator'],d:['بالهجري والميلادي','Hijri and Gregorian'],ic:'cake',c:'#5856d6',c2:'#a3a2e9'},
   preg:{n:['حاسبة الحمل','Pregnancy calculator'],d:['موعد الولادة وأسابيع الحمل','due date and weeks'],ic:'heart',c:'#ff2d55',c2:'#ff8ca1'},
@@ -1826,7 +1774,8 @@ var TOOLMETA={
   cal:{n:['حاسبة السعرات','Calorie calculator'],d:['للتخسيس والتثبيت والزيادة','to lose, hold or gain'],ic:'flame',c:'#ff9500',c2:'#ffc573'},
   bmi:{n:['كتلة الجسم BMI','BMI'],d:['هل وزنك طبيعي لطولك؟','is your weight in range?'],ic:'scale',c:'#34c759',c2:'#8fe0a4'},
   unit:{n:['سعر القرص','Price per tablet'],d:['سعر العلبة ÷ عدد الأقراص','pack price ÷ tablets'],ic:'pill',c:'#8e8e93',c2:'#c7c7cc'},
-  diff:{n:['فرق السعر %','Price difference %'],d:['الفرق بين سعرين','between two prices'],ic:'chart',c:'#32ade6',c2:'#86cff2'}
+  diff:{n:['فرق السعر %','Price difference %'],d:['الفرق بين سعرين','between two prices'],ic:'chart',c:'#32ade6',c2:'#86cff2'},
+  growth:{n:['حاسبة نمو الطفل','Child growth'],d:['الوزن والطول على معايير منظمة الصحة العالمية','weight and height against WHO standards'],ic:'baby',c:'#007aff',c2:'#73b6ff'}
 };
 function toolHTML(id){
   if(id==='bmi') return `<div class="toolblock" id="t-bmi">
@@ -1864,6 +1813,18 @@ function toolHTML(id){
         <button class="btn primary" data-toolcalc="diff">${t('احسب','Calculate')}</button>
       </div>
       <div class="toolout" id="out-diff"><em>${t('النتيجة تظهر هنا','The result appears here')}</em></div>
+    </div>`;
+  if(id==='growth') return `<div class="toolblock" id="t-growth">
+      <h2>${icon('baby')} ${t('نمو الطفل','Child growth')}</h2>
+      <div class="toolform">
+        <label>${t('النوع','Sex')}<select id="gsex"><option value="b">${t('ولد','Boy')}</option><option value="g">${t('بنت','Girl')}</option></select></label>
+        <label>${t('العمر (شهور)','Age (months)')}<input id="gmo" type="number" inputmode="decimal" placeholder="24" min="0" max="60"></label>
+        <label>${t('الوزن (كجم)','Weight (kg)')}<input id="gw" type="number" inputmode="decimal" placeholder="12"></label>
+        <label>${t('الطول (سم)','Height (cm)')}<input id="gh" type="number" inputmode="decimal" placeholder="87"></label>
+        <button class="btn primary" data-toolcalc="growth">${t('احسب','Calculate')}</button>
+      </div>
+      <div class="toolout" id="out-growth"><em>${t('النتيجة تظهر هنا','The result appears here')}</em></div>
+      <div class="note">${t('الحساب على معايير منظمة الصحة العالمية لنمو الأطفال (WHO Child Growth Standards 2006): جداول الوزن للعمر والطول للعمر من 0 لـ 5 سنين، أولاد وبنات، بنفس طريقة z-score الرسمية. من 0 لـ 23 شهر الطول بيتقاس والطفل نايم، ومن 24 لـ 60 شهر واقف. النتيجة استرشادية ومش بديل عن رأي الطبيب.','Computed against the WHO Child Growth Standards (2006): weight-for-age and height-for-age tables, 0 to 5 years, boys and girls, using the official z-score method. From 0 to 23 months length is measured lying down; from 24 to 60 months standing height. Indicative only, not medical advice.')}</div>
     </div>`;
   if(id==='preg') return `<div class="toolblock" id="t-preg">
       <h2>${icon('clock')} ${t('حاسبة الحمل','Pregnancy calculator')}</h2>
@@ -1997,6 +1958,25 @@ function toolCalc(kind){
     if(!a||!b2){ put('out-diff', t('اكتب السعرين','Enter both prices')); return; }
     var pct=(a-b2)/a*100;
     put('out-diff', Math.abs(Math.round(pct*10)/10)+'% '+(pct>=0?t('أرخص','cheaper'):t('أغلى','more expensive')));
+  } else if(kind==='growth'){
+    var gx=(document.getElementById('gsex')||{}).value||'b';
+    var mo=num('gmo'), w=num('gw'), h=num('gh');
+    var box=document.getElementById('out-growth');
+    if(mo==null||mo<0||mo>60){ put('out-growth', t('اكتب العمر بالشهور من 0 لـ 60','Enter an age in months, 0 to 60')); return; }
+    if(!w&&!h){ put('out-growth', t('اكتب الوزن أو الطول','Enter the weight or the height')); return; }
+    function bandWA(z){ return z<-3? t('نقص وزن شديد','severely underweight') : z<-2? t('أقل من المعدل (نقص وزن)','below the range (underweight)') : z<=2? t('في المعدل','within the range') : z<=3? t('أعلى من المعدل','above the range') : t('أعلى بكتير','well above the range'); }
+    function bandHA(z){ return z<-3? t('تأخر نمو شديد','severely stunted') : z<-2? t('أقل من المعدل (تأخر نمو)','below the range (stunted)') : z<=2? t('في المعدل','within the range') : t('أطول من المعدل','above the range'); }
+    var rows='';
+    if(w){
+      var a=whoLms('wfa',gx,mo), z=whoZ(w,a[0],a[1],a[2]);
+      if(z!=null) rows+='<span class="grow"><span class="gt">'+t('الوزن للعمر','Weight for age')+' · '+t('العمر','age')+' '+mo+' '+t('شهر','months')+'</span><b>'+t('المئين','percentile')+' '+Math.round(whoPct(z))+'%</b><span><span class="zl" dir="ltr">z = '+z.toFixed(2)+'</span> · '+bandWA(z)+'</span></span>';
+    }
+    if(h){
+      var a2=whoLms('hfa',gx,mo), z2=whoZ(h,a2[0],a2[1],a2[2]);
+      if(z2!=null) rows+='<span class="grow"><span class="gt">'+t('الطول للعمر','Height for age')+' · '+t('العمر','age')+' '+mo+' '+t('شهر','months')+'</span><b>'+t('المئين','percentile')+' '+Math.round(whoPct(z2))+'%</b><span><span class="zl" dir="ltr">z = '+z2.toFixed(2)+'</span> · '+bandHA(z2)+'</span></span>';
+    }
+    if(!rows){ put('out-growth', t('اكتب الوزن أو الطول','Enter the weight or the height')); return; }
+    box.innerHTML = rows + '<span class="gsrc">'+t('المرجع: معايير منظمة الصحة العالمية لنمو الأطفال 2006','Source: WHO Child Growth Standards 2006')+'</span>';
   }
 }
 
@@ -2410,7 +2390,7 @@ function viewDetail(db){
 
 /* ---------- location & distances ---------- */
 var geo={state:'idle', lat:null, lng:null, msg:''};
-var nearQ='', nearScope='area', nearDeliver=false, nearMed=null, infoKey='about';
+var nearQ='', nearScope='area', nearDeliver=false, nearMed=null;
 var CENTERS={'دمنهور':[31.0341,30.4682],'كفر الدوار':[31.1339,30.1295],'أبو حمص':[31.1043,30.3144],
  'أبو المطامير':[30.9086,30.1747],'إيتاي البارود':[30.8878,30.4069],'رشيد':[31.4044,30.4194],
  'المحمودية':[31.1837,30.5303],'الدلنجات':[30.8176,30.5417],'شبراخيت':[31.0333,30.7167],
@@ -2499,18 +2479,6 @@ function phRow(db,ph,med,cheapest){
     </div>
   </div>`;
 }
-function trustedStrip(){
-  return `<div class="card" style="background:#f8fafd;border-color:#dbe7f7">
-    <h2>${icon('phone')} ${t('أرقام موثوقة','Verified numbers')}</h2>
-    <div class="ph">
-      <div class="tx"><b>${t('هيئة الدواء المصرية — خدمة «توافر»','Egyptian Drug Authority — "Tawafur" service')}</b><small>${t('تعرف منها إن الصنف متسجّل رسميًا','Check whether a product is officially registered')}</small></div>
-      <a class="btn sm primary" href="tel:15301">${icon('phone')} 15301</a>
-    </div>
-    <div class="note">${t('ده الرقم الحقيقي الوحيد في التطبيق. باقي الأرقام بيانات تجريبية للعرض.','This is the only real number in the app. All other numbers are demo data.')}</div>
-  </div>`;
-}
-
-/* ---------- pharmacies screen ---------- */
 var PH_CAP=60;
 function phListHTML(db){
   var list=phList(db,{area: nearScope==='area'?db.area:'all', q:nearQ, deliveryOnly:nearDeliver});
@@ -2571,7 +2539,6 @@ function viewNearby(db){
       <div class="list" id="phlist">${phListHTML(db)}</div>
       <div class="note">${t('أسماء الصيدليات والشوارع والأرقام والإحداثيات كلها بيانات تجريبية للعرض — مش صيدليات حقيقية.','Pharmacy names, streets, numbers and coordinates are all demo data — these are not real pharmacies.')}</div>
     </div>
-    ${trustedStrip()}
     ${foot()}
   </div>`;
 }
@@ -2873,7 +2840,7 @@ function render(){
   if(!suppressPush && lastView && lastView!==view){ navStack.push(lastView); if(navStack.length>20) navStack.shift(); }
   lastView=view; suppressPush=false;
   _stuck=null;
-  LANG = db.lang==='en' ? 'en' : 'ar';
+  LANG='ar';
   applyDir();
   ORIGIN=originPoint(db);
   nearScope = db.gov ? 'gov' : 'area';
@@ -2891,8 +2858,6 @@ function render(){
   else if(view==='pricegaps') html=viewPriceGaps(db);
   else if(view==='tools') html=viewTools(db);
   else if(view==='tool') html=viewToolPage(db);
-  else if(view==='guides') html=viewGuides(db);
-  else if(view==='info') html=viewInfo(db, infoKey);
   else html=viewSearch(db);
   if(sheetMed) html += sheetHTML(db);
   if(view==='nearby' && nearMed) liveWatch(nearMed);
@@ -2906,12 +2871,10 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-lang],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-guide],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-info],[data-toolopen]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-openmed],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
-  var d=el.dataset, db=store();
-  if(d.lang){ db.lang = (d.lang==='en'?'en':'ar'); save(); render(); return; }
-  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
+  var d=el.dataset, db=store();  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
   if(d.pickFile){ var fi2=document.getElementById('boxfile2'); if(fi2) fi2.click(); return; }
   if(d.clear){ q=''; render(); var qc=document.getElementById('q'); if(qc) qc.focus(); return; }
   if(d.dosearch){ var qs=document.getElementById('q'); if(qs) q=qs.value; render(); var rb=document.getElementById('results'); if(rb) rb.scrollIntoView({block:'start'}); return; }
@@ -2919,12 +2882,9 @@ document.addEventListener('click', function(ev){
   if(d.actletter!==undefined){ filterNodes('.med', d.actletter); document.querySelectorAll('[data-actletter]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-actletter')===d.actletter); }); return; }
   if(d.period!==undefined){ pricePeriod=d.period; render(); return; }
   if(d.back){ view=navStack.pop()||'search'; reportOpen=false; suppressPush=true; render(); window.scrollTo(0,0); return; }
-  if(d.guide){ view='guides'; render(); setTimeout(function(){ var el=document.getElementById('g-'+d.guide); if(el) el.scrollIntoView({block:'start'}); },60); return; }
   if(d.toolcalc){ toolCalc(d.toolcalc); return; }
   if(d.letter!==undefined){ letterF=d.letter; view='search'; render(); var lb=document.getElementById('results'); if(lb) lb.scrollIntoView({block:'start'}); return; }
-  if(d.toolopen){ toolOpen=d.toolopen; view='tool'; render(); window.scrollTo(0,0); return; }
-  if(d.info){ infoKey=d.info; view='info'; render(); return; }
-  if(d.pickarea){ db.gov=false; db.area=d.pickarea; save(); nearScope='area'; render(); nearFeedback(); return; }
+  if(d.toolopen){ toolOpen=d.toolopen; view='tool'; render(); window.scrollTo(0,0); return; }  if(d.pickarea){ db.gov=false; db.area=d.pickarea; save(); nearScope='area'; render(); nearFeedback(); return; }
   if(d.nearest){ nearestPharmacy(); return; }
   if(d.barcode){ scanBarcode(); return; }
   if(d.addph){ addPhOpen=true; addPhMsg=''; render(); var f=document.getElementById('ap_name'); if(f) f.focus(); return; }
