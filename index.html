@@ -1516,7 +1516,7 @@ function foot(){
   var phLink = '';
   var social = '<div class="fsoc">'+socSlot('fb',SOCIAL.fb)+socSlot('ig',SOCIAL.ig)+socSlot('tt',SOCIAL.tt)+'</div>';
   var rights = `<div class="fright">${logoMark(22)}<b>${t('صيدليات البحيرة','Beira Pharmacies')}</b><span>© ${new Date().getFullYear()} ${t('جميع الحقوق محفوظة','all rights reserved')}</span></div>`;
-  var credit = `<div class="fprint">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر متاح، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each available price was last checked; prices can change without notice, so confirm at purchase.')}<br>${t('صور علب الأدوية من','Pack photos from')} egyptdwa.com ${t('— أسماء الصيدليات من دليل يلوبيدجز، وأرقام التليفونات من دليل صيدليات مصري تاني.','— pharmacy names come from the Yellow Pages directory, and the phone numbers from a separate Egyptian pharmacy directory.')}<br>${t('بيانات الباركود والاستخدامات من','Barcode and indications data from')} <a href="https://github.com/mahmoudfalous/eg-drugs" target="_blank" rel="noopener">eg-drugs</a> ${t('بترخيص CC BY 4.0 — محمود محمد','by Mahmoud Mohamed, CC BY 4.0')}.</div>`;
+  var credit = `<div class="fprint">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر متاح، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each available price was last checked; prices can change without notice, so confirm at purchase.')}<br>${t('صور علب الأدوية من','Pack photos from')} egyptdwa.com ${t('— أسماء الصيدليات من دليل يلوبيدجز، وأرقام التليفونات من دليل صيدليات مصري تاني.','— pharmacy names come from the Yellow Pages directory, and the phone numbers from a separate Egyptian pharmacy directory.')}<br>${t('بيانات الباركود والاستخدامات من','Barcode and indications data from')} <a href="https://github.com/mahmoudfalous/eg-drugs" target="_blank" rel="noopener">eg-drugs</a> ${t('بترخيص CC BY 4.0 — محمود محمد','by Mahmoud Mohamed, CC BY 4.0')}.<br>${t('٩ سجلات صيدليات في أبو حمص من Overture Maps بترخيص CDLA-Permissive-2.0.','Nine pharmacy records in Abu Homs come from Overture Maps under CDLA-Permissive-2.0.')}</div>`;
   return `${phLink}${mapLink}${footNav()}<div class="fbot">${rights}${social}</div>${credit}`;
 }
 
@@ -2866,10 +2866,11 @@ function viewCats(db){
     return `<button class="clscard" data-cls="${k}">${clsArt(k)}<b>${esc(clsName(k))}</b><span>${cnt[k]} ${t('دواء','items')}</span></button>`;
   }).join('');
   var otherN=cnt['other']||0;
+  if(otherN) rows+=`<button class="clscard" data-cls="other">${clsArt('other')}<b>${esc(clsName('other'))}</b><span>${otherN} ${t('دواء','items')}</span></button>`;
   return pageWrap(db, t('التصنيفات','Categories'),
     `<div class="searchbox" style="margin:0 0 10px">${icon('search')}<input id="catq" type="search" placeholder="${t('ابحث عن تصنيف…','Search a category…')}" oninput="filterNodes('.clscard',this.value)"></div>
      <div class="classgrid">${rows}</div>
-     ${otherN?`<div class="note">${t('أدوية أخرى: ','Other medicines: ')}${otherN} ${t('دواء — مش متصنفين في الكتالوج.','items — not classified in the catalogue.')}</div>`:''}
+     <div class="note">${t('التصنيفات دي بتغطي كل الكتالوج: ','These categories cover the whole catalogue: ')}${MEDS.length} ${t('دواء، منهم ','items, of which ')}${otherN} ${t('في «أدوية أخرى» لأن الكتالوج مسجّلهمش تحت تصنيف.','sit under «Other medicines» because the catalogue does not classify them.')}</div>
      <div class="note">${t('التصنيفات والأعداد محسوبة من الكتالوج اللي على الجهاز.','Categories and counts are computed from the catalogue on this device.')}</div>`);
 }
 function viewActives(db){
@@ -2930,10 +2931,10 @@ function priceGapsLog(db){
   /* أول ما الملف ينزل: بنقول بالظبط إيه اللي السجل يعرفه — رصد واحد أو أكتر، وصفر تغييرات. */
   var snap=PHSNAP.slice().sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
   var lastS=PHSNAP[PHSNAP.length-1]||null, firstS=PHSNAP[0]||null;
-  var items=lastS?lastS.count:0;
+  var items=MEDS.length;   /* العدد الحقيقي اللي على الجهاز، مش رقم رصد قديم */
   var statRow=`<div class="stat-row two">
       <div class="stat"><b>${PH.length}</b><span>${t('تغيير سعر مسجّل','recorded price changes')}</span></div>
-      <div class="stat"><b>${items}</b><span>${t('صنف مرصود','items observed')}</span></div>
+      <div class="stat"><b>${items}</b><span>${t('صنف في الكتالوج','items in the catalogue')}</span></div>
     </div>`;
   var seen=`<div class="kv">
       <div><span>${t('أول رصد','First observation')}</span><b>${esc(PHFROM||(firstS?firstS.date:'—'))}</b></div>
@@ -3908,7 +3909,7 @@ function viewNearby(db){
       </div>
     </div>
     <div class="card" id="phcard">
-      <h2>${icon('pin')} ${list.length} ${t('صيدلية','pharmacies')}${geo.state==='ok'?t(' — الأقرب الأول',' — nearest first'):''}</h2>
+      <h2>${icon('pin')} ${list.filter(function(p){ return !p.demo; }).length} ${t('صيدلية','pharmacies')}${geo.state==='ok'?t(' — الأقرب الأول',' — nearest first'):''}</h2>
       <div class="list" id="phlist">${phListHTML(db)}</div>
       <div class="note"><a href="data/CDLA-Permissive-2.0.txt" class="ph-data-licence">${t('ترخيص بيانات الصيدليات المضافة من Overture Maps','License for pharmacy data added from Overture Maps')}</a></div>
       <div class="note">${t('المواعيد بتظهر لما تكون متاحة من مصدر موثوق. المسافات بتظهر لو فيه إحداثيات، والمخزون مش متسجّل.','Hours are shown when confirmed by a reliable source. Distances are shown when coordinates are available. Stock is not recorded.')}</div>
@@ -4859,7 +4860,7 @@ document.addEventListener('change', function(ev){
     /* render() كان جوه شرط العميل بس، فالزائر العادي كان يختار مركز وما الصفحة تتغيّرش */
     render();
     if(view==='nearby') nearFeedback();
-    else { var _d=store(); toast((_d.gov? t('كل المراكز','All centres') : areaName(_d.area))+' — '+phList(_d,{area: _d.gov?'all':_d.area}).length+' '+t('صيدلية','pharmacies')); }
+    else { var _d=store(); toast((_d.gov? t('كل المراكز','All centres') : areaName(_d.area))+' — '+phList(_d,{area: _d.gov?'all':_d.area}).filter(function(p){return !p.demo;}).length+' '+t('صيدلية','pharmacies')); }
     return;
   }
   if(ev.target.closest&&ev.target.closest('[data-morelist]')){ RES_CAP+=40; render(); return; }
