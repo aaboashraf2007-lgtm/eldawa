@@ -3652,7 +3652,7 @@ function liveCard(db,m){
         return `<div class="ph">
           <div class="tx"><b>${esc(x.p.name)}</b>
             <small>${esc(x.p.street)} • ${esc(areaName(x.p.area))}</small>
-            <span class="chips"><span class="chip ok">${icon('check')} ${t('موجود دلوقتي','In stock now')}</span>
+            <span class="chips"><span class="chip ok">${icon('check')} ${t('أكّدت التوفر','Confirmed in stock')}</span>
               ${x.p.demo?`<span class="chip demo">${t('صيدلية تجريبية للعرض','Demo pharmacy')}</span>`:''}
               ${priceAt(m,x.p)>0?`<span class="chip price">${egp(priceAt(m,x.p))} ${cur()}</span>`:''}
               ${fmtWhen(x.r.ts)?`<span class="chip gray">${icon('clock')} ${fmtWhen(x.r.ts)}</span>`:''}
@@ -3673,7 +3673,7 @@ function liveCard(db,m){
           return `<div class="ph">
             <div class="tx"><b>${esc(p.name)}</b>
               <small>${esc(p.street)} • ${esc(areaName(p.area))}</small>
-              <span class="chips"><span class="chip gray">${t('ما أكّدش التوفر لسه','Has not confirmed yet')}</span>${p.demo?`<span class="chip demo">${t('صيدلية تجريبية للعرض','Demo pharmacy')}</span>`:''}</span>
+              <span class="chips"><span class="chip gray">${t('لسه ما أكّدتش — اتصل','Not confirmed yet — call')}</span>${p.demo?`<span class="chip demo">${t('صيدلية تجريبية للعرض','Demo pharmacy')}</span>`:''}</span>
             </div>
             ${phWaNum(p)?`<div class="phbtns"><a class="btn sm primary" href="tel:${telHref(p.phone)}">${icon('phone')} ${t('اتصال','Call')}</a></div>`:''}
           </div>`;
@@ -3792,7 +3792,7 @@ function dtabWhere(db,m,st,n,totalPh){
       <p class="sub">${t('متبلَّغ إنه ناقص في','Reported short at')} <b>${n} ${t('من','of')} ${phWord(totalPh)}</b> ${t('في','in')} ${esc(areaName(db.area))}. ${t('لو دورت عليه ولقيته، بلّغ عشان غيرك يستفيد.','If you track it down, report it so others can find it too.')}</p>
       <button class="btn danger" data-report="1">${icon('flag')} ${t('بلّغ إنه مش موجود','Report it as unavailable')}</button>
     </div>` : '';
-  return `${LIVE.on?liveCard(db,m):''}${shortCard}
+  return `${shortCard}
     <div class="card">
       <h2>${icon('info')} ${t('قبل ما تروح','Before you go')}</h2>
       <p class="sub" style="margin:0 0 8px">${t('المخزون مش مسجّل لكل الصيدليات. اتصل أو ابعت واتساب الأول تتأكد إن الصنف موجود، وخد صورة الروشتة معاك، واسأل عن سعر القرص مش سعر العلبة بس.','Stock is not recorded for every pharmacy. Call or message first to check the item is in stock, take a photo of the prescription with you, and ask for the price per tablet, not just the pack price.')}</p>
@@ -3868,11 +3868,8 @@ function dtabCo(db,m){
 function openDetail(id, tab){
   medId=id; dtab=tab||'alts'; view='detail'; reportOpen=false; prOpen=false;
   render();
-  setTimeout(function(){
-    var e=document.getElementById('dtabs');
-    if(e) e.scrollIntoView({block:'start'});
-    else window.scrollTo(0,0);
-  },60);
+  /* بننزل لأول الصفحة: أول حاجة يشوفها الشخص هي الصيدليات */
+  setTimeout(function(){ window.scrollTo(0,0); },40);
 }
 function viewDetail(db){
   var m=medById(medId);
@@ -3910,6 +3907,11 @@ function viewDetail(db){
           <div class="chips">${rxChip(m)}${statusChip(db,m)}</div>
         </div>
       </div>
+    </div>
+
+    ${LIVE.on?liveCard(db,m):''}
+
+    <div class="card">
       ${drwHTML(db,m)}
       <div class="pricerow">
         <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
