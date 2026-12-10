@@ -1,0 +1,18 @@
+python 3.14.4
+pillow missing: No module named 'PIL'
+pip['--break-system-packages'] rc=0 
+pip[] rc=0 
+PIL import failed: No module named 'PIL'
+convert present: False
+probe download bytes=24244
+ok=0 fail=1308 total=1308
+congestal-120-ml: no imaging lib
+cataflam-2: no imaging lib
+voltaren-1-100-g: no imaging lib
+hibiotic-1-g-16-tab: no imaging lib
+concor-2: no imaging lib
+norvasc-10-mg-15-tab: no imaging lib
+renitec-20-mg-28-tab: no imaging lib
+renitec-5-mg-28-tab: no imaging lib
+antodine-20-mg-30-tab: no imaging lib
+antodine-40-mg-30-tab: no imaging lib
