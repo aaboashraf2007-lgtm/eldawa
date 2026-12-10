@@ -422,12 +422,12 @@ body{font-size:var(--fs-body);line-height:1.5}
 
 .medgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 @media(min-width:700px){.medgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
-@media(min-width:1000px){.medgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:1000px){.medgrid{grid-template-columns:repeat(4,minmax(0,1fr));max-width:855px;margin-left:auto;margin-right:auto}}
 .medgrid .med{flex-direction:column;align-items:stretch;gap:6px;padding:8px;border:1px solid #e5e5ea;border-radius:12px;background:#fff;text-align:center}
-.medgrid .med .ic{width:100%;height:118px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:#f4f4f6;margin:0 auto}
+.medgrid .med .ic{width:100%;height:140px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:#f4f4f6;margin:0 auto}
 .medgrid .med .ic img{width:100%;height:100%;object-fit:contain}
 .medgrid .med .tx{gap:4px;text-align:center}
-.medgrid .med .tx b{font-size:12.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.medgrid .med .tx b{font-size:13.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .medgrid .med .tx small{font-size:11px;line-height:1.35;color:#6b7280;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .medgrid .med .pline{justify-content:center;flex-wrap:wrap;gap:4px}
 .medgrid .med .pline .price{font-size:13px}
