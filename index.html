@@ -1070,7 +1070,7 @@ function foot(){
   var phLink = `<div class="seclink"><button type="button" data-go="pharmacy">${icon('store')} ${t('للصيدليات — سجّل اللي عندك','For pharmacies — record your stock')}</button></div>`;
   var social = '<div class="fsoc">'+socSlot('fb',SOCIAL.fb)+socSlot('ig',SOCIAL.ig)+'</div>';
   var rights = `<div class="fright">${logoMark(22)}<b>${t('صيدليات البحيرة','Beira Pharmacies')}</b><span>© ${new Date().getFullYear()} ${t('جميع الحقوق محفوظة','all rights reserved')}</span></div>`;
-  var credit = `<div class="fprint">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each price was last checked; prices can change without notice, so confirm at purchase.')}<br>${t('صور علب الأدوية من','Pack photos from')} egyptdwa.com ${t('— أسماء الصيدليات والأرقام بيانات تجريبية.','— pharmacy names and numbers are sample data.')}</div>`;
+  var credit = `<div class="fprint">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each price was last checked; prices can change without notice, so confirm at purchase.')}<br>${t('صور علب الأدوية من','Pack photos from')} egyptdwa.com ${t('— أسماء الصيدليات والأرقام بيانات تجريبية.','— pharmacy names and numbers are sample data.')}<br>${t('بيانات الباركود والاستخدامات من','Barcode and indications data from')} <a href="https://github.com/mahmoudfalous/eg-drugs" target="_blank" rel="noopener">eg-drugs</a> ${t('بترخيص CC BY 4.0 — محمود محمد','by Mahmoud Mohamed, CC BY 4.0')}.</div>`;
   return `${phLink}${mapLink}${footNav()}<div class="fbot">${rights}${social}</div>${credit}`;
 }
 
@@ -2325,11 +2325,80 @@ function nearestPharmacy(){
   toast(t('أقرب صيدلية في السجلات: ','Nearest in the stored records: ')+best.name+t(' — مسافة تقديرية من بيانات تجريبية',' — approximate distance from sample data'));
 }
 
+var BCDATA=null;
+function bcNormAr(x){
+  var s=String(x||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+  s=s.replace(/[^\w\u0600-\u06FF ]/g,' ');
+  return s.replace(/\s+/g,' ').trim();
+}
+function bcLoad(){
+  if(BCDATA) return Promise.resolve(BCDATA);
+  return fetch('data/barcodes.json').then(function(r){ if(!r.ok) throw new Error('bc'); return r.json(); }).then(function(d){
+    var map={};
+    (d.rows||[]).forEach(function(r){ (map[r[0]]=map[r[0]]||[]).push(r); });
+    BCDATA=map; return BCDATA;
+  });
+}
+function bcOpen(code,row){
+  var rec={bc:row[0],ar:row[1],en:row[2],ing:row[3],mfr:row[4],price:row[5],units:row[6],uses:row[7]};
+  var hit=null;
+  try{
+    var na=bcNormAr(rec.ar);
+    if(na) hit=MEDS.filter(function(m){ return bcNormAr(medName(m))===na; })[0]||null;
+  }catch(e){}
+  var old=document.querySelector('.sheet'); if(old) old.remove();
+  var el=document.createElement('div');
+  el.className='sheet'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
+  el.setAttribute('aria-label',rec.ar||rec.bc);
+  var body='';
+  body+='<h2 class="shname">'+esc(rec.ar||rec.en||rec.bc)+'</h2>';
+  if(rec.en) body+='<div class="shlatin">'+esc(rec.en)+'</div>';
+  var meta=[]; if(rec.ing) meta.push(esc(rec.ing)); if(rec.units) meta.push(esc(rec.units));
+  if(meta.length) body+='<div class="shmeta">'+meta.join(' • ')+'</div>';
+  if(rec.mfr) body+='<div class="shlatin">'+esc(rec.mfr)+'</div>';
+  if(rec.price) body+='<div class="shprice">'+esc(rec.price)+' '+cur()+'</div>';
+  if(rec.uses) body+='<div class="shdisc">'+esc(rec.uses)+'</div>';
+  body+='<div class="shdisc">'+t('الباركود ','Barcode ')+esc(rec.bc)+t(' — البيانات من قاعدة بيانات eg-drugs',' — data from the eg-drugs database')+'</div>';
+  if(hit) body+='<button class="btn primary" data-med="'+esc(hit.id)+'">'+t('افتح صفحة الدوا عندنا','Open our drug page')+'</button>';
+  else body+='<div class="shdisc">'+t('الدوا ده مش في قايمة الأدوية بتاعتنا لسه','This drug is not in our catalogue yet')+'</div>';
+  el.innerHTML='<div class="shbar"><b>'+t('تفاصيل الدوا','Medicine details')+'</b>'
+    +'<button class="xbtn" data-close="1" aria-label="'+t('قفل','Close')+'">'+icon('x')+'</button></div>'
+    +'<div class="shbody">'+body+'</div>';
+  document.body.appendChild(el);
+  var x=el.querySelector('[data-close]'); if(x) x.onclick=function(){ el.remove(); };
+}
+function bcChoose(code,rows){
+  var old=document.querySelector('.sheet'); if(old) old.remove();
+  var el=document.createElement('div');
+  el.className='sheet'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true');
+  el.setAttribute('aria-label',code);
+  var body='<div class="shdisc">'+t('الباركود ده متسجل لأكتر من دوا — اختار الصح:','This barcode is registered for more than one drug — pick the right one:')+'</div>';
+  rows.forEach(function(r,i){
+    body+='<button class="btn ghost" data-bcpick="'+i+'" style="width:100%;margin-top:8px;text-align:right">'
+      + esc(r[1]||r[2]||r[0]) + (r[4]?' — '+esc(r[4]):'') + (r[5]?' — '+esc(r[5])+' '+cur():'') + '</button>';
+  });
+  el.innerHTML='<div class="shbar"><b>'+t('تفاصيل الدوا','Medicine details')+'</b>'
+    +'<button class="xbtn" data-close="1" aria-label="'+t('قفل','Close')+'">'+icon('x')+'</button></div>'
+    +'<div class="shbody">'+body+'</div>';
+  document.body.appendChild(el);
+  el.querySelector('[data-close]').onclick=function(){ el.remove(); };
+  Array.prototype.forEach.call(el.querySelectorAll('[data-bcpick]'),function(b){
+    b.onclick=function(){ var i=+b.getAttribute('data-bcpick'); el.remove(); bcOpen(code,rows[i]); };
+  });
+}
 function bcHandle(code){
   var id=BARCODE_MAP[code];
   if(id){ openMed(id); return; }
-  q=code; view='search'; render();
-  toast(t('الكود ','Code ')+code+t(' مش في خريطة الباركود — عرضنا نتايج البحث بالكود',' is not in the barcode map — showing search results for the digits'));
+  bcLoad().then(function(map){
+    var rows=map[code];
+    if(rows&&rows.length===1){ bcOpen(code,rows[0]); return; }
+    if(rows&&rows.length>1){ bcChoose(code,rows); return; }
+    q=code; view='search'; render();
+    toast(t('الباركود ده مش عندنا لسه — عرضنا نتايج البحث بالكود','We do not have this barcode yet — showing search results for the digits'));
+  }).catch(function(){
+    q=code; view='search'; render();
+    toast(t('الباركود ده مش عندنا لسه — عرضنا نتايج البحث بالكود','We do not have this barcode yet — showing search results for the digits'));
+  });
 }
 function bcLoadZX(){
   return new Promise(function(res,rej){
