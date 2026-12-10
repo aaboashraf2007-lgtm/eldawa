@@ -8,7 +8,8 @@
 window.EldawaOCR = (function () {
   /* المسار بيتغيّر تلقائيًا: مجلد ocr/ لو موجود، وإلا جنب الملف نفسه */
   var BASE = 'ocr/';
-  var LIB = BASE + 'tesseract.min.js';
+  var VER = '?v=4';
+  var LIB = BASE + 'tesseract.min.js' + VER;
   var workerP = null, libP = null, IDX = null;
   /* إعدادات القراءة — بتتظبط من صفحة القياس، والتطبيق بيستخدم الافتراضي */
   var OPTS = { psm: '11', whitelist: '', sharpen: true, minSide: 1400 };
@@ -28,7 +29,7 @@ window.EldawaOCR = (function () {
         s.src = src; s.async = true;
         s.onload = function () { res(); };
         s.onerror = function () {
-          if (!isRetry) { BASE = ''; LIB = 'tesseract.min.js'; attempt(LIB, true); return; }
+          if (!isRetry) { BASE = ''; LIB = 'tesseract.min.js' + VER; attempt(LIB, true); return; }
           libP = null; rej(new Error('lib'));
         };
         document.head.appendChild(s);
@@ -42,8 +43,8 @@ window.EldawaOCR = (function () {
     if (workerP) return workerP;
     workerP = loadLib().then(function () {
       return Tesseract.createWorker('eng', 1, {
-        workerPath: BASE + 'worker.min.js',
-        corePath: BASE + 'tesseract-core-simd-lstm.wasm.js',
+        workerPath: BASE + 'worker.min.js' + VER,
+        corePath: BASE + 'tesseract-core-simd-lstm.wasm.js' + VER,
         langPath: BASE || './',
         logger: function (m) { if (onProgress) onProgress(m); },
         errorHandler: function () {}

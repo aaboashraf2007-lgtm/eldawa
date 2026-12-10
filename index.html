@@ -2,9 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=989a9716-94df-4504-94cf-dd294254121f
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#14567a">
 <title>الدوا — دور على دواك واعرف بديله</title>
@@ -195,6 +192,11 @@ body{font-size:var(--fs-body);line-height:1.65}
 .scancard{border-radius:var(--r-sm);padding:12px;gap:12px;background:#fbfdfe}
 .scancard b{letter-spacing:-.2px}
 .scancard small{line-height:1.5}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px}
+.chiplbl{flex:1 1 100%;font-size:var(--fs-cap);color:var(--muted);font-weight:700}
+.chipbtn{background:#fff;border:1.5px solid #cfe2eb;color:var(--primary-d);border-radius:999px;padding:9px 14px;
+  font:inherit;font-size:15px;font-weight:800;letter-spacing:-.1px;cursor:pointer}
+.chipbtn:active{background:var(--primary-soft)}
 .btn{border-radius:var(--r-sm);font-weight:800;letter-spacing:-.1px}
 .btn.primary{background:var(--primary);box-shadow:0 6px 16px rgba(20,86,122,.24)}
 .btn.primary:active{background:var(--primary-d)}
@@ -988,13 +990,18 @@ function cleanOcr(raw){
 }
 function scanResults(db){
   var r=scanState.res; if(!r) return '';
-  var cands=r.top||[];
-  /* بنعرض بس اللي قريب فعلاً — الباقي يرجّعه للكتابة بدل ما نقترح حاجة ضعيفة */
-  var strong=cands.filter(function(c){ return c.s>=0.62; }).slice(0,3);
+  var cands=(r.top||[]).slice(0,3);
+  /* أقرب ٣ احتمالات بتظهر دايمًا كأزرار — دوسة واحدة على الصح، ومفيش رفض على طول */
+  var strong=cands.filter(function(c){ return c.s>=0.62; });
+  var chips=cands.length?`<div class="chiprow">
+      <span class="chiplbl">${t('أقرب احتمالات — دوس على اللي يشبه علبتك','Closest possibilities — tap the one that matches your box')}</span>
+      ${cands.map(function(c){ return `<button class="chipbtn" data-openmed="${c.m.id}">${esc(medName(c.m))}</button>`; }).join('')}
+    </div>`:'';
   return `<div class="card">
     <h2>${icon('search')} ${t('دي علبتك؟','Is this your box?')}</h2>
     ${r.image?`<img class="scanimg" src="${r.image}" alt=""><div class="note" style="margin-top:-4px">${t('الصورة اللي صوّرتها','The photo you took')}</div>`:''}
     <div class="ocrtxt">${t('اللي قاريناه: ','We read: ')}${esc(cleanOcr(r.raw)||'—')}</div>
+    ${chips}
     ${strong.length?strong.map(function(c,i){
         var m=c.m;
         var tag = i===0
@@ -1011,7 +1018,7 @@ function scanResults(db){
           <button class="btn sm primary" data-openmed="${m.id}">${t('دي علبتي','That is mine')}</button>
         </div>`;
       }).join('')
-      : `<div class="warnline">${icon('alert')} <span>${t('مقدرناش نقرا اسم قريب من أي دوا في القائمة. اكتب الاسم من الأول، أو جرّب صورة أوضح.','We could not read a name close to anything in the list. Type the name, or try a clearer photo.')}</span></div>
+      : `<div class="note" style="margin-top:10px">${t('القراءة مش مؤكدة، فمش بنختار لك دوا من عندنا. دوس على أقرب احتمال فوق، أو اكتب الاسم.','The read is not certain, so we will not pick a drug for you. Tap the closest possibility above, or type the name.')}</div>
          <button class="btn primary" data-go="search" style="margin-top:10px">${t('اكتب اسم الدوا','Type the medicine name')}</button>
          <button class="btn ghost" data-pick-photo="1" style="margin-top:8px">${t('جرّب صورة تانية','Try another photo')}</button>`}
     ${strong.length?`<button class="btn ghost" data-go="search" style="margin-top:10px">${t('مش دي؟ اكتب اسم الدوا','Not this? Type the medicine name')}</button>`:''}
@@ -1756,4 +1763,3 @@ render();
 </script>
 </body>
 </html>
-
