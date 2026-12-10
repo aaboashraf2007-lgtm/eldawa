@@ -215,6 +215,33 @@ b.addEventListener('click',function(){
 <script src="eldawa-auth.js"></script>
 <script src="data.js?v=20261210c"></script>
 <script>
+/* الكتالوج: نفس الملف اللي التطبيق بيقراه (data/catalogue.json) عشان الأرقام تتطابق
+   بين لوحة الصيدلية وصفحة المريض. لو الملف مش موجود، data.js اللي فوق بيفضل شغال. */
+(function(){
+  function apply(d){
+    var keys=d.keys, rows=d.rows, out=new Array(rows.length);
+    for(var i=0;i<rows.length;i++){
+      var a=rows[i], o={};
+      for(var k=0;k<keys.length;k++) o[keys[k]]=a[k];
+      var ig=(o.ing&&/^\s*coming soon/i.test(String(o.ing)))?'':(o.ing||'');
+      out[i]={id:o.id,b:o.ar,en:o.en||'',sa:ig,sub:ig,cls:o.cls||'other',
+              form:o.form||'',str:o.str||'',pack:'',price:o.price,chk:o.chk||'',u:o.u||'',mfr:o.mfr||''};
+    }
+    return out;
+  }
+  fetch('data/catalogue.json',{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('cat');
+    return r.json();
+  }).then(function(d){
+    if(!d||!d.keys||!d.rows||!d.rows.length) throw new Error('shape');
+    var out=apply(d);
+    if(!out.length) throw new Error('empty');
+    MEDS=out; MIDX=null;
+    try{ render(); }catch(e){}
+  }).catch(function(){ /* data.js بيفضل هو الكتالوج */ });
+})();
+</script>
+<script>
 var B = window.EldawaBackend;
 
 var A = window.EldawaAuth;

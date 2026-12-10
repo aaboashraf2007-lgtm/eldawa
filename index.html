@@ -392,6 +392,12 @@ body{font-size:var(--fs-body);line-height:1.5}
 .clsimg img{display:block;width:100%;height:100%;object-fit:cover;background:#e7f4f6}
 .clsimg.ico{background:#f7f9fb;display:flex;align-items:center;justify-content:center}
 .clsimg.ico img{object-fit:contain;background:transparent;padding:16%;width:100%;height:100%}
+.livecard{border-color:#bfe0ce;background:var(--ok-soft)}
+html[data-theme="dark"] .ph{background:#0f1c1e;border-color:#24403f}
+html[data-theme="dark"] .livecard{border-color:#24403f}
+.altcard{border-color:#c1eef3;background:#f4fbfc}
+html[data-theme="dark"] .altcard{border-color:#24403f;background:#0f1c1e}
+html[data-theme="dark"] .alt{background:#132326;border-color:#24403f}
 .clscard{padding:8px 6px 10px}
 .clscard b{font-size:12.5px;color:#082023;text-align:center;line-height:1.25}
 .clscard span{font-size:11.5px;color:var(--muted)}
@@ -3125,7 +3131,7 @@ function liveCard(db,m){
     if(r.s==='in') ins.push({p:p, r:r}); else if(r.s==='out') outs++; else unk++;
   });
   ins.sort(function(a,b){ return distOf(a.p)-distOf(b.p); });
-  var head=`<div class="card" style="border-color:#bfe0ce;background:#f7fcf9">
+  var head=`<div class="card livecard">
       <h2>${icon('store')} ${t('الصيدليات قالت إيه دلوقتي؟','What the pharmacies say right now')}</h2>`;
   if(!LIVE.loaded[m.id]){
     return head+`<div class="livebar">${icon('clock')} ${t('بنسأل الصيدليات في مركزك دلوقتي…','Asking pharmacies in your district right now…')}</div></div>`;
@@ -3144,7 +3150,7 @@ function liveCard(db,m){
           <div class="tx"><b>${esc(x.p.name)}</b>
             <small>${esc(x.p.street)} • ${esc(areaName(x.p.area))}${distSuffix(x.p)}</small>
             <span class="chips"><span class="chip ok">${icon('check')} ${t('موجود دلوقتي','In stock now')}</span>
-              <span class="chip price">${egp(priceAt(m,x.p))} ${cur()}</span>
+              ${priceAt(m,x.p)>0?`<span class="chip price">${egp(priceAt(m,x.p))} ${cur()}</span>`:''}
               <span class="chip gray">${icon('clock')} ${fmtWhen(x.r.ts)}</span>
               ${x.r.q?`<span class="chip neutral">${t('حوالي','about')} ${x.r.q} ${t('علبة','packs')}</span>`:''}</span>
           </div>
@@ -3207,11 +3213,11 @@ function viewDetail(db){
 
     ${LIVE.on?liveCard(db,m):''}
 
-    <div class="card" style="border-color:#c1eef3;background:#f4fbfc">
+    <div class="card altcard">
       <h2>${icon('pill')} ${t('البديل — وفر كام؟','Alternative — how much you save')}</h2>
       ${heroAlt?`<p class="sub">${heroTxt}${heroTail}</p>`:''}
       <div class="list">
-        <div class="alt" style="border-color:var(--primary);background:#fff">
+        <div class="alt" style="border-color:var(--primary)">
           <div class="tx">
             <b>${esc(medName(m))}</b>
             <small>${medSmall(m)}</small>
