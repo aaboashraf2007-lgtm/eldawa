@@ -10,7 +10,7 @@ window.EldawaOCR = (function () {
   var LIB = 'tesseract.min.js';
   var workerP = null, libP = null, IDX = null;
   /* إعدادات القراءة — بتتظبط من صفحة القياس، والتطبيق بيستخدم الافتراضي */
-  var OPTS = { psm: '11', stripPsm: '6', whitelist: '', sharpen: true, minSide: 1400, strip: 0.45, arabic: true };
+  var OPTS = { psm: '11', stripPsm: '6', whitelist: '', sharpen: true, minSide: 1400, strip: 0.45, arabic: true, arPsm: '11', arBlockPsm: '6', arMinChars: 8, full2: true };
   function configure(o) {
     var k; for (k in (o || {})) OPTS[k] = o[k];
     if (workerP) { workerP.then(function (w) { try { w.terminate(); } catch (e) {} }).catch(function () {}); workerP = null; }
@@ -36,7 +36,7 @@ window.EldawaOCR = (function () {
   function getArWorker(onProgress) {
     if (arWorkerP) return arWorkerP;
     arWorkerP = loadLib().then(function () {
-      return Tesseract.createWorker('ara', 1, {
+      return Tesseract.createWorker('ara+eng', 1, {
         workerPath: 'worker.min.js',
         corePath: 'tesseract-core-simd-lstm.wasm.js',
         langPath: './',
@@ -44,9 +44,9 @@ window.EldawaOCR = (function () {
         errorHandler: function () {}
       });
     }).then(function (w) {
-      return w.setParameters({ tessedit_pageseg_mode: OPTS.stripPsm || '6', preserve_interword_spaces: '1' })
+      return w.setParameters({ tessedit_pageseg_mode: OPTS.arPsm || '11', preserve_interword_spaces: '1' })
         .then(function () { return w; });
-    }).catch(function (e) { arWorkerP = null; throw e; });
+    }).catch(function (e) { arWorkerP = null; console.error('ARWORKER ' + ((e && e.message) || e)); throw e; });
     return arWorkerP;
   }
 
@@ -157,8 +157,19 @@ window.EldawaOCR = (function () {
           c2.drawImage(c, 0, 0, cw, th, 0, 0, s2.width, s2.height);
           strip = s2.toDataURL('image/jpeg', 0.92);
         } catch (e) {}
+        /* (٤) العلبة كلها مكبّرة ٢× — للقراءة العربية، عشان العربي على العلبة بيبقى صغير */
+        var full2 = null;
+        try {
+          var up2 = Math.max(1, Math.min(2, 2600 / Math.max(cw, ch)));
+          var s3 = document.createElement('canvas');
+          s3.width = Math.round(cw * up2); s3.height = Math.round(ch * up2);
+          var c3 = s3.getContext('2d');
+          c3.imageSmoothingEnabled = true;
+          c3.drawImage(c, 0, 0, cw, ch, 0, 0, s3.width, s3.height);
+          full2 = s3.toDataURL('image/jpeg', 0.92);
+        } catch (e) {}
         URL.revokeObjectURL(url);
-        res({ full: full, strip: strip });
+        res({ full: full, strip: strip, full2: full2 });
       };
       img.onerror = function () { URL.revokeObjectURL(url); rej(new Error('img')); };
       img.src = url;
@@ -178,7 +189,11 @@ window.EldawaOCR = (function () {
     contains:1, each:1, every:1, uses:1, used:1, indications:1, dosage:1, store:1, keep:1, out:1,
     reach:1, child:1, expiry:1, batch:1, lot:1, made:1, egypt:1, eipico:1, amoun:1, memphis:1, nile:1,
     pharco:1, eva:1, mina:1, sigma:1, medical:1, pharma:1, pharmaceuticals:1, industries:1, co:1,
-    drowsy:1, common:1, pain:1, fever:1, relief:1 };
+    drowsy:1, common:1, pain:1, fever:1, relief:1,
+    growth:1, formula:1, immunity:1, immune:1, supplement:1, supplements:1, dietary:1, bone:1, bones:1,
+    iron:1, zinc:1, calcium:1, vitamin:1, vitamins:1, probiotic:1, probiotics:1, collagen:1, energy:1,
+    sleep:1, hair:1, skin:1, nails:1, weight:1, muscle:1, defense:1, defence:1, complex:1, senior:1,
+    junior:1, women:1, men:1, infants:1, toddler:1, nutrition:1, nutritional:1, health:1, healthy:1 };
   var MIN = 5;
 
   /* توكنز الاسم التجاري: نفصل الأرقام عن الحروف الأول (7tablets -> 7 tablets) عشان الأرقام ما تعملش أسماء وهمية */
@@ -197,6 +212,11 @@ window.EldawaOCR = (function () {
   }
   /* ---------- عربي ---------- */
   var AR_STOP = { 'اقراص':1,'قرص':1,'شراب':1,'كبسول':1,'كبسوله':1,'كبسولات':1,'مجم':1,'معلق':1,'لبوس':1,'مرهم':1,
+    'دوليه':1,'وحده':1,'وحدات':1,'دولى':1,'ملي':1,'مللي':1,'ميكروجرام':1,'ميكرو':1,'جرام':1,'كيلو':1,'ساعه':1,'يوم':1,
+    'ايام':1,'مره':1,'مرات':1,'مرتين':1,'قبل':1,'بعد':1,'مع':1,'على':1,'الى':1,'او':1,'ثم':1,'لكل':1,'كل':1,'نوع':1,
+    'انواع':1,'عبوه':1,'عبوات':1,'علبه':1,'علب':1,'زجاجه':1,'زجاجات':1,'امبولات':1,'اكياس':1,'ساشيه':1,'تحتوي':1,
+    'يحتوي':1,'يستخدم':1,'تستخدم':1,'الاستخدام':1,'طريقه':1,'طريقة':1,'حفظ':1,'تحت':1,'حرارة':1,'الغرفة':1,'بعيدا':1,
+    'عن':1,'متناول':1,'بدون':1,'وصفه':1,'طبيب':1,'صيدلي':1,'استعمال':1,'الاستعمال':1,'ماده':1,'المواد':1,'علميه':1,
     'بخاخ':1,'فيال':1,'امبول':1,'نقط':1,'نقطه':1,'للبرد':1,'البرد':1,'الزكام':1,'الرشح':1,'مسكن':1,'خافض':1,
     'حراره':1,'علاج':1,'لعلاج':1,'ضغط':1,'الدم':1,'المرتفع':1,'التهاب':1,'للسعال':1,'السعال':1,'حساسيه':1,
     'فيتامين':1,'مضاد':1,'حيوي':1,'للاطفال':1,'الاطفال':1,'كبار':1,'جرعه':1,'تركيز':1,'الاسم':1,'تجاري':1,
@@ -497,16 +517,28 @@ window.EldawaOCR = (function () {
           });
         });
         var arChain = Promise.resolve();
-        if (OPTS.arabic !== false && imgs.strip) {
-          arChain = getArWorker(onProgress).then(function (aw) {
-            return aw.recognize(imgs.strip);
-          }).then(function (r) {
-            var m = String((r && r.data && r.data.text) || '');
-            var arOnly = (m.match(/[\u0621-\u064A][\u0621-\u064A0-9 ]{2,}/g) || []).join(' ');
-            var arCount = (arOnly.match(/[\u0621-\u064A]/g) || []).length;
-            /* بناخد العربي بس، وبشرط إن الموديل قرا عربي فعلاً — النص اللاتيني هنا بيبقى تشويش */
-            if (arCount >= 12) texts.push(arOnly);
-          }).catch(function () { /* العربي اختياري: لو الموديل مش موجود، اللاتيني بيكمّل */ });
+        if (OPTS.arabic !== false) {
+          /* العربي: العلبة كلها مكبّرة ٢×، بموديل ara+eng، بمرحلتين (sparse + block)، وبناخد اتحاد الكلمتين */
+          var arImgs = [];
+          if (imgs.full2) arImgs.push({ img: imgs.full2, psm: OPTS.arPsm || '11' });
+          if (imgs.strip) arImgs.push({ img: imgs.strip, psm: OPTS.arBlockPsm || '6' });
+          arImgs.forEach(function (aj) {
+            arChain = arChain.then(function () {
+              return getArWorker(onProgress).then(function (aw) {
+                return aw.setParameters({ tessedit_pageseg_mode: aj.psm, preserve_interword_spaces: '1' }).then(function () {
+                  return aw.recognize(aj.img);
+                });
+              }).then(function (r) {
+                var m = String((r && r.data && r.data.text) || '');
+                var runs = (m.match(/[\u0621-\u064A][\u0621-\u064A0-9 ]{2,}/g) || []);
+                var arOnly = runs.join(' ');
+                var arCount = (arOnly.match(/[\u0621-\u064A]/g) || []).length;
+                /* بناخد العربي بس، وبشرط إن الموديل قرا عربي فعلاً — اللاتيني في المخرجات هنا تشويش */
+                if (arCount >= (OPTS.arMinChars || 8)) texts.push(arOnly);
+                window.ARSTAT = { chars: arCount, text: arOnly.slice(0, 400) };
+              }).catch(function (e) { console.error('ARPASS ' + ((e && e.message) || e)); });
+            });
+          });
         }
         return arChain.then(function () { return chain; }).then(function () {
           var text = texts.join('\n');
