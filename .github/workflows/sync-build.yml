@@ -18,6 +18,11 @@ jobs:
           for f in tesseract.min.js worker.min.js tesseract-core-simd-lstm.wasm.js eng.traineddata.gz; do
             curl -fsSL -A "$UA" -o "$f" "https://eldawa.netlify.app/ocr/$f"
           done
+      - name: strip netlify runtime tags
+        run: |
+          set -e
+          sed -i 's#<script[^>]*netlify/scripts/hud[^>]*>[[:space:]]*</script>##g' index.html
+          grep -c 'netlify' index.html || true
       - name: newest app scripts
         run: |
           set -e
