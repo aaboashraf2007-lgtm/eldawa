@@ -363,6 +363,9 @@ html[data-theme="dark"] .pricealt{border-color:#1f4a3d}
 .geo .i{width:16px;height:16px;flex:0 0 auto;margin-top:2px}
 .chipbtn{font:inherit;font-size:13.5px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 13px;color:var(--muted);cursor:pointer;font-weight:700}
 .chipbtn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.dphoto{overflow:hidden;padding:0;display:grid;place-items:center}
+.dphoto img{width:100%;height:100%;object-fit:contain;border-radius:inherit;background:#fff}
+.dh1{font-size:17px;line-height:1.35;margin:0 0 4px;font-weight:800;letter-spacing:-.2px}
 .drw{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .drwh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .drwh b{font-size:14.5px}
@@ -1886,7 +1889,7 @@ function viewAlts(db){
       var pu=perUnit(x);
       return `<div class="alt" data-med="${esc(x.id)}">
         <div class="tx"><b>${esc(medName(x))}</b><small>${medSmall(x)}</small>
-          <span class="chips">${x.grpN>1?`<span class="chip gray">${t('أرخص سعر مسجّل','Lowest recorded price')}</span>`:''}</span></div>
+          <span class="chips">${x.grpN>1?`<span class="chip gray">${t('سعر استرشادي','Indicative price')}</span>`:''}</span></div>
         <div class="pr"><b>${egp(x.price)} ${cur()}</b><small class="muted">${pu?egp(pu)+' '+cur()+' / '+t('قرص','tablet'):''}</small></div>
       </div>`;
     }).join('') : `<div class="note">${t('مفيش بدائل في السلة دي.','No alternatives in this bucket.')}</div>`;
@@ -3660,6 +3663,7 @@ function liveCard(db,m){
               ${ok?`<span class="chip ok">${icon('check')} ${t('أكّدت التوفر','Confirmed in stock')}</span>`
                   :`<span class="chip gray">${t('لسه ما أكّدتش — اتصل','Not confirmed yet — call')}</span>`}
               ${km!=null?`<span class="chip gray">${distTxt(km)} ${t('منك','from you')}</span>`:''}
+              ${km==null?geoNote(p):''}
               ${ok&&priceAt(m,p)>0?`<span class="chip price">${egp(priceAt(m,p))} ${cur()}</span>`:''}
               ${p.demo&&m.price>0?`<span class="chip price">${egp(m.price)} ${cur()} · ${t('سعر استرشادي','Indicative price')}</span>`:''}
               ${p.demo?`<span class="chip demo">${t('صيدلية تجريبية للعرض','Demo pharmacy')}</span>`:''}
@@ -3809,7 +3813,7 @@ function dtabPrice(db,m){
     <h2>${icon('info')} ${t('السعر','Price')}</h2>
     <div class="pricerow">
       <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
-      <div class="pricecol"><div class="pricemeta">${t('سعر استرشادي','Indicative price')}${m.chk?' · '+chkLine(m.chk):''}</div></div>
+      <div class="pricecol"><div class="pricemeta">${t('سعر استرشادي — مش سعر نهائي','Indicative price — not final')}${m.chk?' · '+chkLine(m.chk):''}</div></div>
     </div>
     ${pu?`<p class="sub" style="margin:8px 0 0">${t('سعر القرص: ','Price per tablet: ')}<b>${egp(pu)} ${cur()}</b></p>`:''}
     ${priced.length?`<div class="muted" style="font-weight:700;margin:14px 0 2px">${t('أسعار مسجّلة من صيدليات','Prices recorded from pharmacies')}</div>
@@ -3891,25 +3895,23 @@ function viewDetail(db){
 
     <div class="card">
       <div class="hero">
-        <div class="ic">${icon('pill')}</div>
+        <div class="ic dphoto">${PHOTOS[m.id]?`<img src="${PHOTOS[m.id]}" alt="${esc(medName(m))}" loading="eager" decoding="async" onerror="photoFail(this)">`:icon('pill')}</div>
         <div style="flex:1 1 auto;min-width:0">
-          <h2>${esc(medName(m))}</h2>
+          <h1 class="dh1">${t('سعر ','Price of ')}${esc(medName(m))}</h1>
           <div class="sci">${t(esc(m.sa)+' • '+esc(m.en), esc(m.b)+' • '+esc(m.sub))}</div>
-          <div class="chips">${rxChip(m)}${statusChip(db,m)}</div>
         </div>
       </div>
+      <div class="pricerow">
+        <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
+        <div class="pricecol"><div class="pricemeta">${t('سعر استرشادي — مش سعر نهائي','Indicative price — not final')}${m.chk?' · '+chkLine(m.chk):''}</div></div>
+      </div>
+      <div class="chips">${rxChip(m)}${statusChip(db,m)}</div>
     </div>
 
     ${LIVE.on?liveCard(db,m):''}
 
     <div class="card">
       ${drwHTML(db,m)}
-      <div class="pricerow">
-        <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
-        <div class="pricecol">
-          <div class="pricemeta">${t('أرخص سعر مسجّل','Lowest recorded price')}${m.chk?' · '+chkLine(m.chk):''}</div>
-        </div>
-      </div>
       <div class="dtools">
         <button class="dtool" data-share="${esc(m.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>${t('مشاركة','Share')}</button>
         <button class="dtool" data-copylink="${esc(m.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>${t('نسخ الرابط','Copy link')}</button>
@@ -3923,6 +3925,7 @@ function viewDetail(db){
       </div>
     </div>
 
+    ${(function(){var bb=altBuckets(db,m);var c=altSortRows(bb.exact,'unit',m)[0];if(!c) return '';var pm=perUnit(m),pc=perUnit(c);var pct=(pm>0&&pc>0&&pc<pm)?Math.round((pm-pc)/pm*100):0;return `<button class="chipbtn on" onclick="dgo('alts')" style="margin:0 0 10px">${icon('pill')} ${t('أرخص بديل بنفس المادة','Cheapest same-substance alternative')}${pct?' · '+t('وفّر ','save ')+pct+'٪':''} ${icon('arrowleft')}</button>`;})()}
     ${dtabBar()}
     ${dtab==='alts'?dtabAlts(db,m):''}
     ${dtab==='faq'?medFaq(m):''}
@@ -3985,9 +3988,17 @@ function fmtDist(km){
 /* المسافة من موقع المريض نفسه — بتحسب بس بعد ما يدوس «استخدم موقعي»،
    وبس للصيدليات اللي ليها إحداثيات مسجّلة. مفيش رقم مخترع. */
 function userDist(ph){
-  if(!ph || !ph.lat || !ph.lng) return null;
+  if(!ph) return null;
+  if(ph.gconf==='low') return null;                 /* النقطة دي مركز المدينة مش الشارع — مفيش مسافة */
+  var la=(ph.glat!=null?ph.glat:ph.lat), ln=(ph.glng!=null?ph.glng:ph.lng);
+  if(la==null||ln==null) return null;
   if(!geo || geo.state!=='ok' || geo.lat==null || geo.lng==null) return null;
-  return haversine(geo.lat,geo.lng,ph.lat,ph.lng);
+  return haversine(geo.lat,geo.lng,la,ln);
+}
+function geoNote(ph){
+  if(!ph) return '';
+  if(ph.gconf==='low') return `<span class="chip gray">${t('الموقع تقديري','Approximate location')}</span>`;
+  return '';
 }
 /* وقت الوصول تقديري: مشي 4.5 كم/س للقريب (أقل من 2 كم)، وعربية 30 كم/س جوّه البلد بعد كده.
    مكتوب عليه «تقدير» عشان ما حدش يقراه كوقت حقيقي من الزحمة. */
@@ -4906,6 +4917,17 @@ var PH_OK=false;
 function phOn(){ return PH.length>0 || PH_OK; }
 /* data/pharmacies-phones.json — أرقام تليفونات الصيدليات الحقيقية من دليل يلوبيدجز،
    مفتاحها id الصيدلية. بتتدمج في PHARMACIES أول ما الصفحة تفتح. */
+/* data/pharmacies-geo.json — إحداثيات الصيدليات من OSM، ومستوى الثقة في كل نقطة:
+   high/medium = النقطة على الشارع الصح (بنحسب مسافة ووقت)، low = مركز المدينة بس (بنقول «الموقع تقديري» وما بنحسبش مسافة). */
+fetch('data/pharmacies-geo.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(g){
+  if(!g) return; var n=0;
+  for(var i=0;i<PHARMACIES.length;i++){
+    var x=g[PHARMACIES[i].id]; if(!x||x.lat==null||x.lng==null) continue;
+    PHARMACIES[i].glat=x.lat; PHARMACIES[i].glng=x.lng; PHARMACIES[i].gconf=(x.confidence||'low');
+    n++;
+  }
+  if(n){ try{ var apg=document.getElementById('app'); if(apg && apg.children.length) render(); }catch(e){} }
+}).catch(function(){});
 fetch('data/pharmacies-phones.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(m){
   if(!m) return; var n=0;
   for(var i=0;i<PHARMACIES.length;i++){
