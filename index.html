@@ -1516,6 +1516,26 @@ function formIcon(f){
 }
 function strTxt(v){ return LANG==='en' ? String(v).replace(/مجم/g,'mg').replace(/مل/g,'ml').replace(/جم/g,'g') : v; }
 function packTxt(v){ return LANG==='en' ? String(v).replace(/أقراص|قرص/g,'tabs').replace(/كبسولات|كبسولة/g,'caps') : v; }
+/* عدد العبوة: بنقراه من الاسم العربي، وبعدين الإنجليزي، وبعدين خانة الوحدة.
+   الغرض إن عبوة ١٠ وعبوة ٢٠ ميبقوش شكلهم دوا واحد بسعرين. */
+var PACK_ARW='قرص|اقراص|كبسول|كبسوله|كبسولة|امبول|امبولات|اقماع|لبوس|تحاميل|شريط|اشرطه|فيال|فيالات|اكياس|كيس|بخاخ|انبوبه|سرنجه|قلم';
+function packOf(m){
+  if(!m) return '';
+  var t=String(m.b||'');
+  var x=t.match(new RegExp('(?:^|[^\\d])(\\d{1,4})\\s*(?:'+PACK_ARW+')'));
+  if(x){ var w=t.match(new RegExp('(?:^|[^\\d])\\d{1,4}\\s*('+PACK_ARW+')')); return x[1]+' '+(w?w[1]:'قرص'); }
+  var e=String(m.en||'').toLowerCase();
+  var y=e.match(/(?:^|[^\\d])(\\d{1,4})\\s*(?:tab|tabs|tablet|tablets|cap|caps|capsule|capsules|caplet|caplets|sachet|sachets|supp|amp|vial|vials)\b/);
+  if(y) return y[1]+(LANG==='en'?' pack':' عبوة');
+  var u=String(m.u||'').match(/(\\d{1,4})/);
+  if(u) return u[1]+(LANG==='en'?' pack':' عبوة');
+  return '';
+}
+function nameHasPack(m){
+  var p=packOf(m); if(!p) return true;
+  var n=p.split(' ')[0];
+  return new RegExp('(^|\\D)'+n+'(\\D|$)').test(String(m.b||''));
+}
 function medName(m){ return LANG==='en' ? (m.en||m.b) : m.b; }
 function medSub(m){ return LANG==='en' ? (m.sub||m.sa) : m.sa; }
 /* الاسم بيدي بيشيل التركيز جواه، فلو التركيز مكتوب في الاسم مش بنكرره في الخانات */
@@ -1529,6 +1549,7 @@ function medCardMeta(m){
   var bits=[LANG==='en'?esc(m.sub):esc(m.sa), formIcon(m.form)+' '+esc(formName(m.form))];
   if(m.str) bits.push(esc(strTxt(m.str)));
   if(m.pack) bits.push(esc(packTxt(m.pack)));
+  else if(!nameHasPack(m)){ var _p=packOf(m); if(_p) bits.push(esc(_p)); }
   return bits.join('\u00A0• ');
 }
 /* كارت واحد لكل صنف: لو الاسم والمادة والتركيز والعلبة زي بعض، بنعرض الأرخص بس */
@@ -1546,6 +1567,7 @@ function medSmall(m){
   var bits=[LANG==='en'?esc(m.sub):esc(m.sa), formIcon(m.form)+' '+esc(formName(m.form))];
   if(m.str) bits.push(esc(strTxt(m.str)));
   if(m.pack) bits.push(esc(packTxt(m.pack)));
+  else if(!nameHasPack(m)){ var _p=packOf(m); if(_p) bits.push(esc(_p)); }
   return bits.join('\u00A0• ');
 }
 function cur(){ return t('ج','EGP'); }
@@ -6094,6 +6116,7 @@ function mfrClean(x){
       var ig=(o.ing&&/^\s*coming soon/i.test(String(o.ing)))?'':(o.ing||'');
       meds[i]={id:o.id,b:deent(o.ar),en:deent(o.en||''),sa:deent(ig),sub:deent(ig),cls:o.cls||'other',
                form:deent(o.form||''),str:deent(o.str||''),pack:'',price:o.price,chk:o.chk||'',u:o.u||'',mfr:mfrClean(o.mfr)};
+      meds[i].pack=packOf(meds[i]);
       if(o.ph) PHOTOS[o.id]=o.ph;
       else if(o.img) PHOTOS[o.id]='photos/'+String(o.img).replace(/\.[A-Za-z0-9]+$/,'')+'.webp';
       if(o.chk && (!best || dk(o.chk)>dk(best))) best=o.chk;
