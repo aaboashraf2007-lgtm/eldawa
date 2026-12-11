@@ -3674,11 +3674,14 @@ function liveCard(db,m){
   var barTxt = realIn
     ? t('موجود في '+phWord(realIn)+' في المركز','In stock at '+phWord(realIn)+' in the district')
     : t('مفيش صيدلية في المركز مكتوب عندها إن الدوا موجود — اللي تحت قايمة صيدليات المركز، اتصل قبل ما تروح','No pharmacy in the district lists this medicine — the list below is the district directory, call before you go');
-  /* القايمة الأول: صيدليات المركز. وبعدها التحذير، وزر «اطلبه من صيدلية قريبة»، وبعدهم قسم الصيدليات اللي عندها الدوا. */
-  var cards=rest.slice(0,3);
-  var haveCards=ins;
-  var anyDist=cards.concat(haveCards).some(function(x){ return userDist(x.p)!=null; });
-  var callPh=(ins[0]||rest[0]||{}).p||null;
+  /* زر «اطلبه من صيدلية قريبة» فوق خالص تحت عنوان القسم، وبعده الكروت:
+     اللي عندها الدوا الأول (الأقرب أول)، وبعدهم اللي مش عندها (الأقرب أول برضه). */
+  var availCards=ins.slice().sort(byNear);
+  var outCards=rest.filter(function(x){ return (x.r&&x.r.s==='out'); }).sort(byNear);
+  var noneCards=rest.filter(function(x){ return !(x.r&&x.r.s==='out'); }).sort(byNear);
+  var cards=availCards.slice(0,3).concat(outCards.concat(noneCards).slice(0,3));
+  var anyDist=cards.some(function(x){ return userDist(x.p)!=null; });
+  var callPh=(availCards[0]||outCards[0]||noneCards[0]||{}).p||null;
   function phCard(x){
         var p=x.p, r=x.r||{}, ok=r.s==='in';
         var km=userDist(p);
@@ -3703,18 +3706,15 @@ function liveCard(db,m){
         </div>`;
   }
   return head+`
-    <div class="list" style="margin-top:10px">
+    <button class="btn primary" style="width:100%;margin:8px 0 10px" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>
+    <div class="list">
       ${cards.map(phCard).join('')}
     </div>
     <div class="livebar${realIn?'':' warn'}" style="margin-top:12px">${icon(realIn?'check':'alert')} ${barTxt}</div>
     ${demoIn?`<div class="chips" style="margin-top:8px"><span class="chip demo">${t('١ صيدلية تجريبية','1 demo pharmacy')}</span>${realIn?`<span class="chip ok">${t('و'+realIn+' صيدلية حقيقية عندها الدوا','plus '+realIn+' real pharmacies have it')}</span>`:''}</div>`:''}
-    <button class="btn primary" style="width:100%;margin-top:10px" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>
     ${callPh&&phWaNum(callPh)?`<a class="btn soft" style="width:100%;margin-top:8px" href="tel:${telHref(callPh.phone)}">${icon('phone')} ${t('اتصل واسأل: ','Call and ask: ')}${esc(callPh.name)}</a>`:''}
     ${!anyDist?`<div class="note" style="margin-top:8px">${t('المسافات بتظهر لما يكون عندنا إحداثيات للصيدلية ول موقعك انت كمان — لحد ساعتها القايمة دي مش مرتبة بالأقرب.','Distances appear only when we hold coordinates for the pharmacy and for you — until then this list is not ordered by nearest.')}</div>`:''}
     ${demoIn?`<div class="note" style="margin-top:8px">${t('صيدلية محمد تجريبية للعرض — الحالة دي مش مسجّلة من صيدلية حقيقية.','Mohamed pharmacy is a demo listing — this status is not recorded by a real pharmacy.')}</div>`:''}
-    <h2 style="margin-top:18px">${icon('store')} ${t('صيدليات عندها الدوا','Pharmacies that have it')}</h2>
-    ${haveCards.length?`<div class="list" style="margin-top:10px">${haveCards.map(phCard).join('')}</div>`
-      :`<div class="note">${t('مفيش صيدلية عندنا قايمتها فيها الدوا لحد الآن.','No pharmacy whose list we hold has this medicine yet.')}</div>`}
     <button class="btn ghost" data-report="1" style="margin-top:10px">${icon('flag')} ${t('الدوا مش موجود في صيدلية تانية؟ بلّغ','Not available elsewhere? Report it')}</button>
   </div>`;
 }
