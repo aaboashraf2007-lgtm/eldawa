@@ -1853,7 +1853,8 @@ function stockCover(db,phId){
 }
 function stockRec(db,medId,phId){
   /* صيدلية العرض: مجموعة أصناف للعرض بس — غياب الصنف منها مش دليل على إنه مش موجود */
-  if(phId===DEMO_PH.id) return demoStock()[medId] ? {s:'in', ts:0, q:0, demo:true, cov:'partial'} : {s:null, ts:0, q:0, cov:'partial'};
+  /* صيدلية العرض: قايمتها كاملة — ٢٠٠ صنف من الأشهر «موجود»، والباقي «مش موجود» زي صيدلية حقيقية. */
+  if(phId===DEMO_PH.id) return demoStock()[medId] ? {s:'in', ts:0, q:0, demo:true, cov:'complete'} : {s:'out', ts:0, q:0, demo:true, cov:'complete'};
   /* الحقيقي الأول: لو صيدلية أكدت الصنف في آخر ٢٤ ساعة، كلامها هو اللي يظهر */
   if(LIVE.on && LIVE.med===medId){
     var r0=LIVE.map[phId];
@@ -3623,7 +3624,7 @@ function phHasRow(db,ph,it){
   </div>`;
 }
 function viewPharm(db, id){
-  var ph=PHARMACIES.concat((db&&db.localPh)||[]).filter(function(p){ return p.id===id; })[0];
+  var ph=PHARMACIES.concat((db&&db.localPh)||[]).filter(function(p){ return p.id===id; })[0] || (id===DEMO_PH.id ? DEMO_PH : null);
   if(!ph) return pageWrap(db, t('صيدلية','Pharmacy'), '<div class="card"><p class="sub">'+t('الصيدلية مش موجودة في الدليل.','That pharmacy is not in the directory.')+'</p></div>');
   var km=userDist(ph);
   vrReset(ph.id);
@@ -3633,7 +3634,7 @@ function viewPharm(db, id){
   if(DEMO_STOCK_MODE){
     /* وضع التجربة: الحالة مولّدة لكل صنف من كود الصيدلية والصنف. مش بنعدّ الكتالوج كله (٣٠ ألف صنف)
        ولا بنكتب رقم كبير يبان كأنه تسجيل حقيقي — بنعرض دفعة محدودة معلّمة «تجريبي». */
-    for(var hi=0; hi<MEDS.length && hasRows.length<60; hi++){
+    for(var hi=0; hi<MEDS.length && hasRows.length<400; hi++){
       var hm=MEDS[hi], hr=stockRec(db,hm.id,ph.id);
       if(hr && hr.s==='in') hasRows.push({m:hm, r:hr});
     }
@@ -3654,13 +3655,13 @@ function viewPharm(db, id){
   var shown=hasRows.slice(0,PHARM_MED_CAP);
   return `<div class="wrap">${head(db)}${tabs()}${backBtn()}${crumb(ph.name)}
     <div class="card">
-      <h2>${icon('store')} ${esc(ph.name)} ${ph.demo?'<span class="chip warn">'+t('بيانات عرض','Sample data')+'</span>':''}</h2>
+      <h2>${icon('store')} ${esc(ph.name)} ${ph.demo?'<span class="chip warn">'+t('صيدلية تجريبية للعرض','Demo pharmacy for display')+'</span>':''}</h2>
       <p class="sub">${esc(ph.street||'')}${ph.street?' • ':''}${esc(areaName(ph.area))}</p>
       <div class="chips" style="margin:6px 0 2px">
         ${km!=null?`<span class="chip gray" data-tt="${esc(ph.id)}">${distTxt(km)} ${t('منك','from you')}</span>`:geoNote(ph)}
         ${phRateChip(ph)}
         ${hasHours?`<span class="chip gray">${icon('clock')} ${esc(hours)}</span>`:''}
-        ${(!DEMO_STOCK_MODE&&hasTotal)?`<span class="chip">${hasTotal} ${t('دوا مسجّل عندها','medicines recorded here')}</span>`:''}
+        ${(hasTotal&&(ph.demo||!DEMO_STOCK_MODE))?`<span class="chip">${hasTotal} ${t('دوا مسجّل عندها','medicines recorded here')}</span>`:''}
       </div>
       <div class="phbtns" style="margin-top:10px;justify-content:flex-start">
         ${ph.phone?`<a class="btn sm primary" href="tel:${telHref(ph.phone)}">${icon('phone')} ${t('اتصل','Call')}</a>`:''}
@@ -4308,6 +4309,19 @@ function liveCard(db,m){
     ${(!DEMO_STOCK_MODE&&demoIn)?`<div class="chips" style="margin-top:8px"><span class="chip demo">${t('١ صيدلية تجريبية','1 demo pharmacy')}</span>${realIn?`<span class="chip ok">${t('و'+realIn+' صيدلية حقيقية عندها الدوا','plus '+realIn+' real pharmacies have it')}</span>`:''}</div>`:''}
     ${!anyDist?`<div class="note" style="margin-top:8px">${t('المسافات بتظهر لما يكون عندنا إحداثيات للصيدلية ول موقعك انت كمان — لحد ساعتها القايمة دي مش مرتبة بالأقرب.','Distances appear only when we hold coordinates for the pharmacy and for you — until then this list is not ordered by nearest.')}</div>`:''}
     ${demoIn?`<div class="note" style="margin-top:8px">${t('صيدلية محمد تجريبية للعرض — الحالة دي مش مسجّلة من صيدلية حقيقية.','Mohamed pharmacy is a demo listing — this status is not recorded by a real pharmacy.')}</div>`:''}
+    ${(function(){
+      var dr=stockRec(db,m.id,DEMO_PH.id);
+      return `<div class="demophcard" style="margin-top:16px;border:1.5px dashed #b98a2e;border-radius:14px;padding:12px;background:rgba(185,138,46,.07)">
+        <div class="chips" style="margin:0 0 8px"><span class="chip warn">${t('صيدلية تجريبية للعرض','Demo pharmacy for display')}</span></div>
+        <b style="display:block;font-size:15px">${esc(DEMO_PH.name)}</b>
+        <small class="muted" style="display:block;margin:2px 0 8px">${esc(areaName(DEMO_PH.area))} · ${t('مش ضمن دليل صيدليات المركز — بتظهر لوحدها للحكم على الشكل بس','Not part of the district directory — shown on its own to judge the shape only')}</small>
+        <div class="chips" style="margin:0 0 8px">
+          <span class="chip ${dr.s==='in'?'ok':'bad'}">${dr.s==='in'?icon('check')+' '+t('موجود','In stock'):icon('alert')+' '+t('مش موجود','Not in stock')}</span>
+          <span class="chip demo">${t('تجريبي','Demo')}</span>
+        </div>
+        <button class="btn sm ghost" data-openph="${esc(DEMO_PH.id)}">${t('تفاصيل الصيدلية','Pharmacy details')}</button>
+      </div>`;
+    })()}
     <button class="btn ghost" data-report="1" style="margin-top:10px">${icon('flag')} ${t('الدوا مش موجود في صيدلية تانية؟ بلّغ','Not available elsewhere? Report it')}</button>
   </div></div>`;
 }
