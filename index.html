@@ -4298,7 +4298,7 @@ function phRow(db,ph,med,cheapest){
   return `<div class="ph">
     <div class="tx">
       <b>${esc(ph.name)}</b>
-      ${distLine(ph)}
+      ${distLine(ph)}${geoNote(ph)}
       <small>${esc(ph.street)} • ${esc(areaName(ph.area))}</small>
       ${chips}
     </div>
