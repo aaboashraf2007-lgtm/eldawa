@@ -5029,8 +5029,12 @@ function ttLine(v){
 }
 function ttPaint(p,v){
   if(!v || (v.walk==null && v.drive==null)) return;
+  /* المسافة اللي بتتعرض هي نفس المسافة اللي الترتيب بيستخدمها (خط مستقيم)،
+     والأوقات من الراوتر — فالرقم اللي فوق دايمًا أصغر من اللي تحته */
+  var km=userDist(p);
+  var line=ttLine({km:(km!=null?km:v.km), walk:v.walk, drive:v.drive});
   var nodes=document.querySelectorAll('[data-tt="'+p.id+'"]');
-  for(var i=0;i<nodes.length;i++) nodes[i].textContent=ttLine(v);
+  for(var i=0;i<nodes.length;i++) nodes[i].textContent=line;
 }
 var ttQueue=[], ttBusy=false, ttSeen={};
 function ttPump(){
