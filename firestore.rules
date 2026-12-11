@@ -49,13 +49,25 @@ service cloud.firestore {
       allow create: if isPharmacist()
         && request.resource.data.ownerUid == me()
         && request.resource.data.phId == phId
-        && request.resource.data.keys().hasOnly(['phId','name','area','ownerUid','claimedAt'])
+        && request.resource.data.keys().hasOnly(['phId','name','area','street','phone','ownerUid','claimedAt'])
         && getAfter(userDoc(me())).data.pharmacyId == phId;
       allow update: if signedIn() && ownsPharmacy(phId)
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.phId == resource.data.phId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','area','updatedAt']);
       allow delete: if false;
+    }
+
+    /* ---------- دليل الصيدليات اللي سجّلت نفسها (phdir): قراية عامة، وكتابة صاحبها بس ---------- */
+    match /phdir/{phId} {
+      allow read: if true;
+      allow create: if isPharmacist()
+        && request.resource.data.phId == phId
+        && getAfter(phDoc(phId)).data.ownerUid == me()
+        && request.resource.data.keys().hasOnly(['phId','name','area','street','phone','ts'])
+        && request.resource.data.name is string
+        && request.resource.data.area is string;
+      allow update, delete: if false;
     }
 
     /* ---------- الصيدليات المتاخدة (أسماء بس، من غير صاحب) ---------- */
