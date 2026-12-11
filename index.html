@@ -173,6 +173,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
 .chip.demo{background:transparent;color:var(--amber);border:1.5px dashed var(--amber);font-weight:800}
 html[data-theme="dark"] .chip.demo{border-color:#d8a13a;color:#f0c273}
 .livedot{color:var(--ok);font-weight:700}
+#phsec{scroll-margin-top:calc(var(--demoh,0px) + var(--hh,62px) + 10px);outline:none}
 .livebar{display:flex;align-items:center;gap:8px;background:var(--ok-soft);border:1px solid #bfe0ce;color:#1f6344;
   border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 0 10px}
 .livebar.warn{background:var(--amber-soft);border-color:#f0dcb8;color:#8a5a12}
@@ -3643,6 +3644,12 @@ function altRow(a,m,cheapestSame){
   </div>`;
 }
 /* كارت «الصيدليات قالت إيه» — بيظهر بس لما التطبيق متوصل بالسيرفر */
+/* بينزل لقايمة الصيدليات ويوقفها تحت الهيدر اللاصق بالظبط */
+function phSecJump(){
+  var el=document.getElementById('phsec'); if(!el) return;
+  try{ el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){ el.scrollIntoView(); }
+  try{ el.focus({preventScroll:true}); }catch(e){}
+}
 function liveCard(db,m){
   var rows=phList(db,{area:db.gov?'all':db.area});
   var ins=[], rest=[], outs=0;
@@ -3664,8 +3671,10 @@ function liveCard(db,m){
   if(demoP && !ins.some(function(x){ return x.p.demo; })) ins.push({p:demoP, r:{s:'in', ts:0, demo:true}});
   ins.sort(function(a,b){ if(!!a.p.demo!==!!b.p.demo) return a.p.demo?1:-1; return byNear(a,b); });
   rest.sort(byNear);
-  var head=`<div class="card livecard">
-      <h2>${icon('store')} ${t('الصيدليات اللي في المركز','Pharmacies in the district')}</h2>`;
+  var head=`<div class="card livecard">`;
+  /* زر «اطلبه من صيدلية قريبة» تحت السعر وفوق عنوان القسم، وبينزّل الشخص لقايمة الصيدليات */
+  var orderBtn=`<button class="btn primary" style="width:100%;margin:0 0 12px" onclick="phSecJump()">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>`;
+  var secHead=`<h2 id="phsec" tabindex="-1">${icon('store')} ${t('الصيدليات اللي في المركز','Pharmacies in the district')}</h2>`;
   if(!LIVE.loaded[m.id]){
     return head+`<div class="livebar">${icon('clock')} ${t('بنسأل الصيدليات في مركزك دلوقتي…','Asking pharmacies in your district right now…')}</div></div>`;
   }
@@ -3705,8 +3714,7 @@ function liveCard(db,m){
             :(phWaNum(p)?`<div class="phbtns"><a class="btn sm primary" href="tel:${telHref(p.phone)}">${icon('phone')} ${t('اتصال','Call')}</a></div>`:'')}
         </div>`;
   }
-  return head+`
-    <button class="btn primary" style="width:100%;margin:8px 0 10px" data-go="nearby" data-nearmed="1">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>
+  return head+orderBtn+secHead+`
     <div class="list">
       ${cards.map(phCard).join('')}
     </div>
