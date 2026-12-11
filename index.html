@@ -4153,12 +4153,12 @@ function altRow(a,m,cheapestSame){
 /* كارت «الصيدليات قالت إيه» — بيظهر بس لما التطبيق متوصل بالسيرفر */
 /* بينزل لقايمة الصيدليات ويوقفها تحت الهيدر اللاصق بالظبط */
 /* فيديو «إزاي تستخدم الموقع»: الملف بيتحط في media/how-to-search.mp4 والبوستر في media/how-to-search-poster.jpg */
-var HOWTO_SRC='media/how-to-search.mp4';
+var HOWTO_SRC='media/how-to-search.mp4?v=198';   /* ?v= بتخلّي المتصفح ينزّل النسخة الجديدة مش المخزّنة */
 function openHowto(){
   var d=document.createElement('div');
   d.className='vidmodal'; d.id='vidmodal';
   d.innerHTML='<button class="vclose" onclick="closeHowto()" aria-label="'+t('اقفل','Close')+'">×</button>'
-    +'<video controls autoplay playsinline preload="metadata" poster="media/how-to-search-poster.jpg">'
+    +'<video controls autoplay playsinline preload="metadata" poster="media/how-to-search-poster.jpg?v=198">'
     +'<source src="'+HOWTO_SRC+'" type="video/mp4"></video>';
   document.body.appendChild(d);
   var v=d.querySelector('video');
