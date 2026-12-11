@@ -12,7 +12,7 @@
    حاجة متخزنة.
 
    لو حدّثت أي ملف، غيّر رقم النسخة تحت (v93 -> v94) عشان المتصفح ينزّل النسخة الجديدة. */
-var CACHE = 'eldawa-v198';
+var CACHE = 'eldawa-v199';
 
 /* الهيكل اللي بيتخزن في الـ install — صغير وثابت */
 var SHELL = [
@@ -111,7 +111,22 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  /* الباقي (الكتالوج، الباركود، محرك القراءة، الصور): من الكاش الأول،
+  /* الأسعار (الكتالوج وسجل التغييرات وبيانات آخر تحديث): من الشبكة الأول عشان
+     السعر يبقى محدَّث، وبإعادة تحقق (304) لو الملف ما اتغيرش فمش بيتنزّل تاني.
+     لو مفيش نت، بنخدم النسخة المتخزنة زي الأول. */
+  if (/\/data\/(catalogue\.json|price-history\.json|price-sync\.json)$/.test(url.pathname)) {
+    e.respondWith(
+      fetch(req, { cache: 'no-cache' }).then(function (r) {
+        if (r && r.ok) { var copy = r.clone(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); })); }
+        return r;
+      }).catch(function () {
+        return caches.match(req).then(function (m) { return m || fetch(req); });
+      })
+    );
+    return;
+  }
+
+  /* الباقي (الباركود، محرك القراءة، الصور): من الكاش الأول،
      وأول مرة بيتنزّل ويتخزن. ده اللي بيخلّي التطبيق يشتغل من غير نت بعد الاستخدام الأول. */
   e.respondWith(cacheFirst(req));
 });
