@@ -1718,19 +1718,31 @@ function demoStock(){
   DEMO_STOCK=set; return set;
 }
 /* سجل المخزون لصيدلية: {s:'in'|'out'|null, ts, q}. null = الصيدلية ما قالتش حاجة لسه. */
+/* تغطية قايمة المخزون لكل صيدلية: complete = القايمة كاملة لكتالوجها، partial = جزء منها، none = مش عندنا.
+   الغياب مش دليل إلا لو القايمة كاملة أو فيه سجل بيقول صفر على الصنف نفسه. */
+function stockCover(db,phId){
+  var m=(db && db.stockCover) || null;
+  var v=m ? m[phId] : null;
+  return (v==='complete'||v==='partial') ? v : 'none';
+}
 function stockRec(db,medId,phId){
-  /* صيدلية العرض: مخزون محدود ثابت — لو الصنف مش فيه، يبقى مفيش تأكيد توفر */
-  if(phId===DEMO_PH.id) return demoStock()[medId] ? {s:'in', ts:0, q:0, demo:true} : {s:null, ts:0, q:0};
+  /* صيدلية العرض: مجموعة أصناف للعرض بس — غياب الصنف منها مش دليل على إنه مش موجود */
+  if(phId===DEMO_PH.id) return demoStock()[medId] ? {s:'in', ts:0, q:0, demo:true, cov:'partial'} : {s:null, ts:0, q:0, cov:'partial'};
   if(LIVE.on){
-    if(LIVE.med!==medId) return {s:null, ts:0, q:0};
+    if(LIVE.med!==medId) return {s:null, ts:0, q:0, cov:'none'};
     var r=LIVE.map[phId];
-    return r ? {s:(r.s==='in'?'in':'out'), ts:r.ts||0, q:r.q||0} : {s:null, ts:0, q:0};
+    /* السجل الحي بيقول حالة الصنف نفسه: in = موجود، out = سجل صريح بصفر على الصنف ده */
+    return r ? {s:(r.s==='in'?'in':'out'), ts:r.ts||0, q:r.q||0, cov:'live'} : {s:null, ts:0, q:0, cov:'none'};
   }
   var st=db.stock && db.stock[medId];
-  if(db.available && db.available[medId]) return {s:'in', ts:0, q:0};
+  if(db.available && db.available[medId]) return {s:'in', ts:0, q:0, cov:stockCover(db,phId)};
   /* مفيش سجل مخزون للصيدلية دي = إحنا مش عارفين، مش «موجود». مبنخمّنش توفر. */
-  if(!st || !st[phId]) return {s:null, ts:0, q:0};
-  return {s:(st[phId]==='in'?'in':'out'), ts:0, q:0};
+  if(!st || !st[phId]) return {s:null, ts:0, q:0, cov:stockCover(db,phId)};
+  if(st[phId]==='in') return {s:'in', ts:0, q:0, cov:stockCover(db,phId)};
+  /* السجل بيقول مش موجود: ده يتحسب بس لو القايمة كاملة، أو لو السجل صريح (صفر متسجل على الصنف نفسه) */
+  var explicit=(st.__zero && st.__zero[phId]===true);
+  if(explicit || stockCover(db,phId)==='complete') return {s:'out', ts:0, q:0, cov:stockCover(db,phId)};
+  return {s:null, ts:0, q:0, cov:stockCover(db,phId)};
 }
 function stockOf(db,medId,phId){ return stockRec(db,medId,phId).s; }
 function inCount(db,med){
@@ -4143,6 +4155,12 @@ function resvSend(el){
 }
 function reserveAt(phId){
   var med=medById(medId); if(!med) return;
+  /* الحجز بيتفتح على سجل موجود بس — الغياب مش دليل على إن الصيدلية شايلاه */
+  var _rc=stockRec(store(),med.id,phId);
+  if(!_rc || _rc.s!=='in'){
+    toast(t('الحجز بيتفتح بس على صيدلية مكتوب عندها إن الدوا موجود.','Reservation opens only at a pharmacy listed as having this medicine.'));
+    return;
+  }
   var ph=(phId===DEMO_PH.id)?DEMO_PH:(PHARMACIES.filter(function(p){ return p.id===phId; })[0]||null);
   if(!ph) return;
   if(!window.EldawaAuth || !AU || !AU.signedIn()){
