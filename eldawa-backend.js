@@ -349,6 +349,27 @@
         cb(list);
       }, function () { cb([]); });
     },
+    /* تقييم الزائر للصيدلية: مستند واحد لكل (صيدلية، حساب) — التقييم التاني بيعدّل نفسه.
+       القواعد على السيرفر هي اللي بتفرض ده، والكتابة بترجع خطأ حقيقي لو السيرفر رفض. */
+    ratePharmacy: function (o) {
+      if (MODE !== 'firebase' || !db) return Promise.reject({ code: 'offline' });
+      var u = uid();
+      if (!u) return Promise.reject({ code: 'auth' });
+      var phId = String(o && o.phId || ''), score = parseInt(o && o.score, 10);
+      if (!phId) return Promise.reject({ code: 'no-ph' });
+      if (!(score >= 1 && score <= 5)) return Promise.reject({ code: 'bad-score' });
+      var ts = Date.now();
+      var rec = { phId: phId, uid: u, score: score, ts: ts, updatedAt: ts };
+      return db.collection('pharmacy_ratings').doc(phId + '__' + u).set(rec).then(function () { return rec; });
+    },
+    watchPharmacyRatings: function (phId, cb) {
+      if (MODE !== 'firebase' || !db) { cb(null); return function () {}; }
+      return db.collection('pharmacy_ratings').where('phId', '==', String(phId)).onSnapshot(function (snap) {
+        var list = [];
+        snap.forEach(function (d) { var v = d.data() || {}; v.id = d.id; list.push(v); });
+        cb(list);
+      }, function () { cb(null); });
+    },
     addReport: function (o) {
       var rec = { medId: o.medId, area: o.area, phId: o.phId || '', ts: Date.now() };
       var u = uid();

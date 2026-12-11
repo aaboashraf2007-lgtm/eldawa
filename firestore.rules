@@ -144,8 +144,30 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    /* ---------- الحجز عند الصيدلية: المريض بيكتب، وصاحب الصيدلية بس بيقرا ---------- */
+    match /reservations/{id} {
+      allow read: if signedIn() && (resource.data.uid == me() || ownsPharmacy(resource.data.phId));
+      allow create: if signedIn()
+        && request.resource.data.uid == me()
+        && request.resource.data.phId is string
+        && request.resource.data.medId is string
+        && request.resource.data.medName is string
+        && request.resource.data.name is string
+        && request.resource.data.phone is string
+        && request.resource.data.ts is number
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['medId','medName','phId','uid','name','phone','ts','status'])
+        && request.resource.data.phId.size() <= 60
+        && request.resource.data.medId.size() <= 60
+        && request.resource.data.medName.size() <= 160
+        && request.resource.data.name.size() <= 60
+        && request.resource.data.phone.size() <= 20;
+      allow update, delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
   }
 }
+

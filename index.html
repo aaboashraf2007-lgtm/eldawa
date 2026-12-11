@@ -399,6 +399,13 @@ html[data-theme="dark"] .pricealt{border-color:#1f4a3d}
 .drwr{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);animation:drwIn .5s ease-out both}
 .drwr .h{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--primary-soft);color:var(--primary-d);display:grid;place-items:center;font-weight:800;font-size:11px}
 @keyframes drwIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.vrstars{display:flex;gap:6px;margin:8px 0 2px}
+.vrstar{background:none;border:0;font-size:27px;line-height:1;color:#c9d4d6;cursor:pointer;padding:0 2px}
+.vrstar.on{color:#f0b429}
+.vrrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.vrq{font-weight:700;font-size:14px}
+.vrrow input{flex:1 1 90px;min-width:80px;padding:10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+.vrrow .btn{flex:0 0 auto;width:auto}
 html[data-theme="dark"] .drw{border-top:1px solid #1d3133}
 html[data-theme="dark"] .dstars{color:#2b4145}
 html[data-theme="dark"] .drwr .h{background:#12343a;color:#8fd6de}
@@ -3363,6 +3370,80 @@ function viewActive(db, key){
     ${medListGridMore(db,list)}
     ${foot()}</div>`;
 }
+/* ---------- تقييم الزائر للصيدلية ----------
+   تسجيل الدخول بالإيميل شرط، وسؤال حسابي جديد كل مرة، ومستند واحد لكل (صيدلية، حساب) على السيرفر.
+   التقييمات دي منفصلة خالص عن التقييم التجريبي — ليها متوسط وعدد بتاعها، ومش بتتخلط بيه. */
+var VRATE={ph:'',score:0,a:0,b:0,busy:false,err:'',ok:'',list:null,off:null,sig:''};
+function vrNewQ(){ VRATE.a=1+Math.floor(Math.random()*8); VRATE.b=1+Math.floor(Math.random()*8); }
+function vrReset(phId){
+  if(VRATE.ph===phId) return;
+  if(VRATE.off){ try{ VRATE.off(); }catch(e){} }
+  VRATE={ph:phId,score:0,a:0,b:0,busy:false,err:'',ok:'',list:null,off:null,sig:''};
+  vrNewQ();
+  if(!LB || !LB.watchPharmacyRatings) return;
+  VRATE.off=LB.watchPharmacyRatings(phId, function(list){
+    var sig=list? list.map(function(x){ return x.id+':'+x.score; }).join(','):'err';
+    if(sig===VRATE.sig) return;
+    VRATE.sig=sig; VRATE.list=list;
+    if(view==='pharm' && phKey===phId) render();
+  });
+}
+function vrMine(){
+  var u=(AU&&AU.uid)?AU.uid():'';
+  var list=VRATE.list||[];
+  for(var i=0;i<list.length;i++) if(u && list[i].uid===u) return list[i];
+  return null;
+}
+function vrStats(){
+  var list=VRATE.list||[];
+  if(!list.length) return null;
+  var sum=0; list.forEach(function(x){ sum+=Number(x.score)||0; });
+  return {n:list.length, avg:Math.round((sum/list.length)*10)/10};
+}
+function vrBlockHTML(ph){
+  var signed = !!(AU && AU.signedIn && AU.signedIn());
+  if(!signed){
+    return `<div class="card">
+      <h2>${icon('user')} ${t('قيّم الصيدلية','Rate this pharmacy')}</h2>
+      <p class="sub" style="margin:0 0 10px">${t('عشان تقيّم، سجّل دخولك بالإيميل الأول — كده كل تقييم له صاحب، وما ينفعش حد يكتب تقييمات كتير من غير حساب.','To rate, sign in with your email first — that way every rating has an owner and nobody can flood a pharmacy with many ratings.')}</p>
+      <button class="btn primary" data-account="1">${icon('user')} ${t('سجّل دخولك بالإيميل','Sign in with email')}</button>
+    </div>`;
+  }
+  var mine=vrMine();
+  var q=VRATE.a+' × '+VRATE.b;
+  return `<div class="card">
+    <h2>${icon('user')} ${t('قيّم الصيدلية','Rate this pharmacy')}</h2>
+    <p class="sub" style="margin:0 0 10px">${t('التقييم عن الصيدلية: المعاملة، توفر الدوا، الاستنى، وأمانة السعر — مش عن مفعول أي دوا.','This rating is about the pharmacy: service, whether they had it, waiting, and price honesty — never about whether a medicine works.')}</p>
+    <div class="vrstars">${[1,2,3,4,5].map(function(n){
+      return `<button class="vrstar${VRATE.score>=n?' on':''}" data-vrate="${n}" aria-label="${n}">★</button>`;
+    }).join('')}</div>
+    <div class="vrrow">
+      <label class="vrq" for="vr_ans">${t('كام','What is')} ${q}${t('؟','?')}</label>
+      <input id="vr_ans" inputmode="numeric" autocomplete="off" placeholder="${t('الجواب','Answer')}">
+      <button class="btn primary" data-vratesub="1" ${VRATE.busy?'disabled':''}>${VRATE.busy?t('بنحفظ…','Saving…'):t('ابعت التقييم','Send rating')}</button>
+    </div>
+    ${VRATE.err?`<div class="note" style="color:#b23;margin-top:8px">${esc(VRATE.err)}</div>`:''}
+    ${VRATE.ok?`<div class="note" style="margin-top:8px">${esc(VRATE.ok)}</div>`:''}
+    <div class="note" style="margin-top:8px">${mine
+      ? t('انت قيّمت الصيدلية دي بـ'+mine.score+' من ٥ — لو بعت تاني بيعدّل تقييمك، ما بيضيفش واحد جديد.','You rated this pharmacy '+mine.score+' of 5 — sending again updates your rating instead of adding a new one.')
+      : t('حسابك بيقدر يحط تقييم واحد للصيدلية دي.','Your account can leave one rating for this pharmacy.')}</div>
+  </div>`;
+}
+function vrListHTML(ph){
+  var st=vrStats();
+  if(!st){
+    return `<div class="card"><p class="sub" style="margin:0">${VRATE.list===null?t('بنقرا تقييمات الزوار…','Reading visitor ratings…'):t('مفيش تقييمات زوار للصيدلية دي لسه — التقييم اللي فوق بـ«تجريبي» مش تقييم زائر.','No visitor ratings for this pharmacy yet — the rating above is demo data, not a visitor rating.')}</p></div>`;
+  }
+  var rows=(VRATE.list||[]).slice().sort(function(a,b){ return (b.ts||0)-(a.ts||0); }).slice(0,10);
+  return `<div class="card">
+    <div class="drws" style="margin-top:0"><b class="drwscore">${st.avg}</b><small class="muted">${t('من ٥ · '+st.n+' تقييم زائر','of 5 · '+st.n+' visitor ratings')}</small></div>
+    <div class="drwlist">${rows.map(function(x,i){
+      return `<div class="drwr" style="animation-delay:${i*60}ms"><span class="h">${x.score}</span><span>${t('تقييم زائر','Visitor rating')} <span class="chip">${'★'.repeat(Math.max(0,Math.min(5,Number(x.score)||0)))}</span></span></div>`;
+    }).join('')}</div>
+    <div class="note" style="margin-top:8px">${t('دي تقييمات زوار مسجّلين بحساب إيميل — منفصلة عن التقييم التجريبي اللي فوق ومش بتتخلط بيه.','These are ratings from visitors signed in with an email — separate from the demo rating above and never mixed into it.')}</div>
+  </div>`;
+}
+
 var PHARM_MED_CAP=12;
 function phHasRow(db,ph,it){
   var m=it.m, r=it.r||{}, pr=priceAt(m,ph);
@@ -3381,6 +3462,7 @@ function viewPharm(db, id){
   var ph=PHARMACIES.concat((db&&db.localPh)||[]).filter(function(p){ return p.id===id; })[0];
   if(!ph) return pageWrap(db, t('صيدلية','Pharmacy'), '<div class="card"><p class="sub">'+t('الصيدلية مش موجودة في الدليل.','That pharmacy is not in the directory.')+'</p></div>');
   var km=userDist(ph);
+  vrReset(ph.id);
   var wa=phWaNum(ph)?('https://wa.me/'+phWaNum(ph)):'';
   /* اللي عندنا مسجّل إنها موجودة عندها — تجريبي في وضع التجربة، وحقيقي لما الديمو يتقفل */
   var hasRows=[], hasTotal=0;
@@ -3425,6 +3507,9 @@ function viewPharm(db, id){
         : t('مواعيد العمل مش مسجّلة عندنا للصيدلية دي — اتصل قبل ما تروح.','We do not hold opening hours for this pharmacy — call before you go.')}</div>
       ${phRevHTML(ph)}
     </div>
+    <div class="section-label"><span>${t('تقييمات الزوار','Visitor ratings')}</span></div>
+    ${vrBlockHTML(ph)}
+    ${vrListHTML(ph)}
     <div class="section-label"><span>${hasRows.length?(DEMO_STOCK_MODE?t('أدوية من عندنا (حالة تجريبية)','Medicines from our catalogue (demo state)'):t('الأدوية اللي مسجّل إنها عندها','Medicines recorded as available here')):t('الأدوية عندها','Its medicines')}</span></div>
     ${hasRows.length
       ? `<div class="list">${shown.map(function(x){ return phHasRow(db,ph,x); }).join('')}</div>`
@@ -5419,7 +5504,7 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-moregrid],[data-phmedmore],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-cancel-scan],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph],[data-accnewrole],[data-share],[data-copylink],[data-copyprice],[data-note],[data-rate],[data-altb]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-moregrid],[data-phmedmore],[data-vrate],[data-vratesub],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-cancel-scan],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph],[data-accnewrole],[data-share],[data-copylink],[data-copyprice],[data-note],[data-rate],[data-altb]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
@@ -5451,7 +5536,30 @@ document.addEventListener('click', function(ev){
   if(d.accph){ accClaim(d.accph); return; }
   if(d.morelist){ RES_CAP+=24; render(); return; }
   if(d.moregrid){ GRID_CAP+=24; render(); return; }
-  if(d.phmedmore){ PHARM_MED_CAP+=12; render(); return; }  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
+  if(d.phmedmore){ PHARM_MED_CAP+=12; render(); return; }
+  if(d.vrate){ VRATE.score=+d.vrate||0; VRATE.err=''; VRATE.ok=''; render(); return; }
+  if(d.vratesub){
+    if(!VRATE.score){ VRATE.err=t('اختار كام نجمة الأول.','Pick a star score first.'); render(); return; }
+    var ansEl=document.getElementById('vr_ans');
+    var ans=ansEl? String(ansEl.value||'').replace(/[^0-9]/g,''):'';
+    if(ans==='' || Number(ans)!==(VRATE.a*VRATE.b)){
+      VRATE.err=t('الجواب مش مظبوط — السؤال اتغير، جرّب تاني.','That answer is not right — here is a new question, try again.');
+      VRATE.ok=''; VRATE.busy=false; vrNewQ(); render(); return;
+    }
+    if(!LB || !LB.ratePharmacy){ VRATE.err=t('الحفظ محتاج اتصال بالسيرفر.','Saving needs a connection.'); render(); return; }
+    VRATE.busy=true; VRATE.err=''; VRATE.ok=''; render();
+    LB.ratePharmacy({phId:VRATE.ph, score:VRATE.score}).then(function(){
+      VRATE.busy=false; VRATE.ok=t('اتحفظ تقييمك ✓','Your rating is saved ✓'); vrNewQ(); render();
+    }, function(e){
+      VRATE.busy=false;
+      var c=(e&&e.code)||'';
+      VRATE.err = c==='auth' ? t('لازم تسجّل دخولك تاني.','Please sign in again.')
+                : c==='offline' ? t('الحفظ محتاج اتصال بالسيرفر.','Saving needs a connection.')
+                : t('السيرفر رفض الحفظ — جرّب تاني بعد شوية.','The server refused to save — try again in a moment.');
+      render();
+    });
+    return;
+  }  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
   if(d.pickFile){ var fi2=document.getElementById('boxfile2'); if(fi2) fi2.click(); return; }
   if(d.cancelScan){ scanStop(t('القراءة اتلغت. جرّب صورة تانية أو اكتب اسم الدوا.','Reading cancelled. Try another photo, or type the medicine name.')); return; }
   if(d.clear){ q=''; render(); var qc=document.getElementById('q'); if(qc) qc.focus(); return; }
