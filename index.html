@@ -174,6 +174,21 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);background:#
 html[data-theme="dark"] .chip.demo{border-color:#d8a13a;color:#f0c273}
 .livedot{color:var(--ok);font-weight:700}
 #phsec{scroll-margin-top:calc(var(--demoh,0px) + var(--hh,62px) + 10px);outline:none}
+/* «إزاي تستخدم الموقع» — كارت فيديو في الرئيسية تحت الهيرو على طول */
+.vidcard{display:flex;gap:14px;align-items:center;margin:16px auto 0;max-width:1140px;padding:14px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(0,150,160,.14),rgba(0,150,160,.03));border:1px solid rgba(0,150,160,.28);cursor:pointer;text-align:start;width:100%}
+.vidcard .vthumb{position:relative;flex:0 0 auto;width:132px;height:84px;border-radius:12px;overflow:hidden;
+  background:#0d2b2f url('media/how-to-search-poster.jpg') center/cover no-repeat;display:grid;place-items:center}
+.vidcard .vplay{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.92);color:#08343a;display:grid;place-items:center;
+  box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.vidcard .vtxt{flex:1 1 auto;min-width:0}
+.vidcard b{display:block;font-size:16px;margin-bottom:3px}
+.vidcard small{color:var(--muted);font-size:13px}
+.vidmodal{position:fixed;inset:0;z-index:90;background:rgba(4,12,14,.92);display:flex;align-items:center;justify-content:center;padding:16px}
+.vidmodal video{width:100%;max-width:900px;border-radius:14px;background:#000}
+.vidmodal .vclose{position:absolute;top:14px;inset-inline-end:14px;background:#fff;color:#08202a;border:0;border-radius:999px;
+  width:40px;height:40px;font-size:20px;cursor:pointer}
+.vidfallback{color:#e6f4f5;font-size:14px;text-align:center;max-width:520px;line-height:1.7}
 .livebar{display:flex;align-items:center;gap:8px;background:var(--ok-soft);border:1px solid #bfe0ce;color:#1f6344;
   border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 0 10px}
 .livebar.warn{background:var(--amber-soft);border-color:#f0dcb8;color:#8a5a12}
@@ -1185,6 +1200,7 @@ html[data-theme="dark"] .btn.primary:active{background:#15737c}
 /* ---------- أيقونات ---------- */
 var PATHS={
   alert:'<!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480H40c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24V296c0 13.3 10.7 24 24 24s24-10.7 24-24V184c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"/>',
+  play:'<path d="M96 64l320 192L96 448V64z"/>',
   arrowleft:'<!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.2 288 416 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-306.7 0L214.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/>',
   baby:'<!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M152 88a72 72 0 1 1 144 0A72 72 0 1 1 152 88zM39.7 144.5c13-17.9 38-21.8 55.9-8.8L131.8 162c26.8 19.5 59.1 30 92.2 30s65.4-10.5 92.2-30l36.2-26.4c17.9-13 42.9-9 55.9 8.8s9 42.9-8.8 55.9l-36.2 26.4c-13.6 9.9-28.1 18.2-43.3 25V288H128V251.7c-15.2-6.7-29.7-15.1-43.3-25L48.5 200.3c-17.9-13-21.8-38-8.8-55.9zm89.8 184.8l60.6 53-26 37.2 24.3 24.3c15.6 15.6 15.6 40.9 0 56.6s-40.9 15.6-56.6 0l-48-48C70 438.6 68.1 417 79.2 401.1l50.2-71.8zm128.5 53l60.6-53 50.2 71.8c11.1 15.9 9.2 37.5-4.5 51.2l-48 48c-15.6 15.6-40.9 15.6-56.6 0s-15.6-40.9 0-56.6L284 419.4l-26-37.2z"/>',
   back:'<!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"/>',
@@ -2573,6 +2589,11 @@ function viewSearch(db){
         ${suggs.map(function(x){ return `<button class="chipbtn" data-sugg="${esc(x)}">${esc(x)}</button>`; }).join('')}
       </div>
     </section>
+    <button class="vidcard" type="button" onclick="openHowto()" aria-label="${t('شوف فيديو إزاي تستخدم الموقع','Watch how to use the site')}">
+      <span class="vthumb"><span class="vplay">${icon('play')}</span></span>
+      <span class="vtxt"><b>${t('إزاي تستخدم الموقع','How to use the site')}</b>
+      <small>${t('فيديو دقيقة واحدة: من البحث عن الدوا لحد أرخص بديل ليه.','A one-minute video: from searching a medicine to its cheapest alternative.')}</small></span>
+    </button>
     ${liveResultsHTML(db)}
     <div class="tiles">
       <button class="tile t7" data-go="browse"><span class="tic">${icon('pill')}</span>${t('الأدوية','Medicines')}</button>
@@ -3645,6 +3666,27 @@ function altRow(a,m,cheapestSame){
 }
 /* كارت «الصيدليات قالت إيه» — بيظهر بس لما التطبيق متوصل بالسيرفر */
 /* بينزل لقايمة الصيدليات ويوقفها تحت الهيدر اللاصق بالظبط */
+/* فيديو «إزاي تستخدم الموقع»: الملف بيتحط في media/how-to-search.mp4 والبوستر في media/how-to-search-poster.jpg */
+var HOWTO_SRC='media/how-to-search.mp4';
+function openHowto(){
+  var d=document.createElement('div');
+  d.className='vidmodal'; d.id='vidmodal';
+  d.innerHTML='<button class="vclose" onclick="closeHowto()" aria-label="'+t('اقفل','Close')+'">×</button>'
+    +'<video controls autoplay playsinline preload="metadata" poster="media/how-to-search-poster.jpg">'
+    +'<source src="'+HOWTO_SRC+'" type="video/mp4"></video>';
+  document.body.appendChild(d);
+  var v=d.querySelector('video');
+  v.addEventListener('error',function(){
+    d.innerHTML='<button class="vclose" onclick="closeHowto()" aria-label="'+t('اقفل','Close')+'">×</button>'
+      +'<div class="vidfallback">'+t('الفيديو لسه ما اترفعش على الموقع.','The video has not been uploaded to the site yet.')+'</div>';
+  });
+  d.addEventListener('click',function(e){ if(e.target===d) closeHowto(); });
+}
+function closeHowto(){
+  var d=document.getElementById('vidmodal'); if(!d) return;
+  var v=d.querySelector('video'); if(v){ try{ v.pause(); }catch(e){} }
+  d.parentNode.removeChild(d);
+}
 function phSecJump(){
   var el=document.getElementById('phsec'); if(!el) return;
   try{ el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){ el.scrollIntoView(); }
