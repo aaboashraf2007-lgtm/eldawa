@@ -3833,31 +3833,96 @@ function bcDecodeFile(file){
    على iOS مفيش BarcodeDetector، وعلى أندرويد الكاميرا الحيّة بتحتاج صلاحية ولفّة async
    بتضيّع «جستة» المستخدم. فبنمشي على طريق واحد مضمون: input ملف بينفتح جوه نفس الضغطة،
    وبعدين نفكّه بـ ZXing. الضغط على الزرار بيفتح كاميرا الجهاز على طول (capture=environment). */
-function bcPick(mode){
-  var inp=document.createElement('input');
-  inp.type='file'; inp.accept='image/*';
-  if(mode!=='gallery') inp.setAttribute('capture','environment');
-  /* مش display:none — سفاري على iOS بيترفض يفتح بيكر من input مخفي تمامًا */
+/* ---------- الباركود: صورة بالكاميرا أو من الجهاز ----------
+   ملاحظات من التجربة على الموبايل:
+   - الـ input لازم يكون موجود في الصفحة قبل الضغطة (مش بيتعمل جوه الهاندلر)، ويتضغط
+     بشكل متزامن جوه نفس الجستة، وإلا iOS بيعتبره مش من المستخدم ويسكت.
+   - جوّه واتساب/فيسبوك/إنستجرام (webview) الكاميرا غالبًا مش بتفتح خالص، فبنقولها
+     للمريض بالعربي بدل ما يضغط ومفيش حاجة بتحصل.
+   - مكتبة القارئ (zxing) ٣٣٦ كيلو: بتتحمّل في وقت فاضي بعد أول رسمة، ولو لسه بتحمّل
+     بنعرض حالة واضحة بدل ما الزرار يبان ميت. */
+function bcWebview(){
+  try{
+    var ua=navigator.userAgent||'';
+    if(/WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|MicroMessenger|Snapchat/i.test(ua)) return 'app';
+    var ios=/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+    if(ios && !/Safari\//.test(ua)) return 'ios-webview';
+    return '';
+  }catch(e){ return ''; }
+}
+function bcFileInput(){
+  var inp=document.getElementById('bcfile');
+  if(inp) return inp;
+  inp=document.createElement('input');
+  inp.type='file'; inp.id='bcfile'; inp.accept='image/*';
+  inp.setAttribute('capture','environment');
   inp.style.cssText='position:fixed;left:-1000px;top:0;width:1px;height:1px;opacity:0.01;';
   inp.setAttribute('aria-hidden','true');
-  document.body.appendChild(inp);
-  var done=false;
-  function cleanup(){ if(done) return; done=true; try{ inp.remove(); }catch(e){} }
-  inp.onchange=function(){
+  inp.addEventListener('change', function(){
     var f=inp.files&&inp.files[0];
-    cleanup();
+    try{ inp.value=''; }catch(e){}
     if(!f) return;
     bcRunPhoto(f);
-  };
-  /* لو المستخدم قفل الكاميرا من غير ما يختار، الملف بيرجع فاضي — بننضّف بعد شوية */
-  try{ window.addEventListener('focus', function(){ setTimeout(function(){ if(!inp.files||!inp.files.length) cleanup(); }, 1200); }, {once:true}); }catch(e){}
-  try{ inp.click(); }
-  catch(e){ try{ inp.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window})); }catch(e2){} }
-  setTimeout(cleanup, 180000);
+  });
+  document.body.appendChild(inp);
+  return inp;
+}
+function bcOpenPicker(mode){
+  var inp=bcFileInput();
+  if(mode==='gallery'){ inp.removeAttribute('capture'); } else { inp.setAttribute('capture','environment'); }
+  try{ inp.value=''; }catch(e){}
+  try{ inp.click(); return true; }
+  catch(e){ try{ inp.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window})); return true; }catch(e2){ return false; } }
+}
+function bcCopyLink(){
+  var url=location.href;
+  function ok(){ toast(t('اتنسخ الرابط — الصقه في سفاري أو كروم','Link copied — paste it in Safari or Chrome')); }
+  function fallback(){
+    try{
+      var ta=document.createElement('textarea'); ta.value=url; ta.style.cssText='position:fixed;top:0;left:0;opacity:0.01';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok();
+    }catch(e){ toast(url); }
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(ok).catch(fallback); }
+    else fallback();
+  }catch(e){ fallback(); }
+}
+/* ورقة: «افتح الرابط في سفاري/كروم» + نسخ الرابط + كتابة الأرقام + محاولة الكاميرا */
+function bcHelpSheet(kind){
+  var old=document.getElementById('bcHelp'); if(old) old.remove();
+  var ov=document.createElement('div');
+  ov.id='bcHelp'; ov.className='bcov';
+  var msg = kind==='ios-webview'
+    ? t('انت فاتح الموقع من جوّه تطبيق تاني (زي واتساب)، والكاميرا هنا مش شغالة. افتح الرابط في سفاري أو كروم وبعدها زرار الباركود هيشتغل.','You are viewing the site inside another app (WhatsApp, for example), where the camera does not work. Open the link in Safari or Chrome and the barcode button will work.')
+    : t('انت فاتح الموقع من جوّه تطبيق تاني (زي واتساب أو فيسبوك)، والكاميرا هنا غالبًا مش هتفتح. افتح الرابط في سفاري أو كروم.','You are viewing the site inside another app (WhatsApp or Facebook, for example), where the camera usually will not open. Open the link in Safari or Chrome.');
+  ov.innerHTML='<div class="bcbox"><div class="bchint" style="line-height:1.7">'+msg+'</div>'
+    +'<button class="btn primary" id="bccopy" style="width:100%;margin-top:10px">'+t('انسخ الرابط','Copy the link')+'</button>'
+    +'<button class="btn ghost" id="bcmanual" style="width:100%;margin-top:8px">'+t('اكتب أرقام الباركود','Type the barcode digits')+'</button>'
+    +'<button class="btn ghost" id="bctry" style="width:100%;margin-top:8px">'+t('جرّب الكاميرا برضه','Try the camera anyway')+'</button>'
+    +'<button class="btn ghost" id="bcclose" style="width:100%;margin-top:10px">'+t('إلغاء','Cancel')+'</button></div>';
+  document.body.appendChild(ov);
+  function close(){ ov.remove(); }
+  document.getElementById('bcclose').onclick=close;
+  document.getElementById('bccopy').onclick=function(){ bcCopyLink(); };
+  document.getElementById('bcmanual').onclick=function(){ close(); bcManualEntry(); };
+  document.getElementById('bctry').onclick=function(){ close(); bcOpenPicker('camera'); };
+}
+/* كتابة الأرقام: بنوديه لخانة البحث وبنوضّح إنه يكتب أرقام الباركود */
+function bcManualEntry(){
+  var qs=document.getElementById('pq');
+  if(!qs){ toast(t('اكتب أرقام الباركود في خانة البحث','Type the barcode digits in the search box')); return; }
+  try{ qs.scrollIntoView({block:'center'}); }catch(e){}
+  try{ qs.focus(); }catch(e){}
+  try{ qs.setAttribute('placeholder', t('اكتب أرقام الباركود','Type the barcode digits')); }catch(e){}
+  toast(t('اكتب أرقام الباركود تحت وشوف الدوا','Type the barcode digits below to find the medicine'));
+}
+function bcPick(mode){
+  if(!bcOpenPicker(mode)){ bcHelpSheet(bcWebview()||'app'); }
 }
 function bcRunPhoto(file){
-  toast(t('بنقرا الباركود…','Reading the barcode…'));
-  /* بنجهّز ملف الباركود في نفس الوقت اللي بنقرا فيه الصورة */
+  var slow = !window.ZXing;
+  toast(slow ? t('بنجهّز قارئ الباركود…','Getting the barcode reader ready…') : t('بنقرا الباركود…','Reading the barcode…'));
   try{ bcEnsureLink().catch(function(){}); }catch(e){}
   bcDecodeFile(file).then(function(code){
     code=String(code||'').replace(/[^0-9A-Za-z-]/g,'');
@@ -3865,13 +3930,14 @@ function bcRunPhoto(file){
     bcHandle(code);
   }).catch(function(){
     toast(t('مقدرناش نقرا باركود في الصورة دي — جرّب صورة أقرب وأوضح، أو اكتب أرقام الباركود في خانة البحث','We could not read a barcode in that photo — try a closer, clearer photo, or type the barcode digits in the search box'));
-    var qs=document.getElementById('pq');
-    if(qs){ try{ qs.focus(); }catch(e){} }
+    bcManualEntry();
   });
 }
 /* الضغط على زرار الباركود: بنفتح كاميرا الجهاز على طول جوه نفس الضغطة (مفيش await قبلها) */
 function scanBarcode(){
   try{ bcEnsureLink().catch(function(){}); }catch(e){}
+  var wv=bcWebview();
+  if(wv){ bcHelpSheet(wv); return; }
   bcPick('camera');
 }
 function scanBarcodeGallery(){ try{ bcEnsureLink().catch(function(){}); }catch(e){} bcPick('gallery'); }
@@ -5916,6 +5982,16 @@ function mfrClean(x){
   }
 
   function startHeavy(){ try{ heavy(); }catch(e){} }
+  /* بعد أول رسمة: بنجهّز input الباركود في الصفحة (لازم يكون موجود قبل أي ضغطة)،
+     وبنحمّل مكتبة القارئ في وقت فاضي عشان أول ضغطة على الباركود تبقى فورية. */
+  function prepBarcode(){
+    try{ bcFileInput(); }catch(e){}
+    try{ bcLoadZX().catch(function(){}); }catch(e){}
+  }
+  try{
+    var idleBC = window.requestIdleCallback || function(f){ return setTimeout(f, 2500); };
+    idleBC(function(){ prepBarcode(); }, {timeout: 8000});
+  }catch(e){ setTimeout(function(){ try{ prepBarcode(); }catch(e2){} }, 2500); }
   /* بنستنى السيرفس وركر يبقى شغّال قبل ما نطلب الملفات التقيلة: كدا الكتالوج والباركود
      بيتخزّنوا في أول زيارة كمان (مش تاني زيارة)، والتطبيق بيشتغل من غير نت بعدها.
      لو السيرفس وركر اتأخر أو مش موجود، بنكمّل عادي بعد ٢.٥ ثانية. */
