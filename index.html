@@ -5624,12 +5624,25 @@ function startVoice(el){
   rec.onresult = function(e){
     var txt = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
     finish();
-    if(txt){ q = txt; render(); var rb=document.getElementById('results'); if(rb) rb.scrollIntoView({block:'start'}); }
+    if(txt){ q = txt; render(); voiceScroll(); }
     else { toast(voiceErrMsg('no-speech'),4500); }
   };
   rec.onerror = function(e){ errShown = true; finish(); toast(voiceErrMsg((e && e.error) || ''),4500); };
   rec.onend = function(){ if(!done){ finish(); if(!errShown) toast(voiceErrMsg('no-speech'),4500); } };
   try { rec.start(); } catch(e) { finish(); toast(voiceErrMsg(''),4500); }
+}
+/* بعد البحث بالصوت: ننزل على كارت النتايج نفسه.
+   قبل كده كان بينزل على #results، وده في صفحة البحث فاضي (النتايج بتتحط في #liveresults)،
+   فالمستخدم كان بيتقفل آخر الصفحة عند الفوتر ومشوفش أي نتيجة. */
+function voiceScroll(){
+  var rt = document.getElementById('liveresults') || document.getElementById('results');
+  if(!rt) return;
+  try{
+    rt.scrollIntoView({block:'start'});
+    var st = document.querySelector('.stick');
+    var off = (st ? st.getBoundingClientRect().height : 0) + 8;
+    if(off > 8) window.scrollBy(0, -off);
+  }catch(e){}
 }
 function micSupport(){
   var ok = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
