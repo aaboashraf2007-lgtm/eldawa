@@ -3759,6 +3759,8 @@ function drwHTML(db,m){
       : (conf? t(conf+' صيدلية في المركز مكتوب عندها إن الدوا موجود.','Listed as in stock at '+conf+' pharmacies in the district.') : t('مفيش صيدلية في المركز مكتوب عندها إن الدوا موجود.','No pharmacy in the district lists this medicine.'))],
     [t('ن.ص.','N.S.'), pu? t('سعر القرص '+egp(pu)+' '+cur()+'، والعلبة '+egp(m.price)+' '+cur()+'.','Price per tablet '+egp(pu)+' '+cur()+', the pack '+egp(m.price)+' '+cur()+'.') : t('العلبة '+egp(m.price)+' '+cur()+'.','The pack is '+egp(m.price)+' '+cur()+'.')]
   ];
+  /* التقييمات دي تجريبية بالكامل — بتظهر في الوضع التجريبي بس، والفلاج بيطفيها مع باقي الديمو */
+  if(!DEMO_STOCK_MODE) return '';
   return `<div class="drw">
     <div class="drwh"><b>${t('تقييمات','Ratings')}</b><span class="chip demo">${t('تجريبي — بيانات للعرض','Demo — sample data')}</span></div>
     <div class="drws">
