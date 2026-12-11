@@ -55,7 +55,7 @@ service cloud.firestore {
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.phId == resource.data.phId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','area','updatedAt']);
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     /* ---------- دليل الصيدليات اللي سجّلت نفسها (phdir): قراية عامة، وكتابة صاحبها بس ---------- */
@@ -67,7 +67,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['phId','name','area','street','phone','ts'])
         && request.resource.data.name is string
         && request.resource.data.area is string;
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
     /* ---------- الصيدليات المتاخدة (أسماء بس، من غير صاحب) ---------- */
@@ -90,7 +91,7 @@ service cloud.firestore {
         && request.resource.data.medId.size() <= 40
         && request.resource.data.s in ['in', 'out']
         && request.resource.data.keys().hasOnly(['phId','medId','s','ts','ownerUid']);
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     /* ---------- الكمية: لصاحب الصيدلية وبس ---------- */
