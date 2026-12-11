@@ -3773,6 +3773,9 @@ function liveCard(db,m){
         </div>`;
   }
   return head+orderBtn+secHead+`
+    ${geo.state!=='ok'?`<div class="note" style="margin:2px 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span>${icon('pin')} ${t('فعّل الموقع عشان نوريك الأقرب ليك — من غير موقع بنعرض صيدليات المركز من غير مسافات.','Turn on location to see the nearest to you — without it we list the district pharmacies with no distances.')}</span>
+      <button class="btn sm ghost" data-geo="1" style="width:auto">${t('فعّل الموقع','Turn on location')}</button></div>`:''}
     <div class="list">
       ${cards.map(phCard).join('')}
     </div>
