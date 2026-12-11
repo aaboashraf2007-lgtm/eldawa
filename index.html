@@ -1845,7 +1845,9 @@ function altOk(m,med){
   return true;
 }
 function alternatives(db,med){
-  var same=MEDS.filter(function(m){ return m.sub===med.sub && altOk(m,med); });
+  /* نفس القاعدة في كل مكان: بديل = دوا تاني، بنفس المادة، وأرخص فعلاً، ومش نفس الدوا بعبوة تانية */
+  var bmed0=baseName(med);
+  var same=MEDS.filter(function(m){ return m.sub===med.sub && altOk(m,med) && !(bmed0 && baseName(m)===bmed0); });
   var cls=[];
   same.sort(function(a,b){ return a.price-b.price; });
   cls.sort(function(a,b){ return a.price-b.price; });
@@ -1854,21 +1856,42 @@ function alternatives(db,med){
 }
 /* كل البدائل مقسومة ٣ سلال: مطابق (نفس المادة + التركيز + الشكل)، تركيز أو شكل مختلف،
    ونفس التصنيف. الأرقام دي محسوبة من الكتالوج، مش مزوّرة. */
+/* اسم الدوا من غير العبوة: «بنادول ادفانس 24 قرص» و«بنادول ادفانس 30 قرص» نفس الدوا.
+   الأرقام وكلمات العبوة بتتشال، والباقي هو الاسم الأساسي. */
+var PACK_WORDS={'قرص':1,'اقراص':1,'أقراص':1,'كبسول':1,'كبسولات':1,'فيال':1,'فياله':1,'امبول':1,'امبولات':1,'امبولات':1,'مل':1,'جم':1,'مجم':1,'مج':1,'جرام':1,'اكياس':1,'كيس':1,'لبوس':1,'تحاميل':1,'نقط':1,'بخاخ':1,'كريم':1,'مرهم':1,'شامبو':1,'سائل':1,'شراب':1,'اقراص':1,'tab':1,'tabs':1,'tablet':1,'tablets':1,'cap':1,'caps':1,'capsule':1,'capsules':1,'ml':1,'mg':1,'gm':1,'g':1,'vial':1,'amp':1,'ampoule':1,'syr':1,'syrup':1,'susp':1,'supp':1,'drops':1,'cream':1,'oint':1,'oral':1,'dispersible':1,'film':1,'coated':1,'fc':1,'ec':1,'xr':1,'sr':1,'retard':1,'pack':1,'sachet':1,'sachets':1};
+function baseName(m){
+  var s=norm((m&&(m.b||m.en))||'');
+  var parts=s.split(' '), out=[];
+  for(var i=0;i<parts.length;i++){
+    var w=parts[i];
+    if(!w) continue;
+    if(/^[0-9]+([.,][0-9]+)?$/.test(w)) continue;      /* 24 · 500 · 0.5 */
+    if(PACK_WORDS[w]) continue;
+    out.push(w);
+  }
+  return out.join(' ').trim();
+}
 function altBuckets(db,med){
-  var exact=[], variant=[], cls=[], seen={};
+  var exact=[], variant=[], cls=[], packs=[], seen={};
+  var bmed=baseName(med);
+  /* نفس الدوا بعبوة تانية مش بديل — بيتجمع لوحده في بلوك منفصل */
+  function sameMed(m){ return !!bmed && baseName(m)===bmed; }
   function take(arr,m){ if(m.id===med.id||seen[m.id]) return; if(!(m.price>0)) return; seen[m.id]=1; arr.push(m); }
   MEDS.forEach(function(m){
     if(m.id===med.id||seen[m.id]) return;
+    if(sameMed(m)){ take(packs,m); return; }
+    if(!(m.price>0)) return;
+    if(!(m.price<med.price)) return;            /* البديل لازم يكون أرخص فعلاً */
     if(altOk(m,med)) { take(exact,m); return; }
     var sameSub = med.sub && m.sub && m.sub===med.sub;
-    var sameName = med.b && m.b && norm(m.b)===norm(med.b);
-    if(sameSub||sameName) { take(variant,m); return; }
+    if(sameSub) { take(variant,m); return; }
     if(clsGroup(m.cls)===clsGroup(med.cls)) take(cls,m);
   });
   exact.sort(function(a,b){ return a.price-b.price; });
   variant.sort(function(a,b){ return a.price-b.price; });
   cls.sort(function(a,b){ return a.price-b.price; });
-  return {exact:exact, variant:variant, cls:cls};
+  packs.sort(function(a,b){ return a.price-b.price; });
+  return {exact:exact, variant:variant, cls:cls, packs:packs};
 }
 /* سعر القرص: بنقسم على عدد الأقراص لو الرقم ده متسجل في العبوة، وإلا مفيش رقم. */
 function unitsOf(m){
@@ -1955,6 +1978,14 @@ function viewAlts(db){
       <p class="sub">${t('البدائل محسوبة من الكتالوج: مطابق = نفس المادة والتركيز والشكل، والباقي أوضحنا فيه الفرق.','Alternatives come from the catalogue: exact means the same substance, strength and form; the rest state how they differ.')}</p>
       ${tabsRow}${sortRow}
       <div class="list">${body}</div>
+      ${b.packs.length?`<div class="section-label"><span>${t('نفس الدوا — عبوات تانية','Same medicine — other packs')}</span></div>
+      <div class="list">${b.packs.slice(0,12).map(function(x){
+        return `<div class="alt" data-med="${esc(x.id)}">
+          <div class="tx"><b>${esc(medName(x))}</b><small>${medSmall(x)}</small></div>
+          <div class="pr"><b>${egp(x.price)} ${cur()}</b></div>
+        </div>`;
+      }).join('')}</div>
+      <div class="note">${t('دي مش بدائل — نفس الدوا بالظبط بعبوة أو حجم تاني.','These are not alternatives — the same medicine in another pack size.')}</div>`:''}
       <div class="warnline">${icon('alert')} <span>${t('اسأل الدكتور أو الصيدلي قبل تغيير الدوا.','Ask the doctor or pharmacist before switching.')}</span></div>
     </div>
     ${foot()}</div>`;
@@ -4356,10 +4387,18 @@ function dtabCo(db,m){
 }
 /* فتح صفحة الدوا الكاملة: بننزل على شريط التابات على طول عشان يبان إن فيه تابات */
 function openDetail(id, tab){
+  var wasDetail=(view==='detail');
+  var keepY=wasDetail?(window.scrollY||0):0;
   medId=id; dtab=tab||'alts'; view='detail'; reportOpen=false; prOpen=false;
   render();
-  /* بننزل لأول الصفحة: أول حاجة يشوفها الشخص هي الصيدليات */
-  setTimeout(function(){ window.scrollTo(0,0); },40);
+  if(wasDetail){
+    /* فتح دوا تاني من جوه صفحة دوا: بنفضل في نفس مكان القراية بدل ما نطير لفوق */
+    RENDER_KEEP=true; RENDER_Y=keepY;
+    setTimeout(function(){ window.scrollTo(0,keepY); },40);
+  } else {
+    /* جاي من برّه: أول حاجة يشوفها هي السعر */
+    setTimeout(function(){ window.scrollTo(0,0); },40);
+  }
 }
 function viewDetail(db){
   /* الباركود بيوصل عند الطلب — بنجيبه لما صفحة الدوا تتفتح عشان سطر الباركود يبقى صح */
