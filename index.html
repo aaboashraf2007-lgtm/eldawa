@@ -3654,7 +3654,9 @@ function nearestPharmacy(){
   if(!list.length){ toast(t('مفيش إحداثيات للصيدليات في الدليل، فمقدرش أحسب أقرب صيدلية.','The pharmacy directory has no coordinates, so the nearest pharmacy cannot be calculated.')); return; }
   list.sort(function(a,b){ return distOf(a)-distOf(b); });
   var best=list[0];
-  nearQ = best.name; nearScope='gov'; view='nearby'; render();
+  /* «حدّث موقعي» في تبويب الصيدليات: بيفتح القايمة من نفس زرارها (حالة واحدة للقايمة) */
+  nearQ = best.name; nearScope='gov'; nearListOpen=true; view='nearby'; render();
+  try{ setTimeout(function(){ if(typeof ttPump==='function') ttPump(); }, 250); }catch(e){}
   toast(t('الأقرب حسب الإحداثيات المسجّلة: ','Nearest by the stored coordinates: ')+best.name);
 }
 
@@ -3983,7 +3985,15 @@ function closeHowto(){
   var v=d.querySelector('video'); if(v){ try{ v.pause(); }catch(e){} }
   d.parentNode.removeChild(d);
 }
+/* أي حاجة عايزة توصّل لقايمة صيدليات صفحة الدوا لازم تعدّي على نفس الزرار ونفس الحالة —
+   مفيش طريق تاني يفتح القايمة. لو كانت مقفولة، بنفتحها من الزرار الأول وبعدين ننزل عليها. */
 function phSecJump(){
+  var body=document.getElementById('phSecBody');
+  if(body && body.hasAttribute('hidden')){
+    var med=(typeof medId!=='undefined')?medId:'';
+    phSecToggle(med);
+    return;
+  }
   var el=document.getElementById('phsec'); if(!el) return;
   try{ el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){ el.scrollIntoView(); }
   try{ el.focus({preventScroll:true}); }catch(e){}
