@@ -1,0 +1,807 @@
+{
+ "apetryl-2mg-30-tab": {
+  "price": 45,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 3 pharmacies, 30-tab box",
+  "source": "outside"
+ },
+ "atoderm-intensive-cream-200ml": {
+  "price": 899,
+  "chk": "03/09/2026",
+  "date": "11/12/2026",
+  "reason": "source change, owner confirmed, renamed to Atoderm Intensive",
+  "source": "egyptdwa"
+ },
+ "omega-3-fish-oil-400-caps-1000mg": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "alka-seltzer-original-58-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "ectomethrin-2-5-emulsion-50-ml": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "row says 5%, source record 2.5%",
+  "source": "egyptdwa"
+ },
+ "ursotwin-500mg-10cap": {
+  "price": 264.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 3 sources",
+  "source": "outside"
+ },
+ "anandron-50mg-15-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "aspocid-300mg-200-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "isoptin-80-mg-30tab": {
+  "price": 50,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 6 pharmacies",
+  "source": "outside"
+ },
+ "acidnor-200-ml-amp-2-ml-5-amp": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "evening-primrose-oil-1300-mg-180-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "eulexin-250-mg-100-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "avandamet-2mg-500mg-7tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "irritren-20-cap-200-mg": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "alendene-70mg-2-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "bucain-marcaine-0-5-1-vial-20-ml-1": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "peptic-care-14-enteric-coated-tab-24716": {
+  "price": 230,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 4 pharmacies",
+  "source": "outside"
+ },
+ "polysaccharide-meningococcal-a-c-vaccine-50mcg-0-5ml-50doses-vial": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "source price dated 27/03/2022",
+  "source": "egyptdwa"
+ },
+ "profenid-50mg-24-caps": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "betaserc-16-mg-60-tab": {
+  "price": 219,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 3 pharmacies, 60-tab box",
+  "source": "outside"
+ },
+ "butaline-7-5-mg-er-10-cap": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "bilichol-24-caps-15195": {
+  "price": 46,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 3 of 4 listings",
+  "source": "outside"
+ },
+ "beco-c-syrup-125-ml": {
+  "price": 3.4,
+  "chk": "29/10/2026",
+  "date": "11/12/2026",
+  "reason": "source change, small move",
+  "source": "egyptdwa"
+ },
+ "tritone-200mg-30-tab": {
+  "price": 123.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 5 sources",
+  "source": "outside"
+ },
+ "tenolate-sr-10-cap": {
+  "price": 14.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 3 sources",
+  "source": "outside"
+ },
+ "triovlar-105-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "thiotex-fort-600mg-10-cap": {
+  "price": 110.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 3 sources",
+  "source": "outside"
+ },
+ "folic-acid-5mg-50-tab": {
+  "price": 26.25,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 4 listings",
+  "source": "outside"
+ },
+ "depo-provera-150-mg-ml-1-vial-imp": {
+  "price": 15.75,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 4 listings",
+  "source": "outside"
+ },
+ "depofort-b12-1mg-ml-5-amp-1046": {
+  "price": 55,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 4 listings",
+  "source": "outside"
+ },
+ "diet-max-10mg-10-cap": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "daviken-200mg-ml-syrup-30ml": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "row says tablets, source record is a syrup",
+  "source": "egyptdwa"
+ },
+ "diabetin-15mg-30-tab": {
+  "price": 75.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 4 sources",
+  "source": "outside"
+ },
+ "deposilin-1-2-vial": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "dialy-cal-989mg-30-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "diabeto-2mg-2-strip-x-10-tab": {
+  "price": 16.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 2 sources",
+  "source": "outside"
+ },
+ "deca-b-12-10-amp": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "dindevan-50mg-20-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "regimax-120mg-30-caps": {
+  "price": 240.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 6 sources",
+  "source": "outside"
+ },
+ "right-ace-comp-5-25-mg-10-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "requib-prolib-8-mg-28-prolonged-rel-tabs": {
+  "price": 62,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 2 listings",
+  "source": "outside"
+ },
+ "xenos-fruit-6-sachets": {
+  "price": 4.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 4 sources",
+  "source": "outside"
+ },
+ "zenithgoldline-hydrochloride-25-mg-1000-cap": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "spectone-25mg-20-tab": {
+  "price": 36.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 6 sources",
+  "source": "outside"
+ },
+ "spasmomen-40mg-10-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "c-viton-500-mg-240tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "spirex-1-5-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "cidocetine-250-mg-300-cap": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "senna-lax-20-strips-10-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "silymarin-plus-140mg-10-sachets": {
+  "price": 42.975,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 3 sources",
+  "source": "outside"
+ },
+ "cefzil-250mg-8-tab": {
+  "price": 20,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 2 listings, 20-tab box",
+  "source": "outside"
+ },
+ "sinemet-10-100-mg-100-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "centrum-silver-150-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "sigmafenac-75mg-10cap": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "spasmotalin-100mg-10-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "solupen-1000000-1-vial": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "starlix-combi-48tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "centrum-kids-extra-c-60-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "simvastimibe-10-40mg-30tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "fluxopride-5-mg-30tab": {
+  "price": 75,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 7 listings",
+  "source": "outside"
+ },
+ "vitatron-20-cap": {
+  "price": 150,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 2 listings",
+  "source": "outside"
+ },
+ "faverin-100mg-20-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "fluozac-20-gm-12-caps": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "flebocortid-500-mg-2-ml-3-amp": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "vigorama-50-mg-41tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "vitop-30-caps": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "ferrous-sulphate-bp-200-mg-28-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "valsatens-plus-160-25-mg-10-tab": {
+  "price": 156.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 4 sources",
+  "source": "outside"
+ },
+ "vegaskine-10-tab-24-strips": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "vitamin-c-500cr-30-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "verserc-16mg-30-tab": {
+  "price": 87.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 6 sources",
+  "source": "outside"
+ },
+ "virkon-500-gm-powder-12341": {
+  "price": 104.35,
+  "chk": "11/11/2026",
+  "date": "11/12/2026",
+  "reason": "source change, labels agree",
+  "source": "egyptdwa"
+ },
+ "virkon-50-500g-powder": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "row says 50 g, source record 500 g",
+  "source": "egyptdwa"
+ },
+ "famvir-125-mg-21tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "photoderm-max-aquafluid-light-tint-spf-50-40ml": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "list price 899 vs drug page 329",
+  "source": "egyptdwa"
+ },
+ "for-hair-and-nails-30-caps-5095": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "vitaplex-forte-20-caps": {
+  "price": 3.9,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 2 listings",
+  "source": "outside"
+ },
+ "concerta-18-mg-30-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "controloc-20mg-14-gastro-resistant-tabs": {
+  "price": 100,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 8 listings",
+  "source": "outside"
+ },
+ "concerta-36-mg-30-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "ketofan-75mg-10-caps": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "clomid-50mg-20tab": {
+  "price": 30,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 10-tab box at 13",
+  "source": "outside"
+ },
+ "kombiglyza-xr-5-1000-mg-30-tablets": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "coldinase-10-tablets": {
+  "price": 8.25,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 4 listings",
+  "source": "outside"
+ },
+ "kansartan-300mg-02-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "levitra-10-mg4tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "larypro-10-tab": {
+  "price": 44.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 5 sources",
+  "source": "outside"
+ },
+ "luciforte-500-mg-1-vial": {
+  "price": 84.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 4 sources",
+  "source": "outside"
+ },
+ "lamisil-1-spray-30ml": {
+  "price": 150,
+  "chk": "04/11/2026",
+  "date": "11/12/2026",
+  "reason": "source change, labels agree",
+  "source": "egyptdwa"
+ },
+ "larogen-25mg-10-tab": {
+  "price": 36.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 2 sources",
+  "source": "outside"
+ },
+ "mucosin-20-cap": {
+  "price": 64.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 2 sources",
+  "source": "outside"
+ },
+ "mepaclind-300-mg-8-cap": {
+  "price": 38.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 3 sources",
+  "source": "outside"
+ },
+ "mepaco-infant-drink-5-gm-10-sachets": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "myogrel-75mg-10-tab": {
+  "price": 120.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 8 sources",
+  "source": "outside"
+ },
+ "migrainil-100-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "menoflavon-10-caps": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "mucosolvan-1amp": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "neurimax-30-cap": {
+  "price": 147,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 2 listings",
+  "source": "outside"
+ },
+ "neurotop-retard-300mg-10-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "norgesic-3mg-20-tab-8982": {
+  "price": 38.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 5 sources",
+  "source": "outside"
+ },
+ "neurobion-3ampoules": {
+  "price": 160,
+  "chk": "11/11/2026",
+  "date": "11/12/2026",
+  "reason": "imported pack, no official price",
+  "source": "egyptdwa"
+ },
+ "naprogesic-500-mg-10-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "neo-carbotrina-10-tab-20-strips": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "navoban-5-mg-5-ml-5-amp": {
+  "price": 91.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 2 sources",
+  "source": "outside"
+ },
+ "human-albumin-20-1-vial-50-ml-bayer": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "hostacortin-h-5mg-30-tab": {
+  "price": 12.0,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "label conflict resolved: 2 sources",
+  "source": "outside"
+ },
+ "hair-plus-back-scaip-5-lotion-100-ml-5879": {
+  "price": 105,
+  "chk": "09/11/2026",
+  "date": "11/12/2026",
+  "reason": "source change, labels agree",
+  "source": "egyptdwa"
+ },
+ "halorange-syrup-120ml": {
+  "price": 120,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 1 listing, 120 ml",
+  "source": "outside"
+ },
+ "human-albumin-20-1-vial-100-ml-bayer": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "herbaland-calcium-d3-60-gummies": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "row says 30 pieces, source record 60",
+  "source": "egyptdwa"
+ },
+ "hi-flucil-250-250mg-16-caps": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "euglumide-plus-5-500-mg-5-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "your-life-immune-system-rose-hips-1000mg-500-tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ },
+ "unitaxel-30mg-5ml-vial-100mg-i-v-inf": {
+  "price": 520,
+  "chk": "11/12/2026",
+  "date": "11/12/2026",
+  "reason": "outside: 1 listing",
+  "source": "outside"
+ },
+ "caltrate-600-d-1200tab": {
+  "price": null,
+  "chk": "",
+  "date": "11/12/2026",
+  "reason": "labels disagree about the pack and no outside price confirms one",
+  "source": "none"
+ }
+}
