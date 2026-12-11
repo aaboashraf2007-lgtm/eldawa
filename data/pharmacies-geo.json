@@ -3,1092 +3,1274 @@
   "lat": 31.036446,
   "lng": 30.466612,
   "confidence": "medium",
-  "matched_address": "OSM street match 0.88 (حارة الترعه, 1 segments, 0.4 km from centre): حارة الترعه, دمنهور"
+  "matched_address": "OSM street match 0.88 (حارة الترعه, 1 segments, 0.4 km from centre): حارة الترعه, دمنهور",
+  "source": "osm-overpass"
  },
  "yp002": {
   "lat": 31.128446,
   "lng": 30.133008,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع الجيش, كفر الدوار, البحيرة, 22621, مصر"
+  "matched_address": "street match (secondary): شارع الجيش, كفر الدوار, البحيرة, 22621, مصر",
+  "source": "nominatim"
  },
  "yp003": {
   "lat": 31.100586,
   "lng": 30.312949,
   "confidence": "low",
-  "matched_address": "أبو حمص town centre; street \"ش المهاجرين\" not found in OSM for أبو حمص; name not matched in OSM"
+  "matched_address": "أبو حمص town centre; street \"ش المهاجرين\" not found in OSM for أبو حمص; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp004": {
   "lat": 31.301268,
   "lng": 30.303817,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (شارع الجمهوريه, 1 segments, 0.7 km from centre): شارع الجمهوريه, إدكو"
+  "matched_address": "OSM street match 1.00 (شارع الجمهوريه, 1 segments, 0.7 km from centre): شارع الجمهوريه, إدكو",
+  "source": "osm-overpass"
  },
  "yp005": {
-  "lat": 31.140706,
-  "lng": 30.110858,
+  "lat": 31.129372,
+  "lng": 30.135151,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع بورسعيد, كفر الدوار, البحيرة, 22629, مصر"
+  "matched_address": "Overture \"صيدليات بلبع - Balbaa Pharmacies\" (id be5d567c-d361-48e4-a7af-572ed3b012c2, pharmacy_and_drug_store, 0.41 km from centre) — شارع بورسعيد",
+  "source": "overture"
  },
  "yp006": {
   "lat": 31.041413,
   "lng": 30.475901,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع الجيش, نقرها, دمنهور, البحيرة, 22518, مصر"
+  "matched_address": "street match (secondary): شارع الجيش, نقرها, دمنهور, البحيرة, 22518, مصر",
+  "source": "nominatim"
  },
  "yp007": {
   "lat": 31.133673,
   "lng": 30.114275,
   "confidence": "medium",
-  "matched_address": "OSM street match 0.88 (شارع رفعت هليل, 1 segments, 1.8 km from centre): شارع رفعت هليل, كفر الدوار"
+  "matched_address": "OSM street match 0.88 (شارع رفعت هليل, 1 segments, 1.8 km from centre): شارع رفعت هليل, كفر الدوار",
+  "source": "osm-overpass"
  },
  "yp008": {
   "lat": 31.129953,
   "lng": 30.131619,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (شارع الجمهوريه, 1 segments, 0.4 km from centre): شارع الجمهوريه, كفر الدوار"
+  "matched_address": "OSM street match 1.00 (شارع الجمهوريه, 1 segments, 0.4 km from centre): شارع الجمهوريه, كفر الدوار",
+  "source": "osm-overpass"
  },
  "yp009": {
   "lat": 31.13283,
   "lng": 30.133533,
   "confidence": "low",
-  "matched_address": "كفر الدوار town centre; street \"طريق على ماهر\" not found in OSM for كفر الدوار; name not matched in OSM"
+  "matched_address": "كفر الدوار town centre; street \"طريق على ماهر\" not found in OSM for كفر الدوار; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp010": {
   "lat": 31.038713,
   "lng": 30.470347,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp011": {
   "lat": 30.886988,
   "lng": 30.664664,
   "confidence": "low",
-  "matched_address": "إيتاي البارود city centre; street \"ش مجلس المدينة\" not found in OSM for إيتاي البارود; name not matched in OSM"
+  "matched_address": "إيتاي البارود city centre; street \"ش مجلس المدينة\" not found in OSM for إيتاي البارود; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp012": {
   "lat": 31.042063,
   "lng": 30.474645,
   "confidence": "medium",
-  "matched_address": "name match (/neighbourhood): مساكن الابراج, دمنهور, البحيرة, مصر"
+  "matched_address": "name match (/neighbourhood): مساكن الابراج, دمنهور, البحيرة, مصر",
+  "source": "nominatim"
  },
  "yp013": {
   "lat": 31.041161,
   "lng": 30.470944,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع اسماعيل الحبروك, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (residential): شارع اسماعيل الحبروك, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp014": {
   "lat": 30.756055,
   "lng": 30.698889,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع احمد عرابى, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع احمد عرابى, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp015": {
-  "lat": 31.038713,
-  "lng": 30.470347,
+  "lat": 31.037806,
+  "lng": 30.470221,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "Overture \"صيدليه الامه دمنهور\" (id 752126bf-ac4a-4111-8ccd-b350ec1c80c8, pharmacy_and_drug_store, 0.09 km from centre) — Al Dabteya",
+  "source": "overture"
  },
  "yp016": {
   "lat": 30.762397,
   "lng": 30.703577,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع الجيش, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع الجيش, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp017": {
   "lat": 30.907935,
   "lng": 30.175639,
   "confidence": "low",
-  "matched_address": "أبو المطامير town centre; street \"الطريق الدائرى\" not found in OSM for أبو المطامير; name not matched in OSM"
+  "matched_address": "أبو المطامير town centre; street \"الطريق الدائرى\" not found in OSM for أبو المطامير; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp018": {
   "lat": 31.028536,
   "lng": 30.713066,
   "confidence": "low",
-  "matched_address": "شبراخيت city centre; no street in source data; name not matched in OSM"
+  "matched_address": "شبراخيت city centre; no street in source data; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp019": {
   "lat": 31.038713,
   "lng": 30.470347,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp020": {
   "lat": 30.884444,
   "lng": 30.667124,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع رمسيس, إيتاي البارود, البحيرة, 22951, مصر"
+  "matched_address": "street match (residential): شارع رمسيس, إيتاي البارود, البحيرة, 22951, مصر",
+  "source": "nominatim"
  },
  "yp021": {
   "lat": 30.907935,
   "lng": 30.175639,
   "confidence": "low",
-  "matched_address": "أبو المطامير town centre; street \"ش المركز\" not found in OSM for أبو المطامير; name not matched in OSM"
+  "matched_address": "أبو المطامير town centre; street \"ش المركز\" not found in OSM for أبو المطامير; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp022": {
   "lat": 31.028536,
   "lng": 30.713066,
   "confidence": "low",
-  "matched_address": "شبراخيت city centre; street \"ش بورسعيد\" not found in OSM for شبراخيت; name not matched in OSM"
+  "matched_address": "شبراخيت city centre; street \"ش بورسعيد\" not found in OSM for شبراخيت; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp023": {
   "lat": 30.759754,
   "lng": 30.698478,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع صلاح سالم, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع صلاح سالم, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp024": {
   "lat": 31.038186,
   "lng": 30.47174,
   "confidence": "medium",
-  "matched_address": "street match (tertiary): شارع 23 يوليو, نقرها, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (tertiary): شارع 23 يوليو, نقرها, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp025": {
   "lat": 30.756055,
   "lng": 30.698889,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع احمد عرابى, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع احمد عرابى, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp026": {
   "lat": 31.027902,
   "lng": 30.457868,
   "confidence": "medium",
-  "matched_address": "name match (/residential): شارع فاطمه الزهراء, دمنهور, البحيرة, 22512, مصر"
+  "matched_address": "name match (/residential): شارع فاطمه الزهراء, دمنهور, البحيرة, 22512, مصر",
+  "source": "nominatim"
  },
  "yp027": {
   "lat": 30.912945,
   "lng": 30.295161,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع 23 يوليو, حوش عيسى, البحيرة, 22728, مصر"
+  "matched_address": "street match (residential): شارع 23 يوليو, حوش عيسى, البحيرة, 22728, مصر",
+  "source": "nominatim"
  },
  "yp028": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش السنترال القديم\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"ش السنترال القديم\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp029": {
   "lat": 30.907935,
   "lng": 30.175639,
   "confidence": "low",
-  "matched_address": "أبو المطامير town centre; street \"كم 62 - طريق اسكندرية القاهرة الصحراوى - قرية 21\" not found in OSM for أبو المطامير; name not matched in OSM"
+  "matched_address": "أبو المطامير town centre; street \"كم 62 - طريق اسكندرية القاهرة الصحراوى - قرية 21\" not found in OSM for أبو المطامير; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp030": {
   "lat": 31.206372,
   "lng": 30.517787,
   "confidence": "medium",
-  "matched_address": "street match (tertiary): شارع جسر البحر, المحمودية, البحيرة, 22718, مصر"
+  "matched_address": "street match (tertiary): شارع جسر البحر, المحمودية, البحيرة, 22718, مصر",
+  "source": "nominatim"
  },
  "yp031": {
   "lat": 30.576772,
   "lng": 30.71167,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع الزهراء, بدر, البحيرة, 22777, مصر"
+  "matched_address": "street match (residential): شارع الزهراء, بدر, البحيرة, 22777, مصر",
+  "source": "nominatim"
  },
  "yp032": {
   "lat": 31.301268,
   "lng": 30.303817,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (شارع الجمهوريه, 1 segments, 0.7 km from centre): شارع الجمهوريه, إدكو"
+  "matched_address": "OSM street match 1.00 (شارع الجمهوريه, 1 segments, 0.7 km from centre): شارع الجمهوريه, إدكو",
+  "source": "osm-overpass"
  },
  "yp033": {
   "lat": 30.886988,
   "lng": 30.664664,
   "confidence": "low",
-  "matched_address": "إيتاي البارود city centre; street \"ش السوق\" not found in OSM for إيتاي البارود; name not matched in OSM"
+  "matched_address": "إيتاي البارود city centre; street \"ش السوق\" not found in OSM for إيتاي البارود; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp034": {
   "lat": 30.756055,
   "lng": 30.698889,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع احمد عرابى, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع احمد عرابى, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp035": {
   "lat": 31.038713,
   "lng": 30.470347,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp036": {
   "lat": 30.889742,
   "lng": 30.660455,
   "confidence": "medium",
-  "matched_address": "name match (/residential): شارع المدينه المنورة, إيتاي البارود, البحيرة, 22951, مصر"
+  "matched_address": "name match (/residential): شارع المدينه المنورة, إيتاي البارود, البحيرة, 22951, مصر",
+  "source": "nominatim"
  },
  "yp037": {
   "lat": 30.828198,
   "lng": 30.537808,
   "confidence": "medium",
-  "matched_address": "name match (/residential): شارع خلف مجلس المدينه, الدلنجات, البحيرة, 22762, مصر"
+  "matched_address": "name match (/residential): شارع خلف مجلس المدينه, الدلنجات, البحيرة, 22762, مصر",
+  "source": "nominatim"
  },
  "yp038": {
   "lat": 31.038713,
   "lng": 30.470347,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp039": {
   "lat": 30.883482,
   "lng": 30.666934,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (شارع الخليفه المأمون, 1 segments, 0.4 km from centre): شارع الخليفه المأمون, إيتاي البارود"
+  "matched_address": "OSM street match 1.00 (شارع الخليفه المأمون, 1 segments, 0.4 km from centre): شارع الخليفه المأمون, إيتاي البارود",
+  "source": "osm-overpass"
  },
  "yp040": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"برج طيبة -   ميدان النافورة\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"برج طيبة -   ميدان النافورة\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp041": {
   "lat": 30.828056,
   "lng": 30.534167,
   "confidence": "low",
-  "matched_address": "الدلنجات town centre; street \"ش عرابى\" not found in OSM for الدلنجات; name not matched in OSM"
+  "matched_address": "الدلنجات town centre; street \"ش عرابى\" not found in OSM for الدلنجات; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp042": {
   "lat": 30.886988,
   "lng": 30.664664,
   "confidence": "low",
-  "matched_address": "إيتاي البارود city centre; street \"ش مجلس المدينة\" not found in OSM for إيتاي البارود; name not matched in OSM"
+  "matched_address": "إيتاي البارود city centre; street \"ش مجلس المدينة\" not found in OSM for إيتاي البارود; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp043": {
   "lat": 31.043267,
   "lng": 30.47221,
   "confidence": "medium",
-  "matched_address": "name match (/residential): شارع مسجد الهدايه, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "name match (/residential): شارع مسجد الهدايه, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp044": {
   "lat": 30.883001,
   "lng": 30.667189,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع المركز الاسلامى, إيتاي البارود, البحيرة, 22951, مصر"
+  "matched_address": "street match (residential): شارع المركز الاسلامى, إيتاي البارود, البحيرة, 22951, مصر",
+  "source": "nominatim"
  },
  "yp045": {
   "lat": 30.827621,
   "lng": 30.533885,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع بورسعيد, الدلنجات, البحيرة, 22762, مصر"
+  "matched_address": "street match (residential): شارع بورسعيد, الدلنجات, البحيرة, 22762, مصر",
+  "source": "nominatim"
  },
  "yp046": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \".\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \".\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp047": {
   "lat": 31.039173,
   "lng": 30.466497,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد محرم, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع احمد محرم, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp048": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"قرية بسطرة\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"قرية بسطرة\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp049": {
-  "lat": 31.140706,
-  "lng": 30.110858,
+  "lat": 31.129372,
+  "lng": 30.135151,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع بورسعيد, كفر الدوار, البحيرة, 22629, مصر"
+  "matched_address": "Overture \"صيدليات بلبع - Balbaa Pharmacies\" (id be5d567c-d361-48e4-a7af-572ed3b012c2, pharmacy_and_drug_store, 0.41 km from centre) — شارع بورسعيد",
+  "source": "overture"
  },
  "yp050": {
   "lat": 30.831207,
   "lng": 30.538376,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع التحرير, الدلنجات, البحيرة, 22762, مصر"
+  "matched_address": "street match (secondary): شارع التحرير, الدلنجات, البحيرة, 22762, مصر",
+  "source": "nominatim"
  },
  "yp051": {
   "lat": 30.575764,
   "lng": 30.71074,
   "confidence": "low",
-  "matched_address": "بدر town centre; street \"ش المدارس\" not found in OSM for بدر; name not matched in OSM"
+  "matched_address": "بدر town centre; street \"ش المدارس\" not found in OSM for بدر; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp052": {
   "lat": 31.027344,
   "lng": 30.711311,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (شارع مدرسه التجاره, 1 segments, 0.2 km from centre): شارع مدرسه التجاره, شبراخيت"
+  "matched_address": "OSM street match 1.00 (شارع مدرسه التجاره, 1 segments, 0.2 km from centre): شارع مدرسه التجاره, شبراخيت",
+  "source": "osm-overpass"
  },
  "yp053": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش سعد بن ابى وقاص\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"ش سعد بن ابى وقاص\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp054": {
-  "lat": 31.126276,
-  "lng": 30.130602,
-  "confidence": "medium",
-  "matched_address": "street match (secondary): طريق كفر الدوار, ابو المطامير, كفر الدوار, البحيرة, 22621, مصر"
+  "lat": 31.11948,
+  "lng": 30.127472,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدلية د أحمد سعد الزير\" (id d60e62eb-a1ca-453f-9ac9-8c87ee15c4da, pharmacy_and_drug_store, 1.59 km from centre) — عزبة الوكيل، منشأة الأوقاف، مركز كفر الدوار،",
+  "source": "overture"
  },
  "yp055": {
   "lat": 30.826198,
   "lng": 30.53471,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع السوق, الدلنجات, البحيرة, 22762, مصر"
+  "matched_address": "street match (residential): شارع السوق, الدلنجات, البحيرة, 22762, مصر",
+  "source": "nominatim"
  },
  "yp056": {
-  "lat": 30.828056,
-  "lng": 30.534167,
-  "confidence": "low",
-  "matched_address": "الدلنجات town centre; street \"مساكن عبود طريق البستان\" not found in OSM for الدلنجات; name not matched in OSM"
+  "lat": 30.826355,
+  "lng": 30.525232,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدلية دكتور احمد فوزي رشدي\" (id 95a68805-6fd3-4b61-b13c-596ac3a7a5a7, pharmacy_and_drug_store, 0.87 km from centre) — مساكن عبود اول طريق البستان ميدان الساعة",
+  "source": "overture"
  },
  "yp057": {
-  "lat": 31.140575,
-  "lng": 30.115503,
-  "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, شركه مصر للغزل والنسيج, كفر الدوار, البحيرة, 22629, مصر"
+  "lat": 31.136137,
+  "lng": 30.128138,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدلية د.احمد محمد سليم\" (id e2d6c3c7-a9f6-407f-84a2-2004934d10ec, pharmacy_and_drug_store, 0.63 km from centre) — شارع احمد عرابى - الميزانه - بجوار مجلس المدينه",
+  "source": "overture"
  },
  "yp058": {
   "lat": 30.575764,
   "lng": 30.71074,
   "confidence": "low",
-  "matched_address": "بدر town centre; street \"ش المدارس\" not found in OSM for بدر; name not matched in OSM"
+  "matched_address": "بدر town centre; street \"ش المدارس\" not found in OSM for بدر; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp059": {
   "lat": 31.305747,
   "lng": 30.298596,
   "confidence": "low",
-  "matched_address": "إدكو city centre; street \"ش شعراوى - قرية المعدية\" not found in OSM for إدكو; name not matched in OSM"
+  "matched_address": "إدكو city centre; street \"ش شعراوى - قرية المعدية\" not found in OSM for إدكو; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp060": {
   "lat": 30.758915,
   "lng": 30.700348,
   "confidence": "low",
-  "matched_address": "كوم حمادة town centre; street \"دست الاشراف\" not found in OSM for كوم حمادة; name not matched in OSM"
+  "matched_address": "كوم حمادة town centre; street \"دست الاشراف\" not found in OSM for كوم حمادة; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp061": {
   "lat": 31.048005,
   "lng": 30.476163,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع السلام, دمنهور, البحيرة, 22518, مصر"
+  "matched_address": "street match (residential): شارع السلام, دمنهور, البحيرة, 22518, مصر",
+  "source": "nominatim"
  },
  "yp062": {
   "lat": 30.828056,
   "lng": 30.534167,
   "confidence": "low",
-  "matched_address": "الدلنجات town centre; no street in source data; name not matched in OSM"
+  "matched_address": "الدلنجات town centre; no street in source data; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp063": {
   "lat": 30.758915,
   "lng": 30.700348,
   "confidence": "low",
-  "matched_address": "كوم حمادة town centre; street \".\" not found in OSM for كوم حمادة; name not matched in OSM"
+  "matched_address": "كوم حمادة town centre; street \".\" not found in OSM for كوم حمادة; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp064": {
-  "lat": 31.141343,
-  "lng": 30.1225,
+  "lat": 31.139479,
+  "lng": 30.126345,
   "confidence": "medium",
-  "matched_address": "OSM street match 0.88 (شارع المستقبل, 3 segments, 1.4 km from centre): شارع المستقبل, كفر الدوار"
+  "matched_address": "Overture \"صيدلية د/ إيمان سعيد - كفر الدوار\" (id 71ee409f-58b0-4e26-bcd0-80c70018cee0, pharmacy_and_drug_store, 1.01 km from centre) — الحدائق ش شحاته متفرع من ش المحكمة اسفل مستشفى المستقبل بجوار مؤسسه الكهرباء",
+  "source": "overture"
  },
  "yp065": {
   "lat": 30.886988,
   "lng": 30.664664,
   "confidence": "low",
-  "matched_address": "إيتاي البارود city centre; street \"ش العاشر من رمضان\" not found in OSM for إيتاي البارود; name not matched in OSM"
+  "matched_address": "إيتاي البارود city centre; street \"ش العاشر من رمضان\" not found in OSM for إيتاي البارود; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp066": {
   "lat": 31.104555,
   "lng": 30.642453,
   "confidence": "low",
-  "matched_address": "الرحمانية town centre; street \"قرية درشابة\" not found in OSM for الرحمانية; name not matched in OSM"
+  "matched_address": "الرحمانية town centre; street \"قرية درشابة\" not found in OSM for الرحمانية; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp067": {
   "lat": 30.907935,
   "lng": 30.175639,
   "confidence": "low",
-  "matched_address": "أبو المطامير town centre; street \"الطريق الدائرى\" not found in OSM for أبو المطامير; name not matched in OSM"
+  "matched_address": "أبو المطامير town centre; street \"الطريق الدائرى\" not found in OSM for أبو المطامير; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp068": {
   "lat": 30.883643,
   "lng": 30.65833,
   "confidence": "medium",
-  "matched_address": "OSM street match 0.90 (شارع اسماء فهمي, 1 segments, 0.7 km from centre): شارع اسماء فهمي, إيتاي البارود"
+  "matched_address": "OSM street match 0.90 (شارع اسماء فهمي, 1 segments, 0.7 km from centre): شارع اسماء فهمي, إيتاي البارود",
+  "source": "osm-overpass"
  },
  "yp069": {
   "lat": 31.038713,
   "lng": 30.470347,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp070": {
   "lat": 31.100586,
   "lng": 30.312949,
   "confidence": "low",
-  "matched_address": "أبو حمص town centre; street \"ش بورسعيد\" not found in OSM for أبو حمص; name not matched in OSM"
+  "matched_address": "أبو حمص town centre; street \"ش بورسعيد\" not found in OSM for أبو حمص; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp071": {
   "lat": 31.038713,
   "lng": 30.470347,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp072": {
   "lat": 30.575764,
   "lng": 30.71074,
   "confidence": "low",
-  "matched_address": "بدر town centre; street \"ش المدارس\" not found in OSM for بدر; name not matched in OSM"
+  "matched_address": "بدر town centre; street \"ش المدارس\" not found in OSM for بدر; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp073": {
   "lat": 31.038713,
   "lng": 30.470347,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp074": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش نقابة المحامين\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"ش نقابة المحامين\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp075": {
   "lat": 30.828056,
   "lng": 30.534167,
   "confidence": "low",
-  "matched_address": "الدلنجات town centre; street \".\" not found in OSM for الدلنجات; name not matched in OSM"
+  "matched_address": "الدلنجات town centre; street \".\" not found in OSM for الدلنجات; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp076": {
   "lat": 30.761178,
   "lng": 30.698657,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع السوق, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع السوق, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp077": {
   "lat": 31.038713,
   "lng": 30.470347,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp078": {
   "lat": 30.882428,
   "lng": 30.660329,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع بورسعيد, إيتاي البارود, البحيرة, 22951, مصر"
+  "matched_address": "street match (secondary): شارع بورسعيد, إيتاي البارود, البحيرة, 22951, مصر",
+  "source": "nominatim"
  },
  "yp079": {
   "lat": 30.907935,
   "lng": 30.175639,
   "confidence": "low",
-  "matched_address": "أبو المطامير town centre; street \"ش المركز\" not found in OSM for أبو المطامير; name not matched in OSM"
+  "matched_address": "أبو المطامير town centre; street \"ش المركز\" not found in OSM for أبو المطامير; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp080": {
   "lat": 31.028536,
   "lng": 30.713066,
   "confidence": "low",
-  "matched_address": "شبراخيت city centre; street \"ش النصر\" not found in OSM for شبراخيت; name not matched in OSM"
+  "matched_address": "شبراخيت city centre; street \"ش النصر\" not found in OSM for شبراخيت; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp081": {
   "lat": 31.04758,
   "lng": 30.476629,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع النصر, دمنهور, البحيرة, 22518, مصر"
+  "matched_address": "street match (residential): شارع النصر, دمنهور, البحيرة, 22518, مصر",
+  "source": "nominatim"
  },
  "yp082": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش طاهر  تقاطع ش الجمهورية\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"ش طاهر  تقاطع ش الجمهورية\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp083": {
   "lat": 31.047404,
   "lng": 30.466078,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع الجمهورية, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع الجمهورية, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp084": {
   "lat": 30.882428,
   "lng": 30.660329,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع بورسعيد, إيتاي البارود, البحيرة, 22951, مصر"
+  "matched_address": "street match (secondary): شارع بورسعيد, إيتاي البارود, البحيرة, 22951, مصر",
+  "source": "nominatim"
  },
  "yp085": {
   "lat": 31.028536,
   "lng": 30.713066,
   "confidence": "low",
-  "matched_address": "شبراخيت city centre; street \"كفر السادى\" not found in OSM for شبراخيت; name not matched in OSM"
+  "matched_address": "شبراخيت city centre; street \"كفر السادى\" not found in OSM for شبراخيت; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp086": {
-  "lat": 31.038713,
-  "lng": 30.470347,
+  "lat": 31.037418,
+  "lng": 30.468327,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "Overture \"صيدلية د.سعيد - Dr.Saeed pharmacy\" (id d23312a9-2dff-40e5-be92-6d619fb8cdc4, pharmacy_and_drug_store, 0.26 km from centre) — شارع عرابي أمام جامع التوبة مباشرة",
+  "source": "overture"
  },
  "yp087": {
   "lat": 31.140739,
   "lng": 30.12513,
   "confidence": "medium",
-  "matched_address": "OSM street match 0.86 (شارع احمد عرابى, 7 segments, 1.2 km from centre): شارع احمد عرابى, كفر الدوار"
+  "matched_address": "OSM street match 0.86 (شارع احمد عرابى, 7 segments, 1.2 km from centre): شارع احمد عرابى, كفر الدوار",
+  "source": "osm-overpass"
  },
  "yp088": {
   "lat": 31.039975,
   "lng": 30.464906,
   "confidence": "medium",
-  "matched_address": "OSM street match 0.88 (حارة غزال, 1 segments, 0.6 km from centre): حارة غزال, دمنهور"
+  "matched_address": "OSM street match 0.88 (حارة غزال, 1 segments, 0.6 km from centre): حارة غزال, دمنهور",
+  "source": "osm-overpass"
  },
  "yp089": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش النور - قرية النور\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"ش النور - قرية النور\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp090": {
   "lat": 31.028536,
   "lng": 30.713066,
   "confidence": "low",
-  "matched_address": "شبراخيت city centre; street \"ش بورسعيد\" not found in OSM for شبراخيت; name not matched in OSM"
+  "matched_address": "شبراخيت city centre; street \"ش بورسعيد\" not found in OSM for شبراخيت; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp091": {
   "lat": 31.028536,
   "lng": 30.713066,
   "confidence": "low",
-  "matched_address": "شبراخيت city centre; street \"ش خالد بن الوليد  متفرع من ش محمود ابو شلوع - عمارة مدين\" not found in OSM for شبراخيت; name not matched in OSM"
+  "matched_address": "شبراخيت city centre; street \"ش خالد بن الوليد  متفرع من ش محمود ابو شلوع - عمارة مدين\" not found in OSM for شبراخيت; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp092": {
   "lat": 31.401381,
   "lng": 30.418428,
   "confidence": "low",
-  "matched_address": "رشيد city centre; street \"قرية البصيلى\" not found in OSM for رشيد; name not matched in OSM"
+  "matched_address": "رشيد city centre; street \"قرية البصيلى\" not found in OSM for رشيد; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp093": {
   "lat": 31.386667,
   "lng": 30.413802,
   "confidence": "medium",
-  "matched_address": "street match (primary): شارع عبد السلام عارف, رشيد, البحيرة, 22745, مصر"
+  "matched_address": "street match (primary): شارع عبد السلام عارف, رشيد, البحيرة, 22745, مصر",
+  "source": "nominatim"
  },
  "yp094": {
   "lat": 30.886988,
   "lng": 30.664664,
   "confidence": "low",
-  "matched_address": "إيتاي البارود city centre; street \"قرية زرزورا\" not found in OSM for إيتاي البارود; name not matched in OSM"
+  "matched_address": "إيتاي البارود city centre; street \"قرية زرزورا\" not found in OSM for إيتاي البارود; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp095": {
   "lat": 31.028536,
   "lng": 30.713066,
   "confidence": "low",
-  "matched_address": "شبراخيت city centre; street \"قرية منشأة رزافة\" not found in OSM for شبراخيت; name not matched in OSM"
+  "matched_address": "شبراخيت city centre; street \"قرية منشأة رزافة\" not found in OSM for شبراخيت; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp096": {
   "lat": 30.824102,
   "lng": 30.53667,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع الاسعاف القديم, الدلنجات, البحيرة, 22762, مصر"
+  "matched_address": "street match (residential): شارع الاسعاف القديم, الدلنجات, البحيرة, 22762, مصر",
+  "source": "nominatim"
  },
  "yp097": {
   "lat": 30.886988,
   "lng": 30.664664,
   "confidence": "low",
-  "matched_address": "إيتاي البارود city centre; street \"قرية جبارس بحرى\" not found in OSM for إيتاي البارود; name not matched in OSM"
+  "matched_address": "إيتاي البارود city centre; street \"قرية جبارس بحرى\" not found in OSM for إيتاي البارود; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp098": {
-  "lat": 31.095308,
-  "lng": 30.312062,
+  "lat": 31.089287,
+  "lng": 30.312262,
   "confidence": "medium",
-  "matched_address": "street match (tertiary): شارع ناصر, أبو حمص, البحيرة, 22618, مصر"
+  "matched_address": "Overture \"صيدلية الدكتور عثمان الديب\" (id 8dbae895-1de7-43c1-9201-9837e4cbbf62, no category, 1.26 km from centre) — شارع ناصر - الدراوية - أبوحمص - أمام مسجد الفرقان ",
+  "source": "overture"
  },
  "yp099": {
   "lat": 30.575764,
   "lng": 30.71074,
   "confidence": "low",
-  "matched_address": "بدر town centre; street \"ش د. عطية الطباخ\" not found in OSM for بدر; name not matched in OSM"
+  "matched_address": "بدر town centre; street \"ش د. عطية الطباخ\" not found in OSM for بدر; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp100": {
   "lat": 30.666389,
   "lng": 30.076575,
   "confidence": "low",
-  "matched_address": "النوبارية city centre; street \"قرية ابو بكر الصديق\" not found in OSM for النوبارية; name not matched in OSM"
+  "matched_address": "النوبارية city centre; street \"قرية ابو بكر الصديق\" not found in OSM for النوبارية; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp101": {
   "lat": 30.828056,
   "lng": 30.534167,
   "confidence": "low",
-  "matched_address": "الدلنجات town centre; street \"ش جميلة  متفرع من ش عرابى\" not found in OSM for الدلنجات; name not matched in OSM"
+  "matched_address": "الدلنجات town centre; street \"ش جميلة  متفرع من ش عرابى\" not found in OSM for الدلنجات; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp102": {
   "lat": 30.885225,
   "lng": 30.666,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع المطافى, إيتاي البارود, البحيرة, 22951, مصر"
+  "matched_address": "street match (residential): شارع المطافى, إيتاي البارود, البحيرة, 22951, مصر",
+  "source": "nominatim"
  },
  "yp103": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش قنال المحمودية  ميدان الساعة\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"ش قنال المحمودية  ميدان الساعة\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp104": {
   "lat": 31.026343,
   "lng": 30.713298,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع الزمالك, شبراخيت, البحيرة, 22755, مصر"
+  "matched_address": "street match (residential): شارع الزمالك, شبراخيت, البحيرة, 22755, مصر",
+  "source": "nominatim"
  },
  "yp105": {
   "lat": 30.760324,
   "lng": 30.703501,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع عمر بن الخطاب, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع عمر بن الخطاب, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp106": {
   "lat": 31.13283,
   "lng": 30.133533,
   "confidence": "low",
-  "matched_address": "كفر الدوار town centre; street \"برج قصر السلاملك 2 - ش يونس\" not found in OSM for كفر الدوار; name not matched in OSM"
+  "matched_address": "كفر الدوار town centre; street \"برج قصر السلاملك 2 - ش يونس\" not found in OSM for كفر الدوار; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp107": {
-  "lat": 31.028536,
-  "lng": 30.713066,
-  "confidence": "low",
-  "matched_address": "شبراخيت city centre; street \"ش بورسعيد\" not found in OSM for شبراخيت; name not matched in OSM"
+  "lat": 31.01763,
+  "lng": 30.719604,
+  "confidence": "medium",
+  "matched_address": "Overture \"صيدلية فؤاد شبراخيت\" (id d3561293-6964-448b-89f5-190c92df38fc, pharmacy_and_drug_store, 1.36 km from centre) — محمود أبوشلوع",
+  "source": "overture"
  },
  "yp108": {
   "lat": 31.024815,
   "lng": 30.461252,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع فتحي خير الله, دمنهور, البحيرة, 22512, مصر"
+  "matched_address": "street match (residential): شارع فتحي خير الله, دمنهور, البحيرة, 22512, مصر",
+  "source": "nominatim"
  },
  "yp109": {
   "lat": 30.828056,
   "lng": 30.534167,
   "confidence": "low",
-  "matched_address": "الدلنجات town centre; street \".\" not found in OSM for الدلنجات; name not matched in OSM"
+  "matched_address": "الدلنجات town centre; street \".\" not found in OSM for الدلنجات; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp110": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش دمتيوه\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"ش دمتيوه\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp111": {
   "lat": 31.038062,
   "lng": 30.475216,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع ابو عبد الله, نقرها, دمنهور, البحيرة, 22518, مصر"
+  "matched_address": "street match (residential): شارع ابو عبد الله, نقرها, دمنهور, البحيرة, 22518, مصر",
+  "source": "nominatim"
  },
  "yp112": {
   "lat": 30.828986,
   "lng": 30.533705,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع الوحدة العربية, الدلنجات, البحيرة, 22762, مصر"
+  "matched_address": "street match (residential): شارع الوحدة العربية, الدلنجات, البحيرة, 22762, مصر",
+  "source": "nominatim"
  },
  "yp113": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"14 ش عرفة الحداد  متفرع من ش عثمان ابن عفان - ارض ادمون\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"14 ش عرفة الحداد  متفرع من ش عثمان ابن عفان - ارض ادمون\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp114": {
   "lat": 30.882428,
   "lng": 30.660329,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع بورسعيد, إيتاي البارود, البحيرة, 22951, مصر"
+  "matched_address": "street match (secondary): شارع بورسعيد, إيتاي البارود, البحيرة, 22951, مصر",
+  "source": "nominatim"
  },
  "yp115": {
   "lat": 30.762568,
   "lng": 30.697504,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع مصطفى كامل, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع مصطفى كامل, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp116": {
   "lat": 31.026632,
   "lng": 30.714261,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع محمد ابو رية, شبراخيت, البحيرة, 22755, مصر"
+  "matched_address": "street match (residential): شارع محمد ابو رية, شبراخيت, البحيرة, 22755, مصر",
+  "source": "nominatim"
  },
  "yp117": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"قرية الكفراوى\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"قرية الكفراوى\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp118": {
   "lat": 30.575764,
   "lng": 30.71074,
   "confidence": "low",
-  "matched_address": "بدر town centre; street \"قرية النجاح\" not found in OSM for بدر; name not matched in OSM"
+  "matched_address": "بدر town centre; street \"قرية النجاح\" not found in OSM for بدر; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp119": {
   "lat": 31.038713,
   "lng": 30.470347,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp120": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; no street in source data; name not matched in OSM"
+  "matched_address": "دمنهور city centre; no street in source data; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp121": {
   "lat": 30.907935,
   "lng": 30.175639,
   "confidence": "low",
-  "matched_address": "أبو المطامير town centre; no street in source data; name not matched in OSM"
+  "matched_address": "أبو المطامير town centre; no street in source data; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp122": {
-  "lat": 31.040342,
-  "lng": 30.469184,
+  "lat": 31.043907,
+  "lng": 30.467552,
   "confidence": "medium",
-  "matched_address": "OSM street match 0.88 (ميدان الساعة, 1 segments, 0.4 km from centre): ميدان الساعة, دمنهور"
+  "matched_address": "Overture \"صيدليه دمحمد عادل سليمان\" (id 5c1a9efa-339e-4fec-ac1d-80e87333dc77, pharmacy_and_drug_store, 0.79 km from centre) — El-Gomhoreya",
+  "source": "overture"
  },
  "yp123": {
   "lat": 31.043628,
   "lng": 30.474541,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (شارع مدينه قونيا, 2 segments, 0.8 km from centre): شارع مدينه قونيا, دمنهور"
+  "matched_address": "OSM street match 1.00 (شارع مدينه قونيا, 2 segments, 0.8 km from centre): شارع مدينه قونيا, دمنهور",
+  "source": "osm-overpass"
  },
  "yp124": {
   "lat": 30.912348,
   "lng": 30.176368,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع عبد القادر طه, أبو المطامير, البحيرة, 22733, مصر"
+  "matched_address": "street match (residential): شارع عبد القادر طه, أبو المطامير, البحيرة, 22733, مصر",
+  "source": "nominatim"
  },
  "yp125": {
   "lat": 31.027222,
   "lng": 30.716319,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع عمر مكرم, شبراخيت, البحيرة, 22755, مصر"
+  "matched_address": "street match (residential): شارع عمر مكرم, شبراخيت, البحيرة, 22755, مصر",
+  "source": "nominatim"
  },
  "yp126": {
   "lat": 30.828056,
   "lng": 30.534167,
   "confidence": "low",
-  "matched_address": "الدلنجات town centre; street \"ش المحكمة\" not found in OSM for الدلنجات; name not matched in OSM"
+  "matched_address": "الدلنجات town centre; street \"ش المحكمة\" not found in OSM for الدلنجات; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp127": {
   "lat": 30.907935,
   "lng": 30.175639,
   "confidence": "low",
-  "matched_address": "أبو المطامير town centre; street \"كم 59 - طريق اسكندرية القاهرة الصحراوى - قرية الدواجن\" not found in OSM for أبو المطامير; name not matched in OSM"
+  "matched_address": "أبو المطامير town centre; street \"كم 59 - طريق اسكندرية القاهرة الصحراوى - قرية الدواجن\" not found in OSM for أبو المطامير; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp128": {
   "lat": 30.766177,
   "lng": 30.686191,
   "confidence": "medium",
-  "matched_address": "street match (tertiary): شارع التحرير, كوم حمادة, البحيرة, 22821, مصر"
+  "matched_address": "street match (tertiary): شارع التحرير, كوم حمادة, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp129": {
   "lat": 31.100586,
   "lng": 30.312949,
   "confidence": "low",
-  "matched_address": "أبو حمص town centre; street \"قرية النخلة البحرية\" not found in OSM for أبو حمص; name not matched in OSM"
+  "matched_address": "أبو حمص town centre; street \"قرية النخلة البحرية\" not found in OSM for أبو حمص; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp130": {
   "lat": 30.758915,
   "lng": 30.700348,
   "confidence": "low",
-  "matched_address": "كوم حمادة town centre; street \"ش الخلفاء الراشدين  متفرع من ش صفية\" not found in OSM for كوم حمادة; name not matched in OSM"
+  "matched_address": "كوم حمادة town centre; street \"ش الخلفاء الراشدين  متفرع من ش صفية\" not found in OSM for كوم حمادة; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp131": {
   "lat": 30.758915,
   "lng": 30.700348,
   "confidence": "low",
-  "matched_address": "كوم حمادة town centre; street \".\" not found in OSM for كوم حمادة; name not matched in OSM"
+  "matched_address": "كوم حمادة town centre; street \".\" not found in OSM for كوم حمادة; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp132": {
-  "lat": 30.884444,
-  "lng": 30.667124,
-  "confidence": "medium",
-  "matched_address": "street match (residential): شارع رمسيس, إيتاي البارود, البحيرة, 22951, مصر"
+  "lat": 30.884846,
+  "lng": 30.666754,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدلية د. محمود ماجد\" (id 126883de-7195-48c0-b56c-eabf83f9f081, pharmacy_and_drug_store, 0.31 km from centre) — ش رمسيس, ايتاى البارود, البحيرة",
+  "source": "overture"
  },
  "yp133": {
-  "lat": 31.185486,
-  "lng": 30.524542,
-  "confidence": "low",
-  "matched_address": "المحمودية town centre; street \"ش الرشيدية\" not found in OSM for المحمودية; name not matched in OSM"
+  "lat": 31.18288,
+  "lng": 30.52051,
+  "confidence": "medium",
+  "matched_address": "Overture \"صيدلية د/مروىٰ محمد موافي\" (id af846c2f-a838-4f9a-b72e-2720d97e678e, no category, 0.48 km from centre) — El-Mahmoudia\\nhttps://maps.app.goo.gl/Tq5CQVrywW78GDwNA",
+  "source": "overture"
  },
  "yp134": {
   "lat": 30.76262,
   "lng": 30.699736,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع فوزي, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع فوزي, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp135": {
   "lat": 30.575764,
   "lng": 30.71074,
   "confidence": "low",
-  "matched_address": "بدر town centre; street \"ش حسنى مبارك\" not found in OSM for بدر; name not matched in OSM"
+  "matched_address": "بدر town centre; street \"ش حسنى مبارك\" not found in OSM for بدر; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp136": {
   "lat": 31.185486,
   "lng": 30.524542,
   "confidence": "low",
-  "matched_address": "المحمودية town centre; street \"قرية سيدى عقبة\" not found in OSM for المحمودية; name not matched in OSM"
+  "matched_address": "المحمودية town centre; street \"قرية سيدى عقبة\" not found in OSM for المحمودية; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp137": {
   "lat": 30.91281,
   "lng": 30.294257,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (شارع الجمهوريه, 8 segments, 0.4 km from centre): شارع الجمهوريه, حوش عيسى"
+  "matched_address": "OSM street match 1.00 (شارع الجمهوريه, 8 segments, 0.4 km from centre): شارع الجمهوريه, حوش عيسى",
+  "source": "osm-overpass"
  },
  "yp138": {
   "lat": 30.828056,
   "lng": 30.534167,
   "confidence": "low",
-  "matched_address": "الدلنجات town centre; street \".\" not found in OSM for الدلنجات; name not matched in OSM"
+  "matched_address": "الدلنجات town centre; street \".\" not found in OSM for الدلنجات; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp139": {
-  "lat": 31.038186,
-  "lng": 30.47174,
+  "lat": 31.038445,
+  "lng": 30.47164,
   "confidence": "medium",
-  "matched_address": "street match (tertiary): شارع 23 يوليو, نقرها, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "Overture \"صيدلية الدكتورة نسرين غراب\" (id 32636fcd-e762-4630-bc0e-c72025c41965, pharmacy_and_drug_store, 0.12 km from centre) — شارع 23 يوليو أمام مركز النخبة للمسالك البولية",
+  "source": "overture"
  },
  "yp140": {
   "lat": 31.401381,
   "lng": 30.418428,
   "confidence": "low",
-  "matched_address": "رشيد city centre; street \"ش الموقف - مركز رشيد\" not found in OSM for رشيد; name not matched in OSM"
+  "matched_address": "رشيد city centre; street \"ش الموقف - مركز رشيد\" not found in OSM for رشيد; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp141": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش ماهر الناقة\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"ش ماهر الناقة\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp142": {
   "lat": 30.763253,
   "lng": 30.70297,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (شارع مدرسه ناصر, 1 segments, 0.5 km from centre): شارع مدرسه ناصر, كوم حمادة"
+  "matched_address": "OSM street match 1.00 (شارع مدرسه ناصر, 1 segments, 0.5 km from centre): شارع مدرسه ناصر, كوم حمادة",
+  "source": "osm-overpass"
  },
  "yp143": {
-  "lat": 31.037498,
-  "lng": 30.471062,
-  "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش المعهد الدينى\" not found in OSM for دمنهور; name not matched in OSM"
+  "lat": 31.029844,
+  "lng": 30.458885,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدلية د.هشام ادريس\" (id e6ecb43e-3a93-42b9-8b6e-7d1d29838d3d, pharmacy_and_drug_store, 1.44 km from centre) — دمنهور- شارع المعهد الديني(صلاح سالم)",
+  "source": "overture"
  },
  "yp144": {
   "lat": 31.149816,
   "lng": 30.514866,
   "confidence": "medium",
-  "matched_address": "street match (primary): طريق المحمودية, دمنهور, المحمودية, البحيرة, 22718, مصر"
+  "matched_address": "street match (primary): طريق المحمودية, دمنهور, المحمودية, البحيرة, 22718, مصر",
+  "source": "nominatim"
  },
  "yp145": {
-  "lat": 31.181061,
-  "lng": 30.526852,
-  "confidence": "high",
-  "matched_address": "OSM pharmacy POI name match (0.92): صيدلية د/ وائل عرفان قلقيلة, المحمودية"
+  "lat": 31.180101,
+  "lng": 30.526842,
+  "confidence": "medium",
+  "matched_address": "Overture \"صيدلية دكتور /وائل عرفان\" (id db212090-d47b-4775-b090-6115df611057, no category, 0.64 km from centre)",
+  "source": "overture"
  },
  "yp146": {
   "lat": 30.758915,
   "lng": 30.700348,
   "confidence": "low",
-  "matched_address": "كوم حمادة town centre; street \"ش عثمان بن عفان\" not found in OSM for كوم حمادة; name not matched in OSM"
+  "matched_address": "كوم حمادة town centre; street \"ش عثمان بن عفان\" not found in OSM for كوم حمادة; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp147": {
   "lat": 30.575764,
   "lng": 30.71074,
   "confidence": "low",
-  "matched_address": "بدر town centre; street \"ش المدارس\" not found in OSM for بدر; name not matched in OSM"
+  "matched_address": "بدر town centre; street \"ش المدارس\" not found in OSM for بدر; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp148": {
   "lat": 31.018405,
   "lng": 30.527245,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (طريق دمنهور, شبراخيت, 6 segments, 5.8 km from centre): طريق دمنهور, شبراخيت, دمنهور"
+  "matched_address": "OSM street match 1.00 (طريق دمنهور, شبراخيت, 6 segments, 5.8 km from centre): طريق دمنهور, شبراخيت, دمنهور",
+  "source": "osm-overpass"
  },
  "yp149": {
   "lat": 30.831207,
   "lng": 30.538376,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع التحرير, الدلنجات, البحيرة, 22762, مصر"
+  "matched_address": "street match (secondary): شارع التحرير, الدلنجات, البحيرة, 22762, مصر",
+  "source": "nominatim"
  },
  "yp150": {
   "lat": 30.886988,
   "lng": 30.664664,
   "confidence": "low",
-  "matched_address": "إيتاي البارود city centre; street \"ش مجلس المدينة\" not found in OSM for إيتاي البارود; name not matched in OSM"
+  "matched_address": "إيتاي البارود city centre; street \"ش مجلس المدينة\" not found in OSM for إيتاي البارود; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp151": {
   "lat": 30.826267,
   "lng": 30.537313,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع المساحة, الدلنجات, البحيرة, 22762, مصر"
+  "matched_address": "street match (residential): شارع المساحة, الدلنجات, البحيرة, 22762, مصر",
+  "source": "nominatim"
  },
  "yp152": {
   "lat": 30.907935,
   "lng": 30.175639,
   "confidence": "low",
-  "matched_address": "أبو المطامير town centre; street \"ش المركز\" not found in OSM for أبو المطامير; name not matched in OSM"
+  "matched_address": "أبو المطامير town centre; street \"ش المركز\" not found in OSM for أبو المطامير; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp153": {
   "lat": 31.039119,
   "lng": 30.474344,
   "confidence": "medium",
-  "matched_address": "name match (/residential): شارع صلاح الدين, نقرها, دمنهور, البحيرة, 22518, مصر"
+  "matched_address": "name match (/residential): شارع صلاح الدين, نقرها, دمنهور, البحيرة, 22518, مصر",
+  "source": "nominatim"
  },
  "yp154": {
   "lat": 30.908567,
   "lng": 30.176401,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع السوق القديم, أبو المطامير, البحيرة, 22733, مصر"
+  "matched_address": "street match (residential): شارع السوق القديم, أبو المطامير, البحيرة, 22733, مصر",
+  "source": "nominatim"
  },
  "yp155": {
   "lat": 30.882428,
   "lng": 30.660329,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع بورسعيد, إيتاي البارود, البحيرة, 22951, مصر"
+  "matched_address": "street match (secondary): شارع بورسعيد, إيتاي البارود, البحيرة, 22951, مصر",
+  "source": "nominatim"
  },
  "yp156": {
-  "lat": 31.140739,
-  "lng": 30.12513,
-  "confidence": "medium",
-  "matched_address": "OSM street match 0.86 (شارع احمد عرابى, 7 segments, 1.2 km from centre): شارع احمد عرابى, كفر الدوار"
+  "lat": 31.135998,
+  "lng": 30.131372,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدلية عامر\" (id aa2e5747-7e3e-4662-b465-b4246016cd6f, pharmacy_and_drug_store, 0.41 km from centre) — 10 sobhi street",
+  "source": "overture"
  },
  "yp157": {
   "lat": 30.828056,
   "lng": 30.534167,
   "confidence": "low",
-  "matched_address": "الدلنجات town centre; street \"ش عرابى\" not found in OSM for الدلنجات; name not matched in OSM"
+  "matched_address": "الدلنجات town centre; street \"ش عرابى\" not found in OSM for الدلنجات; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp158": {
   "lat": 30.828056,
   "lng": 30.534167,
   "confidence": "low",
-  "matched_address": "الدلنجات town centre; street \"ش عرابى\" not found in OSM for الدلنجات; name not matched in OSM"
+  "matched_address": "الدلنجات town centre; street \"ش عرابى\" not found in OSM for الدلنجات; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp159": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش مجلس القرية\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"ش مجلس القرية\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp160": {
   "lat": 31.038713,
   "lng": 30.470347,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر"
+  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
+  "source": "nominatim"
  },
  "yp161": {
   "lat": 31.027344,
   "lng": 30.711311,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (شارع مدرسه التجاره, 1 segments, 0.2 km from centre): شارع مدرسه التجاره, شبراخيت"
+  "matched_address": "OSM street match 1.00 (شارع مدرسه التجاره, 1 segments, 0.2 km from centre): شارع مدرسه التجاره, شبراخيت",
+  "source": "osm-overpass"
  },
  "yp162": {
   "lat": 30.5773,
   "lng": 30.709697,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع جمال عبد الناصر, بدر, البحيرة, 22777, مصر"
+  "matched_address": "street match (residential): شارع جمال عبد الناصر, بدر, البحيرة, 22777, مصر",
+  "source": "nominatim"
  },
  "yp163": {
   "lat": 30.76469,
   "lng": 30.697804,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (شارع البحريه, 1 segments, 0.7 km from centre): شارع البحريه, كوم حمادة"
+  "matched_address": "OSM street match 1.00 (شارع البحريه, 1 segments, 0.7 km from centre): شارع البحريه, كوم حمادة",
+  "source": "osm-overpass"
  },
  "yp164": {
   "lat": 30.762397,
   "lng": 30.703577,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع الجيش, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع الجيش, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp165": {
   "lat": 30.762693,
   "lng": 30.698215,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع سيدى خلف, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع سيدى خلف, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp166": {
   "lat": 30.76248,
   "lng": 30.699085,
   "confidence": "medium",
-  "matched_address": "street match (residential): شارع البكرى, مدينه كوم حماده, البحيرة, 22821, مصر"
+  "matched_address": "street match (residential): شارع البكرى, مدينه كوم حماده, البحيرة, 22821, مصر",
+  "source": "nominatim"
  },
  "yp167": {
   "lat": 30.758915,
   "lng": 30.700348,
   "confidence": "low",
-  "matched_address": "كوم حمادة town centre; street \"ش مستشفى المبرة\" not found in OSM for كوم حمادة; name not matched in OSM"
+  "matched_address": "كوم حمادة town centre; street \"ش مستشفى المبرة\" not found in OSM for كوم حمادة; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp168": {
   "lat": 30.883643,
   "lng": 30.65833,
   "confidence": "medium",
-  "matched_address": "OSM street match 0.90 (شارع اسماء فهمي, 1 segments, 0.7 km from centre): شارع اسماء فهمي, إيتاي البارود"
+  "matched_address": "OSM street match 0.90 (شارع اسماء فهمي, 1 segments, 0.7 km from centre): شارع اسماء فهمي, إيتاي البارود",
+  "source": "osm-overpass"
  },
  "yp169": {
   "lat": 30.758915,
   "lng": 30.700348,
   "confidence": "low",
-  "matched_address": "كوم حمادة town centre; street \"ش بورسعيد\" not found in OSM for كوم حمادة; name not matched in OSM"
+  "matched_address": "كوم حمادة town centre; street \"ش بورسعيد\" not found in OSM for كوم حمادة; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp170": {
   "lat": 31.041413,
   "lng": 30.475901,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع الجيش, نقرها, دمنهور, البحيرة, 22518, مصر"
+  "matched_address": "street match (secondary): شارع الجيش, نقرها, دمنهور, البحيرة, 22518, مصر",
+  "source": "nominatim"
  },
  "yp171": {
   "lat": 30.907935,
   "lng": 30.175639,
   "confidence": "low",
-  "matched_address": "أبو المطامير town centre; street \"ش المركز\" not found in OSM for أبو المطامير; name not matched in OSM"
+  "matched_address": "أبو المطامير town centre; street \"ش المركز\" not found in OSM for أبو المطامير; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp172": {
   "lat": 31.037498,
   "lng": 30.471062,
   "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"79 ش محمد عرابى\" not found in OSM for دمنهور; name not matched in OSM"
+  "matched_address": "دمنهور city centre; street \"79 ش محمد عرابى\" not found in OSM for دمنهور; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "yp173": {
   "lat": 31.037227,
   "lng": 30.459565,
   "confidence": "medium",
-  "matched_address": "street match (yes): ميدان جلال قريطم, شارع جلال قريطم, دمنهور, البحيرة, 22512, مصر"
+  "matched_address": "street match (yes): ميدان جلال قريطم, شارع جلال قريطم, دمنهور, البحيرة, 22512, مصر",
+  "source": "nominatim"
  },
  "ovt-06390c20-e17b-4448-afb9-52317a3ab5f3": {
-  "lat": 31.100586,
-  "lng": 30.312949,
-  "confidence": "low",
-  "matched_address": "أبو حمص town centre; street \"El, Kobri Olwe Mohammed Gab Allah\" not found in OSM for أبو حمص; name not matched in OSM"
+  "lat": 31.100548,
+  "lng": 30.315905,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدلية الغزالي\" (id 06390c20-e17b-4448-afb9-52317a3ab5f3, pharmacy_and_drug_store, 0.28 km from centre) — El, Kobri Olwe Mohammed Gab Allah",
+  "source": "overture"
  },
  "ovt-95e52723-beb8-4621-a46a-43cdd93bd863": {
-  "lat": 31.100586,
-  "lng": 30.312949,
-  "confidence": "low",
-  "matched_address": "أبو حمص town centre; street \"Kobri Olwe Mohammed Gab Allah\" not found in OSM for أبو حمص; name not matched in OSM"
+  "lat": 31.099499,
+  "lng": 30.314756,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدلية الشرقاوى\" (id 95e52723-beb8-4621-a46a-43cdd93bd863, pharmacy_and_drug_store, 0.21 km from centre) — Kobri Olwe Mohammed Gab Allah",
+  "source": "overture"
  },
  "ovt-b490a6fc-1d88-4cfa-9a3d-12e805201671": {
-  "lat": 31.101494,
-  "lng": 30.313169,
-  "confidence": "medium",
-  "matched_address": "OSM street match 0.88 (شارع المؤسسه, 1 segments, 0.1 km from centre): شارع المؤسسه, أبو حمص"
+  "lat": 31.104197,
+  "lng": 30.299397,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدليات د حسام جزر\" (id b490a6fc-1d88-4cfa-9a3d-12e805201671, pharmacy_and_drug_store, 1.35 km from centre) — شارع مؤسسة الدقيق",
+  "source": "overture"
  },
  "ovt-ab328d70-2032-4e3a-9f8e-1d80174e0659": {
-  "lat": 31.098147,
-  "lng": 30.313981,
-  "confidence": "medium",
-  "matched_address": "OSM street match 0.86 (شارع بنك مصر, 1 segments, 0.3 km from centre): شارع بنك مصر, أبو حمص"
+  "lat": 31.104197,
+  "lng": 30.299397,
+  "confidence": "high",
+  "matched_address": "Overture \"Auxilio صيدلية د. هند عبدالله\" (id ab328d70-2032-4e3a-9f8e-1d80174e0659, pharmacy_and_drug_store, 1.35 km from centre) — أبوحمص - شارع محمد عامر - أمام بنك مصر ",
+  "source": "overture"
  },
  "ovt-53acace3-95f6-41d0-968c-f338e29fb36b": {
   "lat": 31.100586,
   "lng": 30.312949,
   "confidence": "low",
-  "matched_address": "أبو حمص town centre; street \"ابوحمص- شارع-الموقف-بجوار فرع وي\" not found in OSM for أبو حمص; name not matched in OSM"
+  "matched_address": "أبو حمص town centre; street \"ابوحمص- شارع-الموقف-بجوار فرع وي\" not found in OSM for أبو حمص; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "ovt-f9886716-310c-4496-b1de-e88ed577f25f": {
-  "lat": 31.100586,
-  "lng": 30.312949,
-  "confidence": "low",
-  "matched_address": "أبو حمص town centre; no street in source data; name not matched in OSM"
+  "lat": 31.105095,
+  "lng": 30.310709,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدلية د. حازم عون\" (id f9886716-310c-4496-b1de-e88ed577f25f, pharmacy_and_drug_store, 0.54 km from centre) — El-Mahmoudeya Canal",
+  "source": "overture"
  },
  "ovt-148156fd-fc45-435a-82c5-de7baf61f821": {
-  "lat": 31.100586,
-  "lng": 30.312949,
-  "confidence": "low",
-  "matched_address": "أبو حمص town centre; no street in source data; name not matched in OSM"
+  "lat": 31.1015,
+  "lng": 30.312771,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدليه اصيلة\" (id 148156fd-fc45-435a-82c5-de7baf61f821, pharmacy_and_drug_store, 0.10 km from centre) — البحيرة - أبوحمص - شارع البحر ",
+  "source": "overture"
  },
  "ovt-b50782d4-dfb0-40ce-bdc7-7b626075c6cf": {
   "lat": 31.100586,
   "lng": 30.312949,
   "confidence": "low",
-  "matched_address": "أبو حمص town centre; street \"طريق محلة كيل\" not found in OSM for أبو حمص; name not matched in OSM"
+  "matched_address": "أبو حمص town centre; street \"طريق محلة كيل\" not found in OSM for أبو حمص; name not matched in OSM",
+  "source": "fallback-centre"
  },
  "ovt-d9e7bed8-8613-48a6-a83c-246295d7c7d4": {
-  "lat": 31.100586,
-  "lng": 30.312949,
-  "confidence": "low",
-  "matched_address": "أبو حمص town centre; no street in source data; name not matched in OSM"
+  "lat": 31.144321,
+  "lng": 30.319727,
+  "confidence": "high",
+  "matched_address": "Overture \"صيدلية د محمد بدر\" (id d9e7bed8-8613-48a6-a83c-246295d7c7d4, pharmacy_and_drug_store, 4.91 km from centre) — ، Unnamed Road",
+  "source": "overture"
  }
 }

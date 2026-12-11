@@ -5051,6 +5051,13 @@ var typeTok=0, typeTimer=null;
 /* فلاج واحد للوضع التجريبي: true = مخزون تجريبي لكل الصيدليات + بانر + شارة «تجريبي» على كل كارت + الحجز مقفول.
    false = مفيش أي حاجة من دي، والموقع بيستخدم سجلات المخزون الحقيقية بس. */
 var DEMO_STOCK_MODE=true;
+/* yp005 و yp049 نفس الصيدلية (صيدليات بلبع، كفر الدوار) متسجلين مرتين بعنوانين مختلفين.
+   بنشيل واحد منهم عشان العدّ يبقى صح — data.js ما بيتعدلش، الفلتر بيحصل وقت التحميل. */
+var PH_DROP={yp049:1};
+(function(){
+  if(typeof PHARMACIES==='undefined' || !PHARMACIES.length) return;
+  for(var i=PHARMACIES.length-1;i>=0;i--){ if(PH_DROP[PHARMACIES[i].id]) PHARMACIES.splice(i,1); }
+})();
 var sortBy='price', letterF='', catF='', pricePeriod='30', PH=[], PHSRC='', PHNEW='', PHSNAP=[], PHFROM='';
 /* data/price-history.json — سجل تغيّرات الأسعار. الملف ده مش موجود على السيرفر دلوقتي،
    فبلاطة «تغيّرات الأسعار» ولينكاتها وصفحتها مخفيّة. أول ما الملف ينزل، البلاطة بترجع لوحدها
