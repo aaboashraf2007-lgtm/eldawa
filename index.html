@@ -1697,6 +1697,11 @@ function foot(){
   return `${phLink}${mapLink}${footNav()}${roadmap}<div class="fbot">${rights}${social}</div>${credit}`;
 }
 
+function psyncDate(){ return (PSYNC && PSYNC.refreshed_at) ? PSYNC.refreshed_at : ''; }
+function psyncLine(){
+  var d=psyncDate(); if(!d) return '';
+  return `<div class="note" style="margin:10px 0 0;font-size:12.5px">${icon('clock')} ${t('الأسعار متزامنة من ','Prices synced from ')}<a href="https://egyptdwa.com/drugs" target="_blank" rel="noopener">egyptdwa.com</a> — ${t('آخر تحديث: ','last refresh: ')}<b>${esc(d)}</b></div>`;
+}
 function phWord(n){ return isEn() ? (n===1?'1 pharmacy':n+' pharmacies') : (n===1?'صيدلية واحدة':(n===2?'صيدليتين':n+' صيدليات')); }
 function egp(n){ return (Math.round(n*100)/100).toLocaleString('en-US'); }
 function hash32(s){ var h=2166136261; for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619)>>>0; } return h>>>0; }
@@ -1946,7 +1951,7 @@ function altOk(m,med){
 function alternatives(db,med){
   /* نفس القاعدة في كل مكان: بديل = دوا تاني، بنفس المادة، وأرخص فعلاً، ومش نفس الدوا بعبوة تانية */
   var bmed0=baseName(med);
-  var same=MEDS.filter(function(m){ return m.sub===med.sub && altOk(m,med) && !(bmed0 && baseName(m)===bmed0); });
+  var same=MEDS.filter(function(m){ return m.sub===med.sub && altOk(m,med) && m.price>0 && !(bmed0 && baseName(m)===bmed0); });
   var cls=[];
   same.sort(function(a,b){ return a.price-b.price; });
   cls.sort(function(a,b){ return a.price-b.price; });
@@ -2253,7 +2258,8 @@ function markBadPrices(list){
   }
 }
 function priceTxt(m){
-  return (m && m.badPrice) ? t('سعر غير موثوق','Price not verified') : (egp(m.price)+' '+cur());
+  if(!m || !(m.price>0)) return t('السعر غير متاح','Price unavailable');
+  return m.badPrice ? t('سعر غير موثوق','Price not verified') : (egp(m.price)+' '+cur());
 }
 function medRow(db,m){
   var alts=alternatives(db,m).filter(function(a){ return a.kind==='same'; }).sort(function(a,b){ return a.m.price-b.m.price; });
@@ -2768,6 +2774,7 @@ function viewSearch(db){
         <button class="hfbtn bar" type="button" data-barcode="1" aria-label="${t('امسح الباركود','Scan the barcode')}">${icon('bar')}</button>
         <button class="hfgo" type="button" data-dosearch="1" aria-label="${t('بحث','Search')}">${icon('search')} <span>${t('بحث','Search')}</span></button>
       </div>
+      ${psyncLine()}
       <div class="chips usechips">
         <span class="chiplbl">${t('أو ابحث حسب الاستخدام:','Or search by use:')}</span>
         ${[['headache',t('صداع','Headache')],['cold',t('برد','Cold')],['allergy',t('حساسية','Allergy')],['heartburn',t('حموضة','Acidity')],['coughdry',t('كحة','Cough')]].filter(function(x){
@@ -2874,7 +2881,7 @@ function viewSearch(db){
     }).join('')}</div>
     <div class="section-label">${t('ليه صيدليات البحيرة؟','Why Beheira Pharmacies?')}</div>
     <div class="valuegrid">
-      <div class="vcard"><span class="vic">${icon('clock')}</span><b>${t('سعر بتاريخه','Price with its date')}</b><small>${t('كل سعر معروض جنبه تاريخ آخر تحديث لقائمة الأسعار — آخر تحديث: نوفمبر ٢٠٢٦ — مفيش تاريخ أسعار لكل صنف لوحده.','Every price is shown next to the price list\'s last update date — last update: November 2026. We do not keep a per-drug price history.')}</small></div>
+      <div class="vcard"><span class="vic">${icon('clock')}</span><b>${t('سعر بتاريخه','Price with its date')}</b><small>${t('كل سعر معروض جنبه تاريخ آخر تحقق من المصدر — آخر تحديث للأسعار: ','Every price carries the date the source last checked it — prices last refreshed: ')}${esc(psyncDate()||'—')}${t('، وتاريخ كل صنف مكتوب في صفحته.','; each item\'s own date is on its page.')}</small></div>
       <a class="vcard" data-go="search" href="#"><span class="vic">${icon('pill')}</span><b>${t('البديل الأرخص فوراً','The cheaper alternative, instantly')}</b><small>${t('نفس المادة العلمية بسعر أوفر — من نفس الكتالوج.','Same active substance at a lower price, from the same catalogue.')}</small></a>
       <a class="vcard" data-go="nearby" href="#"><span class="vic">${icon('pin')}</span><b>${t('صيدلية قريبة منك','A pharmacy near you')}</b><small>${t('دليل صيدليات مرتب بمركزك داخل البحيرة.','A pharmacy directory scoped to your centre in Beheira.')}</small></a>
       <a class="vcard" data-reportcard="1" href="#"><span class="vic">${icon('flag')}</span><b>${t('مجتمع يصحح البيانات','A community that corrects the data')}</b><small>${t('بلّغ عن سعر أو معلومة غلط من صفحة الصنف، والبلاغ بيتسجل.','Report a wrong price or detail from the product page, and the report is stored.')}</small></a>
@@ -3381,17 +3388,17 @@ function viewActives(db){
      <div class="note">${t('أكتر ٨٠ مادة علمية بعدد أصنافها وأرخص سعر ليها في الكتالوج.','Every active substance with its item count and its cheapest catalogue price.')}</div>`);
 }
 function viewPriceList(db){
-  var ps=MEDS.filter(function(m){ return !m.badPrice; }).map(function(m){ return m.price; }).sort(function(a,b){ return a-b; });
+  var ps=MEDS.filter(function(m){ return !m.badPrice && m.price>0; }).map(function(m){ return m.price; }).sort(function(a,b){ return a-b; });
   /* القائمة فيها صفوف بأسعار شاذة في الطرفين (٠٫٢٢ جنيه و٥٫٥ مليون)، فبنعرض شرائح مئوية مش أقل وأغلى قيمة */
   var pct=function(q){ return ps[Math.min(ps.length-1,Math.max(0,Math.floor(ps.length*q)))]; };
   var mid=pct(0.5), low=pct(0.10), high=pct(0.90);
   var rows=MEDS.slice(0,40).map(function(m){
-    return `<tr><td>${esc(medName(m))}<br><span class="sub">${esc(medSub(m))}</span></td><td class="num">${egp(m.price)}</td><td class="num">${esc(m.chk||'—')}</td></tr>`;
+    return `<tr><td>${esc(medName(m))}<br><span class="sub">${esc(medSub(m))}</span></td><td class="num">${m.price>0?egp(m.price):'—'}</td><td class="num">${esc(m.chk||'—')}</td></tr>`;
   }).join('');
   return pageWrap(db, t('سجل الأسعار','Price list'),
     `<div class="card">
-      <h2>${icon('clock')} ${t('لقطة واحدة، مش سجل تاريخي','One snapshot, not a history')}</h2>
-      <p class="sub">${t('الأسعار كلها من قائمة أسعار الأدوية المصرية المنشورة — آخر تحديث: نوفمبر ٢٠٢٦. مفيش عندنا أسعار قديمة نقارن بيها، فالصفحة دي بتعرض اللقطة الحالية بس.','All prices come from the published Egyptian drug price list — last update: November 2026. We hold no older prices to compare against, so this page shows the current snapshot only.')}</p>
+      <h2>${icon('clock')} ${t('اللقطة الحالية للأسعار','The current price snapshot')}</h2>
+      <p class="sub">${t('الأسعار متزامنة من إيجيبت دواء — آخر تحديث: ','Prices are synced from egyptdwa.com — last refresh: ')}${esc(psyncDate()||'—')}${t('. تاريخ كل صنف هو آخر تحقق عند المصدر، والصفحة دي بتعرض اللقطة اللي على الموقع دلوقتي.','. Each item\'s date is the source\'s own last check, and this page shows the snapshot the site holds now.')}</p>
       <div class="kv">
         <div><span>${t('عدد الأصناف','Items')}</span><b>${MEDS.length}</b></div>
         <div><span>${t('وسيط السعر','Median')}</span><b>${egp(mid)}</b></div>
@@ -5579,7 +5586,7 @@ function sheetHTML(db){
       <h2 class="shname">${esc(medName(m))}</h2>
       <div class="shlatin">${esc(m.en||'')}</div>
       <div class="shmeta">${formIcon(m.form)} ${esc(formName(m.form))}${m.str?' • '+esc(strTxt(m.str)):''}${m.pack?' • '+esc(packTxt(m.pack)):''}</div>
-      <div class="shprice">${egp(m.price)} ${cur()}</div>
+      <div class="shprice">${m.price>0?egp(m.price)+' '+cur():t('السعر غير متاح','Price unavailable')}</div>
       <button class="btn primary shnav" data-sheetgo="detail" style="width:100%;margin-top:10px">${icon('pill')} ${t('صفحة الدوا كاملة','Full medicine page')} ${icon('arrowleft')}</button>
       ${m.chk?`<div class="shdisc">${t('آخر تحقق للسعر: ','Price last checked: ')}${esc(m.chk)}</div>`:''}
       ${m.u?`<div class="shdisc">${esc(m.u)}</div>`:''}
@@ -5632,6 +5639,8 @@ var sortBy='price', letterF='', catF='', pricePeriod='30', PH=[], PHSRC='', PHNE
    فبلاطة «تغيّرات الأسعار» ولينكاتها وصفحتها مخفيّة. أول ما الملف ينزل، البلاطة بترجع لوحدها
    من غير أي تعديل في الكود (الفحص تحت). */
 var PH_OK=false;
+/* data/price-sync.json — آخر مرة الأسعار اتزامنت من المصدر (بيحدّثه tools/price-sync.mjs) */
+var PSYNC=null;
 function phOn(){ return PH.length>0 || PH_OK; }
 /* data/pharmacies-phones.json — أرقام تليفونات الصيدليات الحقيقية من دليل يلوبيدجز،
    مفتاحها id الصيدلية. بتتدمج في PHARMACIES أول ما الصفحة تفتح. */
@@ -6231,6 +6240,10 @@ function mfrClean(x){
     /* data/price-history.json — سجل تغيّرات الأسعار. الملف ده مش موجود على السيرفر دلوقتي،
        فبلاطة «تغيّرات الأسعار» ولينكاتها وصفحتها مخفيّة. أول ما الملف ينزل، البلاطة بترجع لوحدها
        من غير أي تعديل في الكود. */
+    fetch('data/price-sync.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(x){
+      if(!x || !x.refreshed_at || psyncDate()) return;
+      PSYNC=x; try{ render(); }catch(e){}
+    }).catch(function(){});
     fetch('data/price-history.json').then(function(r){ return r.ok?r.json():null; }).then(function(x){
       if(!x||!x.rows) return; PH=x.rows.map(function(a){
         var p=String(a[1]||'').split('/');
