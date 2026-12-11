@@ -3702,7 +3702,7 @@ function drwHTML(db,m){
   if(LIVE.on){ try{ conf=phList(db,{area:db.gov?'all':db.area}).filter(function(p){ var x=stockRec(db,m.id,p.id); return x.s==='in'; }).length; }catch(e){ conf=0; } }
   var pu=perUnit(m);
   var rows=[
-    [t('أ.م.','A.M.'), cheapestAlt? t('أرخص بديل بنفس المادة الفعالة: ','Cheapest alternative with the same active substance: ')+esc(medName(cheapestAlt.m))+' — '+(perUnit(cheapestAlt.m)?egp(perUnit(cheapestAlt.m))+' '+cur()+' / '+t('قرص','tablet'):egp(cheapestAlt.m.price)+' '+cur()) : t('مفيش بديل مسجّل عندنا بنفس المادة الفعالة.','No recorded alternative with the same active substance.')],
+    [t('أ.م.','A.M.'), cheapestAlt? t('أرخص بديل بنفس المادة الفعالة: ','Cheapest alternative with the same active substance: ')+esc(medName(cheapestAlt))+' — '+(perUnit(cheapestAlt)?egp(perUnit(cheapestAlt))+' '+cur()+' / '+t('قرص','tablet'):egp(cheapestAlt.price)+' '+cur()) : t('مفيش بديل مسجّل عندنا بنفس المادة الفعالة.','No recorded alternative with the same active substance.')],
     [t('س.ح.','S.H.'), conf? t(conf+' صيدلية في المركز أكدت إن عندها الدوا.','Confirmed in stock at '+conf+' pharmacies in the district.') : t('لسه مفيش صيدلية أكدت التوفر.','No pharmacy has confirmed availability yet.')],
     [t('ن.ص.','N.S.'), pu? t('سعر القرص '+egp(pu)+' '+cur()+'، والعلبة '+egp(m.price)+' '+cur()+'.','Price per tablet '+egp(pu)+' '+cur()+', the pack '+egp(m.price)+' '+cur()+'.') : t('العلبة '+egp(m.price)+' '+cur()+'.','The pack is '+egp(m.price)+' '+cur()+'.')]
   ];
