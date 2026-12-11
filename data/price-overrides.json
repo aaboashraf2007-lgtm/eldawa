@@ -723,7 +723,9 @@
   "chk": "11/11/2026",
   "date": "11/12/2026",
   "reason": "imported pack, no official price",
-  "source": "egyptdwa"
+  "source": "egyptdwa",
+  "ar": "نيوروبيون 3 امبولات — مستورد",
+  "en": "neurobion 3 ampoules (imported)"
  },
  "naprogesic-500-mg-10-tab": {
   "price": null,
