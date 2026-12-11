@@ -3666,10 +3666,7 @@ function liveCard(db,m){
     if(db2!=null) return 1;
     return String(a.p.name).localeCompare(String(b.p.name),'ar');
   }
-  /* صيدلية العرض بتأكد أي دوا، عشان البلوك ما يبقاش فاضي — ومعلّمة إنها تجريبية، وبتتحسب لوحدها */
-  var demoP = rows.filter(function(p){ return p.demo; })[0] || DEMO_PH;
-  if(demoP && !ins.some(function(x){ return x.p.demo; })) ins.push({p:demoP, r:{s:'in', ts:0, demo:true}});
-  ins.sort(function(a,b){ if(!!a.p.demo!==!!b.p.demo) return a.p.demo?1:-1; return byNear(a,b); });
+  ins.sort(byNear);
   rest.sort(byNear);
   var head=`<div class="card livecard">`;
   /* زر «اطلبه من صيدلية قريبة» تحت السعر وفوق عنوان القسم، وبينزّل الشخص لقايمة الصيدليات */
@@ -4222,11 +4219,7 @@ function phList(db,o){
   if(o.area && o.area!=='all') list=list.filter(function(p){ return p.area===o.area; });
   if(o.q){ var n=norm(o.q); list=list.filter(function(p){ return norm(p.name+' '+p.street+' '+p.area).indexOf(n)>-1; }); }
   list.sort(function(a,b){ return distOf(a)-distOf(b); });
-  /* صيدلية العرض فوق الكل، في مركزها أو في «كل المراكز» */
-  /* صيدلية العرض بتظهر في أي مركز: هي معلّمة «بيانات عرض»، ولازم المسار كله
-     (الدوا ← الصيدلية ← الحجز) يشتغل من أي مركز المريض يفتح منه. */
-  var showDemo=true;
-  if(showDemo && !(o.q && norm(DEMO_PH.name+' '+DEMO_PH.area).indexOf(norm(o.q))<0)) list.unshift(DEMO_PH);
+  /* صيدلية محمد التجريبية اتشالت من الموقع خلاص — مفيش أي قايمة أو عدّ بتحسبها */
   return o.limit ? list.slice(0,o.limit) : list;
 }
 function telHref(n){ return String(n||'').replace(/[^0-9+]/g,''); }
