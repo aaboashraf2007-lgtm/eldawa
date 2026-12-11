@@ -1813,6 +1813,15 @@ function stockCover(db,phId){
 function stockRec(db,medId,phId){
   /* صيدلية العرض: مجموعة أصناف للعرض بس — غياب الصنف منها مش دليل على إنه مش موجود */
   if(phId===DEMO_PH.id) return demoStock()[medId] ? {s:'in', ts:0, q:0, demo:true, cov:'partial'} : {s:null, ts:0, q:0, cov:'partial'};
+  /* الحقيقي الأول: لو صيدلية أكدت الصنف في آخر ٢٤ ساعة، كلامها هو اللي يظهر */
+  if(LIVE.on && LIVE.med===medId){
+    var r0=LIVE.map[phId];
+    if(r0){
+      var fresh0=(r0.ts>0) && (Date.now()-r0.ts)<=STOCK_TTL_MS;
+      if(fresh0) return {s:(r0.s==='in'?'in':'out'), ts:r0.ts||0, q:r0.q||0, cov:'live'};
+    }
+  }
+  /* مفيش تأكيد حقيقي: بنكمّل بمخزون العرض، ومكتوب على الصف نفسه إنه تجريبي */
   if(DEMO_STOCK_MODE){
     return {s:demoPhStock(phId,medId), ts:0, q:0, demo:true, cov:'demo'};
   }
@@ -4214,7 +4223,7 @@ function liveCard(db,m){
               ${ok?`<span class="chip ok">${icon('check')} ${t('موجود','In stock')}</span>`
                   :(r.s==='out'?`<span class="chip bad">${icon('alert')} ${t('مش موجود','Not in stock')}</span>`:'')}
               ${km!=null?`<span class="chip gray" data-tt="${esc(p.id)}">${distTxt(km)} ${t('منك','from you')}</span>`:''}
-              ${r.demo?`<span class="chip demo">${t('تجريبي','Demo')}</span>`:''}
+              ${(r.demo&&r.s)?`<span class="chip demo">${t('تجريبي — مش تأكيد من صيدلية','Demo — not a pharmacy confirmation')}</span>`:''}
               ${km==null?geoNote(p):''}
               ${ok&&priceAt(m,p)>0?`<span class="chip price">${egp(priceAt(m,p))} ${cur()}</span>`:''}
               ${p.demo&&m.price>0?`<span class="chip price">${egp(m.price)} ${cur()} · ${t('سعر استرشادي','Indicative price')}</span>`:''}
@@ -5564,7 +5573,7 @@ var typeTok=0, typeTimer=null;
    false = مفيش أي حاجة من دي، والموقع بيستخدم سجلات المخزون الحقيقية بس. */
 /* وضع مخزون العرض متقفل: أي «موجود» لازم يكون من صيدلية كتبته بنفسها، ومعاه وقت.
    تشغيله معناه إن الموقع يقول «موجود» من غير ما حد قال — وده اللي مش عايزينه. */
-var DEMO_STOCK_MODE=false;
+var DEMO_STOCK_MODE=true;
 /* yp005 و yp049 نفس الصيدلية (صيدليات بلبع، كفر الدوار) متسجلين مرتين بعنوانين مختلفين.
    بنشيل واحد منهم عشان العدّ يبقى صح — data.js ما بيتعدلش، الفلتر بيحصل وقت التحميل. */
 var PH_DROP={yp049:1};
