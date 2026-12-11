@@ -2585,7 +2585,10 @@ function viewSearch(db){
       </div>
       <div class="chips usechips">
         <span class="chiplbl">${t('أو ابحث حسب الاستخدام:','Or search by use:')}</span>
-        ${[['headache',t('صداع','Headache')],['cold',t('برد','Cold')],['allergy',t('حساسية','Allergy')],['heartburn',t('حموضة','Acidity')],['coughdry',t('كحة','Cough')]].map(function(x){ return `<button class="chipbtn" data-sym="${x[0]}">${x[1]}</button>`; }).join('')}
+        ${[['headache',t('صداع','Headache')],['cold',t('برد','Cold')],['allergy',t('حساسية','Allergy')],['heartburn',t('حموضة','Acidity')],['coughdry',t('كحة','Cough')]].filter(function(x){
+            var sy=null; SYMPTOMS.forEach(function(y){ if(y.id===x[0]) sy=y; });
+            return sy && symMedsOf(sy).length>0;
+          }).map(function(x){ return `<button class="chipbtn" data-sym="${x[0]}">${x[1]}</button>`; }).join('')}
         <button class="chipbtn" data-go="symptoms">${t('كل الاستخدامات','All uses')}</button>
       </div>
       <div class="chips">
@@ -3292,8 +3295,14 @@ function viewCompanyOld(db, co){
     ${foot()}</div>`;
 }
 function viewCat(db, key){
-  var gid=String(key).replace(/^g:/,'');
-  var list=MEDS.filter(function(m){ return clsGroup(m.cls)===gid; }).sort(function(a,b){ return a.price-b.price; });
+  var raw=String(key||'');
+  var gid=raw.replace(/^g:/,'');
+  /* تلات أنواع من المفاتيح: 'g:pain' من تايلز الرئيسية، أو كود تصنيف خام زي 'antihypertensive'
+     من صفحة التصنيفات، أو 'other'. الأول والأخير بيتمشوا بالمجموعة، والخام بيتمشى بالتصنيف نفسه. */
+  var isRaw=(raw.indexOf('g:')!==0 && raw!=='other' && typeof CLS[raw]!=='undefined');
+  var list=MEDS.filter(function(m){
+    return isRaw ? (m.cls===raw) : (clsGroup(m.cls)===gid);
+  }).sort(function(a,b){ return a.price-b.price; });
   var min=list.length?list[0].price:0, max=list.length?list[list.length-1].price:0;
   return `<div class="wrap">${head(db)}${tabs()}${backBtn()}${crumb(grpName(key))}
     <div class="card">
@@ -4518,6 +4527,9 @@ var SYM_WORDS={
   period:['مغص الدورة','دورة','دوره','مغص شهري'],
   kids:['سخونية أطفال','أطفال','رضع']
 };
+/* العَرَض اللي مفيش وراه ولا صنف من الكتالوج مبيتعرضش خالص — صفحة فاضية أسوأ من مفيش تايل */
+function symMedsOf(x){ try{ return cardList((x.meds||[]).map(medById).filter(Boolean)); }catch(e){ return []; } }
+function symsWithMeds(){ return SYMPTOMS.filter(function(x){ return symMedsOf(x).length>0; }); }
 function symWords(x){ return (SYM_WORDS[x.id]||[]).concat([x.ar,x.arSub,x.en,x.enSub]); }
 function symMatch(query){
   var q=norm(query); if(!q || q.length<3) return [];
@@ -4537,6 +4549,7 @@ function symMatch(query){
 }
 function symCard(db,syms,withMeds){
   if(!syms.length) return '';
+  syms=syms.filter(function(x){ return symMedsOf(x).length>0; });
   var body=syms.map(function(x){
     var ms=cardList(x.meds.map(medById).filter(Boolean));
     return `<div class="card" style="margin:0 0 8px">
@@ -4555,7 +4568,7 @@ function viewSymptoms(db){
     body=`<div class="card">
       <h2>${icon('pill')} ${t('عندك إيه؟','What do you have?')}</h2>
       <p class="sub">${t('اختار العَرَض، وهنوريك الأدوية المرشّحة للعرض ده بسعرها وبدايلها. الاختيار من قايمة الموقع، مش تشخيص — اسأل الصيدلي.','Pick a symptom and we show the options listed for it with prices and alternatives. The list is ours, not a diagnosis — ask the pharmacist.')}</p>
-      <div class="mapgrid">${SYMPTOMS.map(function(x){
+      <div class="mapgrid">${symsWithMeds().map(function(x){
         return `<button class="zone lo" data-sym="${x.id}"><span class="zn">${esc(t(x.ar,x.en))}</span><span class="zt">${esc(t(x.arSub,x.enSub))}</span></button>`;
       }).join('')}</div>
     </div>`;
