@@ -4,14 +4,16 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "outside: 3 pharmacies, 30-tab box",
-  "source": "outside"
+  "source": "outside",
+  "ar": "ابتريل 2 مجم 30 قرص"
  },
  "atoderm-intensive-cream-200ml": {
   "price": 899,
   "chk": "03/09/2026",
   "date": "11/12/2026",
   "reason": "source change, owner confirmed, renamed to Atoderm Intensive",
-  "source": "egyptdwa"
+  "source": "egyptdwa",
+  "ar": "أتودرم إنتنسيف كريم 200 مل"
  },
  "omega-3-fish-oil-400-caps-1000mg": {
   "price": null,
@@ -39,7 +41,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 3 sources",
-  "source": "outside"
+  "source": "outside",
+  "en": "ursotwin 500mg 20cap"
  },
  "anandron-50mg-15-tab": {
   "price": null,
@@ -137,7 +140,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "outside: 3 pharmacies, 60-tab box",
-  "source": "outside"
+  "source": "outside",
+  "ar": "بيتاسيرك 16مجم 60 قرص"
  },
  "butaline-7-5-mg-er-10-cap": {
   "price": null,
@@ -165,7 +169,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 5 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "ترايتون 200مجم 30قرص"
  },
  "tenolate-sr-10-cap": {
   "price": 14.0,
@@ -228,7 +233,9 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 4 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "ديابيتين 15 مجم 30 قرص",
+  "en": "diabetin 15mg 30 tab"
  },
  "deposilin-1-2-vial": {
   "price": null,
@@ -249,7 +256,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 2 sources",
-  "source": "outside"
+  "source": "outside",
+  "en": "diabeto 2mg - 2 strip x 20 tab"
  },
  "deca-b-12-10-amp": {
   "price": null,
@@ -270,7 +278,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 6 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "ريجيماكس 120مجم 30 كبسولة"
  },
  "right-ace-comp-5-25-mg-10-tab": {
   "price": null,
@@ -291,7 +300,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 4 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "زينوس فوار ليمون 6 كيس"
  },
  "zenithgoldline-hydrochloride-25-mg-1000-cap": {
   "price": null,
@@ -305,7 +315,9 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 6 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "سبيكتون 25مجم 20اقراص",
+  "en": "spectone 25mg 20 tab"
  },
  "spasmomen-40mg-10-tab": {
   "price": null,
@@ -347,7 +359,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 3 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "سيليمارين بلس 140 مجم 10 اكياس"
  },
  "cefzil-250mg-8-tab": {
   "price": 20,
@@ -473,7 +486,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 4 sources",
-  "source": "outside"
+  "source": "outside",
+  "en": "valsatens plus 160/25 mg 30 tab"
  },
  "vegaskine-10-tab-24-strips": {
   "price": null,
@@ -494,7 +508,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 6 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "فيرسيرك 16مجم 30 قرص"
  },
  "virkon-500-gm-powder-12341": {
   "price": 104.35,
@@ -613,7 +628,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 4 sources",
-  "source": "outside"
+  "source": "outside",
+  "en": "luciforte 500 mg 2 vial"
  },
  "lamisil-1-spray-30ml": {
   "price": 150,
@@ -634,14 +650,16 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 2 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "ميوكوسين 20كبسولات"
  },
  "mepaclind-300-mg-8-cap": {
   "price": 38.0,
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 3 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "ميباكليند 300 مجم 8 كبسولات"
  },
  "mepaco-infant-drink-5-gm-10-sachets": {
   "price": null,
@@ -697,7 +715,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 5 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "نورجيسيك 3 مجم 20قرص"
  },
  "neurobion-3ampoules": {
   "price": 160,
@@ -725,7 +744,8 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 2 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "نافوبان 5 مجم 5 امبول"
  },
  "human-albumin-20-1-vial-50-ml-bayer": {
   "price": null,
@@ -739,7 +759,9 @@
   "chk": "11/12/2026",
   "date": "11/12/2026",
   "reason": "label conflict resolved: 2 sources",
-  "source": "outside"
+  "source": "outside",
+  "ar": "هوستاكورتين هـ 5مجم 30 قرص",
+  "en": "hostacortin h 5mg 30 tab"
  },
  "hair-plus-back-scaip-5-lotion-100-ml-5879": {
   "price": 105,
