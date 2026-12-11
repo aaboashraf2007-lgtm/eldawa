@@ -1536,7 +1536,34 @@ function nameHasPack(m){
   var n=p.split(' ')[0];
   return new RegExp('(^|\\D)'+n+'(\\D|$)').test(String(m.b||''));
 }
-function medName(m){ return LANG==='en' ? (m.en||m.b) : m.b; }
+/* عدد العبوة من الاسم العربي والإنجليزي. لو الرقمين مختلفين، الرقم مش مؤكد:
+   بنشيله من الاسم المعروض (مبنطبعش رقم مش واثقين فيه) وبنكتبه في تبويب البيانات بعلامة «غير مؤكد». */
+function packArN(m){
+  var t=String((m&&m.b)||'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));});
+  var x=t.match(new RegExp('(?:^|[^0-9])(\\d{1,4})\\s*(?:'+PACK_ARW+')'));
+  return x?+x[1]:0;
+}
+function packEnN(m){
+  var e=String((m&&m.en)||'').toLowerCase().replace(/(\d)\s*([a-z])/g,'$1 $2');
+  var y=e.match(/(?:^|[^0-9])(\d{1,4})\s*(?:tab|tabs|tablet|tablets|cap|caps|capsule|capsules|caplet|caplets|sachet|sachets|supp|amp|vial|vials)\b/);
+  return y?+y[1]:0;
+}
+function packUnconfirmed(m){
+  var a=packArN(m), e=packEnN(m);
+  return !!(a && e && a!==e);
+}
+function stripPackNum(txt){
+  /* مبنقصّش الاسم غير لو الرقم جزء مستقل (مسافة قبله) أو في آخر الاسم،
+     وبعدين بنقصّ عند أول رقم لو الاسم لسه فيه رقم — من غير ما نغيّر حروف الكلمة */
+  var t=String(txt||'');
+  var any=new RegExp('\\d{1,4}\\s*(?:'+PACK_ARW+')','g');
+  var o=t.replace(any,' ').replace(/\s{2,}/g,' ').replace(/[\s\-]+$/,'').trim();
+  return o||t;
+}
+function medName(m){
+  if(LANG==='en'){ return packUnconfirmed(m) ? (m.en||m.b) : (m.en||m.b); }
+  return packUnconfirmed(m) ? stripPackNum(m.b) : m.b;
+}
 function medSub(m){ return LANG==='en' ? (m.sub||m.sa) : m.sa; }
 /* الاسم بيدي بيشيل التركيز جواه، فلو التركيز مكتوب في الاسم مش بنكرره في الخانات */
 function nameHasStr(m){
@@ -3137,6 +3164,7 @@ function medDataTable(m){
     /* سطر الباركود بيظهر بس لما نكون عارفين الإجابة: ملف الباركود بيتحمّل عند الحاجة،
        فمش بنكتب «مش متسجل» قبل ما نجيب الملف — ده كان هيبقى كلام غلط. */
     (window.GTIN&&GTIN[m.id]) ? [t('الباركود (GTIN)','Barcode (GTIN)'), GTIN[m.id]] : (BCBUILD ? [t('الباركود (GTIN)','Barcode (GTIN)'), t('مش متسجل عندنا','not recorded here')] : null),
+    packUnconfirmed(m) ? [t('عدد العبوة (غير مؤكد)','Pack count (unconfirmed)'), (packArN(m)+' / '+packEnN(m)+' — '+t('الاسم العربي والإنجليزي مختلفين، فمش بنعرضه في اسم الدوا','Arabic and English names disagree, so it is not shown in the medicine name'))] : null,
     [t('الشركة المصنّعة','Manufacturer'), (m.mfr||t('مش متسجل عندنا','not recorded'))]
   ];
   rows=rows.filter(function(r){ return !!r; });
@@ -4364,9 +4392,10 @@ function dtabPrice(db,m){
     <h2>${icon('info')} ${t('السعر','Price')}</h2>
     <div class="pricerow">
       <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
-      <div class="pricecol"><div class="pricemeta">${t('سعر استرشادي — مش سعر نهائي','Indicative price — not final')}${m.chk?' · '+chkLine(m.chk):''}</div></div>
+      <div class="pricecol"><div class="pricemeta">${t('سعر استرشادي — مش سعر نهائي','Indicative price — not final')} · ${t('المصدر: قائمة أسعار منشورة','Source: a published price list')}${m.chk?' · '+chkLine(m.chk):''}</div></div>
     </div>
     ${pu?`<p class="sub" style="margin:8px 0 0">${t('سعر القرص: ','Price per tablet: ')}<b>${egp(pu)} ${cur()}</b></p>`:''}
+    <div class="note">${t('السعر ده من قائمة أسعار منشورة (مصدرها egyptdwa.com و eg-drugs)، مش سعر مباشر من صيدلية. الصيدلية ممكن تبيع بغيره، فاتصل واسأل قبل ما تروح.','This price comes from a published price list (sources: egyptdwa.com and eg-drugs). It is not a live price from a pharmacy; a pharmacy may sell at a different price, so call before you go.')}</div>
     ${priced.length?`<div class="muted" style="font-weight:700;margin:14px 0 2px">${t('أسعار مسجّلة من صيدليات','Prices recorded from pharmacies')}</div>
       <div class="list">${priced.slice(0,8).map(function(x){
         return `<div class="ph"><div class="tx"><b><button class="ph-title" data-openph="${esc(x.p.id)}">${esc(x.p.name)}</button></b><small>${esc(x.p.street)} • ${esc(areaName(x.p.area))}</small></div><div class="pr"><b>${egp(x.v)} ${cur()}</b></div></div>`;
@@ -4464,7 +4493,7 @@ function viewDetail(db){
       </div>
       <div class="pricerow">
         <div class="big-price"${m.badPrice?' style="color:var(--muted);font-size:20px"':''}>${priceTxt(m)}</div>
-        <div class="pricecol"><div class="pricemeta">${t('سعر استرشادي — مش سعر نهائي','Indicative price — not final')}${m.chk?' · '+chkLine(m.chk):''}</div></div>
+        <div class="pricecol"><div class="pricemeta">${t('سعر استرشادي — مش سعر نهائي','Indicative price — not final')} · ${t('المصدر: قائمة أسعار منشورة','Source: a published price list')}${m.chk?' · '+chkLine(m.chk):''}</div></div>
       </div>
       <div class="chips">${rxChip(m)}${statusChip(db,m)}</div>
     </div>
