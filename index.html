@@ -3680,9 +3680,14 @@ function liveCard(db,m){
   }
   var realIn=ins.filter(function(x){ return !x.p.demo; }).length;
   var demoIn=ins.some(function(x){ return x.p.demo; });
-  var barTxt = realIn
-    ? t('موجود في '+phWord(realIn)+' في المركز','In stock at '+phWord(realIn)+' in the district')
-    : t('مفيش صيدلية في المركز مكتوب عندها إن الدوا موجود — اللي تحت قايمة صيدليات المركز، اتصل قبل ما تروح','No pharmacy in the district lists this medicine — the list below is the district directory, call before you go');
+  /* في الوضع التجريبي السطر بيعَدّ اللي بيتعرض على الشاشة بس، وما بيدّعيش إن صيدلية حقيقية عندها الدوا */
+  var barTxt = DEMO_STOCK_MODE
+    ? (ins.length
+        ? t('موجود في '+phWord(ins.length)+' في المركز — حالة تجريبية للعرض','In stock at '+phWord(ins.length)+' in the district — demo state for display')
+        : t('مفيش صيدلية في المركز ظاهرة «موجود» في العرض التجريبي','No pharmacy in the district shows «in stock» in the demo display'))
+    : (realIn
+        ? t('موجود في '+phWord(realIn)+' في المركز','In stock at '+phWord(realIn)+' in the district')
+        : t('مفيش صيدلية في المركز مكتوب عندها إن الدوا موجود — اللي تحت قايمة صيدليات المركز، اتصل قبل ما تروح','No pharmacy in the district lists this medicine — the list below is the district directory, call before you go'));
   /* زر «اطلبه من صيدلية قريبة» فوق خالص تحت عنوان القسم، وبعده الكروت:
      اللي عندها الدوا الأول (الأقرب أول)، وبعدهم اللي مش عندها (الأقرب أول برضه). */
   var availCards=ins.slice().sort(byNear);
@@ -3718,8 +3723,8 @@ function liveCard(db,m){
     <div class="list">
       ${cards.map(phCard).join('')}
     </div>
-    <div class="livebar${realIn?'':' warn'}" style="margin-top:12px">${icon(realIn?'check':'alert')} ${barTxt}</div>
-    ${demoIn?`<div class="chips" style="margin-top:8px"><span class="chip demo">${t('١ صيدلية تجريبية','1 demo pharmacy')}</span>${realIn?`<span class="chip ok">${t('و'+realIn+' صيدلية حقيقية عندها الدوا','plus '+realIn+' real pharmacies have it')}</span>`:''}</div>`:''}
+    <div class="livebar${(DEMO_STOCK_MODE?ins.length:realIn)?'':' warn'}" style="margin-top:12px">${icon(realIn?'check':'alert')} ${barTxt}</div>
+    ${(!DEMO_STOCK_MODE&&demoIn)?`<div class="chips" style="margin-top:8px"><span class="chip demo">${t('١ صيدلية تجريبية','1 demo pharmacy')}</span>${realIn?`<span class="chip ok">${t('و'+realIn+' صيدلية حقيقية عندها الدوا','plus '+realIn+' real pharmacies have it')}</span>`:''}</div>`:''}
     ${callPh&&phWaNum(callPh)?`<a class="btn soft" style="width:100%;margin-top:8px" href="tel:${telHref(callPh.phone)}">${icon('phone')} ${t('اتصل واسأل: ','Call and ask: ')}${esc(callPh.name)}</a>`:''}
     ${!anyDist?`<div class="note" style="margin-top:8px">${t('المسافات بتظهر لما يكون عندنا إحداثيات للصيدلية ول موقعك انت كمان — لحد ساعتها القايمة دي مش مرتبة بالأقرب.','Distances appear only when we hold coordinates for the pharmacy and for you — until then this list is not ordered by nearest.')}</div>`:''}
     ${demoIn?`<div class="note" style="margin-top:8px">${t('صيدلية محمد تجريبية للعرض — الحالة دي مش مسجّلة من صيدلية حقيقية.','Mohamed pharmacy is a demo listing — this status is not recorded by a real pharmacy.')}</div>`:''}
@@ -3749,7 +3754,9 @@ function drwHTML(db,m){
   var pu=perUnit(m);
   var rows=[
     [t('أ.م.','A.M.'), cheapestAlt? t('أرخص بديل بنفس المادة الفعالة: ','Cheapest alternative with the same active substance: ')+esc(medName(cheapestAlt))+' — '+(perUnit(cheapestAlt)?egp(perUnit(cheapestAlt))+' '+cur()+' / '+t('قرص','tablet'):egp(cheapestAlt.price)+' '+cur()) : t('مفيش بديل مسجّل عندنا بنفس المادة الفعالة.','No recorded alternative with the same active substance.')],
-    [t('س.ح.','S.H.'), conf? t(conf+' صيدلية في المركز مكتوب عندها إن الدوا موجود.','Listed as in stock at '+conf+' pharmacies in the district.') : t('مفيش صيدلية في المركز مكتوب عندها إن الدوا موجود.','No pharmacy in the district lists this medicine.')],
+    [t('س.ح.','S.H.'), DEMO_STOCK_MODE
+      ? t(conf+' صيدلية في المركز ظاهرة «موجود» في العرض التجريبي.','Shown as «in stock» at '+conf+' pharmacies in the district in the demo display.')
+      : (conf? t(conf+' صيدلية في المركز مكتوب عندها إن الدوا موجود.','Listed as in stock at '+conf+' pharmacies in the district.') : t('مفيش صيدلية في المركز مكتوب عندها إن الدوا موجود.','No pharmacy in the district lists this medicine.'))],
     [t('ن.ص.','N.S.'), pu? t('سعر القرص '+egp(pu)+' '+cur()+'، والعلبة '+egp(m.price)+' '+cur()+'.','Price per tablet '+egp(pu)+' '+cur()+', the pack '+egp(m.price)+' '+cur()+'.') : t('العلبة '+egp(m.price)+' '+cur()+'.','The pack is '+egp(m.price)+' '+cur()+'.')]
   ];
   return `<div class="drw">
