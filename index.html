@@ -1265,6 +1265,8 @@ var mem=null;
    LIVE.on = التطبيق متوصل بسيرفر حقيقي، فحالة الدوا بتيجي من الصيدليات نفسها.
    LIVE.on = false => وضع العرض المحلي القديم (بيانات تجريبية على الجهاز). */
 var LIVE={on:false, real:false, med:null, map:{}, loaded:{}, at:0, off:null};
+/* الحالة الحية من الصيدلية بتنتهي: بعد ٢٤ ساعة من آخر تأكيد بنسأل من جديد بدل ما نفترض */
+var STOCK_TTL_MS=24*60*60*1000;
 var LB=window.EldawaBackend;
 var RENDER_KEEP=false, RENDER_Y=0;
 var toolOpen=null;
@@ -1817,8 +1819,15 @@ function stockRec(db,medId,phId){
   if(LIVE.on){
     if(LIVE.med!==medId) return {s:null, ts:0, q:0, cov:'none'};
     var r=LIVE.map[phId];
-    /* السجل الحي بيقول حالة الصنف نفسه: in = موجود، out = سجل صريح بصفر على الصنف ده */
-    return r ? {s:(r.s==='in'?'in':'out'), ts:r.ts||0, q:r.q||0, cov:'live'} : {s:null, ts:0, q:0, cov:'none'};
+    /* السجل الحي بيقول حالة الصنف نفسه: in = موجود، out = سجل صريح بصفر على الصنف ده.
+       ولو آخر تأكيد من الصيدلية أقدم من ٢٤ ساعة، بنعتبر الحالة مش معروفة —
+       «موجود» من تلات أسابيع مش دليل إنه موجود دلوقتي. */
+    if(r){
+      var fresh=(r.ts>0) && (Date.now()-r.ts)<=STOCK_TTL_MS;
+      if(!fresh) return {s:null, ts:r.ts||0, q:r.q||0, cov:'stale'};
+      return {s:(r.s==='in'?'in':'out'), ts:r.ts||0, q:r.q||0, cov:'live'};
+    }
+    return {s:null, ts:0, q:0, cov:'none'};
   }
   var st=db.stock && db.stock[medId];
   if(db.available && db.available[medId]) return {s:'in', ts:0, q:0, cov:stockCover(db,phId)};
@@ -4211,6 +4220,7 @@ function liveCard(db,m){
               ${p.demo&&m.price>0?`<span class="chip price">${egp(m.price)} ${cur()} · ${t('سعر استرشادي','Indicative price')}</span>`:''}
               ${p.demo?`<span class="chip demo">${t('صيدلية تجريبية للعرض','Demo pharmacy')}</span>`:''}
               ${ok&&fmtWhen(r.ts)?`<span class="chip gray">${icon('clock')} ${fmtWhen(r.ts)}</span>`:''}
+              ${r.cov==='stale'&&fmtWhen(r.ts)?`<span class="chip gray">${icon('clock')} ${t('آخر تأكيد من الصيدلية ','last confirmed ')}${fmtWhen(r.ts)} — ${t('مش معروف دلوقتي','unknown now')}</span>`:''}
               ${phRateChip(p)}
             </span>
           </div>
@@ -5552,7 +5562,9 @@ function micSupport(){
 var typeTok=0, typeTimer=null;
 /* فلاج واحد للوضع التجريبي: true = مخزون تجريبي لكل الصيدليات + بانر + شارة «تجريبي» على كل كارت + الحجز مقفول.
    false = مفيش أي حاجة من دي، والموقع بيستخدم سجلات المخزون الحقيقية بس. */
-var DEMO_STOCK_MODE=true;
+/* وضع مخزون العرض متقفل: أي «موجود» لازم يكون من صيدلية كتبته بنفسها، ومعاه وقت.
+   تشغيله معناه إن الموقع يقول «موجود» من غير ما حد قال — وده اللي مش عايزينه. */
+var DEMO_STOCK_MODE=false;
 /* yp005 و yp049 نفس الصيدلية (صيدليات بلبع، كفر الدوار) متسجلين مرتين بعنوانين مختلفين.
    بنشيل واحد منهم عشان العدّ يبقى صح — data.js ما بيتعدلش، الفلتر بيحصل وقت التحميل. */
 var PH_DROP={yp049:1};
