@@ -3846,7 +3846,7 @@ function liveCard(db,m){
           ${p.demo?`<div class="phbtns"><span class="chip warn">${t('بيانات عرض','Sample data')}</span>
               <button class="btn sm ghost" data-openph="${esc(p.id)}">${t('تفاصيل الصيدلية','Pharmacy details')}</button>
               <button class="btn sm ghost" onclick="reserveAt('${esc(p.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية','Reserve at the pharmacy')}</button></div>`
-            :`<div class="phbtns"><button class="btn sm ghost" data-openph="${esc(p.id)}">${t('تفاصيل الصيدلية','Pharmacy details')}</button>${phCallNum(p)?`<a class="btn sm primary" href="tel:${telHref(phCallNum(p))}">${icon('phone')} ${t('اتصل','Call')}</a>`:`<span class="chip gray">${t('مفيش رقم مسجّل للصيدلية','No number recorded')}</span>`}</div>`}
+            :`<div class="phbtns"><button class="btn sm ghost" data-openph="${esc(p.id)}">${t('تفاصيل الصيدلية','Pharmacy details')}</button>${phCallNum(p)?`<a class="btn sm primary" href="tel:${telHref(phCallNum(p))}">${icon('phone')} ${t('اتصل','Call')}</a>`:`<span class="chip gray">${t('مفيش رقم مسجّل للصيدلية','No number recorded')}</span>`}${phWaNum(p)?`<a class="btn sm soft" href="https://wa.me/${phWaNum(p)}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}</div>`}
         </div>`;
   }
   return head+orderBtn+secHead+`
