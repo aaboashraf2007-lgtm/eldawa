@@ -3722,7 +3722,6 @@ function liveCard(db,m){
     </div>
     <div class="livebar${(DEMO_STOCK_MODE?ins.length:realIn)?'':' warn'}" style="margin-top:12px">${icon(realIn?'check':'alert')} ${barTxt}</div>
     ${(!DEMO_STOCK_MODE&&demoIn)?`<div class="chips" style="margin-top:8px"><span class="chip demo">${t('١ صيدلية تجريبية','1 demo pharmacy')}</span>${realIn?`<span class="chip ok">${t('و'+realIn+' صيدلية حقيقية عندها الدوا','plus '+realIn+' real pharmacies have it')}</span>`:''}</div>`:''}
-    ${callPh&&phWaNum(callPh)?`<a class="btn soft" style="width:100%;margin-top:8px" href="tel:${telHref(callPh.phone)}">${icon('phone')} ${t('اتصل واسأل: ','Call and ask: ')}${esc(callPh.name)}</a>`:''}
     ${!anyDist?`<div class="note" style="margin-top:8px">${t('المسافات بتظهر لما يكون عندنا إحداثيات للصيدلية ول موقعك انت كمان — لحد ساعتها القايمة دي مش مرتبة بالأقرب.','Distances appear only when we hold coordinates for the pharmacy and for you — until then this list is not ordered by nearest.')}</div>`:''}
     ${demoIn?`<div class="note" style="margin-top:8px">${t('صيدلية محمد تجريبية للعرض — الحالة دي مش مسجّلة من صيدلية حقيقية.','Mohamed pharmacy is a demo listing — this status is not recorded by a real pharmacy.')}</div>`:''}
     <button class="btn ghost" data-report="1" style="margin-top:10px">${icon('flag')} ${t('الدوا مش موجود في صيدلية تانية؟ بلّغ','Not available elsewhere? Report it')}</button>
