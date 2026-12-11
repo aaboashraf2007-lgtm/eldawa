@@ -2041,6 +2041,8 @@ function toggleTheme(){ setTheme(themeIsDark()?'light':'dark', true); }
 var view='search', q='', medId=null, addPhOpen=false, addPhMsg='', reportOpen=false, boardArea='all', symId=null, symMore=false, sheetMed=null, accountOpen=false;
 /* الصيدليات في صفحة الدوا مقفولة لحد ما المريض يضغط الزر — وبنفتكرها لصيدلية/دوا واحد بس */
 var phSecFor=null;
+/* قايمة تبويب «صيدليات»: مقفولة افتراضيًا زي صفحة الدوا */
+var nearListOpen=false;
 var scanState={busy:false, res:null, err:'', prog:'', halt:''};
 
 /* ---------- header & tabs ---------- */
@@ -4724,6 +4726,28 @@ function nearFeedback(){
   var card=document.getElementById('phcard');
   if(card && card.getBoundingClientRect().top<0) card.scrollIntoView({block:'start',behavior:'smooth'});
 }
+/* فتح/قفل قايمة الصيدليات في تبويب «صيدليات» — نفس سلوك صفحة الدوا:
+   المخفي بـ hidden (مش في التاب أوردر ومش بيتقرا)، والزر بيقول هو بيعمل ايه. */
+function nearListToggle(){
+  var body=document.getElementById('phListWrap'), btn=document.getElementById('phListToggle');
+  if(!body||!btn) return;
+  var willOpen=body.hasAttribute('hidden');
+  nearListOpen=willOpen;
+  if(willOpen){
+    body.removeAttribute('hidden');
+    btn.setAttribute('aria-expanded','true');
+    btn.innerHTML=icon('pin')+' '+t('اخفي الصيدليات','Hide pharmacies');
+    var go=function(){ try{ body.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){ try{ body.scrollIntoView(); }catch(e2){} } };
+    if(window.requestAnimationFrame) requestAnimationFrame(go); else setTimeout(go,0);
+    /* أوقات المشي بتيجي من الراوتر للكروت اللي على الشاشة — بنطلبها بعد الفتح */
+    try{ setTimeout(function(){ if(typeof ttPump==='function') ttPump(); }, 250); }catch(e){}
+  } else {
+    body.setAttribute('hidden','');
+    btn.setAttribute('aria-expanded','false');
+    btn.innerHTML=icon('pin')+' '+t('اعرض الصيدليات','Show pharmacies');
+    try{ btn.scrollIntoView({block:'center'}); }catch(e){}
+  }
+}
 function viewNearby(db){
   var areas=phAreas(db), cnt=phCounts(db);
   var scope=nearArea(db);   /* 'all' أو اسم مركز موجود فعلاً في الداتا */
@@ -4759,9 +4783,12 @@ function viewNearby(db){
     </div>
     <div class="card" id="phcard">
       <h2>${icon('pin')} ${list.filter(function(p){ return !p.demo; }).length} ${t('صيدلية','pharmacies')}${geo.state==='ok'?t(' — الأقرب الأول',' — nearest first'):''}</h2>
+      <button id="phListToggle" class="btn primary" style="width:100%;margin:10px 0 4px" aria-expanded="${nearListOpen?'true':'false'}" aria-controls="phListWrap" onclick="nearListToggle()">${icon('pin')} ${nearListOpen?t('اخفي الصيدليات','Hide pharmacies'):t('اعرض الصيدليات','Show pharmacies')}</button>
+      <div id="phListWrap"${nearListOpen?'':' hidden'}>
       <div class="list" id="phlist">${phListHTML(db)}</div>
       <div class="note"><a href="data/CDLA-Permissive-2.0.txt" class="ph-data-licence">${t('ترخيص بيانات الصيدليات المضافة من Overture Maps','License for pharmacy data added from Overture Maps')}</a></div>
       <div class="note">${t('المواعيد بتظهر لما تكون متاحة من مصدر موثوق. المسافات بتظهر لو فيه إحداثيات، والمخزون مش متسجّل.','Hours are shown when confirmed by a reliable source. Distances are shown when coordinates are available. Stock is not recorded.')}</div>
+      </div>
     </div>
     <div class="card">
       <div style="display:flex;align-items:center;gap:10px;justify-content:space-between">
