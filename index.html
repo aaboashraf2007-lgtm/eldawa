@@ -189,6 +189,9 @@ html[data-theme="dark"] .chip.demo{border-color:#d8a13a;color:#f0c273}
 .vidmodal .vclose{position:absolute;top:14px;inset-inline-end:14px;background:#fff;color:#08202a;border:0;border-radius:999px;
   width:40px;height:40px;font-size:20px;cursor:pointer}
 .vidfallback{color:#e6f4f5;font-size:14px;text-align:center;max-width:520px;line-height:1.7}
+/* سطر خارطة الطريق — ملاحظة هادية، مش زرار ولا حاجة قابلة للضغط */
+.roadmap{max-width:1140px;margin:12px auto 0;padding:10px 14px;border-radius:12px;background:rgba(0,150,160,.07);
+  border:1px dashed rgba(0,150,160,.3);color:var(--muted);font-size:13px;text-align:center}
 .livebar{display:flex;align-items:center;gap:8px;background:var(--ok-soft);border:1px solid #bfe0ce;color:#1f6344;
   border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin:0 0 10px}
 .livebar.warn{background:var(--amber-soft);border-color:#f0dcb8;color:#8a5a12}
@@ -1600,7 +1603,8 @@ function foot(){
   var social = '<div class="fsoc">'+socSlot('fb',SOCIAL.fb)+socSlot('ig',SOCIAL.ig)+socSlot('tt',SOCIAL.tt)+'</div>';
   var rights = `<div class="fright">${logoMark(22)}<b>${t('صيدليات البحيرة','Beira Pharmacies')}</b><span>© ${new Date().getFullYear()} ${t('جميع الحقوق محفوظة','all rights reserved')}</span></div>`;
   var credit = `<div class="fprint">${t('المعلومات في الموقع للتوعية ولا تغني عن استشارة الطبيب أو الصيدلي. نوثّق تاريخ آخر تحقق لكل سعر متاح، وقد تتغير الأسعار دون إشعار، فتأكد منها عند الشراء.','Information on this site is for awareness and does not replace consulting a doctor or pharmacist. We record the date each available price was last checked; prices can change without notice, so confirm at purchase.')}<br>${t('صور علب الأدوية من','Pack photos from')} egyptdwa.com ${t('— أسماء الصيدليات من دليل يلوبيدجز، وأرقام التليفونات من دليل صيدليات مصري تاني.','— pharmacy names come from the Yellow Pages directory, and the phone numbers from a separate Egyptian pharmacy directory.')}<br>${t('بيانات الباركود والاستخدامات من','Barcode and indications data from')} <a href="https://github.com/mahmoudfalous/eg-drugs" target="_blank" rel="noopener">eg-drugs</a> ${t('بترخيص CC BY 4.0 — محمود محمد','by Mahmoud Mohamed, CC BY 4.0')}.<br>${t('٩ سجلات صيدليات في أبو حمص من Overture Maps بترخيص CDLA-Permissive-2.0.','Nine pharmacy records in Abu Homs come from Overture Maps under CDLA-Permissive-2.0.')}</div>`;
-  return `${phLink}${mapLink}${footNav()}<div class="fbot">${rights}${social}</div>${credit}`;
+  var roadmap=`<div class="roadmap">${t('قريبًا: الطلب أونلاين والدفع عند التوصيل','Coming soon: online ordering with cash on delivery')}</div>`;
+  return `${phLink}${mapLink}${footNav()}${roadmap}<div class="fbot">${rights}${social}</div>${credit}`;
 }
 
 function phWord(n){ return isEn() ? (n===1?'1 pharmacy':n+' pharmacies') : (n===1?'صيدلية واحدة':(n===2?'صيدليتين':n+' صيدليات')); }
@@ -3999,6 +4003,7 @@ function viewDetail(db){
     </div>
 
     ${LIVE.on?liveCard(db,m):''}
+    <div class="roadmap">${t('قريبًا: الطلب أونلاين والدفع عند التوصيل','Coming soon: online ordering with cash on delivery')}</div>
 
     <div class="card">
       ${drwHTML(db,m)}
