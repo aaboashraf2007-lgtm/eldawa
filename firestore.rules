@@ -114,6 +114,31 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    /* ---------- تقييمات الزوار للصيدليات ----------
+       مستند واحد لكل (صيدلية، حساب): المعرّف phId__uid، فالحساب الواحد مالوش غير تقييم واحد
+       لكل صيدلية، والتاني بيعدّل تقييمه بدل ما يضيف تقييم جديد.
+       القراءة عامة عشان المتوسط يتحسب، والكتابة لصاحب التقييم بس. الإيميل مش بيتخزن هنا. */
+    match /pharmacy_ratings/{docId} {
+      function scoreOk() { return request.resource.data.score is int
+        && request.resource.data.score >= 1 && request.resource.data.score <= 5; }
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.uid == me()
+        && docId == request.resource.data.phId + '__' + me()
+        && request.resource.data.phId is string
+        && request.resource.data.phId.size() <= 40
+        && request.resource.data.ts is number
+        && scoreOk()
+        && request.resource.data.keys().hasOnly(['phId','uid','score','ts','updatedAt']);
+      allow update: if signedIn()
+        && resource.data.uid == me()
+        && request.resource.data.uid == me()
+        && request.resource.data.phId == resource.data.phId
+        && scoreOk()
+        && request.resource.data.keys().hasOnly(['phId','uid','score','ts','updatedAt']);
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
     /* ---------- المشرفين: بيتضافوا من الـ console بس ---------- */
     match /admins/{uid} {
       allow read, write: if false;
