@@ -3792,6 +3792,7 @@ function dtabWhere(db,m,st,n,totalPh){
   return `<div class="card">
     <h2>${icon('pin')} ${t('أين أشتريه','Where to buy')}</h2>
     <p class="sub" style="margin:0 0 12px">${t('اختار طريقة توصل بيها لصيدلية عندها الدوا. اللي أكّدت التوفر بتظهر الأول، والباقي قايمة صيدليات المركز — اتصل قبل ما تروح.','Pick how you want to reach a pharmacy. Pharmacies that confirmed stock come first; the rest are the district list — call before you go.')}</p>
+    ${geoLine(db)}
     <button class="btn primary" style="width:100%" onclick="nearMed='${esc(m.id)}';view='nearby';useMyLocation()">${icon('pin')} ${t('أقرب صيدلية ليّا (حدّد موقعي)','Nearest pharmacy to me (use my location)')}</button>
     <button class="btn soft" style="width:100%;margin-top:10px" data-go="nearby" data-nearmed="1">${icon('store')} ${t('اختار محافظتك واطلبه من صيدلية','Pick your governorate and order from a pharmacy')}</button>
     <div class="note" style="margin-top:10px">${t('المخزون مش مسجّل لكل الصيدليات. المسافة بتظهر بس لما يكون عندنا إحداثيات للصيدلية ول موقعك انت كمان.','Stock is not recorded for every pharmacy. A distance appears only when we hold coordinates for the pharmacy and for you.')}</div>
@@ -4955,11 +4956,20 @@ function ttFetch(url){
     });
   });
 }
+/* عربي سليم للدقايق: دقيقة / دقيقتين / ٥ دقايق / ١٢ دقيقة */
+function arMins(n){
+  if(LANG==='en') return n+' min';
+  if(n<=0) return 'أقل من دقيقة';
+  if(n===1) return 'دقيقة';
+  if(n===2) return 'دقيقتين';
+  if(n<=10) return n+' دقايق';
+  return n+' دقيقة';
+}
 function ttLine(v){
   var parts=[];
   if(v.km!=null) parts.push(fmtDist(v.km));
-  if(v.walk!=null) parts.push(t(v.walk+' دقيقة مشي', v.walk+' min walk'));
-  if(v.drive!=null) parts.push(t(v.drive+' دقايق بالعربية', v.drive+' min by car'));
+  if(v.walk!=null) parts.push(t(arMins(v.walk)+' مشي', v.walk+' min walk'));
+  if(v.drive!=null) parts.push(t(arMins(v.drive)+' بالعربية', v.drive+' min by car'));
   return parts.join(' · ');
 }
 function ttPaint(p,v){
