@@ -1,0 +1,34 @@
+name: price sync
+# يجيب أسعار الأدوية من إيجيبت دواء كل يوم ويكتبها في الكتالوج.
+# المصدر وسبب اختياره وقواعد التحديث: tools/PRICE-SYNC.md
+on:
+  schedule:
+    - cron: '20 4 * * *'   # 06:20 بتوقيت القاهرة
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: price-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: refresh prices from egyptdwa.com
+        run: node tools/price-sync.mjs
+      - name: commit what changed
+        run: |
+          git config user.name "price-sync"
+          git config user.email "price-sync@users.noreply.github.com"
+          git add data/catalogue.json data/price-history.json data/price-sync.json
+          if git diff --cached --quiet; then
+            echo "no price change today"
+            exit 0
+          fi
+          git commit -m "prices: daily refresh from egyptdwa.com"
+          git push
