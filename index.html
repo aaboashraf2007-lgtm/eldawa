@@ -3876,7 +3876,8 @@ function phRate(ph){
 function phRateChip(ph){
   if(!DEMO_STOCK_MODE || !ph || ph.demo) return '';
   var r=phRate(ph);
-  return `<span class="chip gray" title="${t('تقييم تجريبي للصيدلية — مش تقييمات ناس حقيقية','Sample pharmacy rating — not reviews from real people')}">★ ${r.score} <small style="font-size:10px;opacity:.75">(${r.count})</small> · ${t('تجريبي','Sample')}</span>`;
+  /* على كارت الصيدلية بنكتب الرقم بكلام من غير نجوم — النجوم مكانها صفحة الصيدلية بس */
+  return `<span class="chip gray" title="${t('تقييم تجريبي للصيدلية — مش تقييمات ناس حقيقية','Sample pharmacy rating — not reviews from real people')}">${t('تقييم الصيدلية','Pharmacy rating')} ${r.score} · ${t('تجريبي','Sample')}</span>`;
 }
 function phRevHTML(ph){
   if(!DEMO_STOCK_MODE) return '';
@@ -4120,11 +4121,6 @@ function viewDetail(db){
         <button class="dtool" data-copylink="${esc(m.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>${t('نسخ الرابط','Copy link')}</button>
         <button class="dtool" data-copyprice="${esc(m.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>${t('نسخ السعر','Copy price')}</button>
         <button class="dtool" data-note="${esc(m.id)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>${t('ملاحظة','Note')}</button>
-      </div>
-      <div class="rate">
-        <b>${t('تقييمك انت','Your rating')}</b>
-        <span class="st">${[1,2,3,4,5].map(function(n){ return `<button data-rate="${n}" data-medid="${esc(m.id)}" class="${(rateGet(m.id)||0)>=n?'on':''}" aria-label="${n}">★</button>`; }).join('')}</span>
-        <small>${rateGet(m.id)?t('تقييمك على الجهاز ده: '+rateGet(m.id)+' من ٥','Your rating on this device: '+rateGet(m.id)+' of 5'):t('لسه مقيّمتوش — قيّمه من هنا','Not rated yet — rate it here')}</small>
       </div>
     </div>
 
