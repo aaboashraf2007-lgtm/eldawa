@@ -3759,7 +3759,8 @@ function liveCard(db,m){
           </div>
           ${p.demo?`<div class="phbtns"><span class="chip warn">${t('بيانات عرض','Sample data')}</span>
               <button class="btn sm ghost" onclick="reserveAt('${esc(p.id)}')" ${RESV.busy?'disabled':''}>${icon('check')} ${t('احجز عند الصيدلية','Reserve at the pharmacy')}</button></div>`
-            :(phWaNum(p)?`<div class="phbtns"><a class="btn sm primary" href="tel:${telHref(p.phone)}">${icon('phone')} ${t('اتصال','Call')}</a></div>`:'')}
+            :(phCallNum(p)?`<div class="phbtns"><a class="btn sm primary" href="tel:${telHref(phCallNum(p))}">${icon('phone')} ${t('اتصل','Call')}</a></div>`
+                        :`<div class="phbtns"><span class="chip gray">${t('مفيش رقم مسجّل للصيدلية','No number recorded')}</span></div>`)}
         </div>`;
   }
   return head+orderBtn+secHead+`
@@ -4290,6 +4291,12 @@ function phList(db,o){
   return o.limit ? list.slice(0,o.limit) : list;
 }
 function telHref(n){ return String(n||'').replace(/[^0-9+]/g,''); }
+/* رقم يترن عليه: أي رقم مسجّل للصيدلية، مش لازم يكون بصيغة واتساب */
+function phCallNum(ph){
+  var c=[ph.phone,ph.phone2,ph.wa];
+  for(var i=0;i<c.length;i++){ var d=String(c[i]||'').replace(/[^0-9+]/g,''); if(d.length>=6) return d; }
+  return '';
+}
 function phWaNum(ph){
   if(ph.whatsappVerifiedOnly) return '';
   var c=[ph.wa,ph.phone,ph.phone2];
