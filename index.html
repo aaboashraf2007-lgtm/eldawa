@@ -3803,9 +3803,10 @@ function liveCard(db,m){
   /* زر «اطلبه من صيدلية قريبة» تحت السعر وفوق عنوان القسم، وبينزّل الشخص لقايمة الصيدليات */
   var orderBtn=`<button class="btn primary" style="width:100%;margin:0 0 12px" onclick="phSecJump()">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>`;
   var secHead=`<h2 id="phsec" tabindex="-1">${icon('store')} ${t('الصيدليات اللي في المركز','Pharmacies in the district')}</h2>`;
-  if(!LIVE.loaded[m.id]){
-    return head+`<div class="livebar">${icon('clock')} ${t('بنسأل الصيدليات في مركزك دلوقتي…','Asking pharmacies in your district right now…')}</div></div>`;
-  }
+  /* السعر والزر وأول الكروت بتترسم على طول؛ ردود الصيدليات بتوصل بعدين وبتتحدّث مكانها.
+     في وضع التجربة مفيش رد بنستناه أصلاً — الحالة محسوبة عندنا، فبنرسم فورًا. */
+  var phPending = (!DEMO_STOCK_MODE && !LIVE.loaded[m.id]);
+  var pendingBar = phPending ? `<div class="livebar" id="phwait">${icon('clock')} ${t('بنسأل الصيدليات في مركزك دلوقتي… الحالة بتظهر أول ما ترد','Asking pharmacies in your district now… each state appears as soon as it answers')}</div>` : '';
   var realIn=ins.filter(function(x){ return !x.p.demo; }).length;
   var demoIn=ins.some(function(x){ return x.p.demo; });
   /* في الوضع التجريبي السطر بيعَدّ اللي بيتعرض على الشاشة بس، وما بيدّعيش إن صيدلية حقيقية عندها الدوا */
@@ -3815,7 +3816,9 @@ function liveCard(db,m){
         : t('مفيش صيدلية في المركز ظاهرة «موجود» في العرض التجريبي','No pharmacy in the district shows «in stock» in the demo display'))
     : (realIn
         ? t('موجود في '+phWord(realIn)+' في المركز','In stock at '+phWord(realIn)+' in the district')
-        : t('مفيش صيدلية في المركز مكتوب عندها إن الدوا موجود — اللي تحت قايمة صيدليات المركز، اتصل قبل ما تروح','No pharmacy in the district lists this medicine — the list below is the district directory, call before you go'));
+        : (phPending
+            ? t('مفيش رد لسه — القايمة تحت هي دليل صيدليات المركز، والحالة بتظهر أول ما الصيدلية ترد','No answers yet — the list below is the district directory, and each state appears as soon as the pharmacy answers')
+            : t('مفيش صيدلية في المركز مكتوب عندها إن الدوا موجود — اللي تحت قايمة صيدليات المركز، اتصل قبل ما تروح','No pharmacy in the district lists this medicine — the list below is the district directory, call before you go')));
   /* زر «اطلبه من صيدلية قريبة» فوق خالص تحت عنوان القسم، وبعده الكروت:
      اللي عندها الدوا الأول (الأقرب أول)، وبعدهم اللي مش عندها (الأقرب أول برضه). */
   var availCards=ins.slice().sort(byNear);
@@ -3853,6 +3856,7 @@ function liveCard(db,m){
     ${geo.state!=='ok'?`<div class="note" style="margin:2px 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <span>${icon('pin')} ${t('فعّل الموقع عشان نوريك الأقرب ليك — من غير موقع بنعرض صيدليات المركز من غير مسافات.','Turn on location to see the nearest to you — without it we list the district pharmacies with no distances.')}</span>
       <button class="btn sm ghost" data-geo="1" style="width:auto">${t('فعّل الموقع','Turn on location')}</button></div>`:''}
+    ${pendingBar}
     <div class="list">
       ${cards.map(phCard).join('')}
     </div>
