@@ -1692,6 +1692,11 @@ function searchMeds(q){
    تصنيف رئيسي. الصيدلية معلّمة «تجريبية للعرض»، والحالة دي عرض مش تأكيد من صيدلية حقيقية. */
 var DEMO_STOCK=null;
 var DEMO_POP=['بانادول كولد آند فلو','كونكور','أوجمنتين','أوميبرازول','فولتارين'];
+/* مخزون تجريبي ثابت: نفس الصيدلية ونفس الصنف بيدّوا نفس النتيجة كل مرة (مشتق من الـid، مش عشوائي). */
+function demoPhStock(phId,medId){
+  var h=hash32('stock|'+String(phId)+'|'+String(medId));
+  return ((h>>>3)%100)<38 ? 'in' : 'out';
+}
 function demoStock(){
   if(DEMO_STOCK) return DEMO_STOCK;
   var set={};
@@ -1728,6 +1733,9 @@ function stockCover(db,phId){
 function stockRec(db,medId,phId){
   /* صيدلية العرض: مجموعة أصناف للعرض بس — غياب الصنف منها مش دليل على إنه مش موجود */
   if(phId===DEMO_PH.id) return demoStock()[medId] ? {s:'in', ts:0, q:0, demo:true, cov:'partial'} : {s:null, ts:0, q:0, cov:'partial'};
+  if(DEMO_STOCK_MODE){
+    return {s:demoPhStock(phId,medId), ts:0, q:0, demo:true, cov:'demo'};
+  }
   if(LIVE.on){
     if(LIVE.med!==medId) return {s:null, ts:0, q:0, cov:'none'};
     var r=LIVE.map[phId];
@@ -1762,7 +1770,12 @@ function medStatus(db,m){
 /* شريط أحمر ثابت: بيظهر طول ما الشاشة مش مبنية على داتا حقيقية من قاعدة البيانات.
    بيختفي أول ما أول قراءة من Firestore تنجح — يعني اللي على الشاشة بقى حالة صيدليات فعلية. */
 function demoBanner(){
-  return '';
+  if(!DEMO_STOCK_MODE) return '';
+  return `<div class="demobar" role="alert">
+    ${icon('alert')}
+    <div><b>${t('وضع تجريبي — البيانات للعرض مش حقيقية','Demo mode — sample data, not real')}</b>
+    <span>${t('حالة التوفر على الكروت دي مولّدة للعرض بس، مش بلاغ من صيدلية حقيقية، والحجز مقفول.','The availability on these cards is generated for display only, not a report from a real pharmacy, and reservations are closed.')}</span></div>
+  </div>`;
   var why = LIVE.on
     ? t('بنتأكد من الاتصال بقاعدة بيانات الصيدليات…','Checking the connection to the pharmacy database…')
     : t('التطبيق مش متوصل بقاعدة بيانات الصيدليات.','The app is not connected to the pharmacy database.');
@@ -3676,6 +3689,7 @@ function liveCard(db,m){
               ${ok?`<span class="chip ok">${icon('check')} ${t('موجود','In stock')}</span>`
                   :(r.s==='out'?`<span class="chip bad">${icon('alert')} ${t('مش موجود','Not in stock')}</span>`:'')}
               ${km!=null?`<span class="chip gray" data-tt="${esc(p.id)}">${distTxt(km)} ${t('منك','from you')}</span>`:''}
+              ${r.demo?`<span class="chip demo">${t('تجريبي','Demo')}</span>`:''}
               ${km==null?geoNote(p):''}
               ${ok&&priceAt(m,p)>0?`<span class="chip price">${egp(priceAt(m,p))} ${cur()}</span>`:''}
               ${p.demo&&m.price>0?`<span class="chip price">${egp(m.price)} ${cur()} · ${t('سعر استرشادي','Indicative price')}</span>`:''}
@@ -4162,6 +4176,10 @@ function resvSend(el){
 function reserveAt(phId){
   var med=medById(medId); if(!med) return;
   /* الحجز بيتفتح على سجل موجود بس — الغياب مش دليل على إن الصيدلية شايلاه */
+  if(DEMO_STOCK_MODE){
+    toast(t('الحجز مقفول في الوضع التجريبي — البيانات للعرض مش حقيقية.','Reservations are closed in demo mode — the data is for display only.'));
+    return;
+  }
   var _rc=stockRec(store(),med.id,phId);
   if(!_rc || _rc.s!=='in'){
     toast(t('الحجز بيتفتح بس على صيدلية مكتوب عندها إن الدوا موجود.','Reservation opens only at a pharmacy listed as having this medicine.'));
@@ -4932,6 +4950,9 @@ function micSupport(){
 
 /* ---------- حركة اسم الدوا في خانة البحث: بتتكتب وبتتمسح وبتلف، زي الموقع المرجعي ---------- */
 var typeTok=0, typeTimer=null;
+/* فلاج واحد للوضع التجريبي: true = مخزون تجريبي لكل الصيدليات + بانر + شارة «تجريبي» على كل كارت + الحجز مقفول.
+   false = مفيش أي حاجة من دي، والموقع بيستخدم سجلات المخزون الحقيقية بس. */
+var DEMO_STOCK_MODE=true;
 var sortBy='price', letterF='', catF='', pricePeriod='30', PH=[], PHSRC='', PHNEW='', PHSNAP=[], PHFROM='';
 /* data/price-history.json — سجل تغيّرات الأسعار. الملف ده مش موجود على السيرفر دلوقتي،
    فبلاطة «تغيّرات الأسعار» ولينكاتها وصفحتها مخفيّة. أول ما الملف ينزل، البلاطة بترجع لوحدها
