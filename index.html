@@ -4869,8 +4869,12 @@ function phVerifiedHours(ph){
 function phDirectoryRow(ph){
   var tel=ph.phone?telHref(ph.phone):'', wa=phWaNum(ph);
   var demoChip=ph.demo?`<span class="chip warn">${t('صيدلية تجريبية للعرض','Demo pharmacy for display')}</span>`:'';
+  /* سطر العنوان تحت الاسم — عشان صيدليتين باسم شبه بعض (صيدليات الاسعاف / صيدلية الاسعاف)
+     ما يبانوش صف واحد متكرر. نفس شكل سطر العنوان في بلوك صفحة الدوا. */
+  var street=(ph.street||'').trim(); if(street==='.') street='';
+  var subLine=street?`<small>${esc(street)} • ${esc(areaName(ph.area))}</small>`:`<small>${esc(areaName(ph.area))}</small>`;
   return `<div class="ph phcompact">
-    <div class="tx"><b><button class="ph-title" data-openph="${esc(ph.id)}" aria-label="${t('تفاصيل الصيدلية','Pharmacy details')}: ${esc(ph.name)}">${esc(ph.name)}</button></b>${distLine(ph)}${demoChip}${phVerifiedHours(ph)}</div>
+    <div class="tx"><b><button class="ph-title" data-openph="${esc(ph.id)}" aria-label="${t('تفاصيل الصيدلية','Pharmacy details')}: ${esc(ph.name)}">${esc(ph.name)}</button></b>${distLine(ph)}${subLine}${demoChip}${phVerifiedHours(ph)}</div>
     <div class="phbtns">
       ${tel?`<a class="btn sm primary" href="tel:${esc(tel)}">${icon('phone')} ${t('اتصال','Call')}</a>`:''}
       ${wa?`<a class="btn sm soft" href="https://wa.me/${wa}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}
