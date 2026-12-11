@@ -3794,13 +3794,34 @@ function drwHTML(db,m){
   var conf=0;
   if(LIVE.on){ try{ conf=phList(db,{area:db.gov?'all':db.area}).filter(function(p){ var x=stockRec(db,m.id,p.id); return x.s==='in'; }).length; }catch(e){ conf=0; } }
   var pu=perUnit(m);
-  var rows=[
-    [t('أ.م.','A.M.'), cheapestAlt? t('أرخص بديل بنفس المادة الفعالة: ','Cheapest alternative with the same active substance: ')+esc(medName(cheapestAlt))+' — '+(perUnit(cheapestAlt)?egp(perUnit(cheapestAlt))+' '+cur()+' / '+t('قرص','tablet'):egp(cheapestAlt.price)+' '+cur()) : t('مفيش بديل مسجّل عندنا بنفس المادة الفعالة.','No recorded alternative with the same active substance.')],
-    [t('س.ح.','S.H.'), DEMO_STOCK_MODE
-      ? t(conf+' صيدلية في المركز ظاهرة «موجود» في العرض التجريبي.','Shown as «in stock» at '+conf+' pharmacies in the district in the demo display.')
-      : (conf? t(conf+' صيدلية في المركز مكتوب عندها إن الدوا موجود.','Listed as in stock at '+conf+' pharmacies in the district.') : t('مفيش صيدلية في المركز مكتوب عندها إن الدوا موجود.','No pharmacy in the district lists this medicine.'))],
-    [t('ن.ص.','N.S.'), pu? t('سعر القرص '+egp(pu)+' '+cur()+'، والعلبة '+egp(m.price)+' '+cur()+'.','Price per tablet '+egp(pu)+' '+cur()+', the pack '+egp(m.price)+' '+cur()+'.') : t('العلبة '+egp(m.price)+' '+cur()+'.','The pack is '+egp(m.price)+' '+cur()+'.')]
+  /* تعليقات تجريبية بتقرا زي كلام ناس حقيقية: أطوال مختلفة، تفاصيل ملموسة، ومفيش أي كلام عن مفعول الدوا
+     ولا نصيحة طبية ولا اسم صيدلية بالاسم. الشيب «تجريبي» على كل سطر والملاحظة تحتهم زي ما هما. */
+  var CMT_POOL=[
+    'دورت عليه في كذا صيدلية في المركز ولقيته في واحدة بس، والسعر كان أقل من اللي كنت متوقعه.',
+    'عرفت السعر قبل ما أنزل، وده وفّر عليّ لفة كبيرة.',
+    'البديل اللي بنفس المادة طلع أرخص بحوالي النص، واشتريت العلبة الصغيرة عشان أجرب.',
+    'مكتوب إن فيه صيدليات قريبة، بس اللي رحتلها كانت خلصت. بقيت أتصل الأول قبل ما أروح.',
+    'حلو إنه بيعرض سعر القرص لوحده، عرفت أفرق بين العلبة ٢٠ والـ٣٠.',
+    'الأسعار اللي شوفتها هنا قريبة من اللي دفعته فعلاً، فرق جنيه أو اتنين.',
+    'بحثت بالباركود ولقيته على طول من غير ما أكتب الاسم كله.',
+    'الصيدلي قالي السعر زاد الشهر اللي فات، فالرقم اللي على الموقع كان أقدم بشوية.',
+    'الدوا مش موجود في مركزنا خالص، والموقع ورّاني إنه متوفر في دمنهور.',
+    'كنت فاكر إن العلبة الكبيرة أوفر، طلع سعر القرص فيها أعلى. أول مرة أخد بالي.',
+    'اتصلت بالصيدلية قبل ما أروح زي ما مكتوب، وكان معاهم فعلاً.',
+    'سهل أوي أوصل للصيدلية اللي جنبي، بس نفسي يبقى فيه مواعيد العمل مكتوبة.',
+    'المرة الجاية هجرب أدور على المادة العلمية بدل الاسم التجاري، شكله أسهل.',
+    'مشيت مسافة أطول شوية عشان ألاقيه، بس السعر كان أحسن من الصيدلية اللي تحت البيت.'
   ];
+  var INITIALS=['م.ع.','س.ح.','ن.ص.','أ.م.','ه.ف.','ك.ط.'];
+  var ch0=hash32('cmt|'+String(m.id||''));
+  var rows=[], usedC={};
+  for(var ci=0; ci<3; ci++){
+    var idx=(ch0>>>(ci*5))%CMT_POOL.length, guard=0;
+    while(usedC[idx] && guard++<CMT_POOL.length){ idx=(idx+1)%CMT_POOL.length; }
+    usedC[idx]=1;
+    rows.push([INITIALS[(ch0>>>(ci*3+2))%INITIALS.length], CMT_POOL[idx]]);
+  }
+
   /* التقييمات دي تجريبية بالكامل — بتظهر في الوضع التجريبي بس، والفلاج بيطفيها مع باقي الديمو */
   if(!DEMO_STOCK_MODE) return '';
   return `<div class="drw">
