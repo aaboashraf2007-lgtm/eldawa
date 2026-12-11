@@ -3373,12 +3373,12 @@ function viewActive(db, key){
 /* ---------- تقييم الزائر للصيدلية ----------
    تسجيل الدخول بالإيميل شرط، وسؤال حسابي جديد كل مرة، ومستند واحد لكل (صيدلية، حساب) على السيرفر.
    التقييمات دي منفصلة خالص عن التقييم التجريبي — ليها متوسط وعدد بتاعها، ومش بتتخلط بيه. */
-var VRATE={ph:'',score:0,a:0,b:0,busy:false,err:'',ok:'',list:null,off:null,sig:''};
+var VRATE={ph:'',score:0,a:0,b:0,busy:false,err:'',ok:'',list:null,off:null,sig:null};
 function vrNewQ(){ VRATE.a=1+Math.floor(Math.random()*8); VRATE.b=1+Math.floor(Math.random()*8); }
 function vrReset(phId){
   if(VRATE.ph===phId) return;
   if(VRATE.off){ try{ VRATE.off(); }catch(e){} }
-  VRATE={ph:phId,score:0,a:0,b:0,busy:false,err:'',ok:'',list:null,off:null,sig:''};
+  VRATE={ph:phId,score:0,a:0,b:0,busy:false,err:'',ok:'',list:null,off:null,sig:null};
   vrNewQ();
   if(!LB || !LB.watchPharmacyRatings) return;
   VRATE.off=LB.watchPharmacyRatings(phId, function(list){
