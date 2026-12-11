@@ -3662,7 +3662,7 @@ function liveCard(db,m){
             <span class="chips">
               ${ok?`<span class="chip ok">${icon('check')} ${t('أكّدت التوفر','Confirmed in stock')}</span>`
                   :`<span class="chip gray">${t('لسه ما أكّدتش — اتصل','Not confirmed yet — call')}</span>`}
-              ${km!=null?`<span class="chip gray">${distTxt(km)} ${t('منك','from you')}</span>`:''}
+              ${km!=null?`<span class="chip gray" data-tt="${esc(p.id)}">${distTxt(km)} ${t('منك','from you')}</span>`:''}
               ${km==null?geoNote(p):''}
               ${ok&&priceAt(m,p)>0?`<span class="chip price">${egp(priceAt(m,p))} ${cur()}</span>`:''}
               ${p.demo&&m.price>0?`<span class="chip price">${egp(m.price)} ${cur()} · ${t('سعر استرشادي','Indicative price')}</span>`:''}
@@ -3925,7 +3925,7 @@ function viewDetail(db){
       </div>
     </div>
 
-    ${(function(){var bb=altBuckets(db,m);var c=altSortRows(bb.exact,'unit',m)[0];if(!c) return '';var pm=perUnit(m),pc=perUnit(c);var pct=(pm>0&&pc>0&&pc<pm)?Math.round((pm-pc)/pm*100):0;return `<button class="chipbtn on" onclick="dgo('alts')" style="margin:0 0 10px">${icon('pill')} ${t('أرخص بديل بنفس المادة','Cheapest same-substance alternative')}${pct?' · '+t('وفّر ','save ')+pct+'٪':''} ${icon('arrowleft')}</button>`;})()}
+    ${(function(){var bb=altBuckets(db,m);var c=altSortRows(bb.exact,'unit',m)[0];if(!c) return '';var pm=perUnit(m),pc=perUnit(c);var pct=(pm>0&&pc>0&&pc<pm)?Math.round((pm-pc)/pm*100):0;return `<button class="chipbtn on" onclick="dgo('alts')" style="margin:0 0 10px">${icon('pill')} ${t('أرخص بديل بنفس المادة','Cheapest same-substance alternative')}${pct?' · '+t('وفّر ','save ')+pct+'٪':''}</button>`;})()}
     ${dtabBar()}
     ${dtab==='alts'?dtabAlts(db,m):''}
     ${dtab==='faq'?medFaq(m):''}
@@ -3989,6 +3989,7 @@ function fmtDist(km){
    وبس للصيدليات اللي ليها إحداثيات مسجّلة. مفيش رقم مخترع. */
 function userDist(ph){
   if(!ph) return null;
+  if(ph.demo) return null;                            /* صيدلية عرض — مفيش مسافة ليها */
   if(ph.gconf==='low') return null;                 /* النقطة دي مركز المدينة مش الشارع — مفيش مسافة */
   var la=(ph.glat!=null?ph.glat:ph.lat), ln=(ph.glng!=null?ph.glng:ph.lng);
   if(la==null||ln==null) return null;
@@ -4008,17 +4009,12 @@ function travelMins(km){
   var mins=Math.max(1,Math.round(h*60));
   return {mins:mins, walk:km<2};
 }
-function distTxt(km){
-  if(km==null) return '';
-  var tr=travelMins(km);
-  if(!tr) return fmtDist(km);
-  return t(fmtDist(km)+' · حوالي '+tr.mins+' دقايق (تقدير)',
-           fmtDist(km)+' · about '+tr.mins+' min (estimate)');
-}
+/* المسافة بس. الوقت الحقيقي بييجي من الراوتر وبيتحط في نفس الشيب — ومفيش وقت متخمّن. */
+function distTxt(km){ return km==null ? '' : fmtDist(km); }
 function distLine(ph){
   var km=userDist(ph);
   if(km==null) return '';
-  return `<small class="distline chip gray">${distTxt(km)} ${t('منك','from you')}</small>`;
+  return `<small class="distline chip gray" data-tt="${esc(ph.id)}">${distTxt(km)} ${t('منك','from you')}</small>`;
 }
 /* ---------- المراكز بتتبني من السجلات نفسها ----------
    عشان عدد أي مركز ما يختلفش أبداً عن الداتا اللي بيعدّها، والمركز الفاضي ما يظهرش */
@@ -4067,7 +4063,7 @@ function useMyLocation(){
   }, {enableHighAccuracy:false, timeout:6000, maximumAge:300000});
 }
 function geoLine(db){
-  if(geo.state==='ok') return `<div class="geo ok">${icon('pin')} ${t('المسافة بتظهر لصيدلية محمد بس — باقي الصيدليات مالهاش إحداثيات مسجّلة، فمفيش مسافة بتتحسب لها.','The distance shows for Mohamed pharmacy only — the other pharmacies have no recorded coordinates, so no distance is calculated for them.')}</div>`;
+  if(geo.state==='ok') return `<div class="geo ok">${icon('pin')} ${t('المسافة ووقت الطريق محسوبين من موقعك للصيدليات اللي عندنا إحداثياتها. اللي موقعها تقديري مكتوب عليها كده ومفيش لها مسافة.','Distance and travel time are calculated from your location for pharmacies whose coordinates we hold. Ones with an approximate location say so and get no distance.')}</div>`;
   if(geo.state==='asking') return `<div class="geo">${icon('clock')} ${t('بنسأل المتصفح عن موقعك…','Asking the browser for your location…')}</div>`;
   if(geo.state==='fail') return `<div class="geo warn">${icon('alert')} ${esc(geo.msg)}</div>`;
   return '';
@@ -4928,6 +4924,100 @@ fetch('data/pharmacies-geo.json',{cache:'no-store'}).then(function(r){ return r.
   }
   if(n){ try{ var apg=document.getElementById('app'); if(apg && apg.children.length) render(); }catch(e){} }
 }).catch(function(){});
+
+/* ---------- أوقات الطريق الحقيقية (OSRM) ----------
+   مشي وعربية من راوتر مفتوح، للكروت اللي الشخص شايفها بس (أول خمسة، والباقي مع السكرول).
+   طلب واحد في المرة، وكل نتيجة بتتخزن في localStorage بمفتاح = id الصيدلية + موقعك مقرّب لـ3 أرقام عشرية،
+   فزيارة تانية مش بتعمل ولا طلب. لو الطلب فشل أو عدّى 6 ثواني: المسافة بس من غير وقت — مفيش وقت متخمّن. */
+var TT_PREFIX='eldawa-tt-v1:';
+function ttPos(){
+  if(!geo || geo.state!=='ok' || geo.lat==null || geo.lng==null) return null;
+  return {lat:Math.round(geo.lat*1000)/1000, lng:Math.round(geo.lng*1000)/1000};
+}
+function ttCoords(p){
+  var la=(p.glat!=null?p.glat:p.lat), ln=(p.glng!=null?p.glng:p.lng);
+  return (la==null||ln==null) ? null : {lat:la,lng:ln};
+}
+function ttKey(p,pos){ return TT_PREFIX+p.id+'@'+pos.lat+','+pos.lng; }
+function ttGet(k){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):null; }catch(e){ return null; } }
+function ttPut(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function ttFetch(url){
+  return new Promise(function(res,rej){
+    var done=false, c=(typeof AbortController!=='undefined')?new AbortController():null;
+    var to=setTimeout(function(){ done=true; try{ if(c) c.abort(); }catch(e){} rej(new Error('tt-timeout')); },6000);
+    fetch(url, c?{signal:c.signal}:{}).then(function(r){
+      if(!r.ok) throw new Error('tt-http');
+      return r.json();
+    }).then(function(j){
+      if(done) return; done=true; clearTimeout(to); res(j);
+    }).catch(function(e){
+      if(done) return; done=true; clearTimeout(to); rej(e);
+    });
+  });
+}
+function ttLine(v){
+  var parts=[];
+  if(v.km!=null) parts.push(fmtDist(v.km));
+  if(v.walk!=null) parts.push(t(v.walk+' دقيقة مشي', v.walk+' min walk'));
+  if(v.drive!=null) parts.push(t(v.drive+' دقايق بالعربية', v.drive+' min by car'));
+  return parts.join(' · ');
+}
+function ttPaint(p,v){
+  if(!v || (v.walk==null && v.drive==null)) return;
+  var nodes=document.querySelectorAll('[data-tt="'+p.id+'"]');
+  for(var i=0;i<nodes.length;i++) nodes[i].textContent=ttLine(v);
+}
+var ttQueue=[], ttBusy=false, ttSeen={};
+function ttPump(){
+  var pos=ttPos(); if(!pos) return;
+  var vh=window.innerHeight||800;
+  var els=document.querySelectorAll('[data-tt]');
+  for(var i=0;i<els.length;i++){
+    var id=els[i].getAttribute('data-tt');
+    var p=null;
+    for(var j=0;j<PHARMACIES.length;j++){ if(PHARMACIES[j].id===id){ p=PHARMACIES[j]; break; } }
+    if(!p || p.demo || p.gconf==='low') continue;
+    var rc=els[i].getBoundingClientRect();
+    if(rc.top>vh+400 || rc.bottom<-400) continue;
+    var k=ttKey(p,pos);
+    if(ttSeen[k]) continue;
+    ttSeen[k]=1;
+    var c=ttGet(k);
+    if(c){ ttPaint(p,c); continue; }
+    ttQueue.push({p:p,key:k,pos:pos});
+  }
+  ttRun();
+}
+function ttRun(){
+  if(ttBusy || !ttQueue.length) return;
+  ttBusy=true;
+  (function step(){
+    if(!ttQueue.length){ ttBusy=false; return; }
+    var job=ttQueue.shift(), p=job.p, c=ttCoords(p);
+    if(!c){ step(); return; }
+    var pair=job.pos.lng+','+job.pos.lat+';'+c.lng+','+c.lat;
+    ttFetch('https://router.project-osrm.org/route/v1/driving/'+pair+'?overview=false').then(function(d){
+      var rt=(d&&d.routes&&d.routes[0])||null;
+      if(!rt) throw new Error('tt-noroute');
+      var km=Math.round((rt.distance/1000)*10)/10, drive=Math.round(rt.duration/60);
+      return ttFetch('https://routing.openstreetmap.de/routed-foot/route/v1/driving/'+pair+'?overview=false').then(function(w){
+        var wr=(w&&w.routes&&w.routes[0])||null;
+        return {km:km, drive:drive, walk:(wr?Math.round(wr.duration/60):null)};
+      }, function(){ return {km:km, drive:drive, walk:null}; });
+    }).then(function(v){
+      ttPut(job.key,v); ttPaint(p,v);
+    }).catch(function(){
+      /* مفيش وقت — بنسيب المسافة لوحدها. مفيش تخمين. */
+    }).then(function(){ setTimeout(step,250); });
+  })();
+}
+document.addEventListener('scroll', function(){ ttPump(); }, {passive:true});
+(function(){
+  var host=document.getElementById('app');
+  if(!host || typeof MutationObserver==='undefined') return;
+  var tmr=null;
+  new MutationObserver(function(){ clearTimeout(tmr); tmr=setTimeout(ttPump,150); }).observe(host,{childList:true,subtree:true});
+})();
 fetch('data/pharmacies-phones.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(m){
   if(!m) return; var n=0;
   for(var i=0;i<PHARMACIES.length;i++){
