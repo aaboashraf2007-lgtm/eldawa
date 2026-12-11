@@ -1373,14 +1373,33 @@ function skel(s){
 }
 function qskel(nq){ return ARANY.test(nq) ? skel(trAr(nq)) : skel(nq); }
 /* فهرس البحث: بنطبّع الأسماء مرة واحدة عند التحميل، مش مع كل حرف */
-function indexMeds(list){
-  (list||MEDS).forEach(function(m){
-    m._na=norm(m.b); m._ne=norm(m.en); m._sa=norm(m.sa); m._se=norm(m.sub);
-    m._cl=norm((CLS[m.cls]||'')+' '+(CLS_EN[m.cls]||''));
-    m._sk=skel(m.en||m.b); m._skA=skel(trAr(m._na));
-  });
+function idxRow(m){
+  m._na=norm(m.b); m._ne=norm(m.en); m._sa=norm(m.sa); m._se=norm(m.sub);
+  m._cl=norm((CLS[m.cls]||'')+' '+(CLS_EN[m.cls]||''));
+  m._sk=skel(m.en||m.b); m._skA=skel(trAr(m._na));
+  /* كاش القيم اللي بتتحسب مرة لكل صنف وبتتسأل آلاف المرات في الترتيب والعرض */
+  if(m.__nmar===undefined) m.__nmar = packUnconfirmed(m) ? stripPackNum(m.b) : m.b;
+  if(m.__dk===undefined) dedupKey(m);
 }
-indexMeds(MEDS);
+var INDEX_READY=false;
+function indexMeds(list){
+  (list||MEDS).forEach(idxRow);
+  INDEX_READY=true;
+}
+/* فهرس البحث والترتيب بيتحسب على دفعات صغيرة في الخلفية (٣٥٠ صنف في الدفعة) عشان
+   الصفحة تفتح وتستجيب قبل ما يخلص، ومفيش مهمة واحدة طويلة على الـmain thread.
+   لو المستخدم بحث قبل ما الفهرس يخلص، searchMeds بيكمّله فورًا فالنتیجه تفضل صح. */
+function indexMedsAsync(list){
+  var arr=list||MEDS, i=0, N=arr.length;
+  INDEX_READY=false;
+  function step(){
+    var end=Math.min(N,i+350);
+    for(;i<end;i++) idxRow(arr[i]);
+    if(i<N) setTimeout(step,0); else INDEX_READY=true;
+  }
+  setTimeout(step,0);
+}
+indexMedsAsync(MEDS);
 function areaName(a){ return LANG==='en' ? (AREAS_EN[a]||a) : a; }
 function clsName(k){ return LANG==='en' ? (CLS_EN[k]||k||'') : (CLS[k]||''); }
 /* رسومات التصنيفات — أشكال مسطّحة بسيطة من رسمنا */
@@ -1541,18 +1560,27 @@ function nameHasPack(m){
 /* عدد العبوة من الاسم العربي والإنجليزي. لو الرقمين مختلفين، الرقم مش مؤكد:
    بنشيله من الاسم المعروض (مبنطبعش رقم مش واثقين فيه) وبنكتبه في تبويب البيانات بعلامة «غير مؤكد». */
 function packArN(m){
-  var t=String((m&&m.b)||'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));});
+  if(!m || typeof m!=='object') return 0;
+  if(m.__pa!==undefined) return m.__pa;
+  var t=String(m.b||'').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));});
   var x=t.match(new RegExp('(?:^|[^0-9])(\\d{1,4})\\s*(?:'+PACK_ARW+')'));
-  return x?+x[1]:0;
+  m.__pa = x?+x[1]:0;
+  return m.__pa;
 }
 function packEnN(m){
-  var e=String((m&&m.en)||'').toLowerCase().replace(/(\d)\s*([a-z])/g,'$1 $2');
+  if(!m || typeof m!=='object') return 0;
+  if(m.__pe!==undefined) return m.__pe;
+  var e=String(m.en||'').toLowerCase().replace(/(\d)\s*([a-z])/g,'$1 $2');
   var y=e.match(/(?:^|[^0-9])(\d{1,4})\s*(?:tab|tabs|tablet|tablets|cap|caps|capsule|capsules|caplet|caplets|sachet|sachets|supp|amp|vial|vials)\b/);
-  return y?+y[1]:0;
+  m.__pe = y?+y[1]:0;
+  return m.__pe;
 }
 function packUnconfirmed(m){
+  if(!m || typeof m!=='object') return false;
+  if(m.__pu!==undefined) return m.__pu;
   var a=packArN(m), e=packEnN(m);
-  return !!(a && e && a!==e);
+  m.__pu = !!(a && e && a!==e);
+  return m.__pu;
 }
 function stripPackNum(txt){
   /* مبنقصّش الاسم غير لو الرقم جزء مستقل (مسافة قبله) أو في آخر الاسم،
@@ -1563,8 +1591,11 @@ function stripPackNum(txt){
   return o||t;
 }
 function medName(m){
-  if(LANG==='en'){ return packUnconfirmed(m) ? (m.en||m.b) : (m.en||m.b); }
-  return packUnconfirmed(m) ? stripPackNum(m.b) : m.b;
+  if(!m) return '';
+  if(LANG==='en'){ return m.en||m.b; }
+  if(m.__nmar!==undefined) return m.__nmar;
+  m.__nmar = packUnconfirmed(m) ? stripPackNum(m.b) : m.b;
+  return m.__nmar;
 }
 function medSub(m){ return LANG==='en' ? (m.sub||m.sa) : m.sa; }
 /* الاسم بيدي بيشيل التركيز جواه، فلو التركيز مكتوب في الاسم مش بنكرره في الخانات */
@@ -1749,6 +1780,7 @@ function scoreMed(m,nq,qt,fz,qs){
   return s;
 }
 function searchMeds(q){
+  if(!INDEX_READY) indexMeds(MEDS);
   var nq=norm(q); if(!nq) return [];
   var qt=qtokens(q); if(!qt.length) qt=[nq];
   var qs=qskel(nq), out=[],i,s;
@@ -2317,16 +2349,28 @@ function closestNames(query){
   }
   return out.slice(0,6);
 }
+var ARCOLL=null; try{ ARCOLL=new Intl.Collator('ar'); }catch(e){}
+/* مفتاح ترتيب رخيص: من غير أي regex في كل مقارنة (الترتيب بيعمل عشرات الآلاف) */
+function sortName(m){
+  if(!m) return '';
+  if(LANG==='en') return m.en||m.b||'';
+  if(m.__nmar!==undefined) return m.__nmar;
+  return m.b||'';
+}
+function byNameCmp(x,y){
+  var a=sortName(x), b=sortName(y);
+  return ARCOLL ? ARCOLL.compare(a,b) : (a<b?-1:(a>b?1:0));
+}
 function sortMeds(list){
   var a=list.slice();
   if(sortBy==='cheap') a.sort(function(x,y){ return x.price-y.price; });
   else if(sortBy==='pricey') a.sort(function(x,y){ return y.price-x.price; });
-  else if(sortBy==='name') a.sort(function(x,y){ return String(medName(x)).localeCompare(String(medName(y)),'ar'); });
+  else if(sortBy==='name') a.sort(byNameCmp);
   else {
     /* الترتيب الافتراضي: اللي عنده صورة الأول، وبعدها بالاسم */
     var w=[],r=[];
     a.forEach(function(m){ (PHOTOS[m.id]?w:r).push(m); });
-    var byName=function(x,y){ return String(medName(x)).localeCompare(String(medName(y)),'ar'); };
+    var byName=byNameCmp;
     w.sort(byName); r.sort(byName);
     a=w.concat(r);
   }
@@ -2334,7 +2378,7 @@ function sortMeds(list){
 }
 function letterList(){
   var seen={};
-  MEDS.forEach(function(m){ var c=String(medName(m)).trim().charAt(0); if(c) seen[c]=1; });
+  MEDS.forEach(function(m){ var c=String(sortName(m)).trim().charAt(0); if(c) seen[c]=1; });
   return Object.keys(seen).sort(function(a,b){ return a.localeCompare(b,'ar'); });
 }
 
@@ -2403,9 +2447,11 @@ function packNums(m){
   return out.sort().join(',');
 }
 function dedupKey(m){
+  if(m.__dk!==undefined) return m.__dk;
   var en=norm(m.en||'');
-  if(!en) return '\u0001'+m.id;
-  return en+'|'+norm(m.str||'').replace(/\s+/g,'')+'|'+norm(m.form||'')+'|'+packNums(m)+'|'+arShape(m);
+  if(!en){ m.__dk='\u0001'+m.id; return m.__dk; }
+  m.__dk = en+'|'+norm(m.str||'').replace(/\s+/g,'')+'|'+norm(m.form||'')+'|'+packNums(m)+'|'+arShape(m);
+  return m.__dk;
 }
 function dkDate(x){ var p=String(x||'').split('/'); return p.length===3? (+p[2])*10000+(+p[1])*100+(+p[0]) : 0; }
 function groupedMeds(list){
@@ -6173,7 +6219,7 @@ function mfrClean(x){
     }
     if(d.cls) for(var ck in d.cls){ if(!CLS[ck]) CLS[ck]=d.cls[ck]; if(!CLS_EN[ck]) CLS_EN[ck]=ck; }
     markBadPrices(meds);
-    MEDS=meds; MEDS_P=MEDS; indexMeds(MEDS); st.loading=false; st.date=best;
+    MEDS=meds; MEDS_P=MEDS; indexMedsAsync(MEDS); st.loading=false; st.date=best;
     /* لو المريض كان فتح الباركود قبل ما الكتالوج يوصل، بنعيد الربط على كل الأصناف */
     if(window.BCDATA){ try{ bcBuildLink(window.BCDATA); }catch(e){} }
     fetch('data/rx.json').then(function(r){ return r.ok?r.json():null; }).then(function(x){
