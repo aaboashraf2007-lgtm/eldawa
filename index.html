@@ -4844,6 +4844,8 @@ function reserveAt(phId){
   }
   var ph=(phId===DEMO_PH.id)?DEMO_PH:(PHARMACIES.filter(function(p){ return p.id===phId; })[0]||null);
   if(!ph) return;
+  /* الحجز مقفول على صيدلية العرض — الحالة اللي عليها مولّدة، ومفيش صيدلية حقيقية هتستلم الحجز. */
+  if(ph.demo){ toast(t('الحجز مقفول على صيدلية العرض — دي بيانات للعرض بس.','Reservations are closed on the demo pharmacy — its data is for display only.')); return; }
   if(!window.EldawaAuth || !AU || !AU.signedIn()){
     RESV.mode='signin';
     RESV.note=t('لازم تدخل بحسابك الأول عشان تحجز، وبعدها الحجز بيتبعت للصيدلية باسمك ورقمك.','Sign in to your account first to reserve; the reservation then goes to the pharmacy with your name and number.');
