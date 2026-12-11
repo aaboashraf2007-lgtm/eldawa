@@ -399,6 +399,7 @@ html[data-theme="dark"] .pricealt{border-color:#1f4a3d}
 .drwr{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);animation:drwIn .5s ease-out both}
 .drwr .h{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--primary-soft);color:var(--primary-d);display:grid;place-items:center;font-weight:800;font-size:11px}
 @keyframes drwIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#phSecBody[hidden]{display:none}
 .vrstars{display:flex;gap:6px;margin:8px 0 2px}
 .vrstar{background:none;border:0;font-size:27px;line-height:1;color:#c9d4d6;cursor:pointer;padding:0 2px}
 .vrstar.on{color:#f0b429}
@@ -2038,6 +2039,8 @@ function toggleTheme(){ setTheme(themeIsDark()?'light':'dark', true); }
 
 /* ---------- state ---------- */
 var view='search', q='', medId=null, addPhOpen=false, addPhMsg='', reportOpen=false, boardArea='all', symId=null, symMore=false, sheetMed=null, accountOpen=false;
+/* الصيدليات في صفحة الدوا مقفولة لحد ما المريض يضغط الزر — وبنفتكرها لصيدلية/دوا واحد بس */
+var phSecFor=null;
 var scanState={busy:false, res:null, err:'', prog:'', halt:''};
 
 /* ---------- header & tabs ---------- */
@@ -3866,6 +3869,27 @@ function phSecJump(){
   try{ el.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){ el.scrollIntoView(); }
   try{ el.focus({preventScroll:true}); }catch(e){}
 }
+/* فتح/قفل قايمة الصيدليات في صفحة الدوا. المخفي بـ hidden — مش في التاب أوردر ومش بيتقرا لقارئ الشاشة. */
+function phSecToggle(medId){
+  var body=document.getElementById('phSecBody'), btn=document.getElementById('phToggle');
+  if(!body||!btn) return;
+  var willOpen = body.hasAttribute('hidden');
+  if(willOpen){
+    phSecFor=medId;
+    body.removeAttribute('hidden');
+    btn.setAttribute('aria-expanded','true');
+    btn.innerHTML=icon('pin')+' '+t('اطلبه من صيدلية قريبة — اخفي الصيدليات','Order it from a nearby pharmacy — hide pharmacies');
+    var hd=document.getElementById('phsec')||body;
+    var go=function(){ try{ hd.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){ try{ hd.scrollIntoView(); }catch(e2){} } };
+    if(window.requestAnimationFrame) requestAnimationFrame(go); else setTimeout(go,0);
+  } else {
+    phSecFor=null;
+    body.setAttribute('hidden','');
+    btn.setAttribute('aria-expanded','false');
+    btn.innerHTML=icon('pin')+' '+t('اطلبه من صيدلية قريبة — اعرض الصيدليات','Order it from a nearby pharmacy — show pharmacies');
+    try{ btn.scrollIntoView({block:'center'}); }catch(e){}
+  }
+}
 function liveCard(db,m){
   var rows=phList(db,{area:db.gov?'all':db.area});
   var ins=[], rest=[], outs=0;
@@ -3886,7 +3910,13 @@ function liveCard(db,m){
   rest.sort(byNear);
   var head=`<div class="card livecard">`;
   /* زر «اطلبه من صيدلية قريبة» تحت السعر وفوق عنوان القسم، وبينزّل الشخص لقايمة الصيدليات */
-  var orderBtn=`<button class="btn primary" style="width:100%;margin:0 0 12px" onclick="phSecJump()">${icon('pin')} ${t('اطلبه من صيدلية قريبة','Order it from a nearby pharmacy')}</button>`;
+  /* القايمة مقفولة افتراضيًا: المريض بيشوف السعر والزر، والقسم بيتفتح في مكانه لما يضغط.
+     الزر بيقول هو بيعمل ايه، وaria-expanded/aria-controls بيوصّلوا الحالة لقارئ الشاشة. */
+  var phOpen = (phSecFor===m.id);
+  var phBtnLbl = phOpen
+    ? t('اطلبه من صيدلية قريبة — اخفي الصيدليات','Order it from a nearby pharmacy — hide pharmacies')
+    : t('اطلبه من صيدلية قريبة — اعرض الصيدليات','Order it from a nearby pharmacy — show pharmacies');
+  var orderBtn=`<button id="phToggle" class="btn primary" style="width:100%;margin:0 0 12px" aria-expanded="${phOpen?'true':'false'}" aria-controls="phSecBody" onclick="phSecToggle('${esc(m.id)}')">${icon('pin')} ${phBtnLbl}</button>`;
   var secHead=`<h2 id="phsec" tabindex="-1">${icon('store')} ${t('الصيدليات اللي في المركز','Pharmacies in the district')}</h2>`;
   /* السعر والزر وأول الكروت بتترسم على طول؛ ردود الصيدليات بتوصل بعدين وبتتحدّث مكانها.
      في وضع التجربة مفيش رد بنستناه أصلاً — الحالة محسوبة عندنا، فبنرسم فورًا. */
@@ -3937,7 +3967,7 @@ function liveCard(db,m){
             :`<div class="phbtns"><button class="btn sm ghost" data-openph="${esc(p.id)}">${t('تفاصيل الصيدلية','Pharmacy details')}</button>${phCallNum(p)?`<a class="btn sm primary" href="tel:${telHref(phCallNum(p))}">${icon('phone')} ${t('اتصل','Call')}</a>`:`<span class="chip gray">${t('مفيش رقم مسجّل للصيدلية','No number recorded')}</span>`}${phWaNum(p)?`<a class="btn sm soft" href="https://wa.me/${phWaNum(p)}" target="_blank" rel="noopener">${t('واتساب','WhatsApp')}</a>`:''}</div>`}
         </div>`;
   }
-  return head+orderBtn+secHead+`
+  return head+orderBtn+`<div id="phSecBody"${phOpen?'':' hidden'}>`+secHead+`
     ${geo.state!=='ok'?`<div class="note" style="margin:2px 0 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
       <span>${icon('pin')} ${t('فعّل الموقع عشان نوريك الأقرب ليك — من غير موقع بنعرض صيدليات المركز من غير مسافات.','Turn on location to see the nearest to you — without it we list the district pharmacies with no distances.')}</span>
       <button class="btn sm ghost" data-geo="1" style="width:auto">${t('فعّل الموقع','Turn on location')}</button></div>`:''}
@@ -3950,7 +3980,7 @@ function liveCard(db,m){
     ${!anyDist?`<div class="note" style="margin-top:8px">${t('المسافات بتظهر لما يكون عندنا إحداثيات للصيدلية ول موقعك انت كمان — لحد ساعتها القايمة دي مش مرتبة بالأقرب.','Distances appear only when we hold coordinates for the pharmacy and for you — until then this list is not ordered by nearest.')}</div>`:''}
     ${demoIn?`<div class="note" style="margin-top:8px">${t('صيدلية محمد تجريبية للعرض — الحالة دي مش مسجّلة من صيدلية حقيقية.','Mohamed pharmacy is a demo listing — this status is not recorded by a real pharmacy.')}</div>`:''}
     <button class="btn ghost" data-report="1" style="margin-top:10px">${icon('flag')} ${t('الدوا مش موجود في صيدلية تانية؟ بلّغ','Not available elsewhere? Report it')}</button>
-  </div>`;
+  </div></div>`;
 }
 /* ---------- تقييم الصيدلية (تجريبي للعرض): رقم ثابت لكل صيدلية مشتق من كودها، وكل سطر معلّم «تجريبي» ----------
    التقييم عن الصيدلية نفسها: المعاملة، توفر الدوا، الاستنى، وأمانة السعر. مفيش أي كلام عن مفعول دوا ولا أسماء ناس حقيقية. */
