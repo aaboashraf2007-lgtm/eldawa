@@ -448,6 +448,28 @@ window.EldawaOCR = (function () {
               /* الاسم ينفع بس لو القطعة أول الاسم أو آخره (حرف ضايع من الحد) */
               if (dt.indexOf(piece) !== 0 && dt.slice(-piece.length) !== piece) return;
               if (piece.length < 5) return;
+              /* الكلمة اللي اتقرت هي نفسها الاسم التجاري ناقص حرف أو اتنين من الحد
+                 («dvance» بدل «advance» — الكاميرا بتاكل أول حرف كتير). دي مش قطعة
+                 عابرة في نص، دي الاسم نفسه، فبتتحسب اسم تجاري بدرجة حرف غلط (0.82)
+                 بدل ما تتقفل على سقف القطع (0.55) وتختفي من النتايج. */
+              if (piece === w && cov >= 0.8) {
+                var wt1 = slotp[dt];
+                Object.keys(wt1).forEach(function (card) {
+                  var rec1 = slot(card);
+                  if (wt1[card] > 1) {
+                    if (0.82 > rec1.b) { rec1.b = 0.82; rec1.bwhy = dt; }
+                    rec1.bw[w] = 1;
+                    if (dt.length > rec1.chars) rec1.chars = dt.length;
+                    if (rec1.pos === undefined || wi < rec1.pos) rec1.pos = wi;
+                  } else {
+                    /* كلمة تانية من الاسم (ADVANCE في Panadol Advance): مش الاسم الأول،
+                       بس طابقت اسم الدوا — دليل مش كلمة عابرة. */
+                    rec1.sw[w] = 1;
+                    if (0.82 * 0.9 > rec1.sub) rec1.sub = 0.82 * 0.9;
+                  }
+                });
+                return;
+              }
               var sc0 = PART_CAP * cov;
               Object.keys(slotp[dt]).forEach(function (card) {
                 var rec = slot(card);
@@ -555,12 +577,15 @@ window.EldawaOCR = (function () {
     });
     out.sort(function (a, b) {
       if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
+      /* كلمة واحدة من الاسم (حتى لو مطابقة تمامًا) مش أقوى من كلمتين من اسم الدوا اللي على العلبة.
+         «Panadol dvance» كانت بتطلع بنادول اكسترا/جوينت/ساينس قبل بنادول ادفانس،
+         لأن «panadol» لوحدها بتدي 1.00 و«dvance» بتدي 0.82. الدليل (كلمتين) بيسبق الدرجة. */
+      if (b.s >= 0.74 && a.s >= 0.74 && (b.evid >= 2 ? 1 : 0) !== (a.evid >= 2 ? 1 : 0)) return b.evid >= 2 ? 1 : -1;
+      if (b.bn !== a.bn) return b.bn - a.bn;
       if (b.s !== a.s) return b.s - a.s;
-      if ((b.evid >= 2 ? 1 : 0) !== (a.evid >= 2 ? 1 : 0)) return b.evid >= 2 ? 1 : -1;
       /* تعادل في الدرجة: الأدلة الأكتر بتفوز — عدد الكلمات المختلفة اللي طابقت الاسم،
          وبعدها الاسم اللي ظهر أول في الصورة، وبعدها اللي اتطابق من اسمه حروف أكتر.
          مش الترتيب الأبجدي. */
-      if (b.bn !== a.bn) return b.bn - a.bn;
       if (a.pos !== b.pos) return a.pos - b.pos;
       if (b.chars !== a.chars) return b.chars - a.chars;
       /* نفس الاسم: قوة/عدد العبوة اللي في الصورة هي اللي تفرّق بين التركيزات */
