@@ -2133,7 +2133,8 @@ function medRow(db,m){
 }
 
 /* ---------- search ---------- */
-var RES_CAP=40;
+var RES_CAP=24;          /* أول صفحة نتايج: ٢٤ كارت، والباقي بـ«اعرض المزيد» */
+var GRID_CAP=24;         /* نفس الحكاية لصفحات التصنيف والمادة */
 /* صور المنتجات: بتتحط هنا بس لو الصنف والتركيز والعلبة مطابقين للمصدر */
 /* مصدر كل صورة: صفحة المنتج اللي اتأكدنا منها (براند + تركيز + علبة) */
 var PHOTO_SRC={
@@ -2319,6 +2320,23 @@ function groupedMeds(list){
     out[G2.i]=cp;
   }
   return out;
+}
+var qDebTok=0, qDebTmr=null;
+function qPaint(tok){
+  if(tok!==undefined && tok!==qDebTok) return;
+  try{
+    if(qActive()){
+      var lr=liveResultsBox();
+      if(lr){
+        lr.innerHTML=resultsHTML(store(), q);
+        if(!lr.__seen){ lr.__seen=1; lr.scrollIntoView({block:'start',behavior:'smooth'}); }
+      }
+    } else {
+      var lr0=document.getElementById('liveresults'); if(lr0) lr0.remove();
+      var box=document.getElementById('results');
+      if(box) box.innerHTML=resultsHTML(store(), q);
+    }
+  }catch(e){}
 }
 function resultsHTML(db,query){
   if(!norm(query)){
@@ -3279,6 +3297,12 @@ var coKey='', actKey='', phKey='', catKey='';
 function medListGrid(db,list,cap){
   return `<div class="medgrid">${list.slice(0,cap||60).map(function(m){ return medRow(db,m); }).join('')}</div>`;
 }
+/* شبكة محدودة بصفحة أولى + «اعرض المزيد» — بدل ما الصفحة ترسم مئات الكروت مرة واحدة */
+function medListGridMore(db,list){
+  var shown=list.slice(0,GRID_CAP);
+  return `<div class="medgrid">${shown.map(function(m){ return medRow(db,m); }).join('')}</div>`
+    + (list.length>GRID_CAP?`<div class="morewrap"><button class="morebtn" data-moregrid="1">${t('اعرض المزيد','Show more')}</button></div>`:'');
+}
 function viewCompany(db, co){
   return closedCompanies(db);   /* التجميع بالشركة اتقفل: بيانات مش مسجّلة في الكتالوج */
 }
@@ -3291,7 +3315,7 @@ function viewCompanyOld(db, co){
       <p class="sub">${list.length} ${t('صنف في الكتالوج','items in the catalogue')} — ${t('أرخص سعر','cheapest')} ${egp(min)} ${cur()}</p>
       <div class="note">${mfrNote()}</div>
     </div>
-    ${medListGrid(db,list,60)}
+    ${medListGridMore(db,list)}
     ${foot()}</div>`;
 }
 function viewCat(db, key){
@@ -3310,7 +3334,7 @@ function viewCat(db, key){
       <p class="sub">${list.length} ${t('دواء في التصنيف ده','medicines in this category')} — ${t('من','from')} ${egp(min)} ${t('لـ','to')} ${egp(max)} ${cur()}</p>
       <div class="note">${t('الترتيب من الأرخص للأغلى. التصنيف من الكتالوج اللي على الجهاز، والسعر استرشادي.','Sorted cheapest first. The category comes from the catalogue on this device; prices are indicative.')}</div>
     </div>
-    ${medListGrid(db,list,60)}
+    ${medListGridMore(db,list)}
     ${foot()}</div>`;
 }
 function viewActive(db, key){
@@ -3322,7 +3346,7 @@ function viewActive(db, key){
       <p class="sub">${list.length} ${t('صنف بنفس المادة العلمية','items with the same active substance')} — ${t('من','from')} ${egp(min)} ${t('لـ','to')} ${egp(max)} ${cur()}</p>
       <div class="note">${t('نفس المادة العلمية مش معناها نفس التركيز أو نفس الشكل — راجع الجرعة على العلبة ومع الصيدلي.','The same active substance does not mean the same strength or form — check the strength on the pack and with the pharmacist.')}</div>
     </div>
-    ${medListGrid(db,list,60)}
+    ${medListGridMore(db,list)}
     ${foot()}</div>`;
 }
 function viewPharm(db, id){
@@ -5343,7 +5367,7 @@ function render(){
   setTimeout(stickWatch,0);
 }
 document.addEventListener('click', function(ev){
-  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-cancel-scan],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph],[data-accnewrole],[data-share],[data-copylink],[data-copyprice],[data-note],[data-rate],[data-altb]');
+  var el=ev.target.closest('[data-go],[data-med],[data-sugg],[data-sym],[data-more],[data-morelist],[data-moregrid],[data-quick],[data-close],[data-sheetgo],[data-report],[data-confirm],[data-cancel],[data-mark],[data-reset],[data-zone],[data-geo],[data-scope],[data-del],[data-nearmed],[data-pick-photo],[data-pick-file],[data-cancel-scan],[data-openmed],[data-openco],[data-openact],[data-openph],[data-clear],[data-mic],[data-dosearch],[data-cls],[data-reportcard],[data-addph],[data-addphsave],[data-addphclose],[data-letter],[data-pickarea],[data-nearest],[data-barcode],[data-toolcalc],[data-actletter],[data-period],[data-back],[data-toolopen],[data-phsave],[data-phedit],[data-phcancel],[data-phsearch],[data-phwa],[data-unmark],[data-theme-toggle],[data-account],[data-account-close],[data-accmode],[data-accrole],[data-accdo],[data-accph],[data-accnewrole],[data-share],[data-copylink],[data-copyprice],[data-note],[data-rate],[data-altb]');
   if(!el) return;
   if(el.tagName==='A' && el.getAttribute('href')==='#') ev.preventDefault();
   var d=el.dataset, db=store();
@@ -5373,7 +5397,8 @@ document.addEventListener('click', function(ev){
   if(d.accnewrole){ accPickRole(d.accnewrole); return; }
   if(d.accdo){ accDo(d.accdo); return; }
   if(d.accph){ accClaim(d.accph); return; }
-  if(d.morelist){ RES_CAP+=40; render(); return; }  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
+  if(d.morelist){ RES_CAP+=24; render(); return; }
+  if(d.moregrid){ GRID_CAP+=24; render(); return; }  if(d.pickPhoto){ var fi=document.getElementById('boxfile'); if(fi) fi.click(); return; }
   if(d.pickFile){ var fi2=document.getElementById('boxfile2'); if(fi2) fi2.click(); return; }
   if(d.cancelScan){ scanStop(t('القراءة اتلغت. جرّب صورة تانية أو اكتب اسم الدوا.','Reading cancelled. Try another photo, or type the medicine name.')); return; }
   if(d.clear){ q=''; render(); var qc=document.getElementById('q'); if(qc) qc.focus(); return; }
@@ -5545,17 +5570,10 @@ document.addEventListener('input', function(ev){
     /* رقم باركود كامل في خانة البحث = بحث بالباركود، مش بحث بالاسم */
     var dg=String(q).replace(/\s+/g,'');
     if(/^[0-9]{8,14}$/.test(dg)){ bcHandle(dg); return; }
-    if(qActive()){
-      var lr=liveResultsBox();
-      if(lr){
-        try{ lr.innerHTML=resultsHTML(store(), q); }catch(e){}
-        if(!lr.__seen){ lr.__seen=1; lr.scrollIntoView({block:'start',behavior:'smooth'}); }
-      }
-    } else {
-      var lr0=document.getElementById('liveresults'); if(lr0) lr0.remove();
-      var box=document.getElementById('results');
-      if(box) box.innerHTML=resultsHTML(store(), q);
-    }
+    /* الكتابة بتبقى سريعة: بنستنى ٢٠٠ مللي قبل ما نرسم النتايج، فالحرف اللي بعده بيلغي اللي قبله */
+    qDebTok++; var _tok=qDebTok;
+    clearTimeout(qDebTmr);
+    qDebTmr=setTimeout(function(){ if(_tok!==qDebTok) return; qPaint(_tok); }, 200);
     return;
   }
   if(ev.target.id==='acc_phq'){
