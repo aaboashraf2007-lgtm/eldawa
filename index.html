@@ -492,6 +492,10 @@ html[data-theme="dark"] .alt{background:#132326;border-color:#24403f}
 .herofield input{flex:1 1 auto;min-width:0;border:0;outline:0;font:inherit;font-size:15px;padding:9px 6px;background:transparent;color:#0e2427}
 .hfbtn{border:0;background:#e5f6f8;color:#006068;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .hfbtn .i{width:17px;height:17px}
+/* حالة «بيسمع» على زرار المايك — الكلاس كان بيتضاف من الجافاسكريبت من غير أي ستايل */
+.hfbtn.listening{background:#ffe1dd;color:#c0392b;animation:micPulse 1.15s ease-in-out infinite}
+@keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.42)}50%{box-shadow:0 0 0 7px rgba(192,57,43,0)}}
+html[data-theme="dark"] .hfbtn.listening{background:#3a1a1a;color:#ff8f80}
 .hfgo{border:0;background:#006068;color:#fff;border-radius:10px;height:36px;padding:0 12px;display:flex;align-items:center;gap:5px;font:inherit;font-weight:800;cursor:pointer;flex:0 0 auto}
 .hfgo .i{width:16px;height:16px}
 .usechips .chiplbl{color:rgba(255,255,255,.85)}
@@ -2147,10 +2151,10 @@ document.addEventListener('keydown', function(e){
     if(/^[0-9]{8,14}$/.test(dg)){ e.preventDefault(); bcHandle(dg); return; }
   }
   if(e.key!=='Escape') return; if(sheetMed){ closeSheet(); return; } if(accountOpen){ accountOpen=false; render(); } });
-function toast(msg){
+function toast(msg,ms){
   var el=document.getElementById('toast');
   el.textContent=msg; el.classList.add('show');
-  clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },2600);
+  clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove('show'); },ms||2600);
 }
 
 /* ---------- الوضع الليلي ---------- */
@@ -5600,24 +5604,37 @@ function sheetHTML(db){
   </div>`;
 }
 /* البحث بالصوت — بيظهر بس لو المتصفح بيدعمه */
-function startVoice(){
+function voiceErrMsg(err){
+  if(err==='not-allowed' || err==='service-not-allowed') return t('المتصفح مانع المايك — اسمح للموقع بالمايك من إعدادات المتصفح وجرّب تاني','The browser blocked the mic — allow mic access for this site and try again');
+  if(err==='audio-capture') return t('مفيش مايك متاح على الجهاز ده','No microphone available on this device');
+  if(err==='network') return t('خدمة البحث بالصوت مش متاحة دلوقتي — جرّب تاني','Voice search is unavailable right now — try again');
+  if(err==='no-speech') return t('ماسمعتش حاجة — دوس المايك وجرّب تاني','Didn\'t catch anything — tap the mic and try again');
+  return t('البحث بالصوت مشتغلش — جرّب تاني أو اكتب اسم الدوا','Voice search didn\'t work — try again or type the medicine name');
+}
+function startVoice(el){
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SR) return;
-  var rec = new SR();
+  if(!SR){ toast(t('البحث بالصوت مش مدعوم على المتصفح ده — اكتب اسم الدوا','Voice search isn\'t supported in this browser — type the medicine name'),4500); return; }
+  var rec;
+  try { rec = new SR(); } catch(e) { toast(voiceErrMsg(''),4500); return; }
   rec.lang = 'ar-EG'; rec.interimResults = false; rec.maxAlternatives = 1;
-  var btn = document.getElementById('micbtn');
+  var btn = (el && el.classList && el.getAttribute && el.getAttribute('data-mic')!==null) ? el : document.getElementById('micbtn');
   if(btn) btn.classList.add('listening');
+  var done = false, errShown = false;
+  function finish(){ if(done) return; done = true; if(btn) btn.classList.remove('listening'); }
   rec.onresult = function(e){
     var txt = (e.results && e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '';
+    finish();
     if(txt){ q = txt; render(); var rb=document.getElementById('results'); if(rb) rb.scrollIntoView({block:'start'}); }
+    else { toast(voiceErrMsg('no-speech'),4500); }
   };
-  rec.onerror = function(){ if(btn) btn.classList.remove('listening'); };
-  rec.onend = function(){ if(btn) btn.classList.remove('listening'); };
-  try { rec.start(); } catch(e) { if(btn) btn.classList.remove('listening'); }
+  rec.onerror = function(e){ errShown = true; finish(); toast(voiceErrMsg((e && e.error) || ''),4500); };
+  rec.onend = function(){ if(!done){ finish(); if(!errShown) toast(voiceErrMsg('no-speech'),4500); } };
+  try { rec.start(); } catch(e) { finish(); toast(voiceErrMsg(''),4500); }
 }
 function micSupport(){
-  var b = document.getElementById('micbtn'); if(!b) return;
-  if(!(window.SpeechRecognition || window.webkitSpeechRecognition)) b.style.display = 'none';
+  var ok = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  var bs = document.querySelectorAll('[data-mic]');
+  for(var i=0;i<bs.length;i++){ bs[i].style.display = ok ? '' : 'none'; }
 }
 
 /* ---------- حركة اسم الدوا في خانة البحث: بتتكتب وبتتمسح وبتلف، زي الموقع المرجعي ---------- */
@@ -5984,7 +6001,7 @@ document.addEventListener('click', function(ev){
   if(d.dosearch){ var qs=document.getElementById('q'); if(qs) q=qs.value;
     if(/^[0-9]{8,14}$/.test(String(q).trim())){ bcHandle(String(q).trim()); return; }
     render(); return; }
-  if(d.mic){ startVoice(); return; }
+  if(d.mic){ startVoice(el); return; }
   if(d.actletter!==undefined){ filterNodes('.med', d.actletter); document.querySelectorAll('[data-actletter]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-actletter')===d.actletter); }); return; }
   if(d.period!==undefined){ pricePeriod=d.period; render(); return; }
   if(d.back){ view=navStack.pop()||'search'; reportOpen=false; suppressPush=true; render(); window.scrollTo(0,0); return; }
