@@ -4983,9 +4983,21 @@ function phOn(){ return PH.length>0 || PH_OK; }
    high/medium = النقطة على الشارع الصح (بنحسب مسافة ووقت)، low = مركز المدينة بس (بنقول «الموقع تقديري» وما بنحسبش مسافة). */
 fetch('data/pharmacies-geo.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(g){
   if(!g) return; var n=0;
+  /* نقطة واحدة مش ممكن تكون عنوان أكتر من صيدلية: لو كذا صيدلية واقفة على نفس الإحداثيات،
+     يبقى دي نقطة مركز تقديرية مش عنوان — فبنعاملها كـ«الموقع تقديري» من غير مسافة ولا وقت. */
+  var ptCount={};
+  for(var k in g){
+    if(!g.hasOwnProperty(k)) continue;
+    var q=g[k]; if(!q||q.lat==null||q.lng==null) continue;
+    var pk=(Math.round(q.lat*1e5)/1e5)+','+(Math.round(q.lng*1e5)/1e5);
+    ptCount[pk]=(ptCount[pk]||0)+1;
+  }
   for(var i=0;i<PHARMACIES.length;i++){
     var x=g[PHARMACIES[i].id]; if(!x||x.lat==null||x.lng==null) continue;
-    PHARMACIES[i].glat=x.lat; PHARMACIES[i].glng=x.lng; PHARMACIES[i].gconf=(x.confidence||'low');
+    var pk2=(Math.round(x.lat*1e5)/1e5)+','+(Math.round(x.lng*1e5)/1e5);
+    var shared=(ptCount[pk2]||1)>1;
+    PHARMACIES[i].glat=x.lat; PHARMACIES[i].glng=x.lng;
+    PHARMACIES[i].gconf=shared ? 'low' : (x.confidence||'low');
     n++;
   }
   if(n){ try{ var apg=document.getElementById('app'); if(apg && apg.children.length) render(); }catch(e){} }
