@@ -3001,7 +3001,7 @@ function medFaq(m){
     [t('كم سعر ','What is the price of ')+medName(m)+'؟', `${egp(m.price)} ${cur()} — ${t('سعر استرشادي — ','Indicative price — ')}${m.chk?(relSince(m.chk)?t('آخر تحديث: ','updated ')+esc(relSince(m.chk))+' ('+esc(m.chk)+')':t('آخر تحديث: ','updated ')+esc(m.chk)):t('مش مسجّل عندنا','not recorded here')}${t('، والسعر النهائي في الصيدلية.','; the final price is set at the pharmacy.')}`],
     [t('إيه المادة الفعالة والتركيز؟','What is the active substance and strength?'), `${medSub(m)}${m.str? ' · '+m.str : ''}`],
     [t('إيه شكله والعلبة فيها كام؟','What form is it and how much is in the pack?'), `${formName(m.form)}${m.str? ' · '+m.str : ''}${packTxt(m.pack)? ' · '+packTxt(m.pack) : ''}`],
-    [t('ألاقيه فين؟','Where can I find it?'), t('شوف «الصيدليات اللي في المركز» فوق. اللي مكتوب جنبها «موجود دلوقتي» دي اللي أكدت التوفر، والباقي لسه ما أكّدش. ولو محدش أكّد، اطلبه وأول ما صيدلية تأكد هيظهر هنا.','See "Pharmacies in the district" above. The ones marked "in stock now" have confirmed it; the rest have not confirmed yet. If nobody has, order it and the first pharmacy to confirm appears here.')],
+    [t('ألاقيه فين؟','Where can I find it?'), t('شوف «الصيدليات اللي في المركز» فوق. اللي مكتوب جنبها «موجود» دي قايمة الصيدلية نفسها فيها الدوا، واللي مكتوب «مش موجود» قايمتها مفيهاش الدوا. الصيدليات اللي إحنا مش عندنا قايمتها مش مكتوب جنبها حاجة.','See "Pharmacies in the district" above. «In stock» means the pharmacy’s own list includes this medicine; «not in stock» means its list does not. Pharmacies whose list we do not hold show no state.')],
     [t('ينفع من غير روشتة؟','Can I take it without a prescription?'), m.rx===true ? t('لأ، الصنف ده بيتصرف بروشتة.','No, this item is prescription-only.') : (m.rx===false ? t('الكتالوج بيقول إنه بيتصرف من غير روشتة، وبرضه اسأل الصيدلي.','The catalogue lists it as over the counter, but still ask the pharmacist.') : t('حالة الصرف مش مسجّلة عندنا في الكتالوج، فمش بنقول روشتة ولا من غير روشتة. اسأل الصيدلي.','We do not record the dispensing status in our catalogue, so we do not claim prescription-only or over-the-counter. Ask the pharmacist.'))]
   ];
   return `<div class="card">
@@ -3649,13 +3649,13 @@ function liveCard(db,m){
   var realIn=ins.filter(function(x){ return !x.p.demo; }).length;
   var demoIn=ins.some(function(x){ return x.p.demo; });
   var barTxt = realIn
-    ? t('أكّدت التوفر '+phWord(realIn)+' في المركز','Confirmed in stock at '+phWord(realIn)+' in the district')
-    : t('مفيش صيدلية حقيقية أكدت التوفر لسه — اللي تحت قايمة صيدليات المركز، اتصل قبل ما تروح','No real pharmacy has confirmed this medicine yet — the list below is the district directory, call before you go');
+    ? t('موجود في '+phWord(realIn)+' في المركز','In stock at '+phWord(realIn)+' in the district')
+    : t('مفيش صيدلية في المركز مكتوب عندها إن الدوا موجود — اللي تحت قايمة صيدليات المركز، اتصل قبل ما تروح','No pharmacy in the district lists this medicine — the list below is the district directory, call before you go');
   var cards=ins.concat(rest).slice(0,3);
   var anyDist=cards.some(function(x){ return userDist(x.p)!=null; });
   var callPh=(ins[0]||rest[0]||{}).p||null;
   return head+`<div class="livebar${realIn?'':' warn'}">${icon(realIn?'check':'alert')} ${barTxt}</div>
-    ${demoIn?`<div class="chips" style="margin-top:8px"><span class="chip demo">${t('١ صيدلية تجريبية','1 demo pharmacy')}</span>${realIn?`<span class="chip ok">${t('و'+realIn+' صيدلية حقيقية أكّدت','plus '+realIn+' real pharmacies confirmed')}</span>`:''}</div>`:''}
+    ${demoIn?`<div class="chips" style="margin-top:8px"><span class="chip demo">${t('١ صيدلية تجريبية','1 demo pharmacy')}</span>${realIn?`<span class="chip ok">${t('و'+realIn+' صيدلية حقيقية عندها الدوا','plus '+realIn+' real pharmacies have it')}</span>`:''}</div>`:''}
     <div class="list" style="margin-top:10px">
       ${cards.map(function(x){
         var p=x.p, r=x.r||{}, ok=r.s==='in';
@@ -3665,7 +3665,7 @@ function liveCard(db,m){
             <small>${esc(p.street||'')}${p.street?' • ':''}${esc(areaName(p.area))}</small>
             <span class="chips">
               ${ok?`<span class="chip ok">${icon('check')} ${t('موجود','In stock')}</span><small class="phsrc">${t('أكّدتها الصيدلية','confirmed by the pharmacy')}</small>`
-                  :`<span class="chip gray">${t('لسه ما أكّدتش — اتصل','Not confirmed yet — call')}</span>`}
+                  :(r.s==='out'?`<span class="chip bad">${icon('alert')} ${t('مش موجود','Not in stock')}</span>`:'')}
               ${km!=null?`<span class="chip gray" data-tt="${esc(p.id)}">${distTxt(km)} ${t('منك','from you')}</span>`:''}
               ${km==null?geoNote(p):''}
               ${ok&&priceAt(m,p)>0?`<span class="chip price">${egp(priceAt(m,p))} ${cur()}</span>`:''}
@@ -3711,7 +3711,7 @@ function drwHTML(db,m){
   var pu=perUnit(m);
   var rows=[
     [t('أ.م.','A.M.'), cheapestAlt? t('أرخص بديل بنفس المادة الفعالة: ','Cheapest alternative with the same active substance: ')+esc(medName(cheapestAlt))+' — '+(perUnit(cheapestAlt)?egp(perUnit(cheapestAlt))+' '+cur()+' / '+t('قرص','tablet'):egp(cheapestAlt.price)+' '+cur()) : t('مفيش بديل مسجّل عندنا بنفس المادة الفعالة.','No recorded alternative with the same active substance.')],
-    [t('س.ح.','S.H.'), conf? t(conf+' صيدلية في المركز أكدت إن عندها الدوا.','Confirmed in stock at '+conf+' pharmacies in the district.') : t('لسه مفيش صيدلية أكدت التوفر.','No pharmacy has confirmed availability yet.')],
+    [t('س.ح.','S.H.'), conf? t(conf+' صيدلية في المركز مكتوب عندها إن الدوا موجود.','Listed as in stock at '+conf+' pharmacies in the district.') : t('مفيش صيدلية في المركز مكتوب عندها إن الدوا موجود.','No pharmacy in the district lists this medicine.')],
     [t('ن.ص.','N.S.'), pu? t('سعر القرص '+egp(pu)+' '+cur()+'، والعلبة '+egp(m.price)+' '+cur()+'.','Price per tablet '+egp(pu)+' '+cur()+', the pack '+egp(m.price)+' '+cur()+'.') : t('العلبة '+egp(m.price)+' '+cur()+'.','The pack is '+egp(m.price)+' '+cur()+'.')]
   ];
   return `<div class="drw">
@@ -3795,7 +3795,7 @@ function dtabWhere(db,m,st,n,totalPh){
     </div>` : '';
   return `<div class="card">
     <h2>${icon('pin')} ${t('أين أشتريه','Where to buy')}</h2>
-    <p class="sub" style="margin:0 0 12px">${t('اختار طريقة توصل بيها لصيدلية عندها الدوا. اللي أكّدت التوفر بتظهر الأول، والباقي قايمة صيدليات المركز — اتصل قبل ما تروح.','Pick how you want to reach a pharmacy. Pharmacies that confirmed stock come first; the rest are the district list — call before you go.')}</p>
+    <p class="sub" style="margin:0 0 12px">${t('اختار طريقة توصل بيها لصيدلية عندها الدوا. اللي مكتوب عندها «موجود» بتظهر الأول، والباقي قايمة صيدليات المركز — اتصل قبل ما تروح.','Pick how you want to reach a pharmacy. Pharmacies listed as «in stock» come first; the rest are the district list — call before you go.')}</p>
     ${geoLine(db)}
     <button class="btn primary" style="width:100%" onclick="nearMed='${esc(m.id)}';view='nearby';useMyLocation()">${icon('pin')} ${t('أقرب صيدلية ليّا (حدّد موقعي)','Nearest pharmacy to me (use my location)')}</button>
     <button class="btn soft" style="width:100%;margin-top:10px" data-go="nearby" data-nearmed="1">${icon('store')} ${t('اختار محافظتك واطلبه من صيدلية','Pick your governorate and order from a pharmacy')}</button>
@@ -4212,7 +4212,7 @@ function phRow(db,ph,med,cheapest){
   /* الحالة دي آخر حاجة الصيدلي نفسه أكّدها، ومعاها وقتها. الصيدلية اللي ما أكّدتش
      حاجة مبنحطلهاش شيب خالص — بنقولها مرة واحدة في سطر فوق القايمة. */
   var statusChip = (!rec || rec.s===null) ? '' : (
-      rec.s==='in' ? `<span class="chip ok">${icon('check')} ${t('متوفر','Available')}${rec.ts?' · '+fmtWhen(rec.ts):''}</span>`
+      rec.s==='in' ? `<span class="chip ok">${icon('check')} ${t('موجود','In stock')}${rec.ts?' · '+fmtWhen(rec.ts):''}</span>`
                    : `<span class="chip bad">${icon('alert')} ${t('مش موجود','Not available')}${rec.ts?' · '+fmtWhen(rec.ts):''}</span>`);
   var bestChip = '';
   if(price!=null && has && cheapest!=null){
@@ -4301,7 +4301,7 @@ function viewNearby(db){
         <input id="pq" type="search" value="${esc(nearQ)}" placeholder="${t('اسم صيدلية أو شارع','Pharmacy name or street')}" autocomplete="off">
       </div>
       ${nearMed&&medById(nearMed)?`<div class="note">${t('الأسعار المعروضة لـ','Prices shown for')} <b>${esc(medName(medById(nearMed)))}</b> ${t('استرشادية وبتختلف من صيدلية لصيدلية — ','are indicative and vary between pharmacies — ')}<a href="#" data-nearmed="0" style="color:var(--primary)">${t('شيل الأسعار','hide prices')}</a></div>`:''}
-      ${nearMed&&medById(nearMed)&&!Object.keys(LIVE.map||{}).length?`<div class="note" style="color:#8a5a00">${t('مفيش صيدلية حقيقية أكدت إن عندها الدوا ده لحد الآن — القايمة دي صيدليات المركز، مش صيدليات مؤكد إن عندها الدوا. اتصل قبل ما تروح.','No pharmacy has confirmed this medicine yet. This is the district list, not a list of pharmacies that have it — call before you go.')}</div>`:''}
+      ${nearMed&&medById(nearMed)&&!Object.keys(LIVE.map||{}).length?`<div class="note" style="color:#8a5a00">${t('مفيش صيدلية في القايمة دي مكتوب عندها إن الدوا موجود — دي صيدليات المركز، اتصل قبل ما تروح.','No pharmacy in this list is marked as having this medicine. This is the district directory — call before you go.')}</div>`:''}
       <div class="chips">
         <button class="chipbtn ${scope!=='all'?'on':''}" data-scope="area">${t('المركز الحالي','This district')}</button>
         <button class="chipbtn ${scope==='all'?'on':''}" data-scope="gov">${t('كل المراكز','All centres')}</button>
