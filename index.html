@@ -3660,6 +3660,49 @@ function nearestPharmacy(){
   toast(t('الأقرب حسب الإحداثيات المسجّلة: ','Nearest by the stored coordinates: ')+best.name);
 }
 
+/* ---------- قراءة الكتالوج من غير ما نجمّد الشاشة ----------
+   الملف ٩.٧ ميجا: JSON.parse مرة واحدة بياخد ~٣.٥ ثانية على موبايل متوسط وبيجمّد كل حاجة.
+   بنقرا صف صف ونسيب المتصفح يتنفس كل ~٢٤ مللي، فمفيش مهمة واحدة طويلة على الـ main thread. */
+function catParseChunked(txt){
+  return new Promise(function(res,rej){
+    try{
+      var ri=txt.indexOf('"rows"');
+      if(ri<0) return rej(new Error('cat-shape'));
+      var start=txt.indexOf('[', ri);
+      if(start<0) return rej(new Error('cat-shape'));
+      var head=JSON.parse(txt.slice(0,ri).replace(/,\s*$/,'')+'}');
+      var rows=[], pos=start+1, n=txt.length;
+      function step(){
+        try{
+          var budget=Date.now()+24;
+          while(Date.now()<budget){
+            while(pos<n && (txt[pos]===','||txt[pos]===' '||txt[pos]==='\n'||txt[pos]==='\r')) pos++;
+            if(pos>=n) return rej(new Error('cat-eof'));
+            if(txt[pos]===']'){
+              pos++;
+              var tailObj={};
+              try{ tailObj=JSON.parse('{'+txt.slice(pos).replace(/^\s*,/,'')+'}'); }catch(e){}
+              return res({v:head.v, keys:head.keys, rows:rows, cls:tailObj.cls||{}});
+            }
+            if(txt[pos]!=='[') return rej(new Error('cat-row'));
+            var depth=0, q=false, esc=false, j=pos;
+            for(; j<n; j++){
+              var ch=txt[j];
+              if(q){ if(esc) esc=false; else if(ch==='\\') esc=true; else if(ch==='"') q=false; continue; }
+              if(ch==='"') q=true;
+              else if(ch==='[') depth++;
+              else if(ch===']'){ depth--; if(depth===0){ j++; break; } }
+            }
+            rows.push(JSON.parse(txt.slice(pos,j)));
+            pos=j;
+          }
+          setTimeout(step,0);
+        }catch(e){ rej(e); }
+      }
+      step();
+    }catch(e){ rej(e); }
+  });
+}
 var BCDATA=null;
 function bcNormAr(x){
   var s=String(x||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
@@ -6001,7 +6044,7 @@ function mfrClean(x){
      data.js على طول، وبعد أول رسمة بس بنديهم الفرصة ينزّلوا. على شبكة بطيئة الشاشة
      بتفضل شغالة بداتا data.js، والكتالوج بيوصل لما الشبكة تقدر. */
   function heavy(){
-  fetch('data/catalogue.json').then(function(r){ if(!r.ok) throw new Error('cat'); return r.json(); }).then(function(d){
+  fetch('data/catalogue.json').then(function(r){ if(!r.ok) throw new Error('cat'); return r.text(); }).then(function(txt){ return catParseChunked(txt); }).then(function(d){
     var keys=d.keys, rows=d.rows, meds=new Array(rows.length), best=null;
     for(var i=0;i<rows.length;i++){
       var a=rows[i], o={};
