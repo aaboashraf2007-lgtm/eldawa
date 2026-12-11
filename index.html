@@ -4290,7 +4290,7 @@ function dtabAlts(db,m){
   var picked=[];
   exact.slice(0,3).forEach(function(x){ picked.push({x:x,k:'exact'}); });
   if(picked.length<3) variant.slice(0,3-picked.length).forEach(function(x){ picked.push({x:x,k:'variant'}); });
-  if(picked.length<3) cls.slice(0,3-picked.length).forEach(function(x){ picked.push({x:x,k:'cls'}); });
+  /* «نفس التصنيف» مش بديل: مش بنحطّه في مكان البدائل خالص */
   var lab={variant:t('تركيز أو شكل مختلف','Other strength or form'), cls:t('نفس التصنيف — مش بديل مباشر','Same class — not a direct substitute')};
   return `<div class="card">
     <h2>${icon('pill')} ${t('البدائل','Alternatives')} (${n})</h2>
@@ -4303,7 +4303,10 @@ function dtabAlts(db,m){
       </div>
       ${picked.map(function(r){ return altRowTab(r.x,m,r.k==='exact',r.k==='exact'?'':lab[r.k]); }).join('')}
     </div>
-    ${n?`<button class="rlink" data-go="alts" style="margin-top:10px;color:var(--primary);font-size:13.5px;background:none;border:0;font:inherit;cursor:pointer">${t('كل البدائل (','All alternatives (')}${n}) ${icon('arrowleft')}</button>`:`<p class="sub" style="margin:10px 0 0">${t('مفيش بديل مسجّل عندنا بنفس المادة العلمية أو نفس الاسم.','We hold no alternative with the same active substance or the same name.')}</p>`}
+    ${(bb.packs||[]).length?`<div class="section-label"><span>${t('نفس الدوا — عبوات تانية','Same medicine — other packs')}</span></div>
+    <div class="list">${altSortRows(bb.packs,'unit',m).slice(0,4).map(function(x){ return altRowTab(x,m,false,''); }).join('')}</div>
+    <div class="note">${t('دي مش بدائل — نفس الدوا بالظبط بعبوة أو حجم تاني.','These are not alternatives — the same medicine in another pack or size.')}</div>`:''}
+    ${n?`<button class="rlink" data-go="alts" style="margin-top:10px;color:var(--primary);font-size:13.5px;background:none;border:0;font:inherit;cursor:pointer">${t('كل البدائل (','All alternatives (')}${n}) ${icon('arrowleft')}</button>`:`<p class="sub" style="margin:10px 0 0">${t('مفيش بديل أرخص عندنا للدوا ده — يعني ده أرخص واحد من نوعه في الكتالوج.','We hold no cheaper alternative for this medicine — this is the cheapest of its kind in the catalogue.')}</p>`}
     <div class="warnline">${icon('alert')} <span>${t('اسأل الدكتور أو الصيدلي قبل تغيير الدوا. البديل بنفس المادة مش بالضرورة بنفس الجرعة ولا مناسب لنفس الحالة.','Ask the doctor or pharmacist before switching. A same-substance alternative is not necessarily the same dose, and may not suit the same condition.')}</span></div>
   </div>`;
 }
@@ -4420,7 +4423,7 @@ function viewDetail(db){
   var totalPh=phList(db,{area:db.gov?'all':db.area}).length;
   var heroTxt = heroAlt ? (saveAmt>0
       ? `${sameAlts.length?t('أوفر بديل بنفس المادة العلمية','Cheaper alternative with the same active substance'):t('أرخص بديل متاح','Cheapest alternative available')}: <b>${esc(medName(heroAlt.m))}</b> ${t('بـ','at')} ${egp(heroAlt.m.price)} ${cur()} — ${t('يعني','that is')} <b>${egp(saveAmt)} ${cur()}</b> ${t('أوفر من العلبة الأصلية.','less than the original pack.')}`
-      : `${t('أقرب بديل متاح هو','The closest alternative is')} <b>${esc(medName(heroAlt.m))}</b> ${t('بـ','at')} ${egp(heroAlt.m.price)} ${cur()}.`) : `${t('مفيش بديل مسجّل بنفس المادة العلمية والتركيز.','No registered alternative with the same active substance and strength.')}`;
+      : `${t('أقرب بديل متاح هو','The closest alternative is')} <b>${esc(medName(heroAlt.m))}</b> ${t('بـ','at')} ${egp(heroAlt.m.price)} ${cur()}.`) : `${t('مفيش بديل أرخص عندنا بنفس المادة العلمية — يعني ده أرخص واحد عندنا منها.','We hold no cheaper alternative with the same active substance — this is the cheapest of them in the catalogue.')}`;
   var heroTail = heroAlt ? (sameAlts.length && clsAlts.length
       ? t(' البدائل اللي تحتها نفس المادة العلمية ('+medSub(m)+') بديل مباشر، واللي مكتوب عليها «نفس العائلة» بدائل بنفس المفعول تقريبًا مش بديل مباشر.',' The rows below share the same active substance ('+medSub(m)+') and are a direct substitute; the ones marked "same class" work in a similar way but are not a direct substitute.')
       : (sameAlts.length
