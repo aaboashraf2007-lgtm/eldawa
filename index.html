@@ -4460,9 +4460,26 @@ function travelMins(km){
 }
 /* المسافة بس. الوقت الحقيقي بييجي من الراوتر وبيتحط في نفس الشيب — ومفيش وقت متخمّن. */
 function distTxt(km){ return km==null ? '' : fmtDist(km); }
+/* الصيدليات اللي موقعها تقديري (مركز المدينة مش الشارع): المسافة من نقطة المركز اللي
+   عندنا، ومكتوب عليها «تقديري» — مفيش رقم دقيق بنخترعه، ومفيش فراغ كمان. */
+function approxKm(ph){
+  if(!ph || ph.gconf!=='low') return null;
+  var la=(ph.glat!=null?ph.glat:ph.lat), ln=(ph.glng!=null?ph.glng:ph.lng);
+  if(la==null||ln==null) return null;
+  if(!geo || geo.state!=='ok' || geo.lat==null || geo.lng==null) return null;
+  return haversine(geo.lat,geo.lng,la,ln);
+}
+function approxLine(ph){
+  var km=approxKm(ph); if(km==null) return '';
+  var tm=travelMins(km)||{mins:1,walk:true};
+  var txt=t('حوالي ','about ')+fmtDist(km)+t(' منك · تقديري',' from you · approximate')
+        +(tm.walk?t(' · حوالي '+arMins(tm.mins)+' مشي',' · about '+tm.mins+' min walk')
+                 :t(' · حوالي '+arMins(tm.mins)+' بالعربية',' · about '+tm.mins+' min by car'));
+  return `<small class="distline chip gray" data-approx="${esc(ph.id)}">${txt}</small>`;
+}
 function distLine(ph){
   var km=userDist(ph);
-  if(km==null) return '';
+  if(km==null) return approxLine(ph);
   return `<small class="distline chip gray" data-tt="${esc(ph.id)}">${distTxt(km)} ${t('منك','from you')}</small>`;
 }
 /* ---------- المراكز بتتبني من السجلات نفسها ----------
@@ -5684,6 +5701,9 @@ function render(){
   micSupport();
   initTyping();
   /* تحت الصفحة: خريطة النقص + لوحة الصيدلية (من foot()) */
+  /* القوايم بتفتح من زرارها بس: أي خروج من الصفحة بيرجّعها مقفولة */
+  if(view!=='detail') phSecFor=null;
+  if(view!=='nearby') nearListOpen=false;
   if(RENDER_KEEP){ RENDER_KEEP=false; window.scrollTo(0,RENDER_Y); }
   else if(_sameView){ window.scrollTo(0,_y0); }
   else window.scrollTo(0,0);
