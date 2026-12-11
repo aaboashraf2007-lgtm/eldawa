@@ -3760,7 +3760,7 @@ function drwHTML(db,m){
     [t('ن.ص.','N.S.'), pu? t('سعر القرص '+egp(pu)+' '+cur()+'، والعلبة '+egp(m.price)+' '+cur()+'.','Price per tablet '+egp(pu)+' '+cur()+', the pack '+egp(m.price)+' '+cur()+'.') : t('العلبة '+egp(m.price)+' '+cur()+'.','The pack is '+egp(m.price)+' '+cur()+'.')]
   ];
   return `<div class="drw">
-    <div class="drwh"><b>${t('تقييمات','Ratings')}</b><span class="chip warn">${t('بيانات تجريبية للعرض','Sample data for display')}</span></div>
+    <div class="drwh"><b>${t('تقييمات','Ratings')}</b><span class="chip demo">${t('تجريبي — بيانات للعرض','Demo — sample data')}</span></div>
     <div class="drws">
       <span class="dstars" style="--w:${pct}%"><span class="fill" style="width:${pct}%">★★★★★</span><span class="base">★★★★★</span></span>
       <b class="drwscore">${r.score}</b>
@@ -4267,8 +4267,9 @@ function phRow(db,ph,med,cheapest){
   /* الحالة دي آخر حاجة الصيدلي نفسه أكّدها، ومعاها وقتها. الصيدلية اللي ما أكّدتش
      حاجة مبنحطلهاش شيب خالص — بنقولها مرة واحدة في سطر فوق القايمة. */
   var statusChip = (!rec || rec.s===null) ? '' : (
-      rec.s==='in' ? `<span class="chip ok">${icon('check')} ${t('موجود','In stock')}${rec.ts?' · '+fmtWhen(rec.ts):''}</span>`
-                   : `<span class="chip bad">${icon('alert')} ${t('مش موجود','Not available')}${rec.ts?' · '+fmtWhen(rec.ts):''}</span>`);
+      (rec.s==='in' ? `<span class="chip ok">${icon('check')} ${t('موجود','In stock')}${rec.ts?' · '+fmtWhen(rec.ts):''}</span>`
+                   : `<span class="chip bad">${icon('alert')} ${t('مش موجود','Not in stock')}${rec.ts?' · '+fmtWhen(rec.ts):''}</span>`)
+      + (rec.demo ? `<span class="chip demo">${t('تجريبي','Demo')}</span>` : ''));
   var bestChip = '';
   if(price!=null && has && cheapest!=null){
     if(price<=cheapest+0.001) bestChip=`<span class="chip best">${icon('check')} ${t('الأرخص','Cheapest')}</span>`;
