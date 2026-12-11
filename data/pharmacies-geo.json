@@ -14,11 +14,11 @@
   "source": "nominatim"
  },
  "yp003": {
-  "lat": 31.100586,
-  "lng": 30.312949,
-  "confidence": "low",
-  "matched_address": "أبو حمص town centre; street \"ش المهاجرين\" not found in OSM for أبو حمص; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 31.09979,
+  "lng": 30.312156,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدليات العقبي\" (exact name, 0.12 km from centre; أبو حمص)",
+  "source": "google-maps"
  },
  "yp004": {
   "lat": 31.301268,
@@ -28,18 +28,18 @@
   "source": "osm-overpass"
  },
  "yp005": {
-  "lat": 31.129372,
-  "lng": 30.135151,
-  "confidence": "medium",
-  "matched_address": "Overture \"صيدليات بلبع - Balbaa Pharmacies\" (id be5d567c-d361-48e4-a7af-572ed3b012c2, pharmacy_and_drug_store, 0.41 km from centre) — شارع بورسعيد",
-  "source": "overture"
+  "lat": 31.133919,
+  "lng": 30.133527,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدلية بلبع\" (exact name, 0.12 km from centre; كفر الدوار)",
+  "source": "google-maps"
  },
  "yp006": {
-  "lat": 31.041413,
-  "lng": 30.475901,
-  "confidence": "medium",
-  "matched_address": "street match (secondary): شارع الجيش, نقرها, دمنهور, البحيرة, 22518, مصر",
-  "source": "nominatim"
+  "lat": 31.030442,
+  "lng": 30.450036,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدلية د/ اسامة الطيبي\" (exact name, 2.15 km from centre; دمنهور)",
+  "source": "google-maps"
  },
  "yp007": {
   "lat": 31.133673,
@@ -105,11 +105,11 @@
   "source": "overture"
  },
  "yp016": {
-  "lat": 30.762397,
-  "lng": 30.703577,
-  "confidence": "medium",
-  "matched_address": "street match (residential): شارع الجيش, مدينه كوم حماده, البحيرة, 22821, مصر",
-  "source": "nominatim"
+  "lat": 30.761985,
+  "lng": 30.701258,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدليه الأمير\" (exact name, 0.35 km from centre; كوم حمادة)",
+  "source": "google-maps"
  },
  "yp017": {
   "lat": 30.907935,
@@ -126,11 +126,11 @@
   "source": "fallback-centre"
  },
  "yp019": {
-  "lat": 31.038713,
-  "lng": 30.470347,
-  "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
-  "source": "nominatim"
+  "lat": 31.034281,
+  "lng": 30.463747,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدلية الحنبوشي\" (exact name, 0.78 km from centre; دمنهور)",
+  "source": "google-maps"
  },
  "yp020": {
   "lat": 30.884444,
@@ -217,11 +217,11 @@
   "source": "nominatim"
  },
  "yp032": {
-  "lat": 31.301268,
-  "lng": 30.303817,
+  "lat": 31.300196,
+  "lng": 30.304848,
   "confidence": "medium",
-  "matched_address": "OSM street match 1.00 (شارع الجمهوريه, 1 segments, 0.7 km from centre): شارع الجمهوريه, إدكو",
-  "source": "osm-overpass"
+  "matched_address": "Google Maps \"صيدلية الشعب الجديدة( د عبد العزيز قاسم )\" (name containment, 0.86 km from centre; إدكو)",
+  "source": "google-maps"
  },
  "yp033": {
   "lat": 30.886988,
@@ -238,11 +238,11 @@
   "source": "nominatim"
  },
  "yp035": {
-  "lat": 31.038713,
-  "lng": 30.470347,
-  "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
-  "source": "nominatim"
+  "lat": 31.037099,
+  "lng": 30.469251,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدلية المتوسطة\" (exact name, 0.18 km from centre; دمنهور)",
+  "source": "google-maps"
  },
  "yp036": {
   "lat": 30.889742,
@@ -259,11 +259,11 @@
   "source": "nominatim"
  },
  "yp038": {
-  "lat": 31.038713,
-  "lng": 30.470347,
-  "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
-  "source": "nominatim"
+  "lat": 31.042457,
+  "lng": 30.47275,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدلية النصر\" (exact name, 0.57 km from centre; دمنهور)",
+  "source": "google-maps"
  },
  "yp039": {
   "lat": 30.883482,
@@ -280,11 +280,11 @@
   "source": "fallback-centre"
  },
  "yp041": {
-  "lat": 30.828056,
-  "lng": 30.534167,
-  "confidence": "low",
-  "matched_address": "الدلنجات town centre; street \"ش عرابى\" not found in OSM for الدلنجات; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 30.827203,
+  "lng": 30.534934,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدلية النور\" (exact name, 0.12 km from centre; الدلنجات)",
+  "source": "google-maps"
  },
  "yp042": {
   "lat": 30.886988,
@@ -364,11 +364,11 @@
   "source": "osm-overpass"
  },
  "yp053": {
-  "lat": 31.037498,
-  "lng": 30.471062,
-  "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش سعد بن ابى وقاص\" not found in OSM for دمنهور; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 31.042457,
+  "lng": 30.47275,
+  "confidence": "medium",
+  "matched_address": "Google Maps \"صيدلية النعناعى\" (name containment, 0.57 km from centre; دمنهور)",
+  "source": "google-maps"
  },
  "yp054": {
   "lat": 31.11948,
@@ -399,11 +399,11 @@
   "source": "overture"
  },
  "yp058": {
-  "lat": 30.575764,
-  "lng": 30.71074,
-  "confidence": "low",
-  "matched_address": "بدر town centre; street \"ش المدارس\" not found in OSM for بدر; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 30.569304,
+  "lng": 30.709596,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدلية د. اسامة\" (exact name, 0.73 km from centre; بدر)",
+  "source": "google-maps"
  },
  "yp059": {
   "lat": 31.305747,
@@ -497,11 +497,11 @@
   "source": "nominatim"
  },
  "yp072": {
-  "lat": 30.575764,
-  "lng": 30.71074,
-  "confidence": "low",
-  "matched_address": "بدر town centre; street \"ش المدارس\" not found in OSM for بدر; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 30.569304,
+  "lng": 30.709596,
+  "confidence": "high",
+  "matched_address": "Google Maps \"د. خالد عبد السلام\" (exact name, 0.73 km from centre; بدر)",
+  "source": "google-maps"
  },
  "yp073": {
   "lat": 31.038713,
@@ -637,11 +637,11 @@
   "source": "fallback-centre"
  },
  "yp092": {
-  "lat": 31.401381,
-  "lng": 30.418428,
-  "confidence": "low",
-  "matched_address": "رشيد city centre; street \"قرية البصيلى\" not found in OSM for رشيد; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 31.375127,
+  "lng": 30.414839,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدلية د. طارق التونى\" (exact name, 2.94 km from centre; رشيد)",
+  "source": "google-maps"
  },
  "yp093": {
   "lat": 31.386667,
@@ -686,11 +686,11 @@
   "source": "overture"
  },
  "yp099": {
-  "lat": 30.575764,
-  "lng": 30.71074,
-  "confidence": "low",
-  "matched_address": "بدر town centre; street \"ش د. عطية الطباخ\" not found in OSM for بدر; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 30.569304,
+  "lng": 30.709596,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدلية د. عزة\" (exact name, 0.73 km from centre; بدر)",
+  "source": "google-maps"
  },
  "yp100": {
   "lat": 30.666389,
@@ -784,11 +784,11 @@
   "source": "nominatim"
  },
  "yp113": {
-  "lat": 31.037498,
-  "lng": 30.471062,
-  "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"14 ش عرفة الحداد  متفرع من ش عثمان ابن عفان - ارض ادمون\" not found in OSM for دمنهور; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 31.04354,
+  "lng": 30.456246,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدليه متى يوسف\" (exact name, 1.56 km from centre; دمنهور)",
+  "source": "google-maps"
  },
  "yp114": {
   "lat": 30.882428,
@@ -826,11 +826,11 @@
   "source": "fallback-centre"
  },
  "yp119": {
-  "lat": 31.038713,
-  "lng": 30.470347,
+  "lat": 31.038704,
+  "lng": 30.470142,
   "confidence": "medium",
-  "matched_address": "street match (secondary): شارع احمد عرابى, قرطسا, دمنهور, البحيرة, 22511, مصر",
-  "source": "nominatim"
+  "matched_address": "Google Maps \"صيدليه السعدنى\" (name containment, 0.16 km from centre; دمنهور)",
+  "source": "google-maps"
  },
  "yp120": {
   "lat": 31.037498,
@@ -903,11 +903,11 @@
   "source": "fallback-centre"
  },
  "yp130": {
-  "lat": 30.758915,
-  "lng": 30.700348,
-  "confidence": "low",
-  "matched_address": "كوم حمادة town centre; street \"ش الخلفاء الراشدين  متفرع من ش صفية\" not found in OSM for كوم حمادة; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 30.761451,
+  "lng": 30.6959,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدليه دكتور محمود سليم\" (exact name, 0.51 km from centre; كوم حمادة)",
+  "source": "google-maps"
  },
  "yp131": {
   "lat": 30.758915,
@@ -938,11 +938,11 @@
   "source": "nominatim"
  },
  "yp135": {
-  "lat": 30.575764,
-  "lng": 30.71074,
-  "confidence": "low",
-  "matched_address": "بدر town centre; street \"ش حسنى مبارك\" not found in OSM for بدر; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 30.569888,
+  "lng": 30.713144,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدلية / منى شاكر\" (exact name, 0.69 km from centre; بدر)",
+  "source": "google-maps"
  },
  "yp136": {
   "lat": 31.185486,
@@ -1106,11 +1106,11 @@
   "source": "fallback-centre"
  },
  "yp159": {
-  "lat": 31.037498,
-  "lng": 30.471062,
-  "confidence": "low",
-  "matched_address": "دمنهور city centre; street \"ش مجلس القرية\" not found in OSM for دمنهور; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 31.042457,
+  "lng": 30.47275,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدلية عثمان\" (exact name, 0.57 km from centre; دمنهور)",
+  "source": "google-maps"
  },
  "yp160": {
   "lat": 31.038713,
@@ -1162,11 +1162,11 @@
   "source": "nominatim"
  },
  "yp167": {
-  "lat": 30.758915,
-  "lng": 30.700348,
-  "confidence": "low",
-  "matched_address": "كوم حمادة town centre; street \"ش مستشفى المبرة\" not found in OSM for كوم حمادة; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 30.77481,
+  "lng": 30.702745,
+  "confidence": "high",
+  "matched_address": "Google Maps \"صيدليه د. محمود سعد\" (exact name, 1.78 km from centre; كوم حمادة)",
+  "source": "google-maps"
  },
  "yp168": {
   "lat": 30.883643,
@@ -1190,11 +1190,11 @@
   "source": "nominatim"
  },
  "yp171": {
-  "lat": 30.907935,
-  "lng": 30.175639,
-  "confidence": "low",
-  "matched_address": "أبو المطامير town centre; street \"ش المركز\" not found in OSM for أبو المطامير; name not matched in OSM",
-  "source": "fallback-centre"
+  "lat": 30.912515,
+  "lng": 30.176912,
+  "confidence": "high",
+  "matched_address": "Google Maps \"نور الاسلام\" (exact name, 0.52 km from centre; أبو المطامير)",
+  "source": "google-maps"
  },
  "yp172": {
   "lat": 31.037498,
