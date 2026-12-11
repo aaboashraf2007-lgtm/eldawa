@@ -4847,7 +4847,20 @@ function phList(db,o){
   var list=PHARMACIES.concat((db&&db.localPh)||[]);
   if(o.area && o.area!=='all') list=list.filter(function(p){ return p.area===o.area; });
   if(o.q){ var n=norm(o.q); list=list.filter(function(p){ return norm(p.name+' '+p.street+' '+p.area).indexOf(n)>-1; }); }
-  list.sort(function(a,b){ return distOf(a)-distOf(b); });
+  /* الترتيب لازم يطابق الأرقام اللي على الشاشة: اللي ليه مسافة حقيقية الأول (الأقرب فالأقرب)،
+     بعده اللي موقعه تقديري بمسافته التقديرية، وأي حاجة من غير مسافة في الآخر. */
+  function ordKm(p){
+    var d=userDist(p); if(d!=null) return {g:0,k:d};
+    var ap=approxKm(p); if(ap!=null) return {g:1,k:ap};
+    return {g:2,k:0};
+  }
+  list.sort(function(a,b){
+    var A=ordKm(a), B=ordKm(b);
+    if(A.g!==B.g) return A.g-B.g;
+    if(A.g<2 && A.k!==B.k) return A.k-B.k;
+    if(A.g===2){ var x=distOf(a), y=distOf(b); if(x!=null&&y!=null&&!isNaN(x)&&!isNaN(y)&&x!==y) return x-y; }
+    return String(a.name).localeCompare(String(b.name),'ar');
+  });
   /* صيدلية محمد التجريبية اتشالت من الموقع خلاص — مفيش أي قايمة أو عدّ بتحسبها */
   return o.limit ? list.slice(0,o.limit) : list;
 }
