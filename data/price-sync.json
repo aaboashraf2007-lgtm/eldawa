@@ -1,15 +1,18 @@
 {
  "source": "egyptdwa.com",
  "source_url": "https://egyptdwa.com/drugs",
- "method": "public drug list pages, one read per page",
+ "method": "public drug list pages + drug pages for rows whose price moved",
  "refreshed_at": "11/12/2026",
- "refreshed_iso": "2026-12-11T05:12:36.536Z",
+ "refreshed_iso": "2026-12-11T05:31:13.774Z",
  "rows": 27433,
  "matched": 27415,
- "updated": 31,
- "unchanged": 27384,
+ "updated": 0,
+ "unchanged": 27299,
  "unmatched": 18,
- "no_price": 0,
+ "no_price": 70,
+ "pinned": 115,
+ "identity_fail": 1,
+ "rejected": 0,
  "attribution_ar": "بيانات الأسعار من إيجيبت دواء",
  "attribution_en": "Prices from egyptdwa.com"
 }
